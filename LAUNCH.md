@@ -56,7 +56,10 @@ depois da virada:
 
 1. **DNS do apex.** `felipeambrozini.com.br` sem registro A/AAAA: hoje só
    `www` (CNAME para `devocional-15815.web.app`) responde. Publicar o apex e
-   redirecionar para `www` no Firebase Hosting.
+   redirecionar para `www` no Firebase Hosting. O `firebase.json` redireciona
+   `/` para `/tabernaculo/`, mas em domínios ligados depois o Firebase pode não
+   aplicar a regra e servir o "Site Not Found" na raiz; por isso o deploy copia
+   `hospedagem/index.html` para a raiz do `public` como fallback.
 2. **OAuth consent screen.** Publicar o app (sair de "Testing") para que
    contas fora da lista de testadores possam entrar com Google.
 3. **Firestore: PITR, backup e proteção contra exclusão.** Feito (conferido em

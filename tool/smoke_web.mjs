@@ -245,6 +245,40 @@ await caso('robots.txt e sitemap continuam na raiz', async () => {
   conferir(sitemap.status === 200, `sitemap: status ${sitemap.status}`);
 });
 
+// A raiz do apex já caiu no "Site Not Found" porque o 301 do firebase.json
+// não alcançou o domínio ligado depois. O index.html de fallback na raiz do
+// public precisa responder e mandar para o app em qualquer domínio.
+await caso('raiz do domínio cai no app', async () => {
+  const resposta = await pedir('/');
+  // Tanto o 301 do firebase.json quanto o index.html de fallback são válidos.
+  conferir([200, 301].includes(resposta.status), `status ${resposta.status}`);
+  if (resposta.status === 200) {
+    const html = await resposta.text();
+    conferir(html.includes('/tabernaculo/'), 'a raiz não aponta para o app');
+  } else {
+    conferir(
+      (resposta.headers.get('location') || '').includes('/tabernaculo/'),
+      'o redirecionamento da raiz não aponta para o app',
+    );
+  }
+});
+
+// O apex foi o domínio que ficou sem o 301 (ver comentário no workflow). Checar
+// só o www não pegaria a regressão. Em execução local não há apex para testar.
+const hostname = new URL(BASE).hostname;
+if (hostname.endsWith('felipeambrozini.com.br')) {
+  const apex = hostname.replace(/^www\./, '');
+  await caso('raiz do apex não cai no Site Not Found', async () => {
+    const resposta = await fetch(`https://${apex}/`, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(60000),
+    });
+    conferir(resposta.status === 200, `status ${resposta.status}`);
+    const html = await resposta.text();
+    conferir(html.includes('<title>Tabernáculo</title>'), 'a raiz do apex não abre o app');
+  });
+}
+
 // Sem este arquivo, ou com o que o Hosting gerava sozinho (só o pacote
 // antigo), o Android não verifica o App Link e os links abrem no navegador.
 await caso('assetlinks.json autoriza o app Android', async () => {

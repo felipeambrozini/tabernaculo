@@ -147,6 +147,11 @@ jobs:
           # no Hosting e nenhuma chance de o navegador registrar os dois.
           rm -f public/tabernaculo/flutter_service_worker.js
           cp build/web/404.html public/404.html
+          # Raiz do domínio: o redirecionamento 301 do firebase.json cobre o
+          # www, mas em alguns domínios personalizados (como o apex, ligado
+          # depois) o Firebase não aplica a regra e serve o "Site Not Found".
+          # Este index.html é o fallback: a raiz cai no app mesmo sem o 301.
+          cp hospedagem/index.html public/index.html
           cp build/web/robots.txt public/robots.txt
           cp build/web/llms.txt public/llms.txt
           cp build/web/sitemap.xml public/sitemap.xml
