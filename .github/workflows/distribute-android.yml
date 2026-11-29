@@ -56,7 +56,8 @@ jobs:
       - name: Setup Android SDK e NDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
-          packages: "tools platform-tools ndk;28.2.13676358"
+          # "tools" foi removido do repositório do SDK: o sdkmanager 16 falha nele.
+          packages: "platform-tools ndk;28.2.13676358"
 
       - name: Decode Keystore
         env:
