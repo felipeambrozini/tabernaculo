@@ -67,7 +67,10 @@ def revisar(slug: str) -> None:
     frases_perdidas, ingles_solto, portugal, vocesx = [], [], [], 0
 
     for i, cap in enumerate(original):
-        traducao = json.loads((PASTA / f"{slug}_pt" / f"{i + 1:02d}.json").read_text(encoding="utf-8"))
+        arquivo = PASTA / f"{slug}_pt" / f"{i + 1:02d}.json"
+        if not arquivo.exists():  # livro em tradução: revisa só os capítulos já feitos
+            continue
+        traducao = json.loads(arquivo.read_text(encoding="utf-8"))
         if problemas(slug, i):
             com_problema.append(i)
         registrados = [" ".join(palavras(c["trecho"])) for c in traducao["citacoes"]]

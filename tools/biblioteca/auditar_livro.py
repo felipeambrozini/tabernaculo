@@ -37,7 +37,7 @@ def indice_da_biblia() -> str:
         livro = json.loads(arquivo.read_text(encoding="utf-8"))
         for capitulo in livro["capitulos"].values():
             versiculos += [" ".join(palavras(v)) for v in capitulo["versiculos"].values()]
-    return "|" + "|".join(versiculos) + "|"
+    return "| " + " | ".join(versiculos) + " |"  # espaço nas pontas: trecho que abre ou fecha o versículo também casa
 
 
 def quantidade_de_frases(texto: str) -> int:
@@ -48,9 +48,10 @@ def auditar(slug: str, detalhe: bool) -> None:
     original = json.loads((PASTA / f"{slug}_en.json").read_text(encoding="utf-8"))["capitulos"]
     biblia = indice_da_biblia()
     for indice, capitulo in enumerate(original):
-        traducao = json.loads(
-            (PASTA / f"{slug}_pt" / f"{indice + 1:02d}.json").read_text(encoding="utf-8")
-        )
+        arquivo = PASTA / f"{slug}_pt" / f"{indice + 1:02d}.json"
+        if not arquivo.exists():  # livro em tradução: audita só os capítulos já feitos
+            continue
+        traducao = json.loads(arquivo.read_text(encoding="utf-8"))
         titulo = traducao["titulo"]
         registrados = [" ".join(palavras(c["trecho"])) for c in traducao["citacoes"]]
         sem_registro, fora_da_biblia, frases_perdidas = [], [], []

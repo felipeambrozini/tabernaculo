@@ -139,6 +139,12 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_um_ministerio_completo.webp',
   ),
   ObraDaBiblioteca(
+    slug: 'autobiografia',
+    titulo: 'Autobiografia',
+    subtitulo: 'Diário, cartas e registros de C. H. Spurgeon',
+    capa: 'assets/imagens/capa_autobiografia.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'apenas_uma_reuniao_de_oracao',
     titulo: 'Apenas uma Reunião de Oração',
     subtitulo: 'Quarenta discursos nas reuniões de oração do Tabernáculo',

@@ -18,7 +18,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Biblioteca** de livros de Spurgeon, lidos por capítulo, com continuar de
   onde
   parou, progresso por livro, favoritos e notas por parágrafo (ver "A
-  Biblioteca" abaixo). São 22 livros, na ordem de publicação em inglês: a
+  Biblioteca" abaixo). São 23 livros, na ordem de publicação em inglês: a
   estante abre com *O Santo e o Seu Salvador*.
 - **Cronograma de leitura anual**, 365 dias (366 em ano bissexto), agrupado por
   mês, com marcação de lido e barra de progresso do ano. Sem conta, o
@@ -443,7 +443,7 @@ e não são versionadas aqui.
 | Manhã e Noite | 366 dias, todos com manhã e noite (732 entradas) |
 | Promessas de Deus | 366 de 366 traduzidos |
 | Cronograma anual | 365 dias (366 em ano bissexto), 455 faixas, os 1.189 capítulos |
-| Biblioteca | 22 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *O Santo e o Seu Salvador*, *Respigas entre os Feixes*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Conversas de João Lavrador*, *Penas para Flechas*, *Lições aos Meus Alunos*, *A Bíblia e o Jornal*, *Conversas com Lavradores*, *Retratos de João Lavrador*, *Alfabeto de Ouro*, *Ao Redor do Portão Estreito*, *O Fio do Labirinto*, *Somente pela Graça*, *Segundo a Promessa*, *Sermões em Velas*, *O Maior Combate do Mundo*, *O Evangelho do Reino*, *O Ganhador de Almas*, *Até que Ele Venha*, *Pescadores de Crianças*, *Um Ministério Completo* e *Apenas uma Reunião de Oração* |
+| Biblioteca | 23 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *O Santo e o Seu Salvador*, *Respigas entre os Feixes*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Conversas de João Lavrador*, *Penas para Flechas*, *Lições aos Meus Alunos*, *A Bíblia e o Jornal*, *Conversas com Lavradores*, *Retratos de João Lavrador*, *Alfabeto de Ouro*, *Ao Redor do Portão Estreito*, *O Fio do Labirinto*, *Somente pela Graça*, *Segundo a Promessa*, *Sermões em Velas*, *O Maior Combate do Mundo*, *O Evangelho do Reino*, *O Ganhador de Almas*, *Até que Ele Venha*, *Pescadores de Crianças*, *Um Ministério Completo*, *Autobiografia* e *Apenas uma Reunião de Oração* |
 | 66 introduções | Completas, revisadas em fatos e linguagem; a frase final de cada uma conferida no original |
 | Comentários por versículo | 31.102, um por versículo, escritos e validados livro a livro |
 

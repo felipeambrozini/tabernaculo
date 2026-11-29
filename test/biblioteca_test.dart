@@ -82,6 +82,7 @@ void main() {
       'capítulos com título e parágrafos, sem travessão nem aspa curva',
       () async {
         const totalDeCapitulos = {
+          'autobiografia': 106,
           'somente_pela_graca': 20,
           'alfabeto_de_ouro': 23,
           'o_ganhador_de_almas': 15,
