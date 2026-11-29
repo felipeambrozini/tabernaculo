@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:devocional/dados/audio_offline.dart';
 import 'package:devocional/dados/canon.dart';
@@ -14,6 +16,49 @@ import 'package:devocional/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Leitor sem plataforma para o teste de que a folha encerra o áudio ao fechar.
+/// A leitura fica pendente até [silenciar], como um MP3 tocando.
+class _LeitorDaFolha implements LeitorDeAudio {
+  @override
+  Duration? posicaoAtual;
+
+  @override
+  bool concluida = true;
+
+  @override
+  bool pausadoDeFora = false;
+
+  Completer<void>? _fim;
+
+  @override
+  Future<void> tocar(
+    Uint8List bytes, {
+    Duration? de,
+    required void Function(Future<void> fim) aoFim,
+  }) {
+    pausadoDeFora = false;
+    final fim = Completer<void>();
+    _fim = fim;
+    aoFim(fim.future);
+    return Future<void>.value();
+  }
+
+  @override
+  Future<void> silenciar() async {
+    final fim = _fim;
+    if (fim != null && !fim.isCompleted) fim.complete();
+  }
+
+  @override
+  Future<void> pausar() async => pausadoDeFora = true;
+
+  @override
+  Stream<Duration> get posicao => const Stream.empty();
+
+  @override
+  Stream<Duration?> get duracao => const Stream.empty();
+}
 
 /// Guarda o formato dos comentários de Spurgeon por versículo enquanto são
 /// escritos aos poucos, livro por livro, versículo por versículo.
@@ -285,8 +330,11 @@ void main() {
         Voz.baseUrlForTest = 'https://test.audio';
         Voz.disponibilidadeRemotaParaTeste = true;
         AudioOffline.temOfflineParaTeste = (_) => false;
+        Voz.instancia.injetarLeitor = _LeitorDaFolha();
       });
-      tearDown(() {
+      tearDown(() async {
+        await Voz.instancia.parar();
+        Voz.instancia.injetarLeitor = null;
         Nuvem.instancia.logadoForcado = null;
         Recursos.ouvirTextosForcado = null;
         Voz.baseUrlForTest = null;
@@ -323,6 +371,25 @@ void main() {
         expect(find.text('Comentário de Charles Spurgeon'), findsOneWidget);
         expect(find.text('Ouvir o comentário'), findsNothing);
         expect(find.textContaining(trechoDeJoao1v1), findsOneWidget);
+      });
+
+      testWidgets('fechar a folha encerra o áudio do comentário', (
+        tester,
+      ) async {
+        await abrirLeitor(tester, flag: false);
+        await tocarVersiculo1(tester);
+        await tester.tap(find.text('Ouvir').last);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(Voz.instancia.tocando, isTrue);
+        expect(Voz.instancia.tocandoChave, 'comentario:joao.1.1');
+
+        Navigator.pop(tester.element(find.byType(TelaBiblia)));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // A folha era o único lugar com o botão: o áudio não pode ficar
+        // tocando sem ele à vista.
+        expect(Voz.instancia.tocando, isFalse);
+        expect(Voz.instancia.tocandoChave, isNull);
       });
     });
   });

@@ -516,4 +516,17 @@ Future<void> _abrirAcoesDoVersiculo(
     useSafeArea: true,
     builder: acoes.folha,
   );
+
+  // A folha é o único lugar com o botão de ouvir este comentário (mesmo com
+  // "Comentário junto do texto", o capítulo não tem uma pílula por versículo).
+  // Fechá-la tira o botão da tela, e a regra é não deixar áudio tocando sem o
+  // botão à vista — vale também para um preparo em curso e para uma sessão
+  // pausada. Só encerra a leitura deste comentário: um capítulo ou outro áudio
+  // que por acaso esteja tocando tem o próprio botão na própria tela.
+  final voz = Voz.instancia;
+  final chave = chaveDoComentario(livro, capituloNumero, numero);
+  if (voz.tocandoChave == chave &&
+      (voz.tocando || voz.carregando || voz.pausado)) {
+    await voz.parar();
+  }
 }
