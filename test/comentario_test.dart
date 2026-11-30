@@ -354,13 +354,32 @@ void main() {
         expect(find.text('Favoritar'), findsOneWidget);
       }
 
-      testWidgets('com o comentário no texto, oferece só o ouvir, sem repetir '
-          'o texto', (tester) async {
+      testWidgets('com o comentário no texto, o player vem antes dele e a '
+          'folha não repete nenhum dos dois', (tester) async {
         await abrirLeitor(tester, flag: true);
+        final player = find.text('Ouvir o comentário').first;
+        final texto = find.textContaining(trechoDeJoao1v1).first;
+        expect(
+          tester.getRect(player).bottom,
+          lessThan(tester.getRect(texto).top),
+        );
         await tocarVersiculo1(tester);
-        expect(find.text('Ouvir o comentário'), findsOneWidget);
+        final folha = find.byType(BottomSheet);
+        expect(
+          find.descendant(
+            of: folha,
+            matching: find.byType(TabernaculoBotaoDeVoz),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: folha,
+            matching: find.textContaining(trechoDeJoao1v1),
+          ),
+          findsNothing,
+        );
         expect(find.text('Comentário de Charles Spurgeon'), findsNothing);
-        // Só o do capítulo: a folha não repete o texto.
         expect(find.textContaining(trechoDeJoao1v1), findsOneWidget);
       });
 
@@ -390,6 +409,55 @@ void main() {
         // tocando sem ele à vista.
         expect(Voz.instancia.tocando, isFalse);
         expect(Voz.instancia.tocandoChave, isNull);
+      });
+
+      testWidgets('com o comentário no texto, fechar a folha não encerra o '
+          'áudio', (tester) async {
+        await abrirLeitor(tester, flag: true);
+        await tester.tap(find.text('Ouvir o comentário').first);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(Voz.instancia.tocandoChave, 'comentario:joao.1.1');
+        // O player fica dentro da área de toque do versículo, mas o toque é
+        // dele: não abre a folha de ações por cima da leitura.
+        expect(find.byType(BottomSheet), findsNothing);
+        // Mesmo com o player do comentário fora da tela, a barra mantém os
+        // controles da leitura à vista.
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byTooltip('Encerrar a leitura do comentário'),
+          ),
+          findsOneWidget,
+        );
+
+        // Com a leitura em curso a pílula tem progresso animado: pumpAndSettle
+        // nunca assenta, então aqui é pump curto mesmo.
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) =>
+                w is RichText &&
+                w.text.toPlainText().contains('No princípio era o Verbo'),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('Favoritar'), findsOneWidget);
+        Navigator.pop(tester.element(find.byType(TelaBiblia)));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(Voz.instancia.tocandoChave, 'comentario:joao.1.1');
+
+        // Desligar a opção tira a pílula do capítulo, mas não pode tirar o
+        // único controle da leitura: o indicador da barra permanece.
+        final estado = EscopoDoEstado.de(tester.element(find.byType(TelaBiblia)));
+        await estado.definirComentarioNoTexto(false);
+        await tester.pump();
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byTooltip('Encerrar a leitura do comentário'),
+          ),
+          findsOneWidget,
+        );
       });
     });
   });

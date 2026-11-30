@@ -31,6 +31,8 @@ class TabernaculoBotaoDeVoz extends StatefulWidget {
     required this.chave,
     this.referencia,
     this.oQueOuvir,
+    this.rotuloSemantico,
+    this.mostrarSemRede = true,
   });
 
   final String chave;
@@ -41,6 +43,16 @@ class TabernaculoBotaoDeVoz extends StatefulWidget {
   /// acima explicando o áudio: na folha do versículo, com o comentário já
   /// junto do texto, um "Ouvir" solto pareceria ler o versículo.
   final String? oQueOuvir;
+
+  /// Rótulo completo para o leitor de tela quando vários botões iguais
+  /// convivem na mesma tela (um por versículo, no capítulo). O texto visível
+  /// continua curto; só o Semantics distingue um do outro.
+  final String? rotuloSemantico;
+
+  /// Quando falso, sem rede o botão some em vez de virar um aviso. No
+  /// capítulo, com um botão por comentário, um aviso em cada versículo
+  /// repetiria o mesmo erro dezenas de vezes no meio da leitura.
+  final bool mostrarSemRede;
 
   @override
   State<TabernaculoBotaoDeVoz> createState() => _BotaoDeVozState();
@@ -145,7 +157,9 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
       // Sem rede: o áudio pode existir de verdade, só não deu para checar —
       // aparece desabilitado com uma dica, em vez de sumir como se a leitura
       // em voz não existisse (ver DisponibilidadeRemota em lib/dados/voz.dart).
-      return _semRede ? _botaoSemRede(context) : const SizedBox.shrink();
+      return _semRede && widget.mostrarSemRede
+          ? _botaoSemRede(context)
+          : const SizedBox.shrink();
     }
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
@@ -171,7 +185,7 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
             ? 'A leitura foi pausada. Toque para retomar.'
             : preparando
             ? 'Preparando a voz de Spurgeon. Toque para cancelar.'
-            : '$ouvir na voz de Spurgeon';
+            : widget.rotuloSemantico ?? '$ouvir na voz de Spurgeon';
         final visivel = ativo
             ? 'O pregador está lendo…'
             : pausado
@@ -340,7 +354,7 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
       child: Semantics(
         button: true,
         label:
-            '$_ouvir na voz de Spurgeon, indisponível sem conexão. Toque para tentar de novo',
+            '${widget.rotuloSemantico ?? '$_ouvir na voz de Spurgeon'}, indisponível sem conexão. Toque para tentar de novo',
         hint: 'Toca para verificar novamente',
         child: Material(
           color: cor.surfaceContainerHighest,
@@ -544,11 +558,30 @@ class _BotaoDeEncerrar extends StatelessWidget {
 /// voltar ao topo. A mesma peça na Bíblia, na introdução e em Sobre: uma
 /// leitura não pode ficar sem os controles à vista.
 class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
-  const TabernaculoIndicadorDeVozNaBarra({super.key, required this.chave});
+  const TabernaculoIndicadorDeVozNaBarra({
+    super.key,
+    this.chave,
+    this.casaComChave,
+    this.alvo,
+  }) : assert(
+          chave != null || casaComChave != null,
+          'Informe a chave ou o critério de chaves do indicador',
+        );
 
   /// A chave de voz desta tela ("capitulo:joao.3", "introducao:joao"): só o
   /// áudio dela aparece aqui; o de outra tela não rouba a barra.
-  final String chave;
+  final String? chave;
+
+  /// Quando a chave só se conhece ao tocar (um comentário por versículo), o
+  /// indicador segue a leitura em curso pelo critério em vez de uma chave fixa.
+  final bool Function(String chave)? casaComChave;
+
+  /// O que a leitura está lendo, quando não é o texto do capítulo
+  /// ("do comentário"), para os botões e tooltips da barra dizerem o quê
+  /// controlam. Nulo mantém os rótulos genéricos das outras telas.
+  final String? alvo;
+
+  String get _alvo => alvo == null ? '' : ' $alvo';
 
   @override
   Widget build(BuildContext context) {
@@ -557,9 +590,11 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
       listenable: Voz.instancia,
       builder: (context, _) {
         final voz = Voz.instancia;
+        final emCurso = voz.tocandoChave;
+        if (emCurso == null) return const SizedBox.shrink();
         final aqui =
             (voz.tocando || voz.carregando || voz.pausado) &&
-            voz.tocandoChave == chave;
+            (casaComChave?.call(emCurso) ?? emCurso == chave);
         if (!aqui) return const SizedBox.shrink();
         // Preparando, o indicador mostra o preparo em curso: quem espera
         // ainda pode cancelar. O carregando continua ligado durante a
@@ -571,7 +606,7 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
           // "Cancelar" é a página, não a barra de cima: quem rolou para longe
           // ainda vê o preparo em andamento, e não um ícone congelado.
           return IconButton(
-            tooltip: 'Cancelar o preparo',
+            tooltip: 'Cancelar o preparo$_alvo',
             icon: Stack(
               alignment: Alignment.center,
               children: [
@@ -616,8 +651,8 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
                     final fracao = fracaoDeProgresso(agora, total);
                     return IconButton(
                       tooltip: retomar
-                          ? 'Retomar a leitura'
-                          : 'Pausar a leitura',
+                          ? 'Retomar a leitura$_alvo'
+                          : 'Pausar a leitura$_alvo',
                       icon: Stack(
                         alignment: Alignment.center,
                         children: [
@@ -647,7 +682,7 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
             ),
             if (!retomar)
               IconButton(
-                tooltip: 'Encerrar a leitura',
+                tooltip: 'Encerrar a leitura$_alvo',
                 icon: const FaIcon(FontAwesomeIcons.stop, size: 20),
                 onPressed: voz.parar,
               ),

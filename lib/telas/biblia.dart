@@ -167,6 +167,15 @@ class _TelaBibliaState extends State<TelaBiblia> {
                     TabernaculoIndicadorDeVozNaBarra(
                       chave: chaveDeCapitulo(livro, capitulo),
                     ),
+                    // O player do comentário fica acima do texto de cada
+                    // versículo e sai da tela ao rolar; mudar a opção ou o
+                    // recurso no /admin também o tira da página. O indicador
+                    // fica montado sempre: quando nada toca, ele se recolhe;
+                    // quando um comentário toca, mantém os controles à vista.
+                    TabernaculoIndicadorDeVozNaBarra(
+                      casaComChave: (chave) => chave.startsWith('comentario:'),
+                      alvo: 'do comentário',
+                    ),
                     TabernaculoBotaoDeBusca(
                       aoBuscar: () => _controller.abrirBusca(context),
                     ),

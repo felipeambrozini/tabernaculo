@@ -486,7 +486,7 @@ void main() {
     }
   });
 
-  group('folha do versículo com o comentário no texto', () {
+  group('comentário junto do texto com o player no capítulo', () {
     setUp(() {
       Recursos.ouvirTextosForcado = true;
       Recursos.comentarioNoCapituloForcado = true;
@@ -502,7 +502,7 @@ void main() {
       AudioOffline.temOfflineParaTeste = null;
     });
 
-    Future<void> abrirFolha(WidgetTester tester, Brightness brilho) async {
+    Future<void> abrirCapitulo(WidgetTester tester, Brightness brilho) async {
       _telaDeCelular(tester);
       final estado = Estado(await SharedPreferences.getInstance());
       await estado.definirComentarioNoTexto(true);
@@ -515,15 +515,13 @@ void main() {
         _app(brilho, estado, const TelaBiblia(livroInicial: 'joao')),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byWidgetPredicate(
-          (w) =>
-              w is RichText &&
-              w.text.toPlainText().contains('No princípio era o Verbo'),
-        ),
+      // O player agora fica no capítulo, antes do texto do comentário.
+      final player = find.text('Ouvir o comentário').first;
+      final texto = find.textContaining('Três afirmações curtas').first;
+      expect(
+        tester.getRect(player).bottom,
+        lessThan(tester.getRect(texto).top),
       );
-      await tester.pumpAndSettle();
-      expect(find.text('Ouvir o comentário'), findsOneWidget);
     }
 
     for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
@@ -533,7 +531,7 @@ void main() {
           tester,
         ) async {
           final semantica = tester.ensureSemantics();
-          await abrirFolha(tester, brilho);
+          await abrirCapitulo(tester, brilho);
           await _conferir(tester, diretriz);
           semantica.dispose();
         });

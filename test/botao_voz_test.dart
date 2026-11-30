@@ -136,6 +136,57 @@ void main() {
       expect(rotulo.overflow, isNot(TextOverflow.ellipsis));
     });
 
+    testWidgets('o rótulo semântico próprio distingue botões iguais', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: TabernaculoBotaoDeVoz(
+              chave: 'comentario:joao.1.1',
+              oQueOuvir: 'o comentário',
+              rotuloSemantico:
+                  'Ouvir o comentário de João 1:1 na voz de Spurgeon',
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Ouvir o comentário'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Ouvir o comentário de João 1:1 na voz de Spurgeon',
+        ),
+        findsOneWidget,
+      );
+      semantica.dispose();
+    });
+
+    testWidgets('sem rede e sem aviso, o botão some em vez de repetir o erro', (
+      tester,
+    ) async {
+      Voz.semRedeParaTeste = true;
+      addTearDown(() => Voz.semRedeParaTeste = false);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: TabernaculoBotaoDeVoz(
+              chave: 'comentario:joao.1.2',
+              oQueOuvir: 'o comentário',
+              mostrarSemRede: false,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.text('Áudio do comentário sem conexão. Toque para tentar'),
+        findsNothing,
+      );
+      expect(find.text('Ouvir o comentário'), findsNothing);
+    });
+
     testWidgets('o erro de leitura oferece "Tentar de novo"', (tester) async {
       // Disponível na checagem (default de teste = tudo disponível), mas
       // sem base real pra tocar de fato — simula o arquivo ter sumido do

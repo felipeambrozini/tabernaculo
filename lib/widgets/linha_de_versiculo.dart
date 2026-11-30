@@ -7,7 +7,6 @@ import '../dados/conteudo.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
-import '../dados/recursos.dart';
 import '../dados/voz.dart';
 import '../estilo/espacamento.dart';
 import '../estilo/tema.dart';
@@ -176,7 +175,13 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                   ],
                 ),
               ),
-              TabernaculoComentarioNoCapitulo(texto: comentario),
+              TabernaculoComentarioNoCapitulo(
+                texto: comentario,
+                chaveDeVoz: comentario == null
+                    ? null
+                    : chaveDoComentario(livro, capituloNumero, numero),
+                referencia: '$referencia:$numero',
+              ),
               if (marcacao != null && marcacao.nota.isNotEmpty) ...[
                 const SizedBox(height: TabernaculoEspacamento.sp6),
                 Row(
@@ -240,10 +245,8 @@ class _AcoesDoVersiculo {
   /// vez antes da folha abrir, para os redesenhos não refazerem o pedido.
   final Future<String?> comentario;
 
-  /// O comentário já aparece embaixo do versículo, no capítulo: a folha não
-  /// repete o texto e fica só com o botão de ouvi-lo, que no capítulo não
-  /// existe (uma pílula por versículo pesaria na página e checaria o áudio de
-  /// todos de uma vez).
+  /// O comentário já aparece embaixo do versículo, no capítulo, com o player
+  /// antes dele: a folha não repete nem o texto nem o botão.
   final bool comentarioNoTexto;
 
   Widget folha(BuildContext contextoDaFolha) {
@@ -318,11 +321,10 @@ class _AcoesDoVersiculo {
     ColorScheme cor,
     AsyncSnapshot<String?> snap,
   ) {
+    // Com o comentário junto do texto, tanto o texto quanto o player estão no
+    // capítulo; a folha não tem o que mostrar aqui.
+    if (comentarioNoTexto) return const SizedBox.shrink();
     if (snap.connectionState != ConnectionState.done) {
-      // Com o comentário no texto, o arquivo já está em cache e a espera é de
-      // um quadro: um "Carregando" aí seria anunciado ao leitor de tela por
-      // nada, já que o botão ainda pode sumir se o áudio não existir.
-      if (comentarioNoTexto) return const SizedBox.shrink();
       return const Padding(
         padding: EdgeInsets.only(top: TabernaculoEspacamento.sp16),
         child: SizedBox.square(
@@ -339,16 +341,7 @@ class _AcoesDoVersiculo {
     final ouvir = TabernaculoBotaoDeVoz(
       chave: chaveDoComentario(livro, capituloNumero, numero),
       referencia: '$referencia:$numero, comentário',
-      oQueOuvir: comentarioNoTexto ? 'o comentário' : null,
     );
-    if (comentarioNoTexto) {
-      // Sem título: se o áudio não existir, o botão some sozinho e não sobra
-      // um cabeçalho sem nada embaixo.
-      return Padding(
-        padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp16),
-        child: ouvir,
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -488,11 +481,10 @@ Future<void> _abrirAcoesDoVersiculo(
   // A folha abre já e o comentário chega dentro dela: o primeiro toque num
   // livro baixa o arquivo de comentários inteiro (1 MB em Salmos), e esperar
   // por ele antes de abrir deixava o toque sem resposta na web.
-  // Com o comentário já junto do texto, o arquivo do livro já está em cache e
-  // a busca só confirma que o versículo tem comentário a ouvir.
-  // Sem a voz ligada, não há o que oferecer na folha nesse modo.
+  // Com o comentário junto do texto, ele e o player já estão no capítulo: a
+  // folha não precisa carregar nada.
   final noTexto = comentarioNoTextoAtivo(estado);
-  final comentario = noTexto && !Recursos.ouvirTextos
+  final comentario = noTexto
       ? Future<String?>.value()
       : Conteudo.instancia.comentario(livro, capituloNumero, numero);
   final acoes = _AcoesDoVersiculo(
@@ -517,12 +509,13 @@ Future<void> _abrirAcoesDoVersiculo(
     builder: acoes.folha,
   );
 
-  // A folha é o único lugar com o botão de ouvir este comentário (mesmo com
-  // "Comentário junto do texto", o capítulo não tem uma pílula por versículo).
-  // Fechá-la tira o botão da tela, e a regra é não deixar áudio tocando sem o
-  // botão à vista — vale também para um preparo em curso e para uma sessão
-  // pausada. Só encerra a leitura deste comentário: um capítulo ou outro áudio
-  // que por acaso esteja tocando tem o próprio botão na própria tela.
+  // Com o comentário junto do texto, o player vive no capítulo: fechar a
+  // folha não encerra a leitura. Sem ele, a folha é o único lugar com o botão,
+  // e fechá-la tiraria o botão da tela — a regra é não deixar áudio tocando
+  // sem ele à vista, vale também para preparo em curso e sessão pausada. Só
+  // encerra a leitura deste comentário: um capítulo ou outro áudio que por
+  // acaso esteja tocando tem o próprio botão na própria tela.
+  if (noTexto) return;
   final voz = Voz.instancia;
   final chave = chaveDoComentario(livro, capituloNumero, numero);
   if (voz.tocandoChave == chave &&

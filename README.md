@@ -132,10 +132,11 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Comentário de Spurgeon por versículo**: a mesma folha que abre ao tocar um
   versículo (Copiar, Compartilhar, Anotar, Favoritar) mostra também o
   comentário de Charles Spurgeon para aquele versículo, nos 31.102 versículos
-  dos 66 livros. O botão de ouvir o comentário mora nessa folha (mesmo com
-  "Comentário junto do texto" ligado, o capítulo não tem uma pílula por
-  versículo), então fechar a folha encerra a leitura do comentário — a mesma
-  regra de não deixar áudio tocando sem o botão à vista da troca de aba e de
+  dos 66 livros. Com "Comentário junto do texto" ligado, o comentário fica
+  abaixo do versículo com o botão de ouvir antes dele, e a folha não repete
+  nenhum dos dois nem encerra a leitura ao fechar. Sem a opção, comentário e
+  botão de ouvir moram na folha, e fechá-la encerra a leitura — a mesma regra
+  de não deixar áudio tocando sem o botão à vista da troca de aba e de
   capítulo.
 - **Conta Google (Web, Android e iOS)**: ler é livre (Bíblia, devocionais,
   Biblioteca, busca, chat dos convidados), mas o que é pessoal exige a conta: os
