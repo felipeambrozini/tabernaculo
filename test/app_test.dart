@@ -2549,7 +2549,10 @@ void main() {
     // abaixo da dobra (a lista só constrói o que entra na tela).
     await tester.drag(find.byType(ListView), const Offset(0, -3000));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Continuar'), findsNothing);
+    // O cartão removido dizia "Continuar: Nome do livro". Buscar só
+    // "Continuar" dá falso positivo com o devocional do dia, que pode trazer
+    // "Continuará" no meio do texto.
+    expect(find.textContaining('Continuar:'), findsNothing);
   });
 
   testWidgets('a aba Bíblia reabre o último livro, mesmo aberto por fora', (
