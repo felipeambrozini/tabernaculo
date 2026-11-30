@@ -10,7 +10,8 @@ rules_version = '2';
 //
 // Contrato do documento usuarios/{uid} (ver nuvem.dart):
 //   copia       mapa — a cópia de segurança que exportar() produz, com o
-//               esquema fixo {versao: int, marcacoes: list, dias_lidos: list}
+//               esquema {versao: int, marcacoes: list, dias_lidos: list} e,
+//               opcional, ultima_leitura: {livro: string, capitulo: int, em: int}
 //   conversas   mapa — o histórico dos chats, serializado à parte
 //   lembretes   mapa — horários do lembrete, serializado à parte
 //   planos      mapa — planos do usuário (sem precisar compartilhar), com
@@ -142,14 +143,29 @@ service cloud.firestore {
             request.auth.token.firebase.sign_in_provider == 'google.com';
       }
 
-      // Esquema da cópia: as três chaves de exportar() em estado.dart são
-      // fixas e conhecidas, então dá para validar forma e tipos de cada uma.
+      // Esquema da cópia: as chaves de exportar() em estado.dart são fixas e
+      // conhecidas, então dá para validar forma e tipos de cada uma. A última
+      // leitura da Bíblia é opcional: cópias antigas não a têm, e sem leitura
+      // nenhuma o campo não é escrito.
       function copiaValida() {
         let c = request.resource.data.copia;
-        return c.keys().hasOnly(['versao', 'marcacoes', 'dias_lidos']) &&
+        let uOk = !('ultima_leitura' in c) ||
+            (c.ultima_leitura is map &&
+                c.ultima_leitura.keys().hasOnly(['livro', 'capitulo', 'em']) &&
+                c.ultima_leitura.keys().hasAll(['livro', 'capitulo', 'em']) &&
+                c.ultima_leitura.livro is string &&
+                c.ultima_leitura.livro.size() <= 60 &&
+                c.ultima_leitura.capitulo is int &&
+                c.ultima_leitura.capitulo >= 1 &&
+                c.ultima_leitura.capitulo < 1000 &&
+                c.ultima_leitura.em is int &&
+                c.ultima_leitura.em >= 0);
+        return c.keys().hasOnly(
+                ['versao', 'marcacoes', 'dias_lidos', 'ultima_leitura']) &&
             c.versao is int &&
             c.marcacoes is list && c.marcacoes.size() < 5000 &&
-            c.dias_lidos is list && c.dias_lidos.size() < 5000;
+            c.dias_lidos is list && c.dias_lidos.size() < 5000 &&
+            uOk;
       }
 
       // Conversas: mapa de personas com teto de chaves. O submapa `apagadas`

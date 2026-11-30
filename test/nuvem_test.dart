@@ -63,6 +63,35 @@ void main() {
       },
     );
 
+    test('mudar a última leitura envia e a leitura remota desce', () async {
+      final estado = await Estado.abrir();
+      var envios = 0;
+      String? enviado;
+      final sincronia = Sincronia(
+        estado: estado,
+        puxar: () async => null,
+        empurrar: (copia) async {
+          envios++;
+          enviado = copia;
+        },
+        atraso: Duration.zero,
+      );
+      await sincronia.comecar();
+
+      await estado.registrarLeitura('joao', 3);
+      await assentar();
+
+      expect(envios, 1);
+      expect(json.decode(enviado!)['ultima_leitura'],
+          {'livro': 'joao', 'capitulo': 3, 'em': isA<int>()});
+
+      sincronia.parar();
+      SharedPreferences.setMockInitialValues({});
+      final outro = await Estado.abrir();
+      await outro.importar(enviado!);
+      expect(outro.ultimaLeitura, ('joao', 3));
+    });
+
     test('mudar tema ou escala não envia nada', () async {
       final estado = await Estado.abrir();
       var envios = 0;

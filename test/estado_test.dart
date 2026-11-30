@@ -6,6 +6,13 @@ import 'package:devocional/dados/estado.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+String _copiaComLeitura(String livro, int capitulo, int em) => json.encode({
+  'versao': 1,
+  'marcacoes': [],
+  'dias_lidos': [],
+  'ultima_leitura': {'livro': livro, 'capitulo': capitulo, 'em': em},
+});
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -262,6 +269,92 @@ void main() {
 
       // E sobreviveu ao disco, nao ficou so na memoria.
       expect((await reabrir()).diasLidosEmTodosOsAnos, 2);
+    });
+
+    test('ultima leitura vai na copia e abre no aparelho novo', () async {
+      final origem = await Estado.abrir();
+      await origem.registrarLeitura('joao', 3);
+      final copia = origem.exportar();
+      expect(
+        json.decode(copia)['ultima_leitura'],
+        {'livro': 'joao', 'capitulo': 3, 'em': isA<int>()},
+      );
+
+      SharedPreferences.setMockInitialValues({});
+      final destino = await Estado.abrir();
+      await destino.importar(copia);
+      expect(destino.ultimaLeitura, ('joao', 3));
+      expect((await reabrir()).ultimaLeitura, ('joao', 3));
+    });
+
+    test('sem leitura nenhuma, a copia nao traz o campo', () async {
+      final copia = json.decode((await Estado.abrir()).exportar());
+      expect(copia.containsKey('ultima_leitura'), isFalse);
+    });
+
+    test('na fusao vale a leitura mais recente, nao a do aparelho que abriu', () async {
+      SharedPreferences.setMockInitialValues({
+        'ultima_leitura': 'genesis/1',
+        'ultima_leitura_em': 1000,
+      });
+      final estado = await Estado.abrir();
+      await estado.importar(_copiaComLeitura('joao', 3, 2000));
+      expect(estado.ultimaLeitura, ('joao', 3));
+
+      // Uma copia velha, de outro aparelho, nao volta atras.
+      await estado.importar(_copiaComLeitura('romanos', 8, 500));
+      expect(estado.ultimaLeitura, ('joao', 3));
+      expect((await reabrir()).ultimaLeitura, ('joao', 3));
+    });
+
+    test('copia sem leitura e copia antiga nao apagam a atual', () async {
+      final estado = await Estado.abrir();
+      await estado.registrarLeitura('joao', 3);
+
+      await estado.importar('{"versao": 1, "marcacoes": [], "dias_lidos": []}');
+      expect(estado.ultimaLeitura, ('joao', 3));
+    });
+
+    test('carimbo empatado escolhe o mesmo livro nos dois aparelhos', () async {
+      SharedPreferences.setMockInitialValues({
+        'ultima_leitura': 'genesis/1',
+        'ultima_leitura_em': 1000,
+      });
+      final estado = await Estado.abrir();
+      await estado.importar(_copiaComLeitura('joao', 3, 1000));
+      expect(estado.ultimaLeitura, ('joao', 3));
+
+      // O outro aparelho, com Genesis, recebe a copia deste: o desempate tem
+      // de dar o mesmo vencedor nos dois, senao o capitulo fica oscilando.
+      SharedPreferences.setMockInitialValues({
+        'ultima_leitura': 'genesis/1',
+        'ultima_leitura_em': 1000,
+      });
+      final outro = await Estado.abrir();
+      await outro.importar(_copiaComLeitura('joao', 3, 1000));
+      expect(outro.ultimaLeitura, ('joao', 3));
+    });
+
+    test('leitura invalida na copia e ignorada sem derrubar a atual', () async {
+      final estado = await Estado.abrir();
+      await estado.registrarLeitura('joao', 3);
+      for (final bruto in [
+        {'livro': 'livro_que_nao_existe', 'capitulo': 1, 'em': 9999},
+        {'livro': 'joao', 'capitulo': 0, 'em': 9999},
+        {'livro': 'joao', 'capitulo': 999, 'em': 9999},
+        {'livro': 'joao', 'capitulo': 4, 'em': 'agora'},
+        'joao/4',
+      ]) {
+        await estado.importar(
+          json.encode({
+            'versao': 1,
+            'marcacoes': [],
+            'dias_lidos': [],
+            'ultima_leitura': bruto,
+          }),
+        );
+        expect(estado.ultimaLeitura, ('joao', 3));
+      }
     });
 
     test(

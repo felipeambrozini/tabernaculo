@@ -61,10 +61,11 @@ vitoriana dele, tratando o leitor por "tu".
 - Lembrete diário opcional (Android e web; fora do iOS por ora), com horários
   ajustáveis: push de uma Cloud Function agendada, mais um alarme local de
   reserva no Android para o caso de o push não chegar.
-- Cópia de segurança de favoritos, notas e progresso por exportar/importar
-  (folha de compartilhar); conta Google em todas as plataformas, que guarda
-  o que é pessoal: dias lidos do cronograma, planos, progresso dos livros,
-  favoritos e notas. Ler continua livre, sem conta.
+- Cópia de segurança de favoritos, notas, progresso e última leitura da Bíblia
+  por exportar/importar (folha de compartilhar); conta Google em todas as
+  plataformas, que guarda o que é pessoal: dias lidos do cronograma, planos,
+  progresso dos livros, favoritos, notas e o capítulo onde a Bíblia parou.
+  Ler continua livre, sem conta.
 - Navegação: abas Hoje, Bíblia, Devocional, Biblioteca, Plano e Conversas; Sobre
   (créditos, canais e ajuda), Perguntas frequentes e Política de privacidade
   moram na folha de ajustes; os Termos de serviço abrem de dentro de Sobre. Na

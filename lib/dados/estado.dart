@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'canon.dart';
+import 'carimbo.dart';
 import 'conversas.dart';
 import 'leitura_de_livros.dart';
 import 'modelos.dart';
@@ -32,6 +33,10 @@ class Estado extends ChangeNotifier {
   static const _kLidos = 'dias_lidos';
   static const _kMarcacoes = 'marcacoes';
   static const _kUltima = 'ultima_leitura';
+  /// Carimbo da última leitura, em milissegundos. Fica numa chave própria para
+  /// que a chave antiga continue legível por uma versão anterior do app (que
+  /// espera exatamente `livro/capitulo` nela).
+  static const _kUltimaEm = 'ultima_leitura_em';
   static const _kEscala = 'escala_de_leitura';
   static const _kVelocidadeDaVoz = 'velocidade_da_voz';
   static const _kReproducaoContinua = 'reproducao_continua';
@@ -86,6 +91,18 @@ class Estado extends ChangeNotifier {
 
   /// Onde a leitura parou, para o botão "continuar".
   (String, int)? _ultimaLeitura;
+
+  /// Quando ela parou, para a cópia da conta decidir qual aparelho vence.
+  /// Zero é o carimbo de uma leitura gravada por versão sem sincronia.
+  int _ultimaLeituraEm = 0;
+  int _ultimoCarimbo = 0;
+
+  /// Carimbo sempre crescente, como em `LeituraDeLivros`: duas leituras no
+  /// mesmo milissegundo não podem empatar a decisão da fusão.
+  int _agoraCarimbo() {
+    final agora = DateTime.now().millisecondsSinceEpoch;
+    return _ultimoCarimbo = agora > _ultimoCarimbo ? agora : _ultimoCarimbo + 1;
+  }
 
   /// Multiplicador do tamanho do texto de leitura. Ver [escalasDeLeitura].
   double _escalaDeLeitura = 1.0;
@@ -221,6 +238,8 @@ class Estado extends ChangeNotifier {
         }
       }
     }
+    _ultimaLeituraEm = _prefs.getInt(_kUltimaEm) ?? 0;
+    _ultimoCarimbo = _ultimaLeituraEm;
 
     // Um valor gravado por uma versão futura, ou corrompido, não deve deixar o
     // app com texto ilegível: fora da faixa oferecida, fica o padrão. Dentro
@@ -598,8 +617,12 @@ class Estado extends ChangeNotifier {
 
   Future<void> registrarLeitura(String livro, int capitulo) async {
     _ultimaLeitura = (livro, capitulo);
+    _ultimaLeituraEm = _agoraCarimbo();
+    // Avisa a sincronia da cópia: a aba Bíblia de outro aparelho abre neste
+    // capítulo na próxima vez que entrar em frente (ver `BibliaControlador`).
     notifyListeners();
     await _prefs.setString(_kUltima, '$livro/$capitulo');
+    await _prefs.setInt(_kUltimaEm, _ultimaLeituraEm);
   }
 
   // --- favoritos e notas --------------------------------------------------- //
@@ -1248,6 +1271,8 @@ class Estado extends ChangeNotifier {
     _marcacoes = {};
     _sujarMarcacoes();
     _ultimaLeitura = null;
+    _ultimaLeituraEm = 0;
+    _ultimoCarimbo = 0;
     _planos = [];
     _planosLidos = {};
     _planosConcluidos = {};
@@ -1275,6 +1300,7 @@ class Estado extends ChangeNotifier {
       _kLidos,
       _kMarcacoes,
       _kUltima,
+      _kUltimaEm,
       _kPlanos,
       _kPlanosLidos,
       _kPlanosConcluidos,
@@ -1302,14 +1328,23 @@ class Estado extends ChangeNotifier {
 
   /// Tudo que o usuário escreveu ou marcou, num JSON legível.
   ///
-  /// Só favoritos, notas e dias lidos. O tamanho da fonte fica de fora de
-  /// propósito: é preferência do aparelho, e restaurar uma cópia do celular no
-  /// computador não deve mudar o tamanho da letra de lá.
-  String exportar() => const JsonEncoder.withIndent('  ').convert({
-    'versao': versaoDaCopia,
-    'marcacoes': [for (final m in _marcacoes.values) m.paraJson()],
-    'dias_lidos': _lidos.toList()..sort(),
-  });
+  /// Favoritos, notas, dias lidos e onde a Bíblia parou. O tamanho da fonte
+  /// fica de fora de propósito: é preferência do aparelho, e restaurar uma
+  /// cópia do celular no computador não deve mudar o tamanho da letra de lá.
+  String exportar() {
+    final ultima = _ultimaLeitura;
+    return const JsonEncoder.withIndent('  ').convert({
+      'versao': versaoDaCopia,
+      'marcacoes': [for (final m in _marcacoes.values) m.paraJson()],
+      'dias_lidos': _lidos.toList()..sort(),
+      if (ultima != null)
+        'ultima_leitura': {
+          'livro': ultima.$1,
+          'capitulo': ultima.$2,
+          'em': _ultimaLeituraEm,
+        },
+    });
+  }
 
   /// Funde uma cópia com o que já existe. Devolve quantas marcações e quantos
   /// dias entraram, ou lança [FormatException] se o texto não for uma cópia.
@@ -1325,6 +1360,10 @@ class Estado extends ChangeNotifier {
   /// vence quem tem nota, pela mesma razão de [alternarFavorito]: a nota é
   /// trabalho do usuário e some sem ter como voltar. Entre duas notas, vence a
   /// de carimbo [Marcacao.em] maior; no empate, a daqui.
+  ///
+  /// A última leitura da Bíblia vence pelo carimbo, para o aparelho que leu por
+  /// último mandar no capítulo em que a aba abre. Cópias antigas, sem o campo,
+  /// e carimbos em empate são tratados sem apagar o que já existe aqui.
   ///
   /// Dias lidos aceitam as chaves antigas 'DD-MM' (ver [migrarChaveDeLeitura]).
   Future<(int marcacoes, int dias)> importar(String texto) async {
@@ -1367,10 +1406,50 @@ class Estado extends ChangeNotifier {
       if (dia is String && _lidos.add(migrarChaveDeLeitura(dia))) novosDias++;
     }
 
+    var mudouUltima = false;
+    final ultimaRemota = cru['ultima_leitura'];
+    if (ultimaRemota is Map<String, dynamic>) {
+      final livro = ultimaRemota['livro'];
+      final capitulo = ultimaRemota['capitulo'];
+      final em = ultimaRemota['em'];
+      final info = livro is String ? livroPorSlug(livro) : null;
+      if (info != null &&
+          capitulo is int &&
+          capitulo >= 1 &&
+          capitulo <= info.capitulos &&
+          em is int) {
+        final chegandoEm = em < 0 ? 0 : limitarCarimboNoFuturo(em);
+        final local = _ultimaLeitura;
+        // No empate (duas leituras sem carimbo, gravadas antes da sincronia),
+        // a ordem alfabética escolhe o mesmo vencedor nos dois aparelhos. Sem
+        // isso cada um empurraria o próprio livro para a conta, num vaivém.
+        final vence =
+            local == null ||
+            chegandoEm > _ultimaLeituraEm ||
+            (chegandoEm == _ultimaLeituraEm &&
+                '$livro/$capitulo'.compareTo('${local.$1}/${local.$2}') > 0);
+        if (vence) {
+          _ultimaLeitura = (livro, capitulo);
+          _ultimaLeituraEm = chegandoEm;
+          _ultimoCarimbo = _ultimoCarimbo > chegandoEm
+              ? _ultimoCarimbo
+              : chegandoEm;
+          mudouUltima = true;
+        }
+      }
+    }
+
     _sujarMarcacoes();
     notifyListeners();
     await _gravarMarcacoes();
     await _prefs.setStringList(_kLidos, _lidos.toList()..sort());
+    if (mudouUltima) {
+      await _prefs.setString(
+        _kUltima,
+        '${_ultimaLeitura!.$1}/${_ultimaLeitura!.$2}',
+      );
+      await _prefs.setInt(_kUltimaEm, _ultimaLeituraEm);
+    }
     return (novasMarcacoes, novosDias);
   }
 }

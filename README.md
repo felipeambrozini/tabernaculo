@@ -140,18 +140,20 @@ Flutter (Android, iOS e web a partir do mesmo código).
   capítulo.
 - **Conta Google (Web, Android e iOS)**: ler é livre (Bíblia, devocionais,
   Biblioteca, busca, chat dos convidados), mas o que é pessoal exige a conta: os
-  dias lidos do cronograma, os planos, o progresso dos livros, os favoritos e as
-  notas. Sem conta, essas telas mostram o convite de entrar (o cronograma e a
-  leitura de hoje aparecem, e o convite abre ao marcar um dia) e a folha do
-  versículo só oferece Copiar (e Compartilhar). Favoritos, notas, progresso,
-  conversas, horários dos lembretes, planos (com a data de conclusão de cada um)
-  e a leitura dos livros da Biblioteca sobem sozinhos para a conta de quem
+  dias lidos do cronograma, os planos, o progresso dos livros, os favoritos, as
+  notas e o capítulo onde a Bíblia parou. Sem conta, essas telas mostram o
+  convite de entrar (o cronograma e a leitura de hoje aparecem, e o convite abre
+  ao marcar um dia) e a folha do versículo só oferece Copiar (e Compartilhar).
+  Favoritos, notas, progresso, conversas, horários dos lembretes, planos (com a
+  data de conclusão de cada um), a leitura dos livros da Biblioteca e a última
+  leitura da Bíblia sobem sozinhos para a conta de quem
   entrar (depois do consentimento da LGPD neste aparelho), para não perder nada
-  se o navegador limpar o armazenamento e para o mesmo plano aparecer no celular
-  e na web. Quem entra vê o próprio avatar (foto da conta Google, ou a inicial
-  do nome sem foto) na saudação da aba Hoje. Ao abrir, nome e foto voltam assim
-  que o Firebase Auth restaura a sessão salva — sem esperar o App Check, que só
-  o Firestore precisa. Nesse instante curto o cabeçalho mostra "Verificando
+  se o navegador limpar o armazenamento e para o mesmo plano, o mesmo livro e o
+  mesmo capítulo aparecerem no celular e na web. Quem entra vê o próprio avatar
+  (foto da conta Google, ou a inicial do nome sem foto) na saudação da aba Hoje.
+  Ao abrir, nome e foto voltam assim que o Firebase Auth restaura a sessão
+  salva — sem esperar o App Check, que só o Firestore precisa. Nesse instante
+  curto o cabeçalho mostra "Verificando
   conta" em vez do botão Entrar, que só aparece quando se sabe que não há
   sessão. Se o Firebase não inicia (a web sem rede não baixa o SDK) ou não
   responde em 10 s, a conta resolve pela última sessão que ele confirmou no

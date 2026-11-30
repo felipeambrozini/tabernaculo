@@ -71,10 +71,11 @@ lembrete apaga o documento.
   `signInWithPopup` em desktop e `signInWithRedirect` em navegador mobile, onde
   o popup falha ao trocar o token com a janela original por causa do
   armazenamento particionado do navegador.
-- **Segurança no Firestore:** Os dados da conta (cópia de favoritos, notas e
-  progresso, conversas, horários do lembrete, planos e leitura da Biblioteca)
-  ficam num único documento por usuário, `usuarios/{uid}`. Os planos
-  compartilhados e o cadastro do lembrete moram em coleções à parte, com regras
+- **Segurança no Firestore:** Os dados da conta (cópia de favoritos, notas,
+  progresso e última leitura da Bíblia, conversas, horários do lembrete, planos
+  e leitura da Biblioteca) ficam num único documento por usuário,
+  `usuarios/{uid}`. Os planos compartilhados e o cadastro do lembrete moram em
+  coleções à parte, com regras
   próprias (abaixo).
 - **Regras de Acesso (`firestore.rules`, publicadas pelo CI a cada push na
   `main`):** o padrão do Firestore nega tudo, e cada coleção abre só o
