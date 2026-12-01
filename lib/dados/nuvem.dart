@@ -1035,6 +1035,51 @@ class Nuvem extends ChangeNotifier {
   Future<String?> Function(bool forcar) obterTokenAppCheck = (forcar) =>
       FirebaseAppCheck.instance.getToken(forcar);
 
+  /// Renova os dois tokens que uma leitura do Firestore usa: o do App Check
+  /// (atestação do app) e o da conta Google, que as regras leem em
+  /// `request.auth`. Chamado só quando uma leitura com sessão válida recebe
+  /// PERMISSION_DENIED — o sintoma de um dos dois ter vencido com o app
+  /// suspenso. [uid] é a conta que pediu a leitura: se ela trocar enquanto
+  /// a atestação espera, nada é renovado. Na retomada comum basta
+  /// [revalidarAppCheck], sem forçar uma atestação nem uma ida ao servidor
+  /// de Auth.
+  ///
+  /// Falha em qualquer um dos dois é esperada (sem rede, provedor sem
+  /// atestação, conta que saiu) e vai só para o registro local: a leitura é
+  /// repetida de qualquer forma, com o que o SDK tiver em cache.
+  Future<void> revalidarAcessoAoFirestore(String uid) async {
+    // A atestação espera a rede: se a conta trocar nela, não renovar o token
+    // de quem não pediu a leitura — um refresh forçado pode derrubar uma
+    // sessão revogada no meio da abertura de outro plano.
+    if (!_contaPedida(uid)) return;
+    await revalidarAppCheck();
+    if (!_contaPedida(uid)) return;
+    try {
+      await (obterTokenDaConta ?? _obterTokenDaConta)(true).timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => null,
+      );
+    } catch (erro, pilha) {
+      Registro.esperado('Nuvem.revalidarConta', erro, pilha);
+    }
+  }
+
+  bool _contaPedida(String uid) =>
+      (uidAtualDaConta ?? _uidAtualDaConta)() == uid;
+
+  String? _uidAtualDaConta() => FirebaseAuth.instance.currentUser?.uid;
+
+  /// Só para testes: troca a consulta da conta aberta.
+  @visibleForTesting
+  String? Function()? uidAtualDaConta;
+
+  Future<String?> _obterTokenDaConta(bool forcar) async =>
+      await FirebaseAuth.instance.currentUser?.getIdToken(forcar);
+
+  /// Só para testes: troca a ida ao Firebase Auth.
+  @visibleForTesting
+  Future<String?> Function(bool forcar)? obterTokenDaConta;
+
   Future<void> iniciar(Estado estado) async {
     _estado = estado;
     // Sem resposta do Firebase no prazo (o SDK que não baixa, sem rede), a

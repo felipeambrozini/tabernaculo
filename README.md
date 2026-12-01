@@ -962,7 +962,9 @@ motivo novo.
   fundir de novo e não empurra se falhar. Ao ir para segundo plano
   (`paused`/`hidden`) o app despeja na hora o que esperava o debounce de 2 s. A
   retomada não força mais a atestação do App Check (`revalidarAppCheck(forcar:
-  false)`): só o PERMISSION_DENIED força. Apagar a conta para as sincronias e
+  false)`): só o PERMISSION_DENIED força, e aí `revalidarAcessoAoFirestore`
+  renova também o token da conta Google antes da única repetição. Apagar a
+  conta para as sincronias e
   reautentica **antes** de apagar qualquer coisa quando o login tem mais de 5
   min; cancelado, nada é apagado.
 - **Plano compartilhado não perde progresso** (`lib/dados/planos_nuvem.dart`,
@@ -975,7 +977,12 @@ motivo novo.
   local com aviso (`decidirAberturaDoPlano`). A regra de `planos` separa `get`
   (participante ou documento inexistente, para o app ver "plano apagado") de
   `list` (só participante), e o delete de um plano já inexistente passa. Só o
-  reset de `planos_acoes.dart` substitui a lista inteira (`substituirDias`).
+  reset de `planos_acoes.dart` substitui a lista inteira (`substituirDias`). A
+  busca dos planos da conta oferece só uma repetição, depois de renovar os
+  tokens; se a sessão saiu ou trocou no meio da leitura, ela para sem registrar
+  erro — o PERMISSION_DENIED ali é esperado, não falha do app. A abertura de um
+  plano pela lista faz o mesmo antes de concluir que a pessoa saiu: uma negação
+  passageira não tira mais o plano do espelho local.
 - **Apoio em crise no chat**: `pedeApoioEmCrise` (`lib/dados/crise.dart`, lista
   de expressões marcada `ponytail:`) liga o `TabernaculoApoioEmCrise` acima do
   campo, com o CVV (188, cvv.org.br) e o 192, até a conversa fechar; e

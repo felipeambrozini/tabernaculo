@@ -294,8 +294,12 @@ consultado, com `Nuvem.revalidarAppCheck(forcar: false)` (o SDK renova sob
 demanda se expirou, sem pagar uma atestação nova a cada volta à aba). A
 atestação nova é forçada só num caso: quando a busca dos planos da conta
 (`PlanosNaNuvem._puxarOsMeus`) recebe PERMISSION_DENIED, cenário típico de token
-expirado com o app suspenso; ela revalida e tenta uma única vez de novo. As
-demais sincronias não forçam atestação nova.
+expirado com o app suspenso; `Nuvem.revalidarAcessoAoFirestore` renova o token
+do App Check e o da conta Google antes de tentar uma única vez de novo. Se a
+sessão saiu ou trocou no meio da leitura, a repetição é dispensada e nada é
+registrado: o PERMISSION_DENIED ali vem de `request.auth` sem a conta que pediu
+a leitura, não de token vencido. As demais sincronias não forçam atestação
+nova.
 
 ### 3.4 Lembrete Diário — Push com Reserva Local no Android
 

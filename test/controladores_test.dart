@@ -330,6 +330,40 @@ void main() {
     });
   });
 
+  group('deveRelerPlanoAposNegacao', () {
+    test('só a primeira negação com a mesma sessão repete a leitura', () {
+      expect(
+        deveRelerPlanoAposNegacao(
+          codigoDoErro: 'permission-denied',
+          mesmaSessao: true,
+          jaRevalidou: false,
+        ),
+        isTrue,
+      );
+      expect(
+        deveRelerPlanoAposNegacao(
+          codigoDoErro: 'permission-denied',
+          mesmaSessao: true,
+          jaRevalidou: true,
+        ),
+        isFalse,
+      );
+    });
+
+    test('sessão trocada ou outra falha não repete', () {
+      for (final codigo in ['permission-denied', 'unavailable', null]) {
+        expect(
+          deveRelerPlanoAposNegacao(
+            codigoDoErro: codigo,
+            mesmaSessao: false,
+            jaRevalidou: false,
+          ),
+          isFalse,
+        );
+      }
+    });
+  });
+
   group('decidirAberturaDoPlano', () {
     AcaoAoAbrirPlano decidir({
       bool porLink = false,

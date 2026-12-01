@@ -563,7 +563,15 @@ void main() {
   });
 
   group('App Check na retomada', () {
-    tearDown(() => Nuvem.instancia.obterTokenAppCheck = (forcar) async => null);
+    setUp(() {
+      Nuvem.instancia.uidAtualDaConta = () => 'conta-a';
+    });
+
+    tearDown(() {
+      Nuvem.instancia.obterTokenAppCheck = (forcar) async => null;
+      Nuvem.instancia.obterTokenDaConta = null;
+      Nuvem.instancia.uidAtualDaConta = null;
+    });
 
     test('retomada não força a atestação, PERMISSION_DENIED força', () async {
       final pedidos = <bool>[];
@@ -576,6 +584,51 @@ void main() {
       await Nuvem.instancia.revalidarAppCheck();
 
       expect(pedidos, [false, true]);
+    });
+
+    test('PERMISSION_DENIED renova App Check e o token da conta', () async {
+      final appCheck = <bool>[];
+      final conta = <bool>[];
+      Nuvem.instancia.obterTokenAppCheck = (forcar) async {
+        appCheck.add(forcar);
+        return null;
+      };
+      Nuvem.instancia.obterTokenDaConta = (forcar) async {
+        conta.add(forcar);
+        return null;
+      };
+
+      await Nuvem.instancia.revalidarAcessoAoFirestore('conta-a');
+
+      expect(appCheck, [true]);
+      expect(conta, [true]);
+    });
+
+    test('conta que trocou durante a atestação não renova o token alheio',
+        () async {
+      final appCheck = <bool>[];
+      final conta = <bool>[];
+      Nuvem.instancia.obterTokenAppCheck = (forcar) async {
+        appCheck.add(forcar);
+        Nuvem.instancia.uidAtualDaConta = () => 'conta-b';
+        return null;
+      };
+      Nuvem.instancia.obterTokenDaConta = (forcar) async {
+        conta.add(forcar);
+        return null;
+      };
+
+      await Nuvem.instancia.revalidarAcessoAoFirestore('conta-a');
+
+      expect(appCheck, [true]);
+      expect(conta, isEmpty);
+    });
+
+    test('falha ao renovar o token da conta não derruba a repetição', () async {
+      Nuvem.instancia.obterTokenDaConta = (forcar) =>
+          Future.error(StateError('sem rede'));
+
+      await Nuvem.instancia.revalidarAcessoAoFirestore('conta-a');
     });
   });
 

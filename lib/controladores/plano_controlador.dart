@@ -147,8 +147,26 @@ class PlanoControlador extends ChangeNotifier {
     if (_abriu) return;
     _abriu = true;
     _uidDaAbertura = Nuvem.instancia.uid;
-    final leitura = await _lerDocumento();
+    var leitura = await _lerDocumento();
     if (_descartado) return;
+    if (leitura.codigoDoErro == 'permission-denied' && !_mesmaSessao) {
+      // A conta saiu ou trocou no meio da leitura: a negação é esperada e a
+      // tela reabre com a conta nova. Decidir agora tiraria o plano do
+      // espelho como se a pessoa tivesse saído dele.
+      _mostrarErro('Não foi possível abrir o plano. Verifique a conexão.');
+      return;
+    }
+    if (deveRelerPlanoAposNegacao(
+      codigoDoErro: leitura.codigoDoErro,
+      mesmaSessao: _mesmaSessao,
+      jaRevalidou: false,
+    )) {
+      final uid = _uidDaAbertura;
+      if (uid != null) await Nuvem.instancia.revalidarAcessoAoFirestore(uid);
+      if (_descartado || !_mesmaSessao) return;
+      leitura = await _lerDocumento();
+      if (_descartado) return;
+    }
     final acao = decidirAberturaDoPlano(
       abertoPorLink: abertoPorLink,
       existe: leitura.existe,
@@ -488,6 +506,16 @@ class PlanoControlador extends ChangeNotifier {
 /// O que a tela de um plano compartilhado faz ao abrir, dado o que a nuvem
 /// respondeu.
 enum AcaoAoAbrirPlano { assinar, entrar, tirarDoEspelho, mostrarErro }
+
+/// Se uma negação do Firestore ao abrir o plano merece uma segunda leitura
+/// depois de renovar os tokens. Só com a mesma sessão e antes de qualquer
+/// revalidação: a decisão de sair do espelho ou entrar pelo link fica para a
+/// segunda negação, que aí já é participação de verdade.
+bool deveRelerPlanoAposNegacao({
+  required String? codigoDoErro,
+  required bool mesmaSessao,
+  required bool jaRevalidou,
+}) => codigoDoErro == 'permission-denied' && mesmaSessao && !jaRevalidou;
 
 /// Decide a abertura de um plano compartilhado. [existe] é nulo quando a
 /// leitura falhou ([codigoDoErro] preenchido). Entrar sozinho só vale para

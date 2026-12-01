@@ -89,6 +89,16 @@ class PlanosNaNuvem {
     unawaited(_puxarOsMeus(usuario.uid));
   }
 
+  /// Se a leitura que começa agora ainda pertence à sessão que a pediu.
+  /// Sair ou trocar de conta no meio da espera também faz o Firestore negar
+  /// com PERMISSION_DENIED, mas aí não há token para renovar nem plano para
+  /// espelhar: o aparelho já foi limpo.
+  bool _mesmaSessao(String uid) => mesmaSessaoDoEspelho(
+        uidPedido: uid,
+        uidAtual: FirebaseAuth.instance.currentUser?.uid,
+        saindo: Nuvem.instancia.saindo,
+      );
+
   /// Traz para o espelho local todos os planos em que o usuário participa,
   /// com os próprios dias lidos. Sem isto, um plano criado ou aceito noutro
   /// navegador nunca apareceria na lista de Meus Planos daqui.
@@ -106,6 +116,8 @@ class PlanosNaNuvem {
       // desta descer (ver `assegurarDonoDosDados`): a mesma conferência que
       // as sincronias da Nuvem esperam.
       await Nuvem.instancia.conferirDono(estado, uid);
+      // A conferência espera a rede? A conta pode ter mudado nela.
+      if (!_mesmaSessao(uid)) return;
       final resultados = await FirebaseFirestore.instance
           .collection(_colecao)
           .where('participantes.$uid', isNotEqualTo: null)
@@ -141,14 +153,19 @@ class PlanosNaNuvem {
       // Sem rede ou sem permissão: o espelho local continua intacto, e a
       // próxima entrada na conta tenta de novo. Falhar aqui não pode
       // derrubar nada (mesma regra da sincronia da Nuvem).
-      if (erro is FirebaseException &&
-          erro.code == 'permission-denied' &&
-          !jaRevalidou) {
-        // PERMISSION_DENIED com sessão válida geralmente é token do App
-        // Check expirado: revalida e tenta uma única vez de novo. Sem
-        // isto, o plano do usuário só voltaria depois de reiniciar o app.
-        await Nuvem.instancia.revalidarAppCheck();
-        return _puxarOsMeus(uid, jaRevalidou: true);
+      if (erro is FirebaseException && erro.code == 'permission-denied') {
+        // Sair ou trocar de conta no meio da leitura nega com a mesma
+        // mensagem de um token vencido, mas não há nada a recuperar: a
+        // sessão que pediu acabou, e o erro não é do app.
+        if (!_mesmaSessao(uid)) return;
+        if (!jaRevalidou) {
+          // PERMISSION_DENIED com sessão válida costuma ser token vencido
+          // (App Check ou Auth): renova os dois e tenta uma única vez. Sem
+          // isto, o plano do usuário só voltaria depois de reiniciar o app.
+          await Nuvem.instancia.revalidarAcessoAoFirestore(uid);
+          if (!_mesmaSessao(uid)) return;
+          return _puxarOsMeus(uid, jaRevalidou: true);
+        }
       }
       Registro.erro('PlanosNaNuvem.sincronizar', erro, pilha);
     }
