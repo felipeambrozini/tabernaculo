@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../dados/biblioteca.dart';
 import '../dados/estado.dart';
@@ -16,11 +17,17 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
     super.key,
     required this.obra,
     required this.aoAbrir,
+    this.aoCompartilhar,
     this.compacto = false,
   });
 
   final ObraDaBiblioteca obra;
   final VoidCallback? aoAbrir;
+
+  /// Quando passado, põe no canto do cartão o botão que compartilha o link do
+  /// sumário. Quem reusa o cartão fora da Biblioteca (a Hoje) pode deixar de
+  /// fora sem mudar o layout.
+  final VoidCallback? aoCompartilhar;
 
   /// Sem o subtítulo e com o título em até duas linhas: cabe numa lista
   /// horizontal de altura fixa.
@@ -33,65 +40,83 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
     final lidos = leitura.quantosLidos(obra.slug);
 
     return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: aoAbrir,
-        child: Padding(
-          padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
-          child: Row(
-            children: [
-              // O título ao lado já nomeia a obra: a capa falada duplicaria.
-              ExcludeSemantics(
-                child: TabernaculoCapaDeObra(
-                  titulo: obra.titulo,
-                  capa: obra.capa,
-                ),
-              ),
-              const SizedBox(width: TabernaculoEspacamento.sp14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      obra.titulo,
-                      style: compacto ? tema.titleMedium : tema.titleLarge,
-                      maxLines: compacto ? 2 : null,
-                      overflow: compacto ? TextOverflow.ellipsis : null,
+      child: Stack(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: aoAbrir,
+            child: Padding(
+              padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
+              child: Row(
+                children: [
+                  // O título ao lado já nomeia a obra: a capa falada duplicaria.
+                  ExcludeSemantics(
+                    child: TabernaculoCapaDeObra(
+                      titulo: obra.titulo,
+                      capa: obra.capa,
                     ),
-                    const SizedBox(height: TabernaculoEspacamento.sp4),
-                    if (!compacto) ...[
-                      Text(obra.subtitulo, style: tema.bodySmall),
-                      const SizedBox(height: TabernaculoEspacamento.sp12),
-                    ],
-                    TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
-                      chave: obra.slug,
-                      carregar: () => Biblioteca.instancia.capitulos(obra.slug),
-                      construir: (context, snap) {
-                        final total = snap.data?.length ?? 0;
-                        if (total == 0) return const SizedBox.shrink();
-                        // O progresso só existe com conta: sem ela, o cartão
-                        // fica na contagem de capítulos.
-                        return ListenableBuilder(
-                          listenable: Nuvem.instancia,
-                          builder: (context, _) {
-                            final logado = Nuvem.instancia.logado;
-                            return _Progresso(
-                              lidos: logado ? lidos : 0,
-                              total: total,
-                              comecou:
-                                  logado &&
-                                  leitura.posicaoDe(obra.slug) != null,
+                  ),
+                  const SizedBox(width: TabernaculoEspacamento.sp14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          obra.titulo,
+                          style: compacto ? tema.titleMedium : tema.titleLarge,
+                          maxLines: compacto ? 2 : null,
+                          overflow: compacto ? TextOverflow.ellipsis : null,
+                        ),
+                        const SizedBox(height: TabernaculoEspacamento.sp4),
+                        if (!compacto) ...[
+                          Text(obra.subtitulo, style: tema.bodySmall),
+                          const SizedBox(height: TabernaculoEspacamento.sp12),
+                        ],
+                        TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
+                          chave: obra.slug,
+                          carregar: () =>
+                              Biblioteca.instancia.capitulos(obra.slug),
+                          construir: (context, snap) {
+                            final total = snap.data?.length ?? 0;
+                            if (total == 0) return const SizedBox.shrink();
+                            // O progresso só existe com conta: sem ela, o cartão
+                            // fica na contagem de capítulos.
+                            return ListenableBuilder(
+                              listenable: Nuvem.instancia,
+                              builder: (context, _) {
+                                final logado = Nuvem.instancia.logado;
+                                return _Progresso(
+                                  lidos: logado ? lidos : 0,
+                                  total: total,
+                                  comecou:
+                                      logado &&
+                                      leitura.posicaoDe(obra.slug) != null,
+                                );
+                              },
                             );
                           },
-                        );
-                      },
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          // Fora do InkWell que abre o livro, no canto de cima: o botão só
+          // aparece onde a tela passa a ação (biblioteca e sumário), não no
+          // cartão da Hoje.
+          if (aoCompartilhar != null)
+            Positioned(
+              top: TabernaculoEspacamento.sp8,
+              right: TabernaculoEspacamento.sp8,
+              child: IconButton(
+                tooltip: 'Compartilhar ${obra.titulo}',
+                icon: const FaIcon(FontAwesomeIcons.shareNodes),
+                onPressed: aoCompartilhar,
+              ),
+            ),
+        ],
       ),
     );
   }

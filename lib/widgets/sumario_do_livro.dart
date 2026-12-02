@@ -7,6 +7,7 @@ import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
 import '../estilo/espacamento.dart';
+import '../funcoes/compartilhar_biblioteca.dart';
 import '../funcoes/terminar_leitura.dart';
 import 'baixar_livro.dart';
 import 'botao.dart';
@@ -55,7 +56,11 @@ class TabernaculoSumarioDoLivro extends StatelessWidget {
         TabernaculoEspacamento.sp32,
       ),
       children: [
-        TabernaculoCartaoDaObra(obra: obra, aoAbrir: null),
+        TabernaculoCartaoDaObra(
+          obra: obra,
+          aoAbrir: null,
+          aoCompartilhar: () => compartilharBiblioteca(obra),
+        ),
         const SizedBox(height: TabernaculoEspacamento.sp16),
         // Wrap: em tela estreita ou letra grande, os dois botões descem um
         // para cada linha em vez de estourar.

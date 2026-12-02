@@ -8,6 +8,7 @@ import '../dados/config_admin.dart';
 import '../dados/estado.dart';
 import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
+import '../funcoes/compartilhar_biblioteca.dart';
 import '../widgets/widgets.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz.
@@ -50,6 +51,7 @@ class TelaBiblioteca extends StatelessWidget {
                     return TabernaculoCartaoDaObra(
                       obra: obra,
                       aoAbrir: () => context.push('/biblioteca/${obra.slug}'),
+                      aoCompartilhar: () => compartilharBiblioteca(obra),
                     );
                   },
                 ),

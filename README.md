@@ -301,7 +301,9 @@ compartilhar qualquer uma direto. Dentro das abas:
   caminhos de antes da 1.28 (`/manha`, `/noite`, `/promessas`) redirecionam
   para os novos, com a data.
 - `/biblioteca/<slug>` abre o sumário de um livro e `/biblioteca/<slug>/<n>` o
-  capítulo.
+  capítulo. São esses os links que os botões de compartilhar da Biblioteca
+  enviam: o do cartão do livro leva ao sumário, o do cabeçalho do capítulo leva
+  ao capítulo.
 - `/plano/novo` cria um plano e `/plano/<id>` abre um plano.
 
 Fora das abas, `/notas`, `/sobre`, `/faq`, `/privacidade`, `/termos` e
@@ -514,6 +516,13 @@ para um livro volta para a estante.
   traduzido e auditado por inteiro; a estante não mostra livro pela metade. O
   slug é em português, no padrão de `manha_e_noite.json`, e vale para o
   arquivo, a URL e a capa.
+- **Compartilhar**: o cartão do livro, na estante e no sumário, oferece
+  "Compartilhar livro", e o cabeçalho do capítulo oferece "Compartilhar
+  capítulo". A mensagem convida a ler a obra ("Venha ler *<livro>* na Biblioteca
+  do Tabernáculo") ou o capítulo ("Venha ler o capítulo *<título>* de *<livro>*
+  na Biblioteca do Tabernáculo") e traz o link absoluto, que reabre o sumário
+  ou aquele capítulo na web e no app instalado. O texto e o link saem de
+  `lib/funcoes/compartilhar_biblioteca.dart`.
 - **Trocar de capítulo**: o mesmo comportamento da Bíblia. No celular, arrastar
   na horizontal (com "Desfazer" e a alça de deslize na borda); no teclado, as
   setas esquerda e direita; na web, a barra de setas no rodapé quando a opção

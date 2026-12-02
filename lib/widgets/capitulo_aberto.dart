@@ -13,6 +13,7 @@ import '../dados/nuvem.dart';
 import '../dados/voz.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
+import '../funcoes/compartilhar_biblioteca.dart';
 import '../funcoes/dialogos.dart';
 import '../funcoes/terminar_leitura.dart';
 import 'alca_de_deslize.dart';
@@ -99,6 +100,14 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   /// levando ao sumário e não ao capítulo anterior.
   void _irPara(int indice) =>
       context.pushReplacement('/biblioteca/$_slug/${indice + 1}');
+
+  /// O link compartilhado reabre este capítulo, não o sumário nem o último
+  /// ponto de leitura de quem recebeu.
+  Future<void> _compartilharCapitulo() => compartilharBiblioteca(
+    widget.obra,
+    numeroCapitulo: widget.indice + 1,
+    tituloCapitulo: _capitulo.titulo,
+  );
 
   /// Passa [passo] capítulos (1 ou -1). Antes do primeiro não faz nada; depois
   /// do último, termina a leitura (ver [_terminarLeitura]).
@@ -378,21 +387,37 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                   // inteiro, quebrando linha se precisar. Um
                                   // nó só para o leitor de tela, livro e
                                   // capítulo, antes do título do capítulo.
-                                  MergeSemantics(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          widget.obra.titulo,
-                                          style: tema.labelMedium,
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: MergeSemantics(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                widget.obra.titulo,
+                                                style: tema.labelMedium,
+                                              ),
+                                              Text(
+                                                'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
+                                                style: tema.labelMedium,
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        Text(
-                                          'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
-                                          style: tema.labelMedium,
+                                      ),
+                                      IconButton(
+                                        tooltip:
+                                            'Compartilhar capítulo: ${_capitulo.titulo}',
+                                        icon: const FaIcon(
+                                          FontAwesomeIcons.shareNodes,
                                         ),
-                                      ],
-                                    ),
+                                        onPressed: _compartilharCapitulo,
+                                      ),
+                                    ],
                                   ),
                                   const SizedBox(
                                     height: TabernaculoEspacamento.sp4,

@@ -67,6 +67,43 @@ void main() {
 
   _grupoDoCapituloDeLivro();
 
+  group('cartão da obra com compartilhar', () {
+    setUpAll(() => Biblioteca.instancia.capitulos('somente_pela_graca'));
+
+    Future<void> montar(WidgetTester tester, Brightness brilho) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Scaffold(
+            body: TabernaculoCartaoDaObra(
+              obra: obraPorSlug('somente_pela_graca')!,
+              aoAbrir: null,
+              aoCompartilhar: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        testWidgets('no tema $nomeDoTema, atende $nomeDaDiretriz', (
+          tester,
+        ) async {
+          final semantica = tester.ensureSemantics();
+          await montar(tester, brilho);
+          await _conferir(tester, diretriz);
+          semantica.dispose();
+        });
+      }
+    }
+  });
+
   group('TabernaculoCartaoDeLeitura', () {
     setUp(() {
       // O botão de ouvir aparece de verdade (sem rede nem path_provider),

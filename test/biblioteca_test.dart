@@ -12,6 +12,7 @@ import 'package:devocional/dados/nuvem.dart';
 import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/dados/voz.dart';
 import 'package:devocional/estilo/espacamento.dart';
+import 'package:devocional/funcoes/compartilhar_biblioteca.dart';
 import 'package:devocional/telas/biblioteca.dart';
 import 'package:devocional/telas/leitor_de_livro.dart';
 import 'package:devocional/telas/livro.dart';
@@ -82,6 +83,8 @@ void main() {
       'capítulos com título e parágrafos, sem travessão nem aspa curva',
       () async {
         const totalDeCapitulos = {
+          'um_catecismo_puritano': 82,
+          'as_gloriosas_realizacoes_de_cristo': 8,
           'autobiografia': 106,
           'somente_pela_graca': 20,
           'alfabeto_de_ouro': 23,
@@ -861,6 +864,118 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Parei aqui'), findsOneWidget);
+    });
+  });
+
+  group('compartilhar', () {
+    late List<String> textos;
+    late ObraDaBiblioteca obra;
+
+    Future<Estado> abrir(WidgetTester tester, String inicial) async {
+      final estado = await abrirEstado();
+      await tester.pumpWidget(
+        EscopoDoEstado(
+          estado: estado,
+          child: MaterialApp.router(routerConfig: _router(inicial)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return estado;
+    }
+
+    setUp(() {
+      textos = [];
+      compartilharParaTeste = (texto) async => textos.add(texto);
+      obra = obraPorSlug(slug)!;
+    });
+
+    tearDown(() => compartilharParaTeste = null);
+
+    test('o link do livro abre o sumário, e o do capítulo abre o capítulo', () {
+      expect(
+        linkDaBiblioteca(slug),
+        'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug',
+      );
+      expect(
+        linkDaBiblioteca(slug, capitulo: 3),
+        'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug/3',
+      );
+    });
+
+    test('a mensagem convida a ler a obra, ou o capítulo dela', () {
+      expect(
+        textoDaBiblioteca(obra),
+        'Venha ler Somente pela Graça na Biblioteca do Tabernáculo\n'
+        'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug',
+      );
+      expect(
+        textoDaBiblioteca(
+          obra,
+          numeroCapitulo: 1,
+          tituloCapitulo: capitulos.first.titulo,
+        ),
+        'Venha ler o capítulo ${capitulos.first.titulo} de Somente pela Graça '
+        'na Biblioteca do Tabernáculo\n'
+        'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug/1',
+      );
+    });
+
+    testWidgets('o cartão da estante compartilha sem abrir o livro', (
+      tester,
+    ) async {
+      await abrir(tester, '/biblioteca');
+      final botao = find.descendant(
+        of: find.widgetWithText(TabernaculoCartaoDaObra, 'Somente pela Graça'),
+        matching: find.byTooltip('Compartilhar Somente pela Graça'),
+      );
+      await tester.scrollUntilVisible(botao, 300);
+      expect(botao, findsOneWidget);
+
+      await tester.tap(botao);
+      await tester.pumpAndSettle();
+
+      expect(textos, [
+        'Venha ler Somente pela Graça na Biblioteca do Tabernáculo\n'
+            'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug',
+      ]);
+      expect(find.byType(TelaDoLivro), findsNothing);
+    });
+
+    testWidgets('o cartão do sumário compartilha o link do livro', (
+      tester,
+    ) async {
+      await abrir(tester, '/biblioteca/$slug');
+      final botao = find.byTooltip('Compartilhar Somente pela Graça');
+      expect(botao, findsOneWidget);
+
+      await tester.tap(botao);
+      await tester.pumpAndSettle();
+
+      expect(textos, [
+        'Venha ler Somente pela Graça na Biblioteca do Tabernáculo\n'
+            'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug',
+      ]);
+      expect(find.text('Começar a ler'), findsOneWidget);
+    });
+
+    testWidgets('o cabeçalho do capítulo compartilha aquele capítulo', (
+      tester,
+    ) async {
+      await abrir(tester, '/biblioteca/$slug/2');
+      final botao = find.byTooltip(
+        'Compartilhar capítulo: ${capitulos[1].titulo}',
+      );
+      expect(botao, findsOneWidget);
+
+      await tester.tap(botao);
+      await tester.pumpAndSettle();
+
+      expect(textos, [
+        'Venha ler o capítulo ${capitulos[1].titulo} de Somente pela Graça '
+            'na Biblioteca do Tabernáculo\n'
+            'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug/2',
+      ]);
+      expect(find.text('Capítulo 2 de 20'), findsOneWidget);
     });
   });
 }
