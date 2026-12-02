@@ -251,9 +251,9 @@ por:
 1. **Restrição de Origem no Google Cloud Console:** As chaves de API da Web são
    restritas por referenciador HTTP ao site de produção
    (`https://www.felipeambrozini.com.br/*`) e a `localhost`, para o
-   desenvolvimento (ver o comentário em `lib/dados/google.dart`); as chaves
-   Gemini de Android e iOS, ao pacote mais SHA-1 da assinatura e ao Bundle ID do
-   app, respectivamente. Essa configuração mora no Google Cloud Console e não é
+   desenvolvimento (ver o comentário em `lib/dados/google.dart`); as chaves de
+   Firebase e Gemini de Android e iOS, ao pacote mais SHA-1 da assinatura e ao
+   Bundle ID do app, respectivamente. Essa configuração mora no Google Cloud Console e não é
    verificável pelo repositório. Como o cabeçalho de referenciador é forjável
    por um cliente fora do navegador, a API Gemini conta ainda com cota diária e
    alerta de faturamento no projeto, que é o limite efetivo de abuso.
