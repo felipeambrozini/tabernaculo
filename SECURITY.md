@@ -253,10 +253,11 @@ por:
    (`https://www.felipeambrozini.com.br/*`) e a `localhost`, para o
    desenvolvimento (ver o comentário em `lib/dados/google.dart`); as chaves de
    Firebase e Gemini de Android e iOS, ao pacote mais SHA-1 da assinatura e ao
-   Bundle ID do app, respectivamente. Essa configuração mora no Google Cloud Console e não é
-   verificável pelo repositório. Como o cabeçalho de referenciador é forjável
-   por um cliente fora do navegador, a API Gemini conta ainda com cota diária e
-   alerta de faturamento no projeto, que é o limite efetivo de abuso.
+   Bundle ID do app, respectivamente. Essa configuração mora no Google Cloud
+   Console e não é verificável pelo repositório. Como o cabeçalho de
+   referenciador é forjável por um cliente fora do navegador, a API Gemini conta
+   ainda com cota diária e alerta de faturamento no projeto, que é o limite
+   efetivo de abuso.
 2. **Restrição de Escopo de APIs:** A chave da API Gemini possui escopo limitado
    estritamente à API de inteligência artificial necessária para o chat.
 3. **Regras do Banco de Dados:** O acesso aos dados no Firestore independe da
