@@ -40,83 +40,77 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
     final lidos = leitura.quantosLidos(obra.slug);
 
     return Card(
-      child: Stack(
-        children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: aoAbrir,
-            child: Padding(
-              padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
-              child: Row(
-                children: [
-                  // O título ao lado já nomeia a obra: a capa falada duplicaria.
-                  ExcludeSemantics(
-                    child: TabernaculoCapaDeObra(
-                      titulo: obra.titulo,
-                      capa: obra.capa,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: aoAbrir,
+        child: Padding(
+          padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
+          child: Row(
+            // O botão entra na linha como irmão do texto, então a largura é
+            // reservada e o título quebra antes dele no celular. O `start` só
+            // o mantém no topo; sem botão, o cartão fica como era.
+            crossAxisAlignment: aoCompartilhar != null
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            children: [
+              // O título ao lado já nomeia a obra: a capa falada duplicaria.
+              ExcludeSemantics(
+                child: TabernaculoCapaDeObra(
+                  titulo: obra.titulo,
+                  capa: obra.capa,
+                ),
+              ),
+              const SizedBox(width: TabernaculoEspacamento.sp14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      obra.titulo,
+                      style: compacto ? tema.titleMedium : tema.titleLarge,
+                      maxLines: compacto ? 2 : null,
+                      overflow: compacto ? TextOverflow.ellipsis : null,
                     ),
-                  ),
-                  const SizedBox(width: TabernaculoEspacamento.sp14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          obra.titulo,
-                          style: compacto ? tema.titleMedium : tema.titleLarge,
-                          maxLines: compacto ? 2 : null,
-                          overflow: compacto ? TextOverflow.ellipsis : null,
-                        ),
-                        const SizedBox(height: TabernaculoEspacamento.sp4),
-                        if (!compacto) ...[
-                          Text(obra.subtitulo, style: tema.bodySmall),
-                          const SizedBox(height: TabernaculoEspacamento.sp12),
-                        ],
-                        TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
-                          chave: obra.slug,
-                          carregar: () =>
-                              Biblioteca.instancia.capitulos(obra.slug),
-                          construir: (context, snap) {
-                            final total = snap.data?.length ?? 0;
-                            if (total == 0) return const SizedBox.shrink();
-                            // O progresso só existe com conta: sem ela, o cartão
-                            // fica na contagem de capítulos.
-                            return ListenableBuilder(
-                              listenable: Nuvem.instancia,
-                              builder: (context, _) {
-                                final logado = Nuvem.instancia.logado;
-                                return _Progresso(
-                                  lidos: logado ? lidos : 0,
-                                  total: total,
-                                  comecou:
-                                      logado &&
-                                      leitura.posicaoDe(obra.slug) != null,
-                                );
-                              },
+                    const SizedBox(height: TabernaculoEspacamento.sp4),
+                    if (!compacto) ...[
+                      Text(obra.subtitulo, style: tema.bodySmall),
+                      const SizedBox(height: TabernaculoEspacamento.sp12),
+                    ],
+                    TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
+                      chave: obra.slug,
+                      carregar: () => Biblioteca.instancia.capitulos(obra.slug),
+                      construir: (context, snap) {
+                        final total = snap.data?.length ?? 0;
+                        if (total == 0) return const SizedBox.shrink();
+                        // O progresso só existe com conta: sem ela, o cartão
+                        // fica na contagem de capítulos.
+                        return ListenableBuilder(
+                          listenable: Nuvem.instancia,
+                          builder: (context, _) {
+                            final logado = Nuvem.instancia.logado;
+                            return _Progresso(
+                              lidos: logado ? lidos : 0,
+                              total: total,
+                              comecou:
+                                  logado &&
+                                  leitura.posicaoDe(obra.slug) != null,
                             );
                           },
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              if (aoCompartilhar != null)
+                IconButton(
+                  tooltip: 'Compartilhar ${obra.titulo}',
+                  icon: const FaIcon(FontAwesomeIcons.shareNodes),
+                  onPressed: aoCompartilhar,
+                ),
+            ],
           ),
-          // Fora do InkWell que abre o livro, no canto de cima: o botão só
-          // aparece onde a tela passa a ação (biblioteca e sumário), não no
-          // cartão da Hoje.
-          if (aoCompartilhar != null)
-            Positioned(
-              top: TabernaculoEspacamento.sp8,
-              right: TabernaculoEspacamento.sp8,
-              child: IconButton(
-                tooltip: 'Compartilhar ${obra.titulo}',
-                icon: const FaIcon(FontAwesomeIcons.shareNodes),
-                onPressed: aoCompartilhar,
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

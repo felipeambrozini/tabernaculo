@@ -12,6 +12,7 @@ import 'package:devocional/dados/nuvem.dart';
 import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/dados/voz.dart';
 import 'package:devocional/estilo/espacamento.dart';
+import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/compartilhar_biblioteca.dart';
 import 'package:devocional/telas/biblioteca.dart';
 import 'package:devocional/telas/leitor_de_livro.dart';
@@ -939,6 +940,43 @@ void main() {
             'https://www.felipeambrozini.com.br/tabernaculo/biblioteca/$slug',
       ]);
       expect(find.byType(TelaDoLivro), findsNothing);
+    });
+
+    testWidgets('em tela estreita o título não passa por baixo do botão', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final estado = await abrirEstado();
+      final obraLonga = obraPorSlug('o_santo_e_o_seu_salvador')!;
+      await tester.pumpWidget(
+        EscopoDoEstado(
+          estado: estado,
+          child: MaterialApp(
+            theme: construirTema(brilho: Brightness.light),
+            home: Scaffold(
+              body: TabernaculoCartaoDaObra(
+                obra: obraLonga,
+                aoAbrir: null,
+                aoCompartilhar: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final titulo = find.text(obraLonga.titulo);
+      final botao = find.byTooltip('Compartilhar ${obraLonga.titulo}');
+      expect(titulo, findsOneWidget);
+      expect(botao, findsOneWidget);
+      expect(
+        tester.getRect(titulo).right,
+        lessThanOrEqualTo(tester.getRect(botao).left),
+      );
     });
 
     testWidgets('o cartão do sumário compartilha o link do livro', (
