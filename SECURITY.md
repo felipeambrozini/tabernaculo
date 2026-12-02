@@ -201,9 +201,13 @@ do aplicativo — o arquivo local `.env.json` serve apenas ao
 build. Fora do Dart há dois caminhos diferentes, ambos com chaves públicas por
 desenho (ver 3.2):
 
-- `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist` são
-  **versionados** no repositório, com a chave de API do Firebase de cada
-  plataforma, como o plugin nativo do Firebase exige.
+- `android/app/google-services.json` é **versionado** no repositório, com a
+  chave de API do Firebase do Android, como o plugin nativo do Firebase exige.
+- `ios/Runner/GoogleService-Info.plist` **não** é versionado nem usado: o iOS
+  inicializa o Firebase pelas opções do Dart (`lib/firebase_options.dart`), com
+  `FIREBASE_API_KEY_IOS` vindo por `--dart-define`. O arquivo que existia no
+  repositório tinha uma chave antiga, já revogada, e foi removido para não
+  reabrir o alerta de secret scanning.
 - `web/firebase-messaging-sw.js` (o service worker do push e do cache
   offline na web) não lê `--dart-define`: o CI (`deploy-web.yml`) troca os
   placeholders `__FIREBASE_...__` pelos secrets com `sed` antes do build.
