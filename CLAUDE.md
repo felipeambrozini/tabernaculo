@@ -66,6 +66,24 @@
     epígrafe em caixa-alta; os gradientes funcionais do filete, da alça de
     deslize e do esmaecimento no fim do texto.
 
+## Código
+
+Antes de escrever código novo, procure o que já existe e fique com a primeira
+opção que resolve a tarefa inteira:
+
+1. o que o projeto já tem: os widgets de `lib/widgets/` e os tokens de
+   `lib/estilo/` vêm antes do widget nativo do Flutter, e as funções de
+   `lib/funcoes/` e `lib/dados/` antes de uma versão nova;
+2. o SDK do Dart e do Flutter ou um pacote já declarado no `pubspec.yaml`.
+   Não adicione dependência para o que cabe em poucas linhas;
+3. só então código novo, o menor que funciona, sem opção, parâmetro, camada
+   ou abstração que a tarefa não pediu.
+
+- Bug fix: antes de editar, procure todos os chamadores da função e corrija a
+  causa uma vez, no código compartilhado, em vez de remendar cada chamador.
+- Código movido ou juntado mantém a validação e o tratamento de erro que
+  tinha.
+
 ## Orquestração por modelo
 
 A sessão principal (Opus) orquestra: planeja, decide o que delegar, junta os
