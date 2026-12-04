@@ -18,8 +18,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Biblioteca** de livros de Spurgeon, lidos por capítulo, com continuar de
   onde
   parou, progresso por livro, favoritos e notas por parágrafo (ver "A
-  Biblioteca" abaixo). São 23 livros, na ordem de publicação em inglês: a
-  estante abre com *O Santo e o Seu Salvador*.
+  Biblioteca" abaixo). São 40 livros, na ordem de publicação em inglês: a
+  estante abre com *Um Catecismo Puritano*, de 1855.
 - **Cronograma de leitura anual**, 365 dias (366 em ano bissexto), agrupado por
   mês, com marcação de lido e barra de progresso do ano. Sem conta, o
   calendário e a leitura de hoje aparecem sem nada pessoal (nenhum dia lido,
@@ -257,7 +257,10 @@ Flutter (Android, iOS e web a partir do mesmo código).
   web as setas passam de capítulo e `Ctrl+F` abre a busca. Em todas as
   plataformas o capítulo termina com o botão "Próximo: Êxodo 1", e o título da
   barra de cima é o único seletor: abre a grade de capítulos do livro aberto,
-  com o capítulo atual marcado e "Todos os livros" para trocar de livro. Os
+  com o capítulo atual marcado e "Todos os livros" para trocar de livro. A
+  lista de livros tem busca e chips dos grupos do cânon (Pentateuco, Livros
+  Históricos, Evangelhos, Epístolas Paulinas etc., `GrupoDoCanon` em
+  `lib/dados/canon.dart`); a busca procura dentro do grupo escolhido. Os
   chevrons ‹ › do rodapé do leitor são exclusivos da web e podem ser escondidos
   na folha de
   ajustes (seção "Navegação") — ao esconder, o app avisa que setas, Enter ou
@@ -448,7 +451,7 @@ e não são versionadas aqui.
 | Manhã e Noite | 366 dias, todos com manhã e noite (732 entradas) |
 | Promessas de Deus | 366 de 366 traduzidos |
 | Cronograma anual | 365 dias (366 em ano bissexto), 455 faixas, os 1.189 capítulos |
-| Biblioteca | 23 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *O Santo e o Seu Salvador*, *Respigas entre os Feixes*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Conversas de João Lavrador*, *Penas para Flechas*, *Lições aos Meus Alunos*, *A Bíblia e o Jornal*, *Conversas com Lavradores*, *Retratos de João Lavrador*, *Alfabeto de Ouro*, *Ao Redor do Portão Estreito*, *O Fio do Labirinto*, *Somente pela Graça*, *Segundo a Promessa*, *Sermões em Velas*, *O Maior Combate do Mundo*, *O Evangelho do Reino*, *O Ganhador de Almas*, *Até que Ele Venha*, *Pescadores de Crianças*, *Um Ministério Completo*, *Autobiografia* e *Apenas uma Reunião de Oração* |
+| Biblioteca | 40 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *Um Catecismo Puritano*, *O Santo e o Seu Salvador*, *Pedras Lisas Tiradas de Antigos Riachos*, *Respigas entre os Feixes*, *Conversas de João Lavrador*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Penas para Flechas*, *Lições aos Meus Alunos*, *Tipos e Emblemas*, *Comentando e Comentários*, *O Tabernáculo Metropolitano*, *As Gloriosas Realizações de Cristo*, *A Bíblia e o Jornal*, *O Consolador dos Aflitos*, *Pregadores Excêntricos*, *A Hora Livre*, *Retratos de João Lavrador*, *Conversas com Lavradores*, *Flores de um Jardim Puritano*, *Esboços de Sermões*, *Somente pela Graça*, *Alfabeto de Ouro*, *Segundo a Promessa*, *Os Saleiros*, *Ao Redor do Portão Estreito*, *Sermões em Velas*, *Memórias de Stambourne*, *O Maior Combate do Mundo*, *Mensagens à Multidão*, *O Fio do Labirinto*, *O Evangelho do Reino*, *A Arte de Ilustrar*, *O Ganhador de Almas*, *Até que Ele Venha*, *Conselhos aos Obreiros Cristãos*, *Autobiografia*, *Pescadores de Crianças*, *Um Ministério Completo*, *Apenas uma Reunião de Oração* e *Quadros do Peregrino* |
 | 66 introduções | Completas, revisadas em fatos e linguagem; a frase final de cada uma conferida no original |
 | Comentários por versículo | 31.102, um por versículo, escritos e validados livro a livro |
 
@@ -518,10 +521,11 @@ para um livro volta para a estante.
   arquivo, a URL e a capa.
 - **Compartilhar**: o cartão do livro, na estante e no sumário, oferece
   "Compartilhar livro", e o cabeçalho do capítulo oferece "Compartilhar
-  capítulo". A mensagem convida a ler a obra ("Venha ler *<livro>* na Biblioteca
-  do Tabernáculo") ou o capítulo ("Venha ler o capítulo *<título>* de *<livro>*
-  na Biblioteca do Tabernáculo") e traz o link absoluto, que reabre o sumário
-  ou aquele capítulo na web e no app instalado. O texto e o link saem de
+  capítulo". A mensagem convida a ler a obra ("Venha ler *\<livro\>* na
+  Biblioteca do Tabernáculo") ou o capítulo ("Venha ler o capítulo
+  *\<título\>* de *\<livro\>* na Biblioteca do Tabernáculo") e traz
+  o link absoluto, que reabre o sumário ou aquele capítulo na web e no app
+  instalado. O texto e o link saem de
   `lib/funcoes/compartilhar_biblioteca.dart`.
 - **Trocar de capítulo**: o mesmo comportamento da Bíblia. No celular, arrastar
   na horizontal (com "Desfazer" e a alça de deslize na borda); no teclado, as
@@ -1477,7 +1481,11 @@ as skills e os agentes do projeto e as notas de `tools/`) quebra em 80
 colunas, com as mesmas exceções do MD013 em `.markdownlint.jsonc` (tabela,
 bloco de código, front matter e URL sem espaço depois da coluna 80). A
 extensão markdownlint do VS Code avisa enquanto se edita; o teste pega quem
-edita por fora dela.
+edita por fora dela. No Claude Code, o hook
+`.claude/hooks/markdownlint.mjs` roda o `markdownlint-cli2` (via `npx`, com
+todas as regras do `.markdownlint.jsonc`) a cada `.md` editado e devolve os
+alertas para serem corrigidos na hora. Arquivos ignorados pelo git ficam de
+fora.
 
 ## Gerando o app
 

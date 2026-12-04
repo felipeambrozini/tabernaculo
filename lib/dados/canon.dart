@@ -29,6 +29,45 @@ class Livro {
 
 enum Testamento { antigo, novo }
 
+/// Os grupos tradicionais do cânon, na ordem dos livros, para o filtro do
+/// seletor. Cada grupo vai do livro seguinte ao último do grupo anterior até
+/// [ultimo]: a pertença sai da ordem de [canon], sem uma segunda lista de
+/// slugs para desencontrar. Hebreus fica nas Epístolas Gerais porque a King
+/// James do app não a atribui a Paulo ("A Carta aos Hebreus").
+enum GrupoDoCanon {
+  pentateuco('Pentateuco', 'deuteronomio'),
+  historicos('Livros Históricos', 'ester'),
+  poeticos('Livros Poéticos', 'cantares'),
+  profetasMaiores('Profetas Maiores', 'daniel'),
+  profetasMenores('Profetas Menores', 'malaquias'),
+  evangelhos('Evangelhos', 'joao'),
+  historico('Histórico (Atos)', 'atos'),
+  epistolasPaulinas('Epístolas Paulinas', 'filemom'),
+  epistolasGerais('Epístolas Gerais', 'judas'),
+  apocalipse('Profético (Apocalipse)', 'apocalipse');
+
+  const GrupoDoCanon(this.nome, this.ultimo);
+
+  /// O rótulo do chip. Atos e Apocalipse levam o nome do grupo na frente:
+  /// o chip do grupo fica na mesma folha que o chip do livro, e dois botões
+  /// com o mesmo texto fazendo coisas diferentes confundiriam o leitor de
+  /// tela.
+  final String nome;
+
+  /// O slug do último livro do grupo.
+  final String ultimo;
+
+  /// Os livros do grupo, na ordem canônica.
+  List<Livro> get livros {
+    final inicio = index == 0
+        ? 0
+        : posicaoNoCanon(values[index - 1].ultimo) + 1;
+    return canon.sublist(inicio, posicaoNoCanon(ultimo) + 1);
+  }
+
+  Testamento get testamento => livros.first.testamento;
+}
+
 // ignore: deprecated_member_use
 final _digitosInicio = RegExp(r'^\d+');
 // ignore: deprecated_member_use

@@ -3,21 +3,33 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../controladores/notas_controlador.dart';
-import '../dados/biblioteca.dart';
 import '../dados/config_admin.dart';
 import '../dados/estado.dart';
 import '../dados/recursos.dart';
+import '../dados/temas_da_biblioteca.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/compartilhar_biblioteca.dart';
 import '../widgets/widgets.dart';
 
-/// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz.
-class TelaBiblioteca extends StatelessWidget {
+/// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
+/// com o filtro por tema na barra de cima.
+class TelaBiblioteca extends StatefulWidget {
   const TelaBiblioteca({super.key});
+
+  @override
+  State<TelaBiblioteca> createState() => _TelaBibliotecaState();
+}
+
+class _TelaBibliotecaState extends State<TelaBiblioteca> {
+  TemaDaBiblioteca? _tema;
 
   @override
   Widget build(BuildContext context) {
     final estado = EscopoDoEstado.de(context);
+    final tema = _tema;
+    final obras = obrasDoTema(tema);
+    // Com um tema escolhido, a primeira linha da lista diz qual é.
+    final cabeca = tema == null ? 0 : 1;
 
     return ListenableBuilder(
       listenable: ConfigAdmin.instancia,
@@ -25,6 +37,11 @@ class TelaBiblioteca extends StatelessWidget {
         appBar: TabernaculoAppBar(
           title: const Text('Biblioteca'),
           actions: [
+            if (Recursos.biblioteca)
+              TabernaculoBotaoDeTema(
+                tema: tema,
+                aoEscolher: (t) => setState(() => _tema = t),
+              ),
             const TabernaculoBotaoDeNotas(origem: OrigemDasNotas.biblioteca),
             TabernaculoBotaoDeAjustes(estado: estado),
           ],
@@ -43,11 +60,18 @@ class TelaBiblioteca extends StatelessWidget {
                     TabernaculoEspacamento.sp16,
                     TabernaculoEspacamento.sp32,
                   ),
-                  itemCount: obrasDaBiblioteca.length,
+                  itemCount: obras.length + cabeca,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: TabernaculoEspacamento.sp12),
                   itemBuilder: (context, indice) {
-                    final obra = obrasDaBiblioteca[indice];
+                    if (tema != null && indice == 0) {
+                      return TabernaculoTemaEscolhido(
+                        tema: tema,
+                        quantos: obras.length,
+                        aoVerTodos: () => setState(() => _tema = null),
+                      );
+                    }
+                    final obra = obras[indice - cabeca];
                     return TabernaculoCartaoDaObra(
                       obra: obra,
                       aoAbrir: () => context.push('/biblioteca/${obra.slug}'),

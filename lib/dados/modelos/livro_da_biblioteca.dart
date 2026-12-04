@@ -6,6 +6,7 @@ class ObraDaBiblioteca {
     required this.titulo,
     required this.subtitulo,
     required this.capa,
+    this.totalDeCapitulos = 0,
   });
 
   /// Nome do arquivo em `assets/livros/` e trecho da URL.
@@ -16,6 +17,10 @@ class ObraDaBiblioteca {
   /// Caminho da capa em `assets/imagens/` (WebP, 225x300, como as outras). Sem
   /// o arquivo ainda, a capa tipográfica ocupa o lugar.
   final String capa;
+
+  /// Número de capítulos no asset `assets/livros/<slug>.json`. 0 quando não
+  /// declarado; quem precisa do total carrega os capítulos por `Biblioteca`.
+  final int totalDeCapitulos;
 }
 
 class CapituloDoLivro {

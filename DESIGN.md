@@ -499,7 +499,7 @@ do metal nos estados certos.
   variantes, clara e escura) abre o cartão de introdução do livro
   (`abertura_de_livro.dart`) em cantos quase retos (3px). O devocional tem capa
   própria — Manhã e Noite ou Promessas de Deus —, à esquerda do título, com
-  cantos de 4px, e as obras da Biblioteca (22 capas) usam a mesma moldura
+  cantos de 4px, e as obras da Biblioteca (40 capas) usam a mesma moldura
   (`capa_de_obra.dart`). Os renders formam três famílias, todas em dourado
   sobre o couro e com a mesma gravura de Spurgeon no púlpito, a marca da casa:
   a Bíblia de Estudo em couro liso, cantos arredondados e corte dourado, com

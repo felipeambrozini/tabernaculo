@@ -12,10 +12,22 @@ import 'registro.dart';
 /// livro pela metade.
 const obrasDaBiblioteca = [
   ObraDaBiblioteca(
+    slug: 'um_catecismo_puritano',
+    titulo: 'Um Catecismo Puritano',
+    subtitulo: 'A fé cristã em 82 perguntas e respostas',
+    capa: 'assets/imagens/capa_um_catecismo_puritano.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'o_santo_e_o_seu_salvador',
     titulo: 'O Santo e o Seu Salvador',
     subtitulo: 'O progresso da alma no conhecimento de Jesus',
     capa: 'assets/imagens/capa_o_santo_e_o_seu_salvador.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'pedras_lisas_tiradas_de_antigos_riachos',
+    titulo: 'Pedras Lisas Tiradas de Antigos Riachos',
+    subtitulo: 'Sentenças escolhidas das obras de Thomas Brooks',
+    capa: 'assets/imagens/capa_pedras_lisas_tiradas_de_antigos_riachos.webp',
   ),
   ObraDaBiblioteca(
     slug: 'respigas_entre_os_feixes',
@@ -24,16 +36,16 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_respigas_entre_os_feixes.webp',
   ),
   ObraDaBiblioteca(
-    slug: 'tesouro_de_davi',
-    titulo: 'Tesouro de Davi',
-    subtitulo: 'Spurgeon sobre os Salmos, um capítulo por salmo',
-    capa: 'assets/imagens/capa_tesouro_de_davi.webp',
-  ),
-  ObraDaBiblioteca(
     slug: 'conversas_de_joao_lavrador',
     titulo: 'Conversas de João Lavrador',
     subtitulo: 'Conselhos simples para gente simples',
     capa: 'assets/imagens/capa_conversas_de_joao_lavrador.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'tesouro_de_davi',
+    titulo: 'Tesouro de Davi',
+    subtitulo: 'Spurgeon sobre os Salmos, um capítulo por salmo',
+    capa: 'assets/imagens/capa_tesouro_de_davi.webp',
   ),
   ObraDaBiblioteca(
     slug: 'penas_para_flechas',
@@ -48,16 +60,53 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_licoes_aos_meus_alunos.webp',
   ),
   ObraDaBiblioteca(
+    slug: 'tipos_e_emblemas',
+    titulo: 'Tipos e Emblemas',
+    subtitulo: 'Dezesseis sermões sobre figuras da Escritura',
+    capa: 'assets/imagens/capa_tipos_e_emblemas.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'comentando_e_comentarios',
+    titulo: 'Comentando e Comentários',
+    subtitulo: 'Como expor a Escritura e quais comentários ler',
+    capa: 'assets/imagens/capa_comentando_e_comentarios.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'o_tabernaculo_metropolitano_sua_historia_e_obra',
+    titulo: 'O Tabernáculo Metropolitano',
+    subtitulo: 'Sua história e obra, de Keach a Spurgeon',
+    capa:
+        'assets/imagens/capa_o_tabernaculo_metropolitano_sua_historia_e_obra.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'as_gloriosas_realizacoes_de_cristo',
+    titulo: 'As Gloriosas Realizações de Cristo',
+    subtitulo: 'O que Cristo realizou por nós',
+    capa: 'assets/imagens/capa_as_gloriosas_realizacoes_de_cristo.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'a_biblia_e_o_jornal',
     titulo: 'A Bíblia e o Jornal',
     subtitulo: 'Notícias de 1878 lidas à luz da Escritura',
     capa: 'assets/imagens/capa_a_biblia_e_o_jornal.webp',
   ),
   ObraDaBiblioteca(
-    slug: 'conversas_com_lavradores',
-    titulo: 'Conversas com Lavradores',
-    subtitulo: 'Sermões do campo: arado, semente, ceifa e celeiro',
-    capa: 'assets/imagens/capa_conversas_com_lavradores.webp',
+    slug: 'o_consolador_dos_aflitos',
+    titulo: 'O Consolador dos Aflitos',
+    subtitulo: 'Sete discursos sobre Isaías 61 para os que choram',
+    capa: 'assets/imagens/capa_o_consolador_dos_aflitos.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'pregadores_excentricos',
+    titulo: 'Pregadores Excêntricos',
+    subtitulo: 'Por que pregadores excêntricos merecem defesa',
+    capa: 'assets/imagens/capa_pregadores_excentricos.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'a_hora_livre',
+    titulo: 'A Hora Livre',
+    subtitulo: 'Ensaios sobre fé nas situações do dia a dia',
+    capa: 'assets/imagens/capa_a_hora_livre.webp',
   ),
   ObraDaBiblioteca(
     slug: 'retratos_de_joao_lavrador',
@@ -66,22 +115,22 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_retratos_de_joao_lavrador.webp',
   ),
   ObraDaBiblioteca(
-    slug: 'alfabeto_de_ouro',
-    titulo: 'Alfabeto de Ouro',
-    subtitulo: 'Comentário devocional ao Salmo 119, letra por letra',
-    capa: 'assets/imagens/capa_alfabeto_de_ouro.webp',
+    slug: 'conversas_com_lavradores',
+    titulo: 'Conversas com Lavradores',
+    subtitulo: 'Sermões do campo: arado, semente, ceifa e celeiro',
+    capa: 'assets/imagens/capa_conversas_com_lavradores.webp',
   ),
   ObraDaBiblioteca(
-    slug: 'ao_redor_do_portao_estreito',
-    titulo: 'Ao Redor do Portão Estreito',
-    subtitulo: 'Uma conversa amiga com quem busca a salvação',
-    capa: 'assets/imagens/capa_ao_redor_do_portao_estreito.webp',
+    slug: 'flores_de_um_jardim_puritano',
+    titulo: 'Flores de um Jardim Puritano',
+    subtitulo: 'Ilustrações de Thomas Manton, com meditações de Spurgeon',
+    capa: 'assets/imagens/capa_flores_de_um_jardim_puritano.webp',
   ),
   ObraDaBiblioteca(
-    slug: 'o_fio_do_labirinto',
-    titulo: 'O Fio do Labirinto',
-    subtitulo: 'Uma voz em favor da fé honesta',
-    capa: 'assets/imagens/capa_o_fio_do_labirinto.webp',
+    slug: 'esbocos_de_sermoes',
+    titulo: 'Esboços de Sermões',
+    subtitulo: '264 esboços sobre textos bíblicos',
+    capa: 'assets/imagens/capa_esbocos_de_sermoes.webp',
   ),
   ObraDaBiblioteca(
     slug: 'somente_pela_graca',
@@ -91,10 +140,29 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_somente_pela_graca.webp',
   ),
   ObraDaBiblioteca(
+    slug: 'alfabeto_de_ouro',
+    titulo: 'Alfabeto de Ouro',
+    subtitulo: 'Comentário devocional ao Salmo 119, letra por letra',
+    capa: 'assets/imagens/capa_alfabeto_de_ouro.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'segundo_a_promessa',
     titulo: 'Segundo a Promessa',
     subtitulo: 'O modo do Senhor tratar o seu povo escolhido',
     capa: 'assets/imagens/capa_segundo_a_promessa.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'os_saleiros',
+    titulo: 'Os Saleiros',
+    subtitulo: 'Provérbios e sentenças curtas para a vida cristã',
+    capa: 'assets/imagens/capa_os_saleiros.webp',
+    totalDeCapitulos: 1,
+  ),
+  ObraDaBiblioteca(
+    slug: 'ao_redor_do_portao_estreito',
+    titulo: 'Ao Redor do Portão Estreito',
+    subtitulo: 'Uma conversa amiga com quem busca a salvação',
+    capa: 'assets/imagens/capa_ao_redor_do_portao_estreito.webp',
   ),
   ObraDaBiblioteca(
     slug: 'sermoes_em_velas',
@@ -103,16 +171,41 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_sermoes_em_velas.webp',
   ),
   ObraDaBiblioteca(
+    slug: 'memorias_de_stambourne',
+    titulo: 'Memórias de Stambourne',
+    subtitulo: 'A aldeia da infância e a igreja do avô',
+    capa: 'assets/imagens/capa_memorias_de_stambourne.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'o_maior_combate_do_mundo',
     titulo: 'O Maior Combate do Mundo',
     subtitulo: 'A última conferência de Spurgeon aos pastores',
     capa: 'assets/imagens/capa_o_maior_combate_do_mundo.webp',
   ),
   ObraDaBiblioteca(
+    slug: 'mensagens_a_multidao',
+    titulo: 'Mensagens à Multidão',
+    subtitulo: 'Doze sermões escolhidos pelo próprio Spurgeon',
+    capa: 'assets/imagens/capa_mensagens_a_multidao.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'o_fio_do_labirinto',
+    titulo: 'O Fio do Labirinto',
+    subtitulo: 'Uma voz em favor da fé honesta',
+    capa: 'assets/imagens/capa_o_fio_do_labirinto.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'o_evangelho_do_reino',
     titulo: 'O Evangelho do Reino',
     subtitulo: 'Uma exposição popular do Evangelho de Mateus',
     capa: 'assets/imagens/capa_o_evangelho_do_reino.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'a_arte_de_ilustrar',
+    titulo: 'A Arte de Ilustrar',
+    subtitulo: 'Cinco conferências sobre a arte de ilustrar',
+    capa: 'assets/imagens/capa_a_arte_de_ilustrar.webp',
+    totalDeCapitulos: 5,
   ),
   ObraDaBiblioteca(
     slug: 'o_ganhador_de_almas',
@@ -127,6 +220,18 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_ate_que_ele_venha.webp',
   ),
   ObraDaBiblioteca(
+    slug: 'conselhos_aos_obreiros_cristaos',
+    titulo: 'Conselhos aos Obreiros Cristãos',
+    subtitulo: 'Dezenove discursos para quem trabalha na seara',
+    capa: 'assets/imagens/capa_conselhos_aos_obreiros_cristaos.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'autobiografia',
+    titulo: 'Autobiografia',
+    subtitulo: 'Diário, cartas e registros de C. H. Spurgeon',
+    capa: 'assets/imagens/capa_autobiografia.webp',
+  ),
+  ObraDaBiblioteca(
     slug: 'pescadores_de_criancas',
     titulo: 'Pescadores de Crianças',
     subtitulo: 'Para pais e mestres',
@@ -139,16 +244,17 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_um_ministerio_completo.webp',
   ),
   ObraDaBiblioteca(
-    slug: 'autobiografia',
-    titulo: 'Autobiografia',
-    subtitulo: 'Diário, cartas e registros de C. H. Spurgeon',
-    capa: 'assets/imagens/capa_autobiografia.webp',
-  ),
-  ObraDaBiblioteca(
     slug: 'apenas_uma_reuniao_de_oracao',
     titulo: 'Apenas uma Reunião de Oração',
     subtitulo: 'Quarenta discursos nas reuniões de oração do Tabernáculo',
     capa: 'assets/imagens/capa_apenas_uma_reuniao_de_oracao.webp',
+  ),
+  ObraDaBiblioteca(
+    slug: 'quadros_do_peregrino',
+    titulo: 'Quadros do Peregrino',
+    subtitulo: 'Conferências sobre O Peregrino, de John Bunyan',
+    capa: 'assets/imagens/capa_quadros_do_peregrino.webp',
+    totalDeCapitulos: 21,
   ),
 ];
 

@@ -96,19 +96,34 @@ void main() {
           'segundo_a_promessa': 20,
           'o_maior_combate_do_mundo': 4,
           'o_evangelho_do_reino': 28,
+          'tipos_e_emblemas': 17,
           'licoes_aos_meus_alunos': 31,
+          'comentando_e_comentarios': 9,
+          'o_tabernaculo_metropolitano_sua_historia_e_obra': 16,
+          'o_consolador_dos_aflitos': 8,
+          'memorias_de_stambourne': 13,
+          'mensagens_a_multidao': 14,
           'a_biblia_e_o_jornal': 44,
+          'esbocos_de_sermoes': 264,
+          'a_hora_livre': 13,
           'o_fio_do_labirinto': 68,
           'apenas_uma_reuniao_de_oracao': 41,
           'ate_que_ele_venha': 21,
+          'conselhos_aos_obreiros_cristaos': 19,
           'pescadores_de_criancas': 23,
           'o_santo_e_o_seu_salvador': 13,
+          'pedras_lisas_tiradas_de_antigos_riachos': 41,
           'tesouro_de_davi': 149,
           'respigas_entre_os_feixes': 146,
           'conversas_com_lavradores': 19,
           'um_ministerio_completo': 12,
           'sermoes_em_velas': 2,
           'penas_para_flechas': 24,
+          'flores_de_um_jardim_puritano': 378,
+          'pregadores_excentricos': 5,
+          'a_arte_de_ilustrar': 5,
+          'os_saleiros': 1,
+          'quadros_do_peregrino': 21,
         };
         final proibidos = RegExp('[—–‘’“”]');
         for (final obra in obrasDaBiblioteca) {
@@ -510,6 +525,7 @@ void main() {
     testWidgets('a estante mostra o livro e abre o sumário', (tester) async {
       await abrir(tester, '/biblioteca');
       await tester.scrollUntilVisible(find.text('Somente pela Graça'), 300);
+      await tester.pumpAndSettle();
       expect(
         find.descendant(
           of: find.widgetWithText(
@@ -930,6 +946,8 @@ void main() {
         matching: find.byTooltip('Compartilhar Somente pela Graça'),
       );
       await tester.scrollUntilVisible(botao, 300);
+      await tester.ensureVisible(botao);
+      await tester.pumpAndSettle();
       expect(botao, findsOneWidget);
 
       await tester.tap(botao);

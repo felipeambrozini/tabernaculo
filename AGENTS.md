@@ -26,6 +26,11 @@ agente, plugin ou skill. Ao mudar uma regra no CLAUDE.md, mude aqui também.
   à minor, zera o patch e soma 1 ao `+N` (`1.15.1+35` → `1.16.0+36`). Bumpe
   quando o push para `main` estiver prestes a acontecer. Ajuste de
   texto/documentação e iteração local não mexem na versão.
+- Antes do commit que vai para o push, rode `fvm dart format` em todos os
+  arquivos `.dart` alterados (os modificados e os novos do `git status`). Use
+  o `fvm`, porque o `dart` global pode ser de outra versão e formatar
+  diferente. Passe só esses arquivos, nunca `lib` ou `.` inteiros: formatar o
+  resto põe no commit mudança de recuo em arquivo que ninguém tocou.
 - Trabalhe sempre direto na branch `main`. Nunca crie branch nem worktree para
   implementar tarefas deste projeto — nada de isolamento por branch/worktree,
   mesmo quando um skill ou processo sugerir isso por padrão.

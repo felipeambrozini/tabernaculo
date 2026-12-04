@@ -228,4 +228,42 @@ void main() {
       expect(posicaoNoCanon('nao-existe'), -1);
     },
   );
+
+  group('GrupoDoCanon', () {
+    test('cada livro está em um grupo só, na ordem do cânon', () {
+      final emOrdem = [for (final g in GrupoDoCanon.values) ...g.livros];
+      expect(emOrdem, canon);
+    });
+
+    test('os grupos têm o tamanho tradicional', () {
+      expect(
+        [for (final g in GrupoDoCanon.values) g.livros.length],
+        [
+          5, 12, 5, 5, 12, //
+          4, 1, 13, 8, 1,
+        ],
+      );
+    });
+
+    test('os livros de um grupo são todos do mesmo testamento', () {
+      for (final g in GrupoDoCanon.values) {
+        expect(
+          g.livros.every((l) => l.testamento == g.testamento),
+          isTrue,
+          reason: g.nome,
+        );
+      }
+      expect(
+        GrupoDoCanon.values.where((g) => g.testamento == Testamento.antigo),
+        hasLength(5),
+      );
+    });
+
+    test('Hebreus fica nas Epístolas Gerais', () {
+      expect(
+        GrupoDoCanon.epistolasGerais.livros.first,
+        livroPorSlug('hebreus'),
+      );
+    });
+  });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -34,11 +35,21 @@ class TabernaculoSeletorDeLivro extends StatefulWidget {
 class _SeletorDeLivroState extends State<TabernaculoSeletorDeLivro> {
   late Livro? _escolhido = livroPorSlug(widget.livroAtual);
   final _controle = TextEditingController();
+
+  /// A rolagem de lado da fileira de grupos, para a barra que mostra que há
+  /// mais chips fora da vista.
+  final _rolagemDosGrupos = ScrollController();
   String _filtro = '';
+
+  /// O grupo do cânon escolhido nos chips, ou `null` para todos. Mora aqui,
+  /// e não na lista, para sobreviver à ida à grade de capítulos e à volta
+  /// por "Todos os livros".
+  GrupoDoCanon? _grupo;
 
   @override
   void dispose() {
     _controle.dispose();
+    _rolagemDosGrupos.dispose();
     super.dispose();
   }
 
@@ -111,6 +122,9 @@ class _SeletorDeLivroState extends State<TabernaculoSeletorDeLivro> {
                 ? _ListaDeLivros(
                     atual: widget.livroAtual,
                     filtro: _filtro,
+                    grupo: _grupo,
+                    rolagemDosGrupos: _rolagemDosGrupos,
+                    aoEscolherGrupo: (g) => setState(() => _grupo = g),
                     ao: (l) => l.capitulos == 1
                         ? Navigator.pop(context, (l.slug, 1))
                         : setState(() => _escolhido = l),
@@ -133,21 +147,32 @@ class _ListaDeLivros extends StatelessWidget {
   const _ListaDeLivros({
     required this.atual,
     required this.ao,
+    required this.aoEscolherGrupo,
+    required this.rolagemDosGrupos,
     this.filtro = '',
+    this.grupo,
   });
 
   final String atual;
   final ValueChanged<Livro> ao;
   final String filtro;
+  final GrupoDoCanon? grupo;
+  final ValueChanged<GrupoDoCanon?> aoEscolherGrupo;
+  final ScrollController rolagemDosGrupos;
 
   @override
   Widget build(BuildContext context) {
+    final grupo = this.grupo;
+    final padding = const EdgeInsets.symmetric(
+      horizontal: TabernaculoEspacamento.sp16,
+    );
+
     if (filtro.isNotEmpty) {
       // A busca é a porta de entrada para quem não quer escanear 66 chips:
       // Miqueias e Hebreus deixam de pedir duas telas de varredura. Nome e
       // abreviação, sem acento e sem caixa, como a busca de versículos.
       final alvo = Conteudo.normalizar(filtro);
-      final achados = canon
+      final achados = (grupo?.livros ?? canon)
           .where(
             (l) =>
                 Conteudo.normalizar(l.nome).contains(alvo) ||
@@ -155,11 +180,10 @@ class _ListaDeLivros extends StatelessWidget {
           )
           .toList();
       return ListView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: TabernaculoEspacamento.sp16,
-        ),
+        padding: padding,
         children: [
-          if (achados.isEmpty)
+          _grupos(context),
+          if (achados.isEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 TabernaculoEspacamento.sp4,
@@ -167,13 +191,47 @@ class _ListaDeLivros extends StatelessWidget {
                 TabernaculoEspacamento.sp4,
                 TabernaculoEspacamento.sp8,
               ),
-              child: Text(
-                'Nenhum livro com "$filtro"',
-                style: Theme.of(context).textTheme.bodyMedium,
+              // A busca que zera a lista precisa ser ouvida por quem digita.
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  grupo == null
+                      ? 'Nenhum livro com "$filtro"'
+                      : 'Nenhum livro com "$filtro" em ${grupo.nome}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
-            )
-          else
+            ),
+            // O caminho de volta mora ao lado do aviso: o chip Todos, no
+            // começo da fileira, pode estar fora da vista à esquerda.
+            if (grupo != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TabernaculoBotaoTerciario(
+                  onPressed: () => aoEscolherGrupo(null),
+                  child: const Text('Buscar na Bíblia inteira'),
+                ),
+              ),
+          ] else ...[
+            // Os achados são chips como os do filtro: o vão separa os dois
+            // blocos, como o título de seção faz na lista inteira.
+            const SizedBox(height: TabernaculoEspacamento.sp12),
             _grade(achados),
+          ],
+          const SizedBox(height: TabernaculoEspacamento.sp16),
+        ],
+      );
+    }
+
+    if (grupo != null) {
+      return ListView(
+        padding: padding,
+        children: [
+          _grupos(context),
+          // O título separa os chips do filtro dos chips dos livros, que têm
+          // a mesma forma, como os títulos dos testamentos na lista inteira.
+          _tituloDeSecao(context, grupo.nome),
+          _grade(grupo.livros),
           const SizedBox(height: TabernaculoEspacamento.sp16),
         ],
       );
@@ -185,10 +243,9 @@ class _ListaDeLivros extends StatelessWidget {
     final novo = canon.where((l) => l.testamento == Testamento.novo).toList();
 
     return ListView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TabernaculoEspacamento.sp16,
-      ),
+      padding: padding,
       children: [
+        _grupos(context),
         _tituloDeSecao(context, 'Antigo Testamento'),
         _grade(antigo),
         _tituloDeSecao(context, 'Novo Testamento'),
@@ -197,6 +254,57 @@ class _ListaDeLivros extends StatelessWidget {
       ],
     );
   }
+
+  /// Os chips dos grupos do cânon, numa fileira que rola de lado, como os
+  /// meses do cronograma. Em grade, os onze chips tomavam até cinco linhas e
+  /// empurravam os livros para fora da folha numa tela baixa. A fileira mora
+  /// na lista, e não no cabeçalho fixo: com letra a 2×, mais uma linha presa
+  /// em cima tomava a folha. A chave guarda a rolagem de lado quando a lista
+  /// é refeita ao escolher um grupo, para o chip escolhido no fim da fileira
+  /// não sumir da vista.
+  Widget _grupos(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(
+      top: TabernaculoEspacamento.sp10,
+      bottom: TabernaculoEspacamento.sp4,
+    ),
+    child: Semantics(
+      container: true,
+      label: 'Filtrar por grupo',
+      // Na web o mouse não arrasta uma rolagem por padrão.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(
+          context,
+        ).copyWith(dragDevices: {...PointerDeviceKind.values}),
+        // A barra sempre à vista é o que diz que há mais chips ao lado, como
+        // nos planos em andamento da Hoje.
+        child: Scrollbar(
+          controller: rolagemDosGrupos,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            key: const PageStorageKey('grupos-do-canon'),
+            controller: rolagemDosGrupos,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(bottom: TabernaculoEspacamento.sp10),
+            child: Row(
+              children: [
+                _chipDeGrupo('Todos', null),
+                for (final g in GrupoDoCanon.values) _chipDeGrupo(g.nome, g),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _chipDeGrupo(String nome, GrupoDoCanon? g) => Padding(
+    padding: const EdgeInsets.only(right: TabernaculoEspacamento.sp8),
+    child: ChoiceChip(
+      label: Text(nome),
+      selected: g == grupo,
+      onSelected: (_) => aoEscolherGrupo(g),
+    ),
+  );
 
   Widget _tituloDeSecao(BuildContext context, String texto) => Padding(
     padding: const EdgeInsets.fromLTRB(

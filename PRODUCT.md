@@ -196,7 +196,7 @@ vitoriana dele, tratando o leitor por "tu".
   no sumário e no capítulo) abre a tela só com o que foi
   marcado naquela aba (`/notas?aba=biblia|devocional|biblioteca`).
 - Biblioteca de livros de Spurgeon em domínio público, traduzidos para o app
-  (22 obras, entre elas *Somente pela Graça*): leitura por capítulo, continuar
+  (40 obras, entre elas *Somente pela Graça*): leitura por capítulo, continuar
   de onde
   parou, progresso por livro e favoritos com nota por parágrafo. "Terminar a
   leitura" fica no último capítulo e no sumário do livro. Os versículos
@@ -204,7 +204,11 @@ vitoriana dele, tratando o leitor por "tu".
   de
   baixo (no lugar de Notas, que virou um ícone na barra de cima do Devocional,
   da Bíblia e da Biblioteca); a Hoje mostra o último livro iniciado; o
-  painel admin a liga e desliga.
+  painel admin a liga e desliga. O ícone de filtro na barra de cima (antes de
+  Notas) filtra a estante por tema: Sermões, Pregação e ministério, Vida
+  cristã, Salvação, Biografia e história, Estudo bíblico e Puritanos, um tema
+  por livro (`lib/dados/temas_da_biblioteca.dart`; um teste falha se um livro
+  da estante ficar sem tema).
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
   720px; gesto de deslizar troca capítulo no celular, setas na web.
 - Lembrete híbrido, Android e web (4 horários: Manhã, Noite, Promessas e Leitura
