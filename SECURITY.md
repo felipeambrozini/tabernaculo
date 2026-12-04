@@ -1,7 +1,7 @@
 # Política de Segurança
 
 Este documento descreve as diretrizes e práticas de segurança aplicadas ao
-projeto **Devocional**, incluindo o processo para reporte de vulnerabilidades,
+projeto **Tabernáculo**, incluindo o processo para reporte de vulnerabilidades,
 arquitetura de proteção de dados e gestão de segredos.
 
 ---
