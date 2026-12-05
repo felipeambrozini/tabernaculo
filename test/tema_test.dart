@@ -253,6 +253,71 @@ void main() {
     });
   });
 
+  group('as formas das superfícies', () {
+    // O Material 3 traz 28px para diálogo, folha e seletores de data e hora.
+    // A escala do DESIGN.md é 10–14px, e o tema fixa 14 no cartão e no chip.
+    double? raioDe(ShapeBorder? forma) {
+      if (forma is! RoundedRectangleBorder) return null;
+      final cantos = forma.borderRadius;
+      return cantos is BorderRadius ? cantos.topLeft.x : null;
+    }
+
+    for (final brilho in Brightness.values) {
+      final nome = brilho == Brightness.dark ? 'escuro' : 'claro';
+
+      test('$nome: diálogo, folha e seletores usam o raio de 14px', () {
+        final tema = construirTema(brilho: brilho);
+        expect(raioDe(tema.dialogTheme.shape), 14);
+        expect(raioDe(tema.bottomSheetTheme.shape), 14);
+        expect(raioDe(tema.datePickerTheme.shape), 14);
+        expect(raioDe(tema.timePickerTheme.shape), 14);
+      });
+
+      test('$nome: as superfícies não têm elevação', () {
+        // Regra do Chapado: profundidade por tom e fio, nunca por sombra.
+        final tema = construirTema(brilho: brilho);
+        expect(tema.appBarTheme.elevation, 0);
+        expect(tema.cardTheme.elevation, 0);
+        expect(tema.navigationBarTheme.elevation, 0);
+        expect(tema.popupMenuTheme.elevation, 0);
+        expect(tema.snackBarTheme.elevation, 0);
+        expect(tema.dialogTheme.elevation, 0);
+        expect(tema.bottomSheetTheme.elevation, 0);
+        expect(tema.bottomSheetTheme.modalElevation, 0);
+        expect(tema.datePickerTheme.elevation, 0);
+        expect(tema.timePickerTheme.elevation, 0);
+      });
+    }
+  });
+
+  group('o seletor de hora', () {
+    for (final brilho in Brightness.values) {
+      final nome = brilho == Brightness.dark ? 'escuro' : 'claro';
+
+      test('$nome: o fundo é o do cartão e o AM/PM é metal, não carmim', () {
+        final tema = construirTema(brilho: brilho);
+        // O padrão M3 (surfaceContainerHigh) cai no tom da página neste
+        // esquema; o seletor precisa do tom de cartão para se separar.
+        expect(
+          tema.timePickerTheme.backgroundColor,
+          tema.colorScheme.surfaceContainer,
+        );
+        final fundo = tema.timePickerTheme.dayPeriodColor;
+        final texto = tema.timePickerTheme.dayPeriodTextColor;
+        expect(fundo, isA<WidgetStateColor>());
+        expect(texto, isA<WidgetStateColor>());
+        expect(
+          (fundo as WidgetStateColor).resolve({WidgetState.selected}),
+          tema.colorScheme.primary,
+        );
+        expect(
+          (texto as WidgetStateColor).resolve({WidgetState.selected}),
+          tema.colorScheme.onPrimary,
+        );
+      });
+    }
+  });
+
   group('escala do texto de leitura', () {
     test('sem escala, os tamanhos são os de sempre', () {
       final tema = construirTema().textTheme;

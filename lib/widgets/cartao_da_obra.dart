@@ -35,6 +35,7 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final leitura = EscopoDoEstado.de(context).leituraDeLivros;
     final lidos = leitura.quantosLidos(obra.slug);
@@ -105,7 +106,7 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
               if (aoCompartilhar != null)
                 IconButton(
                   tooltip: 'Compartilhar ${obra.titulo}',
-                  icon: const FaIcon(FontAwesomeIcons.shareNodes),
+                  icon: FaIcon(FontAwesomeIcons.shareNodes, color: cor.primary),
                   onPressed: aoCompartilhar,
                 ),
             ],

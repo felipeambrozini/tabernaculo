@@ -290,6 +290,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   Widget build(BuildContext context) {
     final estado = EscopoDoEstado.de(context);
     final leitura = estado.leituraDeLivros;
+    final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final destaques = leitura.destaquesDe(_slug, widget.indice);
     final lido = leitura.foiLido(_slug, widget.indice);
@@ -412,8 +413,9 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                       IconButton(
                                         tooltip:
                                             'Compartilhar capítulo: ${_capitulo.titulo}',
-                                        icon: const FaIcon(
+                                        icon: FaIcon(
                                           FontAwesomeIcons.shareNodes,
+                                          color: cor.primary,
                                         ),
                                         onPressed: _compartilharCapitulo,
                                       ),

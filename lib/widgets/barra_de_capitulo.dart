@@ -22,6 +22,13 @@ class TabernaculoBarraDeCapitulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme;
+    // O metal vai no estilo, não no ícone: assim o botão desabilitado apaga
+    // como o resto do Material, em vez de ficar dourado cheio.
+    final estiloDoChevron = IconButton.styleFrom(
+      foregroundColor: cor.primary,
+      disabledForegroundColor: cor.onSurface.withValues(alpha: 0.38),
+    );
     return SafeArea(
       top: false,
       child: Padding(
@@ -35,11 +42,13 @@ class TabernaculoBarraDeCapitulo extends StatelessWidget {
             IconButton(
               tooltip: 'Capítulo anterior',
               onPressed: podeVoltar ? aoVoltar : null,
+              style: estiloDoChevron,
               icon: const FaIcon(FontAwesomeIcons.chevronLeft),
             ),
             IconButton(
               tooltip: 'Próximo capítulo',
               onPressed: podeAvancar ? aoAvancar : null,
+              style: estiloDoChevron,
               icon: const FaIcon(FontAwesomeIcons.chevronRight),
             ),
           ],

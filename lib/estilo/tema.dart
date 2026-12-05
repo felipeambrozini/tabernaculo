@@ -157,6 +157,8 @@ ThemeData construirTema({
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: esquema.surfaceContainer,
+      // O padrão M3 é 3; sem sombra visível, mas a Regra do Chapado pede 0.
+      elevation: 0,
       indicatorColor: traco.withValues(alpha: 0.45),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (estados) => corpo(
@@ -293,9 +295,18 @@ ThemeData construirTema({
         borderSide: BorderSide(color: esquema.error, width: 2),
       ),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: esquema.surfaceContainer),
+    dialogTheme: DialogThemeData(
+      backgroundColor: esquema.surfaceContainer,
+      // O padrão do Material 3 é 28px de raio e elevação 6: fora da escala de
+      // 10–14px do DESIGN.md e da Regra do Chapado.
+      elevation: 0,
+      shape: _cantosDeDialogo,
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: esquema.surfaceContainer,
+      elevation: 0,
+      modalElevation: 0,
+      shape: _cantosDeFolha,
       showDragHandle: true,
     ),
     snackBarTheme: SnackBarThemeData(
@@ -324,12 +335,48 @@ ThemeData construirTema({
       headerForegroundColor: esquema.primary,
       todayForegroundColor: WidgetStatePropertyAll(esquema.secondary),
       todayBorder: BorderSide(color: esquema.primary),
+      // O seletor de data ignora o dialogTheme no Material 3 e cai no próprio
+      // padrão de 28px: a forma precisa ser declarada aqui também.
+      elevation: 0,
+      shape: _cantosDeDialogo,
+    ),
+    timePickerTheme: TimePickerThemeData(
+      // Mesmo caso do seletor de data: o padrão M3 é 28px, e o fundo padrão
+      // (surfaceContainerHigh) cai no tom da página neste esquema.
+      backgroundColor: esquema.surfaceContainer,
+      elevation: 0,
+      shape: _cantosDeDialogo,
+      // O padrão M3 pinta o AM/PM selecionado com o tertiaryContainer, que
+      // neste esquema cai no carmim — cor que o DESIGN reserva às falas de
+      // Deus. O selecionado é estado: metal cheio com a letra do contrário.
+      dayPeriodColor: WidgetStateColor.resolveWith(
+        (estados) => estados.contains(WidgetState.selected)
+            ? esquema.primary
+            : Colors.transparent,
+      ),
+      dayPeriodTextColor: WidgetStateColor.resolveWith(
+        (estados) => estados.contains(WidgetState.selected)
+            ? esquema.onPrimary
+            : esquema.onSurfaceVariant,
+      ),
+      entryModeIconColor: esquema.primary,
     ),
   );
 }
 
 const _cantosDeBotao = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(12)),
+);
+
+/// Diálogo e folha são superfícies de conteúdo, como o cartão: 14px, não os
+/// 28px que o Material 3 traz de fábrica.
+const _cantosDeDialogo = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(14)),
+);
+
+/// A folha cresce a partir do pé da tela: só o topo é arredondado.
+const _cantosDeFolha = RoundedRectangleBorder(
+  borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
 );
 
 /// Regra do Peso Variável (DESIGN.md): Cinzel e Montserrat são variáveis, e
