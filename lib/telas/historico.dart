@@ -132,13 +132,9 @@ class TelaHistorico extends StatelessWidget {
               maintainState: true,
               child: IconButton(
                 tooltip: 'Apagar todas as conversas',
-                // Na cor de apoio, como a lixeira das marcações e dos planos:
-                // o vermelho do tema é para erro, e o diálogo de confirmação
-                // já avisa que a ação é destrutiva.
-                icon: FaIcon(
-                  FontAwesomeIcons.broom,
-                  color: cor.onSurfaceVariant,
-                ),
+                // Regra do Metal dos ícones: ação é pintada no metal; o
+                // diálogo de confirmação já avisa que a ação é destrutiva.
+                icon: FaIcon(FontAwesomeIcons.broom, color: cor.primary),
                 onPressed: () => _apagarTodas(context),
               ),
             ),
@@ -187,10 +183,7 @@ class TelaHistorico extends StatelessWidget {
                     tooltip: conversa.titulo.isEmpty
                         ? 'Apagar conversa'
                         : 'Apagar conversa: ${conversa.titulo}',
-                    icon: FaIcon(
-                      FontAwesomeIcons.trash,
-                      color: cor.onSurfaceVariant,
-                    ),
+                    icon: FaIcon(FontAwesomeIcons.trash, color: cor.primary),
                     onPressed: () => _apagarUma(context, conversa),
                   ),
                 );

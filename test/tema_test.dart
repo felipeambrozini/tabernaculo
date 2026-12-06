@@ -375,4 +375,25 @@ void main() {
       }
     });
   });
+
+  group('Regra do Metal dos ícones', () {
+    for (final brilho in Brightness.values) {
+      final nome = brilho == Brightness.dark ? 'escuro' : 'claro';
+
+      test('$nome: ícone com ação é metal, nunca onSurfaceVariant', () {
+        final tema = construirTema(brilho: brilho);
+        final metal = tema.colorScheme.primary;
+        expect(tema.iconTheme.color, metal);
+        expect(
+          tema.iconButtonTheme.style?.foregroundColor?.resolve(<WidgetState>{}),
+          metal,
+        );
+        expect(tema.listTileTheme.iconColor, metal);
+        expect(tema.popupMenuTheme.iconColor, metal);
+        expect(metal, isNot(tema.colorScheme.onSurfaceVariant));
+        // Contraste do metal sobre as superfícies (WCAG 1.4.11, 3:1) é
+        // medido no grupo `contraste das duas paletas`.
+      });
+    }
+  });
 }

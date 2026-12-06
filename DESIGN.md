@@ -248,6 +248,16 @@ Buttons em Components): a ação decisiva do sistema é, de propósito, a maior
 mancha de metal que uma tela pode ter — é o que a torna reconhecível como *a*
 ação, e não uma cor de corpo correndo solta.
 
+**Ícone com ação é sempre metal.** Todo ícone que dispara ação (compartilhar,
+excluir, editar, remover, fechar, sair, baixar, apagar...) é pintado no metal
+`cor.primary` — dourado no escuro, bronze no claro, igual ao compartilhar dos
+livros — nunca em `onSurfaceVariant`, branco ou outro acento, e não em `error`
+para ação destrutiva (o vermelho de `error` é para mensagem de erro; a
+destrutividade se avisa pelo diálogo de confirmação). O tema global já aplica
+isso (`iconTheme`, `iconButtonTheme`, `listTileTheme`, `popupMenuTheme`);
+`color:` explícito não pode contradizê-lo. Ícone decorativo (estado vazio,
+capa) pode sair do metal. Desabilitado apaga a 38%.
+
 **A Regra da Não-Inversão.** O claro não é o escuro invertido; o que se mantém
 entre temas é a relação entre os tons, não os valores. Dourado sobre pergaminho
 dá 2,1:1 e é proibido — quem precisa do metal num fundo claro usa o bronze.

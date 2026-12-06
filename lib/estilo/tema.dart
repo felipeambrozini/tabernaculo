@@ -146,6 +146,15 @@ ThemeData construirTema({
       centerTitle: true,
       titleTextStyle: titulo(20, FontWeight.w600),
     ),
+    // Regra do Metal dos ícones: ícone com ação é pintado no metal
+    // (cor.primary — dourado no escuro, bronze no claro, igual ao compartilhar
+    // dos livros), nunca em onSurfaceVariant, branco ou outro acento.
+    // Desabilitado apaga a 38% como no Material. `color:` explícito ainda vence;
+    // não use para ícone de ação. Ícone decorativo pode sair do metal.
+    iconTheme: IconThemeData(color: esquema.primary),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: esquema.primary),
+    ),
     cardTheme: CardThemeData(
       color: esquema.surfaceContainer,
       elevation: 0,
@@ -240,6 +249,7 @@ ThemeData construirTema({
     // cartão e o fio a 35%, o menu sumia contra a página no tema claro.
     popupMenuTheme: PopupMenuThemeData(
       color: esquema.surfaceContainerHighest,
+      iconColor: esquema.primary,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -264,7 +274,7 @@ ThemeData construirTema({
     ),
     listTileTheme: ListTileThemeData(
       textColor: esquema.onSurface,
-      iconColor: esquema.onSurfaceVariant,
+      iconColor: esquema.primary,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

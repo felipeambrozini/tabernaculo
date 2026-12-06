@@ -192,7 +192,7 @@ class _TelaPerfilState extends State<TelaPerfil> {
             excludeSemantics: true,
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: FaIcon(FontAwesomeIcons.trash, color: cor.error),
+              leading: FaIcon(FontAwesomeIcons.trash, color: cor.primary),
               title: const Text('Apagar conta e dados'),
               subtitle: const Text(
                 'Apaga sua conta no app e tudo o que ela guarda, na nuvem e '

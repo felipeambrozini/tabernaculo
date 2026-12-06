@@ -100,7 +100,7 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
                         icon: FaIcon(
                           FontAwesomeIcons.shareNodes,
                           size: 20,
-                          color: cor.onSurfaceVariant,
+                          color: cor.primary,
                         ),
                         onPressed: () =>
                             compartilharPlano(context, estado, plano),
@@ -114,7 +114,7 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
                             ? FontAwesomeIcons.trash
                             : FontAwesomeIcons.rightFromBracket,
                         size: 20,
-                        color: cor.onSurfaceVariant,
+                        color: cor.primary,
                       ),
                       onPressed: () => souCriador
                           ? excluirPlano(
