@@ -313,14 +313,6 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                   lidos: lidos,
                   totalDeDias: diaCount,
                 ),
-                const SizedBox(height: TabernaculoEspacamento.sp10),
-                if (!planoLocal.fixo)
-                  TabernaculoCartaoDeCompartilhar(
-                    compartilhado: _controller.compartilhado,
-                    aoCompartilhar: _controller.compartilhado
-                        ? () => _controller.copiarLink(context)
-                        : () => _controller.compartilhar(context),
-                  ),
                 if (_controller.compartilhado && dados != null) ...[
                   const SizedBox(height: TabernaculoEspacamento.sp10),
                   TabernaculoSecaoDeParticipantes(
@@ -337,6 +329,8 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
             key: (i - 1) == proximoIndice ? _chaveDoProximoDia : null,
             numero: dia.numero,
             rotulo: dia.rotulo,
+            titulo: dia.titulo,
+            descricao: dia.descricao,
             itens: dia.itens,
             dia: DiaDaLeitura.doPlano(widget.planoId, dia.numero, dia.itens),
             lido: _controller.meusLidos().contains(dia.numero),

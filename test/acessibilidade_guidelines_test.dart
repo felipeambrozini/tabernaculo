@@ -1045,6 +1045,7 @@ void main() {
       WidgetTester tester,
       Brightness brilho, {
       bool compartilhado = false,
+      String? criadoPor,
     }) async {
       _telaDeCelular(tester);
       final estado = Estado(await SharedPreferences.getInstance());
@@ -1055,6 +1056,7 @@ void main() {
         dias: 30,
         criadoEm: DateTime(2026, 1, 1),
         compartilhado: compartilhado,
+        criadoPor: criadoPor,
         // Com alguém além do criador, para o selo de grupo aparecer.
         outrosParticipantes: compartilhado ? 1 : 0,
       );
@@ -1103,6 +1105,21 @@ void main() {
             semantica.dispose();
           },
         );
+
+        testWidgets(
+          'no tema $nomeDoTema, só participante, atende $nomeDaDiretriz',
+          (tester) async {
+            final semantica = tester.ensureSemantics();
+            await montar(
+              tester,
+              brilho,
+              compartilhado: true,
+              criadoPor: 'outro-uid',
+            );
+            await _conferir(tester, diretriz);
+            semantica.dispose();
+          },
+        );
       }
     }
   });
@@ -1127,6 +1144,8 @@ void main() {
                 TabernaculoCartaoDeDia(
                   numero: 5,
                   rotulo: 'Gênesis 13 a 15',
+                  titulo: 'Domingo de Ramos',
+                  descricao: 'A chegada do Rei humilde a Jerusalém.',
                   itens: const [],
                   lido: lido,
                   aoAlternar: aoAlternar ?? () {},

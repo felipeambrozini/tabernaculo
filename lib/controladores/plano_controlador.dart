@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../dados/conteudo.dart';
 import '../dados/estado.dart';
@@ -11,12 +10,9 @@ import '../dados/nuvem.dart';
 import '../dados/planos.dart';
 import '../dados/planos_nuvem.dart';
 import '../dados/registro.dart';
-import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/conclusao_do_plano.dart';
-import '../funcoes/conta_acoes.dart';
 import '../funcoes/planos_acoes.dart' as acoes;
-import '../widgets/botao.dart';
 
 /// Estado e ações da tela de um plano: a cópia viva do plano, a assinatura do
 /// documento da nuvem (num plano compartilhado) e as ações do menu de
@@ -388,68 +384,10 @@ class PlanoControlador extends ChangeNotifier {
     }
   }
 
-  Future<void> compartilhar(BuildContext context) async {
-    final nuvem = Nuvem.instancia;
-    if (!nuvem.logado) {
-      await entrarNaConta(context, nuvem);
-      if (!context.mounted || !nuvem.logado) return;
-    }
-    try {
-      final link = await PlanosNaNuvem.instancia.compartilhar(
-        planoOuObrigatorio,
-      );
-      await estado.marcarCompartilhado(planoOuObrigatorio.id);
-      if (!context.mounted) return;
-      plano = estado.planoDoUsuario(planoOuObrigatorio.id);
-      notifyListeners();
-      await mostrarLink(context, link);
-    } on PlanosNaNuvemExcecao catch (erro) {
-      if (context.mounted) mostrarErro(context, erro.mensagem);
-    }
-  }
-
   Future<void> copiarLink(BuildContext context) async {
     final link = linkDoPlano(planoId, titulo: plano?.titulo);
     await Clipboard.setData(ClipboardData(text: link));
     if (context.mounted) mostrarAviso(context, 'Link copiado');
-  }
-
-  Future<void> mostrarLink(BuildContext context, String link) async {
-    final copiou = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Plano compartilhado'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Quem abrir este link entra no plano e o progresso de cada '
-              'participante aparece para todos.',
-            ),
-            const SizedBox(height: TabernaculoEspacamento.sp12),
-            SelectableText(link),
-          ],
-        ),
-        actions: [
-          TabernaculoBotaoTerciario(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Fechar'),
-          ),
-          TabernaculoBotaoPrimario.icon(
-            icon: const FaIcon(FontAwesomeIcons.copy),
-            label: const Text('Copiar link'),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: link));
-              if (context.mounted) Navigator.pop(context, true);
-            },
-          ),
-        ],
-      ),
-    );
-    if (copiou == true && context.mounted) {
-      mostrarAviso(context, 'Link copiado');
-    }
   }
 
   Future<void> editar(BuildContext context) async {

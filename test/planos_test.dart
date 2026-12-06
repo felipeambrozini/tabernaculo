@@ -1,3 +1,4 @@
+import 'package:devocional/dados/canon.dart';
 import 'package:devocional/dados/conteudo.dart';
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/modelos.dart';
@@ -325,7 +326,12 @@ void main() {
     test('doJsonDaNuvem conta os participantes além de quem criou', () {
       PlanoDoUsuario daNuvem(Map<String, dynamic> extra) =>
           PlanoDoUsuario.doJsonDaNuvem(
-            {'titulo': 'N', 'livros': ['exodo'], 'dias': 40, ...extra},
+            {
+              'titulo': 'N',
+              'livros': ['exodo'],
+              'dias': 40,
+              ...extra,
+            },
             id: 'doc-1',
             criadoEm: DateTime(2027, 5, 1),
           );
@@ -1631,6 +1637,130 @@ void _testesDoPlanoDeJesus() {
       expect(dias, hasLength(30));
       expect(dias.first.faixas.first.rotulo, 'João 1:1 a 18');
       expect(planoDeJesus.totalDeCapitulos, greaterThan(0));
+      // Cada dia tem título e descrição: as listas paralelas andam juntas.
+      for (final dia in dias) {
+        expect(dia.titulo, isNotEmpty);
+        expect(dia.descricao, isNotEmpty);
+      }
+    });
+  });
+
+  group('plano da Semana', () {
+    test('tem os sete dias da série, com título e os trechos do dia 1', () {
+      final plano = novoPlanoDaSemana(criadoEm: DateTime(2026));
+      expect(plano.fixo, isFalse);
+      expect(plano.titulo, 'A Semana que Mudou o Mundo');
+      final dias = plano.diasDoPlano;
+      expect(dias, hasLength(7));
+      expect(dias.first.titulo, 'Domingo de Ramos (A Entrada Triunfal)');
+      expect(dias.first.descricao, contains('Jerusalém'));
+      expect(
+        [for (final faixa in dias.first.faixas) faixa.rotulo],
+        [
+          'Mateus 21:1 a 11',
+          'Marcos 11:1 a 11',
+          'Lucas 19:28 a 44',
+          'João 12:12 a 19',
+        ],
+      );
+    });
+
+    test('todo trecho aponta para livro e capítulo do canon', () {
+      for (final dia in novoPlanoDaSemana().diasDoPlano) {
+        expect(dia.faixas, isNotEmpty);
+        for (final faixa in dia.faixas) {
+          final livro = livroPorSlug(faixa.livro);
+          expect(livro, isNotNull, reason: faixa.livro);
+          expect(
+            faixa.deCapitulo,
+            inInclusiveRange(1, livro!.capitulos),
+            reason: faixa.rotulo,
+          );
+          expect(
+            faixa.ateVersiculo,
+            greaterThanOrEqualTo(faixa.deVersiculo!),
+            reason: faixa.rotulo,
+          );
+        }
+      }
+    });
+
+    test('a ida e volta do JSON local e da nuvem preserva os dias', () {
+      final plano = novoPlanoDaSemana(criadoEm: DateTime(2026));
+      final local = PlanoDoUsuario.doJson(plano.paraJson());
+      expect(local.diasProprios, isNotNull);
+      expect(local.diasDoPlano, hasLength(7));
+      expect(
+        local.diasDoPlano.map((d) => d.titulo),
+        plano.diasDoPlano.map((d) => d.titulo),
+      );
+      expect(
+        local.diasDoPlano.first.faixas.map((f) => f.rotulo),
+        plano.diasDoPlano.first.faixas.map((f) => f.rotulo),
+      );
+
+      final nuvem = PlanoDoUsuario.doJsonDaNuvem(
+        plano.paraJson(),
+        id: plano.id,
+        criadoEm: DateTime(2026),
+      );
+      expect(nuvem.diasDoPlano, hasLength(7));
+      expect(nuvem.dias, 7);
+    });
+
+    test('trecho inválido vindo da nuvem é descartado, não derruba', () {
+      final plano = PlanoDoUsuario.doJsonDaNuvem(
+        {
+          'titulo': 'x',
+          'livros': ['lucas'],
+          'dias': 2,
+          'diasProprios': [
+            {
+              'numero': 1,
+              'titulo': 'Dia bom',
+              'faixas': [
+                {'book': 'lucas', 'fromChapter': 1, 'toChapter': 1},
+                {'book': 'naoexiste', 'fromChapter': 1, 'toChapter': 1},
+                {'book': 'lucas', 'fromChapter': 'um', 'toChapter': 1},
+              ],
+            },
+            {
+              'numero': 2,
+              'faixas': [
+                {'book': 'naoexiste', 'fromChapter': 1, 'toChapter': 1},
+              ],
+            },
+            // O contêiner das faixas também vem de fora: tipo errado é dia
+            // descartado, não exceção.
+            {'numero': 3, 'faixas': 'x'},
+          ],
+        },
+        id: 'x',
+        criadoEm: DateTime(2026),
+      );
+      expect(plano.diasProprios, hasLength(1));
+      expect(plano.diasDoPlano.single.faixas.single.rotulo, 'Lucas 1');
+    });
+
+    test('garantirPlanoDaSemana entrega uma vez só', () async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      await estado.garantirPlanoDaSemana();
+      expect(estado.planosDoUsuario, hasLength(1));
+      expect(estado.planosDoUsuario.single.titulo, tituloDoPlanoDaSemana);
+      await estado.garantirPlanoDaSemana();
+      expect(estado.planosDoUsuario, hasLength(1));
+    });
+
+    test('editar livros ou dias apaga os dias escritos à mão', () async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      await estado.garantirPlanoDaSemana();
+      final plano = estado.planosDoUsuario.single;
+
+      await estado.atualizarPlano(plano.id, titulo: 'Outro nome');
+      expect(estado.planosDoUsuario.single.diasProprios, isNotNull);
+
+      await estado.atualizarPlano(plano.id, dias: 3);
+      expect(estado.planosDoUsuario.single.diasProprios, isNull);
     });
   });
 }

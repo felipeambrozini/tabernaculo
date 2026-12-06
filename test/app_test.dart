@@ -512,7 +512,8 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(rota.state.uri.path, '/plano/${plano.id}');
-    expect(find.text('Compartilhar'), findsOneWidget);
+    // O compartilhar mora no cartão de Meus Planos, não mais na tela do plano.
+    expect(find.text('Cartas de João'), findsWidgets);
 
     rota.go('/hoje');
     await tester.pumpAndSettle();

@@ -87,26 +87,24 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
                         ),
                       ),
                     ),
-                  // Lixeira direto no cartão: excluir (ou sair, para quem só
-                  // participa) não deveria exigir abrir o plano e achar o
-                  // menu de três pontinhos lá dentro. Sem caixa encolhedora:
-                  // o alvo de toque fica nos 48dp padrão do IconButton.
-                  if (plano.fixo)
-                    Padding(
-                      padding: const EdgeInsets.all(
-                        TabernaculoEspacamento.sp12,
-                      ),
-                      child: Tooltip(
-                        message:
-                            'Plano fixo: não pode ser alterado nem excluído',
-                        child: FaIcon(
-                          FontAwesomeIcons.lock,
-                          size: 18,
+                  // Planos fixos (A Vida de Jesus) não têm ação: ninguém os
+                  // criou, então não há o que compartilhar, editar ou
+                  // excluir. Nos demais, compartilhar vem antes da lixeira
+                  // (ou da porta de saída, para quem só participa). Sem caixa
+                  // encolhedora: o alvo de toque fica nos 48dp padrão do
+                  // IconButton.
+                  if (!plano.fixo) ...[
+                    if (souCriador)
+                      IconButton(
+                        tooltip: 'Compartilhar plano',
+                        icon: FaIcon(
+                          FontAwesomeIcons.shareNodes,
+                          size: 20,
                           color: cor.onSurfaceVariant,
                         ),
+                        onPressed: () =>
+                            compartilharPlano(context, estado, plano),
                       ),
-                    )
-                  else
                     IconButton(
                       tooltip: souCriador ? 'Excluir plano' : 'Sair do plano',
                       // O ícone do menu do plano: lixeira para excluir,
@@ -127,6 +125,7 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
                             )
                           : sairDoPlano(context, estado, plano.id),
                     ),
+                  ],
                 ],
               ),
               const SizedBox(height: TabernaculoEspacamento.sp2),

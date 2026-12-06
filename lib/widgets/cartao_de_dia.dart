@@ -29,12 +29,20 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
     this.dia,
     this.somenteLeitura = false,
     this.pedeConta = false,
+    this.titulo,
+    this.descricao,
   });
 
   final int numero;
   final String rotulo;
   final List<ItemDoDia> itens;
   final bool lido;
+
+  /// Título e descrição do dia, quando o plano os traz escritos à mão (os
+  /// planos montados a partir de livros e dias não têm). Ficam acima dos
+  /// trechos, como o tema do dia num plano de sermões.
+  final String? titulo;
+  final String? descricao;
 
   /// Borda dourada plena, para o dia de hoje se achar de relance dentro de
   /// uma lista de trinta e um cartões parecidos.
@@ -97,6 +105,18 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (titulo != null) ...[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        titulo!,
+                        style: tema.titleSmall?.copyWith(
+                          color: lido ? cor.onSurfaceVariant : cor.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: TabernaculoEspacamento.sp2),
+                  ],
                   ExcludeSemantics(
                     excluding: somenteLeitura,
                     child: Text(
@@ -107,6 +127,18 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (descricao != null) ...[
+                    const SizedBox(height: TabernaculoEspacamento.sp4),
+                    // bodyMedium, não bodySmall: é texto de leitura, e
+                    // bodySmall cresce só 30% da escala (teto de 1,3×) para
+                    // quem aumenta a fonte do sistema.
+                    Text(
+                      descricao!,
+                      style: tema.bodyMedium?.copyWith(
+                        color: cor.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: TabernaculoEspacamento.sp10),
                   Wrap(
                     spacing: TabernaculoEspacamento.sp8,

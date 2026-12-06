@@ -50,11 +50,20 @@ Flutter (Android, iOS e web a partir do mesmo código).
   Planos
   em andamento (algum dia lido, nem todos) aparecem na Hoje, entre a leitura
   do dia e os devocionais; vários viram uma lista horizontal.
+- **A Semana que Mudou o Mundo**: a série de sermões da Semana Santa, com os
+  sete dias escritos à mão (título, descrição e os trechos de cada dia, em
+  `lib/dados/plano_da_semana_dias.dart`). Diferente do plano de Jesus, não é de
+  todo mundo: nasce uma vez na conta do dono do app
+  (`Estado.garantirPlanoDaSemana`) como plano comum, e é compartilhado pelo
+  link como qualquer plano personalizado. Os dias escritos à mão vivem no
+  espelho local e no documento compartilhado (`diasProprios`), e cada dia
+  aparece com o seu título e a sua descrição.
 - **Planos personalizados**: escolher um ou mais livros e em quantos dias, com
   prévia antes de confirmar. O seletor tem atalhos para marcar o Antigo ou o
   Novo Testamento inteiros de uma vez, e com 2+ livros dá para escolher a
-  ordem de leitura ("Alterar ordem de leitura"). Dá para compartilhar por link;
-  cada participante
+  ordem de leitura ("Alterar ordem de leitura"). Dá para compartilhar por link
+  pelo botão de compartilhar do cartão do plano (o convite vai com o nome do
+  plano); cada participante
   entra com a própria conta Google e o progresso de todos aparece junto (Meus
   Planos). O cartão do plano em Meus Planos ganha o ícone de grupo quando mais
   alguém, além de quem criou, entrou nele. Quem criou pode excluir o plano

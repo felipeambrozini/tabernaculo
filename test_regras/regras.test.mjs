@@ -159,6 +159,40 @@ await caso('quem não criou não exclui o plano',
 await caso('criadora exclui o plano',
   assertSucceeds(deleteDoc(plano(alice, 'p1'))));
 
+// Dias escritos à mão (`diasProprios`): plano que não é uma receita de
+// livros e dias, como o da série de sermões (ver PlanoDoUsuario.diasProprios
+// em lib/dados/planos.dart). `dias` tem de concordar com a lista: é o total
+// que o progresso dos participantes usa para filtrar os dias lidos.
+const diaEscrito = (n) => ({
+  numero: n,
+  titulo: `Dia ${n}`,
+  descricao: 'Leitura',
+  faixas: [{book: 'genesis', fromChapter: n, toChapter: n}],
+});
+const planoComDias = (dias) => ({
+  ...planoValido(),
+  dias,
+  diasProprios: Array.from({length: dias}, (_, i) => diaEscrito(i + 1)),
+});
+
+await caso('cria plano com dias escritos à mão',
+  assertSucceeds(setDoc(plano(alice, 'p9'), planoComDias(2))));
+await caso('recusa dias escritos à mão que não é lista',
+  assertFails(setDoc(plano(alice, 'p11'), {...planoValido(), diasProprios: 'x'})));
+await caso('recusa dias escritos à mão com mais de 730 dias',
+  assertFails(setDoc(plano(alice, 'p12'), planoComDias(731))));
+await caso('recusa dias escritos à mão que divergem de dias',
+  assertFails(setDoc(plano(alice, 'p13'), {...planoComDias(2), dias: 1})));
+await caso('bob entra no plano de dias escritos à mão',
+  assertSucceeds(updateDoc(plano(bob, 'p9'),
+    {'participantes.bob': {nome: 'Bob', lidos: []}})));
+await caso('participante não troca os dias escritos à mão',
+  assertFails(updateDoc(plano(bob, 'p9'), {diasProprios: [diaEscrito(1)]})));
+await caso('criadora não troca os dias escritos à mão sem ajustar dias',
+  assertFails(updateDoc(plano(alice, 'p9'), {diasProprios: [diaEscrito(1)]})));
+await caso('criadora apaga os dias escritos à mão',
+  assertSucceeds(updateDoc(plano(alice, 'p9'), {diasProprios: deleteField()})));
+
 // --- Firestore: planos, leitura, listagem e exclusão ------------------- //
 const planoDaAlice = (id) => setDoc(plano(alice, id),
   {...planoValido(), participantes: {alice: {nome: 'Alice', lidos: [1]}}});

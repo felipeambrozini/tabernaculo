@@ -36,6 +36,9 @@ class PlanosNaNuvemExcecao implements Exception {
 ///   dias          int
 ///   criadoPor     string — uid de quem criou
 ///   criadoEm      timestamp do servidor
+///   diasProprios  list opcional — os dias escritos à mão (título, descrição e
+///                 trechos), para planos que não são uma receita de livros e
+///                 dias (ver PlanoDoUsuario.diasProprios)
 ///   participantes mapa uid -> {nome: string, lidos: list de int,
 ///                 revisao: int opcional}
 ///   revisao       int opcional — muda quando o criador troca livros ou dias
@@ -94,10 +97,10 @@ class PlanosNaNuvem {
   /// com PERMISSION_DENIED, mas aí não há token para renovar nem plano para
   /// espelhar: o aparelho já foi limpo.
   bool _mesmaSessao(String uid) => mesmaSessaoDoEspelho(
-        uidPedido: uid,
-        uidAtual: FirebaseAuth.instance.currentUser?.uid,
-        saindo: Nuvem.instancia.saindo,
-      );
+    uidPedido: uid,
+    uidAtual: FirebaseAuth.instance.currentUser?.uid,
+    saindo: Nuvem.instancia.saindo,
+  );
 
   /// Traz para o espelho local todos os planos em que o usuário participa,
   /// com os próprios dias lidos. Sem isto, um plano criado ou aceito noutro
@@ -190,6 +193,13 @@ class PlanosNaNuvem {
         'dias': plano.dias,
         'incluirDevocionais': plano.incluirDevocionais,
         'devocionalAntes': plano.devocionalAntes,
+        // Plano com os dias escritos à mão (ver PlanoDoUsuario.diasProprios):
+        // os participantes precisam deles, porque não dá para remontar o dia
+        // a dia a partir de livros e dias.
+        if (plano.diasProprios != null)
+          'diasProprios': [
+            for (final dia in plano.diasProprios!) dia.paraJson(),
+          ],
         'criadoPor': usuario.uid,
         'criadoEm': FieldValue.serverTimestamp(),
         'participantes': {usuario.uid: _entradaDoUsuario(usuario, const [])},
@@ -213,19 +223,22 @@ class PlanosNaNuvem {
     bool? incluirDevocionais,
     bool? devocionalAntes,
     int? revisao,
+    bool apagarDiasProprios = false,
   }) async {
     try {
-      await FirebaseFirestore.instance
-          .collection(_colecao)
-          .doc(planoId)
-          .update({
-            'titulo': ?titulo,
-            'livros': ?livros,
-            'dias': ?dias,
-            'incluirDevocionais': ?incluirDevocionais,
-            'devocionalAntes': ?devocionalAntes,
-            'revisao': ?revisao,
-          });
+      await FirebaseFirestore.instance.collection(_colecao).doc(planoId).update(
+        {
+          'titulo': ?titulo,
+          'livros': ?livros,
+          'dias': ?dias,
+          'incluirDevocionais': ?incluirDevocionais,
+          'devocionalAntes': ?devocionalAntes,
+          'revisao': ?revisao,
+          // Livros ou dias mudaram: os dias escritos à mão não descrevem
+          // mais o plano.
+          if (apagarDiasProprios) 'diasProprios': FieldValue.delete(),
+        },
+      );
     } catch (erro, pilha) {
       Registro.erro('PlanosNaNuvem.atualizar', erro, pilha);
       throw const PlanosNaNuvemExcecao(

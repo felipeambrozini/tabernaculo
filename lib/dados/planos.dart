@@ -5,6 +5,7 @@ import 'conteudo.dart';
 import 'modelos.dart';
 
 part 'plano_de_jesus_dias.dart';
+part 'plano_da_semana_dias.dart';
 
 int _contadorIdPlano = 0;
 
@@ -28,12 +29,23 @@ final planoDeJesus = PlanoDoUsuario(
 /// Diferente de [DiaDoPlano], não tem data: o plano do usuário é uma
 /// sequência de 1 a N dias, e não um calendário.
 class DiaDePlanoDoUsuario {
-  const DiaDePlanoDoUsuario({required this.numero, required this.itens});
+  const DiaDePlanoDoUsuario({
+    required this.numero,
+    required this.itens,
+    this.titulo,
+    this.descricao,
+  });
 
   /// Posição do dia no plano, de 1 em diante. É a chave de progresso.
   final int numero;
 
   final List<ItemDoDia> itens;
+
+  /// Título e descrição do dia, quando o plano os traz escritos à mão (ver
+  /// [PlanoDoUsuario.diasProprios]). Nos dias montados a partir de livros e
+  /// dias, são nulos.
+  final String? titulo;
+  final String? descricao;
 
   /// Só as faixas de capítulo do dia, na ordem, sem os devocionais
   /// intercalados — o que a maioria do código precisa (rótulo, contagem de
@@ -65,13 +77,106 @@ class DiaDePlanoDoUsuario {
     }
     return juntas.map((f) => f.rotulo).join(', ');
   }
+
+  /// O dia no formato gravado no espelho local ([PlanoDoUsuario.paraJson]) e
+  /// no documento compartilhado: título, descrição e os trechos de leitura.
+  /// Só os itens de capítulo entram — os dias escritos à mão não têm
+  /// devocionais intercalados.
+  Map<String, dynamic> paraJson() => {
+    'numero': numero,
+    if (titulo != null) 'titulo': titulo,
+    if (descricao != null) 'descricao': descricao,
+    'faixas': [for (final faixa in faixas) faixa.paraJson()],
+  };
+
+  /// Lê um dia gravado por [paraJson]; null se não sobra nenhum trecho válido.
+  /// [numero] é a posição no plano de quem lê (a chave de progresso), não a
+  /// gravada.
+  ///
+  /// Dado da nuvem é escrito por outro aparelho (ou por alguém mal
+  /// intencionado, com o id do plano), então cada trecho é conferido antes de
+  /// entrar: livro do canon, capítulos dentro dele e faixa de versículo
+  /// coerente.
+  static DiaDePlanoDoUsuario? doJson(
+    Map<String, dynamic> json, {
+    int numero = 1,
+  }) {
+    // O contêiner também vem de fora: uma lista de faixas com outro tipo
+    // derrubaria a tela inteira no cast, não só este dia.
+    final faixas = json['faixas'];
+    if (faixas is! List) return null;
+    final itens = <ItemDoDia>[];
+    for (final item in faixas) {
+      if (item is! Map<String, dynamic>) continue;
+      final faixa = _faixaGravada(item);
+      if (faixa != null) itens.add(ItemDeCapitulo(faixa));
+    }
+    if (itens.isEmpty) return null;
+    final titulo = json['titulo'];
+    final descricao = json['descricao'];
+    return DiaDePlanoDoUsuario(
+      numero: numero,
+      titulo: titulo is String ? titulo : null,
+      descricao: descricao is String ? descricao : null,
+      itens: itens,
+    );
+  }
+}
+
+/// Uma [Faixa] lida de JSON gravado, ou null se o trecho não faz sentido.
+Faixa? _faixaGravada(Map<String, dynamic> json) {
+  final slug = json['book'];
+  final deCapitulo = json['fromChapter'];
+  final ateCapitulo = json['toChapter'];
+  if (slug is! String) return null;
+  final livro = livroPorSlug(slug);
+  if (livro == null) return null;
+  if (deCapitulo is! int || ateCapitulo is! int) return null;
+  if (deCapitulo < 1 || ateCapitulo > livro.capitulos) return null;
+  if (ateCapitulo < deCapitulo) return null;
+  final deVersiculo = json['fromVerse'];
+  final ateVersiculo = json['toVerse'];
+  final temDeVersiculo = deVersiculo != null;
+  final temAteVersiculo = ateVersiculo != null;
+  if (temDeVersiculo != temAteVersiculo) return null;
+  if (temDeVersiculo &&
+      (deVersiculo is! int ||
+          ateVersiculo is! int ||
+          deVersiculo < 1 ||
+          ateVersiculo < deVersiculo)) {
+    return null;
+  }
+  return Faixa(
+    livro: slug,
+    deCapitulo: deCapitulo,
+    ateCapitulo: ateCapitulo,
+    deVersiculo: temDeVersiculo ? deVersiculo as int : null,
+    ateVersiculo: temAteVersiculo ? ateVersiculo as int : null,
+  );
+}
+
+/// Lê a lista de dias escritos à mão gravada por [PlanoDoUsuario.paraJson] ou
+/// pelo documento compartilhado. Renumera de 1 em diante (o número é a chave
+/// de progresso) e descarta dia sem nenhum trecho válido; null se não sobra
+/// nenhum.
+List<DiaDePlanoDoUsuario>? _diasPropriosGravados(Object? cru) {
+  if (cru is! List) return null;
+  final dias = <DiaDePlanoDoUsuario>[];
+  for (final item in cru) {
+    if (item is! Map<String, dynamic>) continue;
+    final dia = DiaDePlanoDoUsuario.doJson(item, numero: dias.length + 1);
+    if (dia == null) continue;
+    dias.add(dia);
+  }
+  return dias.isEmpty ? null : dias;
 }
 
 /// Um plano de leitura criado pelo usuário na aba Meus Planos.
 ///
 /// Guarda só a receita — livros e dias — e monta os dias na hora
 /// ([diasDoPlano]): é determinístico, e mudar o algoritmo de distribuição
-/// nunca deixa um plano gravado inconsistente.
+/// nunca deixa um plano gravado inconsistente. Os planos com dias escritos à
+/// mão ([diasProprios]) guardam os dias prontos em vez da receita.
 ///
 /// [compartilhado] diz que o plano também vive num documento `planos/{id}`
 /// do Firestore (ver `lib/dados/planos_nuvem.dart`): aí o progresso é de cada
@@ -90,31 +195,36 @@ class PlanoDoUsuario {
     this.incluirDevocionais = false,
     this.devocionalAntes = true,
     this.outrosParticipantes = 0,
+    this.diasProprios,
   }) : atualizadoEm = atualizadoEm ?? criadoEm;
 
-  factory PlanoDoUsuario.doJson(Map<String, dynamic> json) => PlanoDoUsuario(
-    id: json['id'] as String? ?? '',
-    titulo: json['titulo'] as String? ?? '',
-    livros: [
-      for (final l in json['livros'] as List? ?? const [])
-        if (l is String && livroPorSlug(l) != null) l,
-    ],
-    dias: json['dias'] as int? ?? 1,
-    criadoEm: DateTime.fromMillisecondsSinceEpoch(
-      json['criadoEm'] as int? ?? 0,
-    ),
-    // Ausente em cópia gravada por uma versão anterior a este campo: cai no
-    // padrão do construtor (mesmo instante de criadoEm), o mesmo que dizer
-    // "nunca foi editado depois de criado".
-    atualizadoEm: json['atualizadoEm'] is int
-        ? DateTime.fromMillisecondsSinceEpoch(json['atualizadoEm'] as int)
-        : null,
-    compartilhado: json['compartilhado'] as bool? ?? false,
-    criadoPor: json['criadoPor'] as String?,
-    incluirDevocionais: json['incluirDevocionais'] as bool? ?? false,
-    devocionalAntes: json['devocionalAntes'] as bool? ?? true,
-    outrosParticipantes: json['outrosParticipantes'] as int? ?? 0,
-  );
+  factory PlanoDoUsuario.doJson(Map<String, dynamic> json) {
+    final diasProprios = _diasPropriosGravados(json['diasProprios']);
+    return PlanoDoUsuario(
+      id: json['id'] as String? ?? '',
+      titulo: json['titulo'] as String? ?? '',
+      livros: [
+        for (final l in json['livros'] as List? ?? const [])
+          if (l is String && livroPorSlug(l) != null) l,
+      ],
+      dias: diasProprios?.length ?? json['dias'] as int? ?? 1,
+      criadoEm: DateTime.fromMillisecondsSinceEpoch(
+        json['criadoEm'] as int? ?? 0,
+      ),
+      // Ausente em cópia gravada por uma versão anterior a este campo: cai no
+      // padrão do construtor (mesmo instante de criadoEm), o mesmo que dizer
+      // "nunca foi editado depois de criado".
+      atualizadoEm: json['atualizadoEm'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(json['atualizadoEm'] as int)
+          : null,
+      compartilhado: json['compartilhado'] as bool? ?? false,
+      criadoPor: json['criadoPor'] as String?,
+      incluirDevocionais: json['incluirDevocionais'] as bool? ?? false,
+      devocionalAntes: json['devocionalAntes'] as bool? ?? true,
+      outrosParticipantes: json['outrosParticipantes'] as int? ?? 0,
+      diasProprios: diasProprios,
+    );
+  }
 
   /// De um documento `planos/{id}` do Firestore, cujo esquema é outro (ver
   /// `lib/dados/planos_nuvem.dart`). O documento não traz o próprio id nem o
@@ -123,24 +233,28 @@ class PlanoDoUsuario {
     Map<String, dynamic> json, {
     required String id,
     required DateTime criadoEm,
-  }) => PlanoDoUsuario(
-    id: id,
-    titulo: json['titulo'] as String? ?? '',
-    livros: [
-      for (final l in json['livros'] as List? ?? const [])
-        if (l is String && livroPorSlug(l) != null) l,
-    ],
-    dias: json['dias'] as int? ?? 1,
-    criadoEm: criadoEm,
-    compartilhado: true,
-    criadoPor: json['criadoPor'] as String?,
-    incluirDevocionais: json['incluirDevocionais'] as bool? ?? false,
-    devocionalAntes: json['devocionalAntes'] as bool? ?? true,
-    outrosParticipantes: contarOutrosParticipantes(
-      json['participantes'],
+  }) {
+    final diasProprios = _diasPropriosGravados(json['diasProprios']);
+    return PlanoDoUsuario(
+      id: id,
+      titulo: json['titulo'] as String? ?? '',
+      livros: [
+        for (final l in json['livros'] as List? ?? const [])
+          if (l is String && livroPorSlug(l) != null) l,
+      ],
+      dias: diasProprios?.length ?? json['dias'] as int? ?? 1,
+      criadoEm: criadoEm,
+      compartilhado: true,
       criadoPor: json['criadoPor'] as String?,
-    ),
-  );
+      incluirDevocionais: json['incluirDevocionais'] as bool? ?? false,
+      devocionalAntes: json['devocionalAntes'] as bool? ?? true,
+      outrosParticipantes: contarOutrosParticipantes(
+        json['participantes'],
+        criadoPor: json['criadoPor'] as String?,
+      ),
+      diasProprios: diasProprios,
+    );
+  }
 
   /// Identidade estável do plano, e o id do documento na nuvem quando
   /// compartilhado. Gerado por [novoIdDePlano], para um link compartilhado
@@ -157,6 +271,14 @@ class PlanoDoUsuario {
   /// vazios (ver [montarPlanoDeLeitura]).
   final int dias;
   final DateTime criadoEm;
+
+  /// Os dias escritos à mão, quando o plano não é uma receita de livros e
+  /// dias: é o caso dos planos embutidos e do plano da série de sermões que
+  /// nasce na conta do dono (ver [novoPlanoDaSemana]). Quando não é nulo,
+  /// vence [diasDoPlano] e [dias] é o comprimento dele. Fica no espelho local
+  /// e no documento compartilhado, para os participantes lerem os mesmos
+  /// trechos.
+  final List<DiaDePlanoDoUsuario>? diasProprios;
 
   /// Quando título, livros, dias ou a configuração de devocionais mudaram
   /// pela última vez. É o desempate de [Estado.fundirPlanos]: o lado com o
@@ -190,20 +312,24 @@ class PlanoDoUsuario {
   /// Plano embutido no app (ver [planoDeJesus]): imutável para o usuário.
   bool get fixo => id == idDoPlanoDeJesus;
 
-  List<DiaDePlanoDoUsuario> get diasDoPlano => fixo
-      ? _diasFixosDeJesus()
-      : montarPlanoDeLeitura(
-          livros: livros,
-          dias: dias,
-          incluirDevocionais: incluirDevocionais,
-          devocionalAntes: devocionalAntes,
-        );
+  List<DiaDePlanoDoUsuario> get diasDoPlano {
+    final proprios = diasProprios;
+    if (proprios != null) return proprios;
+    if (fixo) return _diasFixosDeJesus();
+    return montarPlanoDeLeitura(
+      livros: livros,
+      dias: dias,
+      incluirDevocionais: incluirDevocionais,
+      devocionalAntes: devocionalAntes,
+    );
+  }
 
   int get totalDeCapitulos {
-    if (fixo) {
+    if (fixo || diasProprios != null) {
       return {
         for (final dia in diasDoPlano)
-          for (final faixa in dia.faixas) (faixa.livro, faixa.deCapitulo),
+          for (final faixa in dia.faixas)
+            for (final capitulo in faixa.capitulos) (faixa.livro, capitulo),
       }.length;
     }
     var total = 0;
@@ -213,8 +339,16 @@ class PlanoDoUsuario {
     return total;
   }
 
+  /// Valor de [copyWith] para "não mexe": [diasProprios] precisa aceitar null
+  /// como mudança de verdade (voltar aos dias montados de livros e dias).
+  static const Object _semMudanca = Object();
+
   /// Uma cópia com os campos dados trocados; os omitidos (null) ficam. O id
   /// não entra: é a identidade do plano, não algo que se edita.
+  ///
+  /// [diasProprios] é a exceção: passar `diasProprios: null` limpa os dias
+  /// escritos à mão (ver [_semMudanca]), para uma edição de livros ou dias
+  /// não manter os dias antigos.
   PlanoDoUsuario copyWith({
     String? titulo,
     List<String>? livros,
@@ -226,6 +360,7 @@ class PlanoDoUsuario {
     bool? incluirDevocionais,
     bool? devocionalAntes,
     int? outrosParticipantes,
+    Object? diasProprios = _semMudanca,
   }) => PlanoDoUsuario(
     id: id,
     titulo: titulo ?? this.titulo,
@@ -238,6 +373,9 @@ class PlanoDoUsuario {
     incluirDevocionais: incluirDevocionais ?? this.incluirDevocionais,
     devocionalAntes: devocionalAntes ?? this.devocionalAntes,
     outrosParticipantes: outrosParticipantes ?? this.outrosParticipantes,
+    diasProprios: identical(diasProprios, _semMudanca)
+        ? this.diasProprios
+        : diasProprios as List<DiaDePlanoDoUsuario>?,
   );
 
   /// Virar compartilhado não é uma edição de conteúdo: o [atualizadoEm]
@@ -257,6 +395,8 @@ class PlanoDoUsuario {
     'incluirDevocionais': incluirDevocionais,
     'devocionalAntes': devocionalAntes,
     if (outrosParticipantes > 0) 'outrosParticipantes': outrosParticipantes,
+    if (diasProprios != null)
+      'diasProprios': [for (final dia in diasProprios!) dia.paraJson()],
   };
 }
 
@@ -403,17 +543,54 @@ List<DiaDePlanoDoUsuario> _diasFixosDeJesus() => [
   for (final (indice, faixas) in _diasDoPlanoDeJesus.indexed)
     DiaDePlanoDoUsuario(
       numero: indice + 1,
-      itens: [
-        for (final (livro, capitulo, de, ate) in faixas)
-          ItemDeCapitulo(
-            Faixa(
-              livro: livro,
-              deCapitulo: capitulo,
-              ateCapitulo: capitulo,
-              deVersiculo: de,
-              ateVersiculo: ate,
-            ),
-          ),
-      ],
+      titulo: _titulosDoPlanoDeJesus[indice].titulo,
+      descricao: _titulosDoPlanoDeJesus[indice].descricao,
+      itens: _itensDasFaixas(faixas),
     ),
 ];
+
+/// Os itens de um dia a partir de (livro, capítulo, de versículo, até
+/// versículo) — versículos nulos = capítulo inteiro.
+List<ItemDoDia> _itensDasFaixas(List<(String, int, int?, int?)> faixas) => [
+  for (final (livro, capitulo, de, ate) in faixas)
+    ItemDeCapitulo(
+      Faixa(
+        livro: livro,
+        deCapitulo: capitulo,
+        ateCapitulo: capitulo,
+        deVersiculo: de,
+        ateVersiculo: ate,
+      ),
+    ),
+];
+
+/// Os dias da série de sermões, com título e descrição de cada um.
+List<DiaDePlanoDoUsuario> _diasDaSemana() => [
+  for (final (indice, dia) in _diasDoPlanoDaSemana.indexed)
+    DiaDePlanoDoUsuario(
+      numero: indice + 1,
+      titulo: dia.titulo,
+      descricao: dia.descricao,
+      itens: _itensDasFaixas(dia.faixas),
+    ),
+];
+
+/// O nome que identifica "A Semana que Mudou o Mundo" em qualquer aparelho:
+/// o plano não é entregue de novo quando já existe um com este título (ver
+/// `Estado.garantirPlanoDaSemana`).
+const tituloDoPlanoDaSemana = 'A Semana que Mudou o Mundo';
+
+/// Um plano novo da série de sermões, com os dias escritos à mão (ver
+/// [_diasDoPlanoDaSemana]).
+///
+/// É um plano comum, não [PlanoDoUsuario.fixo]: nasce na conta do dono do
+/// app e é compartilhado pelo link como qualquer outro. O id é gerado como o
+/// de todo plano porque o link se protege por um id difícil de adivinhar.
+PlanoDoUsuario novoPlanoDaSemana({DateTime? criadoEm}) => PlanoDoUsuario(
+  id: novoIdDePlano(),
+  titulo: tituloDoPlanoDaSemana,
+  livros: const ['mateus', 'marcos', 'lucas', 'joao'],
+  dias: _diasDoPlanoDaSemana.length,
+  criadoEm: criadoEm ?? DateTime.now(),
+  diasProprios: _diasDaSemana(),
+);

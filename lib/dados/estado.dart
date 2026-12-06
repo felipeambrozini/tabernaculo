@@ -33,6 +33,7 @@ class Estado extends ChangeNotifier {
   static const _kLidos = 'dias_lidos';
   static const _kMarcacoes = 'marcacoes';
   static const _kUltima = 'ultima_leitura';
+
   /// Carimbo da última leitura, em milissegundos. Fica numa chave própria para
   /// que a chave antiga continue legível por uma versão anterior do app (que
   /// espera exatamente `livro/capitulo` nela).
@@ -62,6 +63,7 @@ class Estado extends ChangeNotifier {
   static const _kPlanosLidos = 'planos_lidos';
   static const _kPlanosConcluidos = 'planos_concluidos';
   static const _kPlanosRecomecados = 'planos_recomecados';
+  static const _kSemanaEntregue = 'semana_entregue';
 
   /// 6h e 18h, os horários padrão do lembrete. Minutos desde meia-noite, não
   /// `TimeOfDay`: `estado.dart` não importa `material.dart`, e um `int` grava
@@ -815,6 +817,26 @@ class Estado extends ChangeNotifier {
     return plano;
   }
 
+  /// Entrega "A Semana que Mudou o Mundo" à conta do dono, uma vez por
+  /// aparelho (chamado de `main.dart` quando a conta é a do dono, ver
+  /// `Recursos.ehAdmin`).
+  ///
+  /// É um plano comum, com os dias escritos à mão ([novoPlanoDaSemana]), e
+  /// não um plano fixo: assim ele pode ser compartilhado pelo link. Apagar o
+  /// plano o dispensa de vez neste aparelho.
+  Future<void> garantirPlanoDaSemana() async {
+    if (_prefs.getBool(_kSemanaEntregue) ?? false) return;
+    // Já veio da conta (outro aparelho): não entrega de novo.
+    if (_planos.any((p) => p.titulo == tituloDoPlanoDaSemana)) {
+      await _prefs.setBool(_kSemanaEntregue, true);
+      return;
+    }
+    _planos.insert(0, novoPlanoDaSemana());
+    notifyListeners();
+    await _gravarPlanos();
+    await _prefs.setBool(_kSemanaEntregue, true);
+  }
+
   /// Revisa um plano depois de criado: nome, livros, dias, e a inclusão e
   /// posição dos devocionais — todas escolhas feitas em
   /// `lib/telas/novo_plano.dart` na criação. Mudar livros ou dias remonta os
@@ -846,16 +868,21 @@ class Estado extends ChangeNotifier {
       incluirDevocionais: incluirDevocionais,
       devocionalAntes: devocionalAntes,
     );
-    _planos[i] = atualizado;
     final mudouODiaADia =
         !listEquals(novosLivros, atual.livros) || novosDias != atual.dias;
+    // Livros ou dias mudaram: os dias escritos à mão (ver
+    // `PlanoDoUsuario.diasProprios`) não valem mais — o plano volta a ser
+    // montado da receita nova.
+    _planos[i] = mudouODiaADia
+        ? atualizado.copyWith(diasProprios: null)
+        : atualizado;
     if (mudouODiaADia) _planosLidos.remove(id);
     final conclusoesMudaram = _ajustarConclusoes();
     notifyListeners();
     await _gravarPlanos();
     if (mudouODiaADia) await _gravarPlanosLidos();
     if (conclusoesMudaram) await _gravarConclusoes();
-    return atualizado;
+    return _planos[i];
   }
 
   Future<void> removerPlano(String id) async {

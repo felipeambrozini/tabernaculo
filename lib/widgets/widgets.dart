@@ -38,7 +38,6 @@ export 'carta_de_conversa.dart';
 export 'cartao.dart';
 export 'cartao_da_obra.dart';
 export 'cartao_de_ajuda.dart';
-export 'cartao_de_compartilhar.dart';
 export 'cartao_de_dia.dart';
 export 'cartao_de_entrar.dart';
 export 'cartao_de_instalar.dart';

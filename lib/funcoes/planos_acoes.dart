@@ -1,14 +1,59 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../dados/estado.dart';
+import '../dados/nuvem.dart';
 import '../dados/planos.dart';
 import '../dados/planos_nuvem.dart';
 import '../telas/editar_plano.dart';
 import 'aviso.dart';
+import 'conta_acoes.dart';
 
 /// Ações de plano que tocam a nuvem antes do espelho local, com a confirmação
 /// destrutiva na frente. Moram fora de `widgets/widgets.dart` para a biblioteca de
 /// widgets não acumular regra de negócio.
+
+/// O convite que acompanha o link do plano na folha de compartilhar.
+String textoDoPlano(PlanoDoUsuario plano) =>
+    'Venha ler comigo o plano ${plano.titulo} no Tabernáculo\n'
+    '${linkDoPlano(plano.id, titulo: plano.titulo)}';
+
+/// Permite aos testes conferir o texto sem falar com o plugin de compartilhar.
+Future<void> Function(String texto)? compartilharTextoParaTeste;
+
+/// Compartilha o plano: garante o documento na nuvem (o primeiro compartilhar
+/// cria o link) e abre a folha de compartilhar com o convite de
+/// [textoDoPlano]. Só quem criou o plano chega aqui (ver o cartão de Meus
+/// Planos).
+Future<void> compartilharPlano(
+  BuildContext context,
+  Estado estado,
+  PlanoDoUsuario plano,
+) async {
+  final nuvem = Nuvem.instancia;
+  if (!nuvem.logado) {
+    await entrarNaConta(context, nuvem);
+    if (!context.mounted || !nuvem.logado) return;
+  }
+  var atual = plano;
+  if (!plano.compartilhado) {
+    try {
+      await PlanosNaNuvem.instancia.compartilhar(plano);
+      await estado.marcarCompartilhado(plano.id);
+      atual = estado.planoDoUsuario(plano.id) ?? plano;
+    } on PlanosNaNuvemExcecao catch (erro) {
+      if (context.mounted) mostrarErro(context, erro.mensagem);
+      return;
+    }
+  }
+  final texto = textoDoPlano(atual);
+  final teste = compartilharTextoParaTeste;
+  if (teste != null) {
+    await teste(texto);
+    return;
+  }
+  await SharePlus.instance.share(ShareParams(text: texto));
+}
 
 /// Confirma e exclui um plano — o compartilhado some da nuvem para todos
 /// antes do espelho local sumir, o local só sai do espelho. Devolve se
@@ -87,6 +132,10 @@ Future<bool> editarPlano(
         incluirDevocionais: edicao.incluirDevocionais,
         devocionalAntes: edicao.devocionalAntes,
         revisao: revisao,
+        // A revisão nova também apaga os dias escritos à mão: eles não
+        // descrevem mais o plano, e cada participante remonta os dias da
+        // receita nova ao alinhar a revisão.
+        apagarDiasProprios: revisao != null,
       );
       if (revisao != null) {
         await PlanosNaNuvem.instancia.substituirDias(

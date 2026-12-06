@@ -19,6 +19,16 @@ class Faixa {
     ateVersiculo: json['toVerse'] as int?,
   );
 
+  /// O caminho de volta de [doJson], para gravar um dia de plano escrito à
+  /// mão no espelho local e no documento compartilhado.
+  Map<String, dynamic> paraJson() => {
+    'book': livro,
+    'fromChapter': deCapitulo,
+    'toChapter': ateCapitulo,
+    if (deVersiculo != null) 'fromVerse': deVersiculo,
+    if (ateVersiculo != null) 'toVerse': ateVersiculo,
+  };
+
   final String livro;
   final int deCapitulo;
   final int ateCapitulo;
