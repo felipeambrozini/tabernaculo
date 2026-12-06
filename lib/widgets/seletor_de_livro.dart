@@ -46,6 +46,28 @@ class _SeletorDeLivroState extends State<TabernaculoSeletorDeLivro> {
   /// por "Todos os livros".
   GrupoDoCanon? _grupo;
 
+  /// Se a aba (e a folha sobre ela) estava à frente no
+  /// `didChangeDependencies` anterior: o shell mantém a aba viva e, no
+  /// celular, a folha fica na pilha da aba, então a volta para a Bíblia
+  /// precisa começar sem filtro, como uma abertura nova.
+  bool _ativaAnterior = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // O go_router desliga o TickerMode da aba escondida e liga ao voltar;
+    // a troca de aba acorda este método.
+    final ativa = TickerMode.valuesOf(context).enabled;
+    if (ativa && !_ativaAnterior) _limparFiltros();
+    _ativaAnterior = ativa;
+  }
+
+  void _limparFiltros() {
+    _filtro = '';
+    _grupo = null;
+    _controle.clear();
+  }
+
   @override
   void dispose() {
     _controle.dispose();

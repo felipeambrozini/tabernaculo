@@ -269,7 +269,9 @@ Flutter (Android, iOS e web a partir do mesmo código).
   com o capítulo atual marcado e "Todos os livros" para trocar de livro. A
   lista de livros tem busca e chips dos grupos do cânon (Pentateuco, Livros
   Históricos, Evangelhos, Epístolas Paulinas etc., `GrupoDoCanon` em
-  `lib/dados/canon.dart`); a busca procura dentro do grupo escolhido. Os
+  `lib/dados/canon.dart`; Hebreus conta como Paulina); a busca procura dentro
+  do grupo escolhido, e a escolha é limpa ao voltar para a Bíblia depois de
+  abrir outra aba. Os
   chevrons ‹ › do rodapé do leitor são exclusivos da web e podem ser escondidos
   na folha de
   ajustes (seção "Navegação") — ao esconder, o app avisa que setas, Enter ou

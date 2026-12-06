@@ -32,8 +32,9 @@ enum Testamento { antigo, novo }
 /// Os grupos tradicionais do cânon, na ordem dos livros, para o filtro do
 /// seletor. Cada grupo vai do livro seguinte ao último do grupo anterior até
 /// [ultimo]: a pertença sai da ordem de [canon], sem uma segunda lista de
-/// slugs para desencontrar. Hebreus fica nas Epístolas Gerais porque a King
-/// James do app não a atribui a Paulo ("A Carta aos Hebreus").
+/// slugs para desencontrar. Hebreus fica nas Epístolas Paulinas: Spurgeon e o
+/// autor consideram Paulo o escritor, mesmo que a King James do app não o
+/// atribua ("A Carta aos Hebreus").
 enum GrupoDoCanon {
   pentateuco('Pentateuco', 'deuteronomio'),
   historicos('Livros Históricos', 'ester'),
@@ -42,7 +43,7 @@ enum GrupoDoCanon {
   profetasMenores('Profetas Menores', 'malaquias'),
   evangelhos('Evangelhos', 'joao'),
   historico('Histórico (Atos)', 'atos'),
-  epistolasPaulinas('Epístolas Paulinas', 'filemom'),
+  epistolasPaulinas('Epístolas Paulinas', 'hebreus'),
   epistolasGerais('Epístolas Gerais', 'judas'),
   apocalipse('Profético (Apocalipse)', 'apocalipse');
 

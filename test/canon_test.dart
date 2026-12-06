@@ -240,7 +240,7 @@ void main() {
         [for (final g in GrupoDoCanon.values) g.livros.length],
         [
           5, 12, 5, 5, 12, //
-          4, 1, 13, 8, 1,
+          4, 1, 14, 7, 1,
         ],
       );
     });
@@ -259,9 +259,9 @@ void main() {
       );
     });
 
-    test('Hebreus fica nas Epístolas Gerais', () {
+    test('Hebreus fica nas Epístolas Paulinas', () {
       expect(
-        GrupoDoCanon.epistolasGerais.livros.first,
+        GrupoDoCanon.epistolasPaulinas.livros.last,
         livroPorSlug('hebreus'),
       );
     });

@@ -23,6 +23,21 @@ class TelaBiblioteca extends StatefulWidget {
 class _TelaBibliotecaState extends State<TelaBiblioteca> {
   TemaDaBiblioteca? _tema;
 
+  /// Se a aba estava à frente no `didChangeDependencies` anterior: o shell
+  /// mantém a aba viva (Offstage + TickerMode), e a volta para a Biblioteca
+  /// precisa começar sem filtro, como uma abertura nova.
+  bool _ativaAnterior = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // O go_router desliga o TickerMode da aba escondida e liga ao voltar;
+    // a troca de aba acorda este método.
+    final ativa = TickerMode.valuesOf(context).enabled;
+    if (ativa && !_ativaAnterior) _tema = null;
+    _ativaAnterior = ativa;
+  }
+
   @override
   Widget build(BuildContext context) {
     final estado = EscopoDoEstado.de(context);
