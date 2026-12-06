@@ -1,6 +1,6 @@
 part of 'planos.dart';
 
-/// Os sete dias de "A Semana que Mudou o Mundo", a série de sermões.
+/// Os oito dias de "A Semana que Mudou o Mundo", a série de sermões.
 ///
 /// Cada dia: título, descrição e os trechos de leitura
 /// (livro, capítulo, de versículo, até versículo) — versículos nulos =
@@ -106,13 +106,18 @@ const _diasDoPlanoDaSemana =
         ],
       ),
       (
-        titulo: 'Sábado e Domingo (O Silêncio do Túmulo e a Ressurreição)',
+        titulo: 'Sábado (O Silêncio do Túmulo)',
         descricao:
-            'A guarda diante da sepultura lacrada, o túmulo vazio no primeiro '
-            'dia da semana, as aparições do Cristo ressurreto e a comissão aos '
-            'discípulos.',
+            'A guarda diante da sepultura lacrada: o Filho de Deus descansa, '
+            'e a promessa espera o amanhecer.',
+        faixas: [('mateus', 27, 62, 66)],
+      ),
+      (
+        titulo: 'Domingo (A Ressurreição)',
+        descricao:
+            'O túmulo vazio no primeiro dia da semana, as aparições do Cristo '
+            'ressurreto e a comissão aos discípulos.',
         faixas: [
-          ('mateus', 27, 62, 66),
           ('mateus', 28, 1, 20),
           ('marcos', 16, 1, 20),
           ('lucas', 24, 1, 53),

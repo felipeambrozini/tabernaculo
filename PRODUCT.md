@@ -119,7 +119,7 @@ vitoriana dele, tratando o leitor por "tu".
 - Plano fixo "A Vida de Jesus em 30 dias": toda conta o ganha (não edita,
   não exclui, não compartilha), com boas-vindas no primeiro login. Planos em
   andamento aparecem na Hoje.
-- Plano "A Semana que Mudou o Mundo": a série de sermões com os sete dias
+- Plano "A Semana que Mudou o Mundo": a série de sermões com os oito dias
   escritos à mão, entregue só à conta do dono do app, uma vez por aparelho,
   como plano comum. Compartilha pelo link, com o convite "Venha ler comigo o
   plano ... no Tabernáculo", e cada dia mostra o título e a descrição.

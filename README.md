@@ -51,7 +51,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
   em andamento (algum dia lido, nem todos) aparecem na Hoje, entre a leitura
   do dia e os devocionais; vários viram uma lista horizontal.
 - **A Semana que Mudou o Mundo**: a série de sermões da Semana Santa, com os
-  sete dias escritos à mão (título, descrição e os trechos de cada dia, em
+  oito dias escritos à mão (título, descrição e os trechos de cada dia, em
   `lib/dados/plano_da_semana_dias.dart`). Diferente do plano de Jesus, não é de
   todo mundo: nasce uma vez na conta do dono do app
   (`Estado.garantirPlanoDaSemana`) como plano comum, e é compartilhado pelo

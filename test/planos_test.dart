@@ -1646,12 +1646,16 @@ void _testesDoPlanoDeJesus() {
   });
 
   group('plano da Semana', () {
-    test('tem os sete dias da série, com título e os trechos do dia 1', () {
+    test('tem os oito dias da série, com título e os trechos do dia 1', () {
       final plano = novoPlanoDaSemana(criadoEm: DateTime(2026));
       expect(plano.fixo, isFalse);
       expect(plano.titulo, 'A Semana que Mudou o Mundo');
       final dias = plano.diasDoPlano;
-      expect(dias, hasLength(7));
+      expect(dias, hasLength(8));
+      // O Sábado e o Domingo têm um dia cada: o silêncio do túmulo e a
+      // ressurreição não dividem o mesmo cartão.
+      expect(dias[6].titulo, 'Sábado (O Silêncio do Túmulo)');
+      expect(dias[7].titulo, 'Domingo (A Ressurreição)');
       expect(dias.first.titulo, 'Domingo de Ramos (A Entrada Triunfal)');
       expect(dias.first.descricao, contains('Jerusalém'));
       expect(
@@ -1689,7 +1693,7 @@ void _testesDoPlanoDeJesus() {
       final plano = novoPlanoDaSemana(criadoEm: DateTime(2026));
       final local = PlanoDoUsuario.doJson(plano.paraJson());
       expect(local.diasProprios, isNotNull);
-      expect(local.diasDoPlano, hasLength(7));
+      expect(local.diasDoPlano, hasLength(8));
       expect(
         local.diasDoPlano.map((d) => d.titulo),
         plano.diasDoPlano.map((d) => d.titulo),
@@ -1704,8 +1708,8 @@ void _testesDoPlanoDeJesus() {
         id: plano.id,
         criadoEm: DateTime(2026),
       );
-      expect(nuvem.diasDoPlano, hasLength(7));
-      expect(nuvem.dias, 7);
+      expect(nuvem.diasDoPlano, hasLength(8));
+      expect(nuvem.dias, 8);
     });
 
     test('trecho inválido vindo da nuvem é descartado, não derruba', () {
