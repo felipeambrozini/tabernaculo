@@ -308,7 +308,10 @@ service cloud.firestore {
     //
     // Contrato do documento planos/{planoId}:
     //   titulo             string — o criador pode renomear depois
-    //   livros             list de slugs do canon — idem, o criador edita
+    //   livros             list de slugs do canon (ou de obras da Biblioteca,
+    //                      quando origem é biblioteca) — idem, o criador edita
+    //   origem             string opcional — 'biblia' (quando ausente) ou
+    //                      'biblioteca'; não muda depois de criada
     //   dias               int >= 1 — idem
     //   criadoPor          string — uid de quem criou
     //   criadoEm           timestamp do servidor

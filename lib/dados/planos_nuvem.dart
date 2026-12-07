@@ -32,8 +32,12 @@ class PlanosNaNuvemExcecao implements Exception {
 ///
 /// Contrato do documento `planos/{planoId}`:
 ///   titulo        string
-///   livros        list de slugs do canon
+///   livros        list de slugs do canon (ou de obras da Biblioteca,
+///                 quando origem é biblioteca)
+///   origem        string opcional — 'biblia' (quando ausente) ou 'biblioteca'
 ///   dias          int
+///   incluirDevocionais bool opcional
+///   devocionalAntes    bool opcional
 ///   criadoPor     string — uid de quem criou
 ///   criadoEm      timestamp do servidor
 ///   diasProprios  list opcional — os dias escritos à mão (título, descrição e

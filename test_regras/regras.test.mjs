@@ -121,6 +121,12 @@ await caso('bob não mexe nos dias da alice',
   assertFails(updateDoc(plano(bob, 'p1'), {'participantes.alice.lidos': [1]})));
 await caso('criadora renomeia o plano',
   assertSucceeds(updateDoc(plano(alice, 'p1'), {titulo: 'Gênesis devagar'})));
+// A origem é decidida na criação: planos antigos (sem o campo) continuam
+// valendo, mas nem o criador a troca depois.
+await caso('criadora não troca a origem do plano',
+  assertFails(updateDoc(plano(alice, 'p2-biblioteca'), {origem: 'biblia'})));
+await caso('criadora não acrescenta origem a plano antigo',
+  assertFails(updateDoc(plano(alice, 'p2'), {origem: 'biblioteca'})));
 await caso('participante não renomeia o plano',
   assertFails(updateDoc(plano(bob, 'p1'), {titulo: 'Outro nome'})));
 // Revisão: o criador troca livros ou dias e grava uma revisão nova; cada
@@ -179,6 +185,34 @@ await caso('criadora não renomeia A Semana que Mudou o Mundo',
   assertFails(updateDoc(plano(alice, 'p14'), {titulo: 'Outro nome'})));
 await caso('criadora não exclui A Semana que Mudou o Mundo',
   assertFails(deleteDoc(plano(alice, 'p14'))));
+// O título reservado vale só para os planos da Bíblia: um plano da Biblioteca
+// que chegue com o mesmo nome pode ser renomeado e excluído.
+await caso('cria A Semana com origem Biblioteca',
+  assertSucceeds(setDoc(plano(alice, 'p15'), {
+    ...planoValido(),
+    titulo: 'A Semana que Mudou o Mundo',
+    origem: 'biblioteca',
+  })));
+await caso('criadora renomeia A Semana de origem Biblioteca',
+  assertSucceeds(updateDoc(plano(alice, 'p15'), {titulo: 'Outro nome'})));
+await caso('criadora exclui A Semana de origem Biblioteca', (async () => {
+  await assertSucceeds(setDoc(plano(alice, 'p16'), {
+    ...planoValido(),
+    titulo: 'A Semana que Mudou o Mundo',
+    origem: 'biblioteca',
+  }));
+  await assertSucceeds(deleteDoc(plano(alice, 'p16')));
+})());
+// A Semana de origem Bíblia, criada com o campo explícito, continua protegida.
+await caso('criadora não renomeia A Semana com origem bíblia', (async () => {
+  await assertSucceeds(setDoc(plano(alice, 'p17'), {
+    ...planoValido(),
+    titulo: 'A Semana que Mudou o Mundo',
+    origem: 'biblia',
+  }));
+  await assertFails(updateDoc(plano(alice, 'p17'), {titulo: 'Outro nome'}));
+  await assertFails(deleteDoc(plano(alice, 'p17')));
+})());
 
 // Dias escritos à mão (`diasProprios`): plano que não é uma receita de
 // livros e dias, como o da série de sermões (ver PlanoDoUsuario.diasProprios
