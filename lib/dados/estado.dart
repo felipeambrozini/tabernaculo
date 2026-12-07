@@ -325,10 +325,13 @@ class Estado extends ChangeNotifier {
     _planosRecomecados = _lerMapaDeMs(_kPlanosRecomecados);
     // O plano da Semana nasceu com sete dias e o Sábado e o Domingo juntos;
     // quem já tinha a versão antiga recebe a nova aqui, sem perder o que leu.
-    if (_atualizarPlanosDaSemana()) {
+    final atualizouSemana = _atualizarPlanosDaSemana();
+    final deduplicouSemana = _deduplicarPlanoDaSemana();
+    if (atualizouSemana || deduplicouSemana) {
       unawaited(_gravarPlanos());
       unawaited(_gravarPlanosLidos());
     }
+    if (deduplicouSemana) unawaited(_gravarConclusoes());
     // Plano concluído antes de a data existir ganha a de agora, gravada já
     // para não mudar a cada abertura.
     if (_ajustarConclusoes()) unawaited(_gravarConclusoes());
@@ -825,11 +828,17 @@ class Estado extends ChangeNotifier {
     bool incluirDevocionais = false,
     bool devocionalAntes = true,
   }) async {
+    final tituloDoPlano = titulo.trim().isEmpty
+        ? tituloDePlano(livros, dias)
+        : titulo.trim();
+    if (tituloDoPlano == tituloDoPlanoDaSemana) {
+      for (final existente in _planos) {
+        if (existente.titulo == tituloDoPlanoDaSemana) return existente;
+      }
+    }
     final plano = PlanoDoUsuario(
       id: novoIdDePlano(),
-      titulo: titulo.trim().isEmpty
-          ? tituloDePlano(livros, dias)
-          : titulo.trim(),
+      titulo: tituloDoPlano,
       livros: livros,
       dias: dias,
       criadoEm: DateTime.now(),
@@ -850,7 +859,14 @@ class Estado extends ChangeNotifier {
   /// ([novoPlanoDaSemana]); não pode ser editado nem excluído. Pode ser
   /// compartilhado pelo link; participantes podem sair.
   Future<void> garantirPlanoDaSemana() async {
-    if (_prefs.getBool(_kSemanaEntregue) ?? false) return;
+    final jaRecebida = _prefs.getBool(_kSemanaEntregue) ?? false;
+    if (_deduplicarPlanoDaSemana()) {
+      notifyListeners();
+      await _gravarPlanos();
+      await _gravarPlanosLidos();
+      await _gravarConclusoes();
+    }
+    if (jaRecebida) return;
     // Já veio da conta (outro aparelho): não entrega de novo.
     if (_planos.any((p) => p.titulo == tituloDoPlanoDaSemana)) {
       await _prefs.setBool(_kSemanaEntregue, true);
@@ -884,10 +900,17 @@ class Estado extends ChangeNotifier {
     if (!atual.podeEditar) {
       throw ArgumentError('Plano fixo não pode ser editado: ${atual.titulo}');
     }
+    final novoTitulo = titulo?.trim().isNotEmpty == true
+        ? titulo!.trim()
+        : atual.titulo;
+    if (novoTitulo == tituloDoPlanoDaSemana &&
+        atual.titulo != tituloDoPlanoDaSemana) {
+      throw ArgumentError('Título reservado para $tituloDoPlanoDaSemana');
+    }
     final novosLivros = livros ?? atual.livros;
     final novosDias = dias ?? atual.dias;
     final atualizado = atual.copyWith(
-      titulo: titulo?.trim().isNotEmpty == true ? titulo!.trim() : null,
+      titulo: novoTitulo,
       livros: novosLivros,
       dias: novosDias,
       // Uma edição de verdade: marca agora, para fundirPlanos saber que este
@@ -924,6 +947,56 @@ class Estado extends ChangeNotifier {
     await _gravarPlanos();
     await _gravarPlanosLidos();
     await _gravarConclusoes();
+  }
+
+  /// Há só uma série "A Semana que Mudou o Mundo", mesmo que caches antigos
+  /// ou sincronizações tenham trazido ids diferentes. Prefere a cópia
+  /// compartilhada; empate desempata pela origem mais antiga e pelo id.
+  bool _deduplicarPlanoDaSemana({String? preferirId}) {
+    final indices = <int>[];
+    for (var i = 0; i < _planos.length; i++) {
+      if (_planos[i].titulo == tituloDoPlanoDaSemana) indices.add(i);
+    }
+    if (indices.length < 2) return false;
+
+    var melhor = indices.first;
+    if (preferirId != null) {
+      for (final i in indices) {
+        if (_planos[i].id == preferirId) {
+          melhor = i;
+          break;
+        }
+      }
+    } else {
+      for (final i in indices.skip(1)) {
+        final candidato = _planos[i];
+        final atual = _planos[melhor];
+        if (candidato.compartilhado && !atual.compartilhado) {
+          melhor = i;
+          continue;
+        }
+        if (candidato.compartilhado != atual.compartilhado) continue;
+        final idade = candidato.criadoEm.compareTo(atual.criadoEm);
+        if (idade < 0 || idade == 0 && candidato.id.compareTo(atual.id) < 0) {
+          melhor = i;
+        }
+      }
+    }
+
+    final idDoMantido = _planos[melhor].id;
+    final lidosDoMantido = _planosLidos.putIfAbsent(idDoMantido, () => <int>{});
+    for (final i in indices) {
+      if (i == melhor) continue;
+      final idRemovido = _planos[i].id;
+      lidosDoMantido.addAll(_planosLidos[idRemovido] ?? const <int>{});
+      _planosLidos.remove(idRemovido);
+      _planosConcluidos.remove(idRemovido);
+      _planosRecomecados.remove(idRemovido);
+    }
+    _planos.removeWhere(
+      (p) => p.titulo == tituloDoPlanoDaSemana && p.id != idDoMantido,
+    );
+    return true;
   }
 
   Future<void> alternarLidoNoPlano(String planoId, int dia) async {
@@ -969,7 +1042,12 @@ class Estado extends ChangeNotifier {
       _planos.insert(0, atual);
     }
     _planosLidos[atual.id] = dias;
-    final conclusoesMudaram = _ajustarConclusoes();
+    final duplicataRemovida =
+        atual.titulo == tituloDoPlanoDaSemana &&
+        _deduplicarPlanoDaSemana(
+          preferirId: atual.compartilhado ? atual.id : null,
+        );
+    final conclusoesMudaram = _ajustarConclusoes() || duplicataRemovida;
     notifyListeners();
     await _gravarPlanos();
     await _gravarPlanosLidos();
@@ -1126,7 +1204,8 @@ class Estado extends ChangeNotifier {
     'planos_recomecados': {..._planosRecomecados},
   });
 
-  /// Funde planos remotos com os locais, por id e por dias lidos.
+  /// Funde planos remotos com os locais, por id e por dias lidos; "A Semana
+  /// que Mudou o Mundo" é reconciliada por título.
   ///
   /// Funde, não substitui: criar planos em dois aparelhos offline e depois
   /// conectar não perde nenhum. O mesmo vale para os dias marcados: a união
@@ -1222,6 +1301,7 @@ class Estado extends ChangeNotifier {
       // atualiza depois da fusão, para o conteúdo novo não ser lido como uma
       // edição que zera os dias marcados.
       if (_atualizarPlanosDaSemana()) mudou = true;
+      if (_deduplicarPlanoDaSemana()) mudou = true;
 
       // O recomeço ("Fazer de novo") vence a união dos dias: o lado com a
       // marca mais nova fica com os seus dias e a sua data de conclusão, e o

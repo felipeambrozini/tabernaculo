@@ -1758,11 +1758,41 @@ void _testesDoPlanoDeJesus() {
 
     test('garantirPlanoDaSemana entrega uma vez só', () async {
       final estado = Estado(await SharedPreferences.getInstance());
-      await estado.garantirPlanoDaSemana();
+      await Future.wait([
+        estado.garantirPlanoDaSemana(),
+        estado.garantirPlanoDaSemana(),
+      ]);
       expect(estado.planosDoUsuario, hasLength(1));
       expect(estado.planosDoUsuario.single.titulo, tituloDoPlanoDaSemana);
       await estado.garantirPlanoDaSemana();
       expect(estado.planosDoUsuario, hasLength(1));
+    });
+
+    test('remove duas cópias da Semana com ids diferentes', () async {
+      final base = novoPlanoDaSemana();
+      final local = base.paraJson()..['id'] = 'local';
+      final remota = base.paraJson()
+        ..['id'] = 'remota'
+        ..['compartilhado'] = true
+        ..['criadoPor'] = 'alice';
+      SharedPreferences.setMockInitialValues({
+        'planos_do_usuario': json.encode([local, remota]),
+        'planos_lidos': json.encode({
+          'local': [1],
+          'remota': [2],
+        }),
+        'semana_entregue': true,
+      });
+
+      final estado = await Estado.abrir();
+      final semana = estado.planosParaExibir
+          .where((p) => p.titulo == tituloDoPlanoDaSemana)
+          .toList();
+
+      expect(semana, hasLength(1));
+      expect(semana.single.id, 'remota');
+      expect(estado.foiLidoNoPlano('remota', 1), isTrue);
+      expect(estado.foiLidoNoPlano('remota', 2), isTrue);
     });
 
     test(
