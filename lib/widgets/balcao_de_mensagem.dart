@@ -5,6 +5,7 @@ import '../dados/modelos.dart';
 import '../dados/personas.dart';
 import '../estilo/espacamento.dart';
 import '../estilo/toque.dart';
+import '../funcoes/citacao_da_biblioteca.dart';
 import 'fala_da_persona.dart';
 
 /// Uma mensagem da conversa: a resposta da persona entra como citação das
@@ -18,6 +19,7 @@ class TabernaculoBalcaoDeMensagem extends StatelessWidget {
     required this.mensagem,
     required this.persona,
     this.aoDenunciar,
+    this.aoAbrirCitacao,
   });
 
   final Mensagem mensagem;
@@ -27,6 +29,10 @@ class TabernaculoBalcaoDeMensagem extends StatelessWidget {
   /// conteúdo gerado. null na tela que não oferece o caminho (a conversa é a
   /// mesma, mas o teste e a prévia não precisam do botão).
   final VoidCallback? aoDenunciar;
+
+  /// Abre o capítulo da Biblioteca citado numa resposta. null deixa a menção
+  /// como texto, sem prometer um link que a tela não sabe abrir.
+  final void Function(ObraDaBiblioteca obra, int capitulo)? aoAbrirCitacao;
 
   static const _larguraMaxima = 460.0;
 
@@ -60,7 +66,8 @@ class TabernaculoBalcaoDeMensagem extends StatelessWidget {
         // A resposta da persona é selecionável: copiar um trecho (ou
         // mandar para o app de Notas pela folha nativa do aparelho) é o
         // jeito de guardar o que ela disse, já que a conversa mora só
-        // neste aparelho.
+        // neste aparelho. As remissões aos livros da Biblioteca entram como
+        // alvo de toque dentro do mesmo texto (ver `citacao_da_biblioteca`).
         : TabernaculoFalaDaPersona(
             persona: persona,
             larguraMaxima: _larguraMaxima,
@@ -70,7 +77,18 @@ class TabernaculoBalcaoDeMensagem extends StatelessWidget {
               constraints: const BoxConstraints(
                 minHeight: TabernaculoToque.minimo,
               ),
-              child: SelectableText(mensagem.texto, style: estilo),
+              child: SelectionArea(
+                child: Text.rich(
+                  TextSpan(
+                    children: spansDaResposta(
+                      pedacosDaResposta(mensagem.texto),
+                      estiloDoLink: estilo?.copyWith(color: cor.secondary),
+                      aoAbrir: aoAbrirCitacao,
+                    ),
+                  ),
+                  style: estilo,
+                ),
+              ),
             ),
           );
 

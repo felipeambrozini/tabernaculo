@@ -23,6 +23,7 @@ class Persona {
     required this.foto,
     required this.escopo,
     this.saudacaoPorHorario = false,
+    this.remeteABiblioteca = false,
     this.maxTokensDeResposta = 2048,
     this.maxCaracteresDaPergunta = 2000,
   });
@@ -52,6 +53,13 @@ class Persona {
   /// Se a persona cumprimenta pelo horário (o "Bom dia" do Felipe). O serviço
   /// de IA anexa o horário do aparelho ao sistema quando isto é true.
   final bool saudacaoPorHorario;
+
+  /// Se a resposta pode remeter aos livros da Biblioteca com um marcador
+  /// (`[[Título]]`) que o aplicativo troca por um link para o capítulo (ver
+  /// `citacoes_da_biblioteca.dart`). Só o Spurgeon, dono da Biblioteca: o
+  /// Felipe não recebe a instrução do marcador nem tem as respostas
+  /// resolvidas contra o catálogo.
+  final bool remeteABiblioteca;
 
   /// Os assuntos de que a persona trata. Mensagem fora deles recebe só
   /// [respostaForaDoTema] (ver [instrucaoDoSistema]).
@@ -86,6 +94,7 @@ String instrucaoDoSistema(Persona persona, DateTime agora, {String? leituras}) {
   return [
     persona.sistema,
     _livrosDaBiblioteca,
+    if (persona.remeteABiblioteca) _comoRemeterAosLivros,
     if (leituras != null && leituras.isNotEmpty)
       '## Leituras de Spurgeon neste aplicativo\n\n'
           'Texto exato das meditações de Manhã e Noite e de Promessas de Deus '
@@ -111,6 +120,27 @@ final _livrosDaBiblioteca = [
       'deles.',
   for (final obra in obrasDaBiblioteca) '- ${obra.titulo}: ${obra.subtitulo}',
 ].join('\n');
+
+/// A remissão de uma resposta do chat a um livro da Biblioteca. O marcador
+/// fica onde o título ficaria, e o aplicativo o troca pelo capítulo certo e
+/// pelo link; o modelo não escreve número de capítulo nem transcreve o livro
+/// (ver `citacoes_da_biblioteca.dart`).
+const _comoRemeterAosLivros =
+    '## Como remeter aos seus livros\n\n'
+    '- Quando o assunto da resposta estiver mesmo num destes livros, remeta o '
+    'interlocutor a ele: escreva o título exato da lista entre colchetes '
+    'duplos, depois de uma preposição com artigo, e siga a frase normalmente: '
+    '"Como escrevi no [[O Consolador dos Aflitos]], a dor não é sinal do '
+    'abandono de Deus." O aplicativo descobre o capítulo e transforma a '
+    'menção em link para a Biblioteca.\n'
+    '- Nunca escreva o número do capítulo ao lado do título: um número '
+    'inventado abriria o capítulo errado, e o aplicativo já o escolhe.\n'
+    '- Remissão, não citação: "como escrevi em", "tratei disso em", "tu '
+    'encontrarás isso em". Não transcreva o texto do livro, não o resuma '
+    'como se o estivesse lendo e não ponha as palavras dele entre aspas; '
+    'quem quiser ler, abre o livro no link.\n'
+    '- No máximo duas menções por resposta, e só a livro que trate mesmo do '
+    'assunto. Não invente título parecido nem remeta a livro fora da lista.';
 
 /// Limite de assunto: a persona só trata do que é dela. Cumprimento e
 /// agradecimento não são "fora do tema", e a crise (logo abaixo no sistema)
@@ -155,6 +185,7 @@ const personaSpurgeon = Persona(
       'Meu filho, que alegria receber-te. Fala-me do que pesa no teu coração, '
       'e buscaremos juntos a face do Senhor.',
   sistema: instrucoesDoSpurgeon,
+  remeteABiblioteca: true,
 );
 
 const personaFelipe = Persona(

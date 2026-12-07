@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'controladores/devocional_controlador.dart';
 import 'controladores/notas_controlador.dart';
+import 'dados/biblioteca.dart';
 import 'dados/config_admin.dart';
 import 'dados/dia_da_leitura.dart';
 import 'dados/estado.dart';
@@ -333,8 +334,11 @@ final _router = GoRouter(
       return '/hoje';
     }
     // Biblioteca desligada no painel: a aba mostra o aviso, e o link direto
-    // para um livro volta para a estante.
-    if (state.uri.path.startsWith('/biblioteca/') && !Recursos.biblioteca) {
+    // para um livro volta para a estante. A consulta do chat (ver
+    // `/consultar`) também é Biblioteca.
+    if ((state.uri.path.startsWith('/biblioteca/') ||
+            state.uri.path.startsWith('/consultar/')) &&
+        !Recursos.biblioteca) {
       return '/biblioteca';
     }
     // A aba Conversas é livre para todo mundo (ver TelaConversas, que troca
@@ -461,6 +465,22 @@ final _router = GoRouter(
           voltarPara: '/hoje',
         );
       },
+    ),
+    // O capítulo da Biblioteca aberto pelo link de uma resposta do chat, por
+    // cima do shell como `/ler`: o voltar devolve à conversa, e no F5 cai no
+    // sumário. `consulta` desliga a gravação de posição e a marcação
+    // automática de leitura; abrir por aqui não conta como livro iniciado.
+    GoRoute(
+      path: '/consultar/:slug/:capitulo',
+      redirect: (context, state) =>
+          obraPorSlug(state.pathParameters['slug'] ?? '') == null
+          ? '/biblioteca'
+          : null,
+      builder: (context, state) => TelaLeitorDeLivro(
+        slug: state.pathParameters['slug']!,
+        capitulo: int.tryParse(state.pathParameters['capitulo'] ?? '') ?? 0,
+        consulta: true,
+      ),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => TabernaculoMoldura(

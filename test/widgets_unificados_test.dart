@@ -210,14 +210,14 @@ void main() {
       tester,
     ) async {
       await _montar(tester, Brightness.dark, [_todos()[3]]);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(SelectionArea), findsOneWidget);
       expect(find.byType(TabernaculoRetratoDePersona), findsOneWidget);
     });
 
     testWidgets('a pergunta do visitante não leva foto', (tester) async {
       await _montar(tester, Brightness.dark, [_todos()[2]]);
       expect(find.byType(TabernaculoRetratoDePersona), findsNothing);
-      expect(find.byType(SelectableText), findsNothing);
+      expect(find.byType(SelectionArea), findsNothing);
     });
   });
 

@@ -52,12 +52,14 @@ Flutter (Android, iOS e web a partir do mesmo código).
   do dia e os devocionais; vários viram uma lista horizontal.
 - **A Semana que Mudou o Mundo**: a série de sermões da Semana Santa, com os
   oito dias escritos à mão (título, descrição e os trechos de cada dia, em
-  `lib/dados/plano_da_semana_dias.dart`). Diferente do plano de Jesus, não é de
-  todo mundo: nasce uma vez na conta do dono do app
-  (`Estado.garantirPlanoDaSemana`) como plano comum, e é compartilhado pelo
-  link como qualquer plano personalizado. Os dias escritos à mão vivem no
-  espelho local e no documento compartilhado (`diasProprios`), e cada dia
-  aparece com o seu título e a sua descrição.
+  `lib/dados/plano_da_semana_dias.dart`). Conteúdo fixo de oito dias, não pode
+  ser editado. Diferente do plano de Jesus, não é de todo mundo: nasce uma
+  vez na conta do dono do app (`Estado.garantirPlanoDaSemana`) e é
+  compartilhado pelo link. Os dias escritos à mão vivem no espelho local e
+  no documento compartilhado (`diasProprios`), e cada dia aparece com o seu
+  título e a sua descrição. Um plano da Semana já entregue com os sete dias
+  antigos é corrigido ao carregar, mantendo id e progresso: o dia 7 antigo
+  (Sábado e Domingo juntos) passa a valer também como dia 8.
 - **Planos personalizados**: escolher um ou mais livros e em quantos dias, com
   prévia antes de confirmar. O seletor tem atalhos para marcar o Antigo ou o
   Novo Testamento inteiros de uma vez, e com 2+ livros dá para escolher a
@@ -119,7 +121,11 @@ Flutter (Android, iOS e web a partir do mesmo código).
   As duas recebem no sistema a lista dos livros da Biblioteca e o texto exato
   das leituras de hoje (Manhã, Noite e Promessa); numa linha `dd/mm | Tipo |
   Referência` entram também as leituras daquela data
-  (`lib/dados/leituras_da_conversa.dart`). Mensagem fora do tema de cada
+  (`lib/dados/leituras_da_conversa.dart`). O Spurgeon remete aos livros pelo
+  título, nunca pelo número do capítulo: o app escolhe o capítulo lendo o texto
+  real do livro citado e a tela mostra "capítulo N de \<livro\>", com o toque
+  abrindo o capítulo em modo consulta, que não inicia leitura nem mexe no
+  progresso (ver "A Biblioteca"). Mensagem fora do tema de cada
   persona (receita culinária, por exemplo) recebe só "Não posso ajudar com
   isso.", e a orientação de crise prevalece sobre essa recusa.
 - **Introduções aos 66 livros**, na voz de Spurgeon, com título formal do livro
@@ -559,6 +565,11 @@ para um livro volta para a estante.
   A volta automática ao ponto em que se parou não conta. Marca uma vez por
   abertura do capítulo: quem desmarcar não é contrariado. A regra mora em
   `TabernaculoVigiaDoFim` (`lib/widgets/vigia_do_fim.dart`), a mesma da Bíblia.
+- **Consulta pelo chat**: a menção a um livro numa resposta do Spurgeon abre o
+  capítulo por `/consultar/<slug>/<n>`, por cima da conversa. É só consulta:
+  não restaura a fração salva, não grava posição e não marca o capítulo como
+  lido ao chegar ao fim; "Terminar a leitura" não aparece e o fim do livro só
+  volta ao sumário. O livro continua com o progresso que já tinha.
 - **Asset**: `assets/livros/<slug>.json`, `{slug, capitulos: [{titulo,
   paragrafos: []}]}`. Carregado sob demanda, um livro por vez.
 - **Capa**: `assets/imagens/capa_<slug>.webp`, 225x300, na família das capas

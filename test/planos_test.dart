@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:devocional/dados/canon.dart';
 import 'package:devocional/dados/conteudo.dart';
 import 'package:devocional/dados/estado.dart';
@@ -1755,16 +1757,100 @@ void _testesDoPlanoDeJesus() {
       expect(estado.planosDoUsuario, hasLength(1));
     });
 
+    test(
+      'o plano antigo de sete dias vira oito sem perder o progresso',
+      () async {
+        final novo = novoPlanoDaSemana(criadoEm: DateTime(2026));
+        final dias = novo.diasProprios!;
+        // A versão antiga: o sétimo dia era o Sábado e o Domingo juntos.
+        final antigo = novo.copyWith(
+          dias: 7,
+          diasProprios: [
+            ...dias.take(6),
+            DiaDePlanoDoUsuario(
+              numero: 7,
+              titulo:
+                  'Sábado e Domingo (O Silêncio do Túmulo e a Ressurreição)',
+              descricao: 'A guarda do túmulo e a ressurreição.',
+              itens: [...dias[6].itens, ...dias[7].itens],
+            ),
+          ],
+          atualizadoEm: DateTime(2026),
+        );
+        expect(ehVersaoAntigaDoPlanoDaSemana(antigo), isTrue);
+        SharedPreferences.setMockInitialValues({
+          'planos_do_usuario': json.encode([antigo.paraJson()]),
+          'planos_lidos': json.encode({
+            antigo.id: [1, 7],
+          }),
+        });
+
+        final estado = await Estado.abrir();
+        final plano = estado.planosDoUsuario.single;
+        expect(plano.id, antigo.id);
+        expect(plano.diasDoPlano, hasLength(8));
+        expect(plano.diasDoPlano[6].titulo, 'Sábado (O Silêncio do Túmulo)');
+        expect(plano.diasDoPlano[7].titulo, 'Domingo (A Ressurreição)');
+        // Quem leu o sétimo dia antigo leu o Sábado e o Domingo juntos.
+        expect(estado.foiLidoNoPlano(plano.id, 1), isTrue);
+        expect(estado.foiLidoNoPlano(plano.id, 7), isTrue);
+        expect(estado.foiLidoNoPlano(plano.id, 8), isTrue);
+
+        // Persistiu: reabrir não volta ao plano de sete dias.
+        final relido = Estado(await SharedPreferences.getInstance());
+        final depois = relido.planosDoUsuario.single;
+        expect(depois.diasDoPlano, hasLength(8));
+        expect(relido.foiLidoNoPlano(depois.id, 8), isTrue);
+      },
+    );
+
     test('editar livros ou dias apaga os dias escritos à mão', () async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final base = novoPlanoDaSemana();
+      final plano = PlanoDoUsuario(
+        id: novoIdDePlano(),
+        titulo: 'Plano com dias escritos',
+        livros: base.livros,
+        dias: base.dias,
+        criadoEm: base.criadoEm,
+        diasProprios: base.diasProprios,
+      );
+      await estado.aplicarPlanoDaNuvem(plano, lidos: const {});
+      final id = plano.id;
+      expect(estado.planoDoUsuario(id)!.diasProprios, isNotNull);
+
+      await estado.atualizarPlano(id, titulo: 'Outro nome');
+      expect(estado.planoDoUsuario(id)!.diasProprios, isNotNull);
+
+      await estado.atualizarPlano(id, dias: 3);
+      expect(estado.planoDoUsuario(id)!.diasProprios, isNull);
+    });
+
+    test('a Semana é de conteúdo fixo: não pode ser editada', () async {
       final estado = Estado(await SharedPreferences.getInstance());
       await estado.garantirPlanoDaSemana();
       final plano = estado.planosDoUsuario.single;
+      expect(plano.titulo, tituloDoPlanoDaSemana);
+      expect(plano.diasDoPlano, hasLength(8));
+      expect(plano.podeEditar, isFalse);
 
-      await estado.atualizarPlano(plano.id, titulo: 'Outro nome');
-      expect(estado.planosDoUsuario.single.diasProprios, isNotNull);
+      for (final edicao in [
+        () => estado.atualizarPlano(plano.id, titulo: 'Outro nome'),
+        () => estado.atualizarPlano(plano.id, dias: 3),
+        () => estado.atualizarPlano(plano.id, livros: const ['mateus']),
+      ]) {
+        await expectLater(edicao, throwsArgumentError);
+      }
+      // Nada mudou.
+      expect(estado.planoDoUsuario(plano.id)!.diasDoPlano, hasLength(8));
+      expect(estado.planoDoUsuario(plano.id)!.titulo, tituloDoPlanoDaSemana);
+    });
 
-      await estado.atualizarPlano(plano.id, dias: 3);
-      expect(estado.planosDoUsuario.single.diasProprios, isNull);
+    test('a Vida de Jesus em 30 dias é fixa e não pode ser editada', () {
+      expect(planoDeJesus.titulo, 'A Vida de Jesus em 30 dias');
+      expect(planoDeJesus.diasDoPlano, hasLength(30));
+      expect(planoDeJesus.fixo, isTrue);
+      expect(planoDeJesus.podeEditar, isFalse);
     });
   });
 }

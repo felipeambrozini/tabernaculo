@@ -108,7 +108,7 @@ Future<bool> editarPlano(
   Estado estado,
   PlanoDoUsuario plano,
 ) async {
-  if (plano.fixo) return false;
+  if (!plano.podeEditar) return false;
   final edicao = await mostrarEditorDePlano(context, plano);
   if (edicao == null) return false;
   final mudouODiaADia =

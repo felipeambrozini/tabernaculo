@@ -13,10 +13,16 @@ class TelaLeitorDeLivro extends StatefulWidget {
     super.key,
     required this.slug,
     required this.capitulo,
+    this.consulta = false,
   });
 
   final String slug;
   final int capitulo;
+
+  /// Aberto como consulta, pelo link de uma resposta do chat: não grava
+  /// posição, não restaura a fração salva e não marca leitura (ver
+  /// `LeitorDeLivroControlador.consulta`).
+  final bool consulta;
 
   @override
   State<TelaLeitorDeLivro> createState() => _TelaLeitorDeLivroState();
@@ -44,6 +50,7 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        voltarPara: widget.consulta ? '/biblioteca/${widget.slug}' : null,
         actions: [
           const TabernaculoBotaoDeNotas(origem: OrigemDasNotas.biblioteca),
           TabernaculoBotaoDeAjustes(estado: estado),
@@ -88,6 +95,10 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
           obra: obra,
           capitulos: capitulos,
           indice: indice,
+          consulta: widget.consulta,
+          // Só o link de consulta chega sozinho na pilha (F5); nele, o voltar
+          // sem tela embaixo leva ao sumário do livro.
+          voltarPara: widget.consulta ? '/biblioteca/${widget.slug}' : null,
         );
       },
     );

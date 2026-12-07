@@ -51,6 +51,7 @@
                 <data android:pathPrefix="/tabernaculo/plano"/>
                 <data android:pathPrefix="/tabernaculo/conversas"/>
                 <data android:pathPrefix="/tabernaculo/ler"/>
+                <data android:pathPrefix="/tabernaculo/consultar"/>
                 <data android:pathPrefix="/tabernaculo/manha"/>
                 <data android:pathPrefix="/tabernaculo/promessas"/>
                 <data android:pathPrefix="/tabernaculo/noite"/>

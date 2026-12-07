@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
+import 'citacoes_da_biblioteca.dart';
 import 'google.dart';
 import 'leituras_da_conversa.dart';
 import 'modelos.dart';
@@ -82,7 +83,14 @@ Future<String> perguntar({
     conteudos.add({
       'role': papel,
       'parts': [
-        {'text': mensagem.texto},
+        {
+          // A resposta guardada traz o marcador já resolvido
+          // (`[[slug#4]]`); ao modelo ele volta como o título, para não
+          // aprender a copiar número de capítulo.
+          'text': papel == 'model'
+              ? semMarcadoresDeCitacao(mensagem.texto)
+              : mensagem.texto,
+        },
       ],
     });
     ultimoPapel = papel;
@@ -162,8 +170,20 @@ Future<String> perguntar({
       'instantes.',
     );
   }
-  return _textoDaResposta(corpo);
+  return _respostaDaPersona(persona, _textoDaResposta(corpo), pergunta);
 }
+
+/// O texto da resposta pronto para o histórico: o marcador do modelo é
+/// trocado pelo livro e capítulo quando a persona remete à Biblioteca. Sem
+/// marcador, o texto volta como veio; a falha de resolução não derruba o
+/// turno (ver `resolverCitacoesDaBiblioteca`).
+Future<String> _respostaDaPersona(
+  Persona persona,
+  String texto,
+  String pergunta,
+) => persona.remeteABiblioteca
+    ? resolverCitacoesDaBiblioteca(texto, pergunta)
+    : Future.value(texto);
 
 List<Mensagem> _recentes(List<Mensagem> historico) =>
     historico.length <= _maxFalasDeHistorico

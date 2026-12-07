@@ -37,6 +37,8 @@ class TabernaculoCapituloAberto extends StatefulWidget {
     required this.obra,
     required this.capitulos,
     required this.indice,
+    this.consulta = false,
+    this.voltarPara,
   });
 
   /// Vem do pai porque o `initState` não pode ler o escopo herdado.
@@ -44,6 +46,15 @@ class TabernaculoCapituloAberto extends StatefulWidget {
   final ObraDaBiblioteca obra;
   final List<CapituloDoLivro> capitulos;
   final int indice;
+
+  /// O capítulo aberto como consulta, pelo link de uma resposta do chat (ver
+  /// `LeitorDeLivroControlador.consulta`).
+  final bool consulta;
+
+  /// Para onde o voltar leva quando a tela chegou sozinha na pilha (F5 do link
+  /// de consulta): o sumário do livro. Empilhada por cima da conversa, o
+  /// voltar normal devolve à conversa.
+  final String? voltarPara;
 
   @override
   State<TabernaculoCapituloAberto> createState() => _CapituloAbertoState();
@@ -64,6 +75,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
       estado: widget.estado,
       slug: _slug,
       capitulo: widget.indice,
+      consulta: widget.consulta,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _controlador.iniciar();
@@ -97,9 +109,13 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   }
 
   /// Troca de capítulo no lugar da tela atual, para o voltar continuar
-  /// levando ao sumário e não ao capítulo anterior.
-  void _irPara(int indice) =>
-      context.pushReplacement('/biblioteca/$_slug/${indice + 1}');
+  /// levando ao sumário e não ao capítulo anterior. Na consulta do chat,
+  /// mantém a rota de consulta: passar de capítulo não pode virar leitura
+  /// comum, gravando posição e marcando o capítulo como lido.
+  String _rotaDoCapitulo(int indice) =>
+      '${widget.consulta ? '/consultar' : '/biblioteca'}/$_slug/${indice + 1}';
+
+  void _irPara(int indice) => context.pushReplacement(_rotaDoCapitulo(indice));
 
   /// O link compartilhado reabre este capítulo, não o sumário nem o último
   /// ponto de leitura de quem recebeu.
@@ -127,6 +143,12 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   /// recomeço. Pede confirmação porque zera o progresso, e um deslize
   /// acidental não pode custar os capítulos marcados.
   Future<void> _terminarLeitura() async {
+    // Consulta pelo chat: o fim do livro só devolve ao sumário, sem concluir
+    // a obra nem apagar o progresso de quem já a estava lendo.
+    if (widget.consulta) {
+      _voltarAoSumario();
+      return;
+    }
     // Sem conta não há progresso a encerrar: o fim do livro só devolve ao
     // sumário, sem gravar nada.
     if (!Nuvem.instancia.logado) {
@@ -147,6 +169,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   /// botão logo abaixo vira "Capítulo lido" à vista e desmarca num toque.
   /// `alternarLido` alterna, então só chama se ainda não estiver marcado.
   void _marcarLidoAoChegarAoFim() {
+    if (widget.consulta) return;
     if (!Nuvem.instancia.logado) return;
     final leitura = widget.estado.leituraDeLivros;
     if (leitura.foiLido(_slug, widget.indice)) return;
@@ -185,20 +208,29 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     // pego antes dela.
     final mensageiro = ScaffoldMessenger.of(context);
     final roteador = GoRouter.of(context);
-    final slug = _slug;
     final anterior = widget.indice;
+    final rotaDoAnterior = _rotaDoCapitulo(anterior);
     _irPara(destino);
     mostrarAvisoNo(
       mensageiro,
       widget.capitulos[destino].titulo,
       rotuloDeAcao: 'Desfazer',
-      aoAgir: () =>
-          roteador.pushReplacement('/biblioteca/$slug/${anterior + 1}'),
+      aoAgir: () => roteador.pushReplacement(rotaDoAnterior),
     );
   }
 
-  void _voltarAoSumario() =>
-      context.canPop() ? context.pop() : context.go('/biblioteca/$_slug');
+  /// O botão "Capítulos" promete o sumário. Empilhado por cima da conversa,
+  /// um `pop` devolveria à conversa, então a consulta vai para o sumário de
+  /// verdade; o voltar da barra continua levando à conversa.
+  void _voltarAoSumario() {
+    if (widget.consulta) {
+      context.go('/biblioteca/$_slug');
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/biblioteca/$_slug');
+    }
+  }
 
   Future<void> _abrirAcoes(int paragrafo) async {
     final leitura = EscopoDoEstado.de(context).leituraDeLivros;
@@ -319,6 +351,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
               excludeFromSemantics: true,
               child: Text(widget.obra.titulo, overflow: TextOverflow.ellipsis),
             ),
+            voltarPara: widget.voltarPara,
             actions: [
               // Quem rolou para longe da pílula ainda pausa ou encerra a
               // leitura daqui, como na Bíblia.
@@ -481,7 +514,8 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                   ListenableBuilder(
                                     listenable: Nuvem.instancia,
                                     builder: (context, _) {
-                                      if (!Nuvem.instancia.logado) {
+                                      if (!Nuvem.instancia.logado ||
+                                          widget.consulta) {
                                         return const SizedBox.shrink();
                                       }
                                       return Column(

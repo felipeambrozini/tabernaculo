@@ -323,10 +323,35 @@ class Estado extends ChangeNotifier {
     }
     _planosConcluidos = _lerMapaDeMs(_kPlanosConcluidos);
     _planosRecomecados = _lerMapaDeMs(_kPlanosRecomecados);
+    // O plano da Semana nasceu com sete dias e o Sábado e o Domingo juntos;
+    // quem já tinha a versão antiga recebe a nova aqui, sem perder o que leu.
+    if (_atualizarPlanosDaSemana()) {
+      unawaited(_gravarPlanos());
+      unawaited(_gravarPlanosLidos());
+    }
     // Plano concluído antes de a data existir ganha a de agora, gravada já
     // para não mudar a cada abertura.
     if (_ajustarConclusoes()) unawaited(_gravarConclusoes());
     // As conversas do chat são lidas pelo próprio `conversas`, no construtor.
+  }
+
+  /// Atualiza os planos da Semana gravados pela versão de sete dias, com o
+  /// Sábado e o Domingo no mesmo dia (ver [atualizarPlanoDaSemana]). Devolve
+  /// se mudou algo.
+  bool _atualizarPlanosDaSemana() {
+    var mudou = false;
+    for (var i = 0; i < _planos.length; i++) {
+      final antes = _planos[i];
+      if (!ehVersaoAntigaDoPlanoDaSemana(antes)) continue;
+      _planos[i] = atualizarPlanoDaSemana(antes);
+      final lidos = _planosLidos[antes.id];
+      if (lidos != null) {
+        final novos = diasLidosDepoisDaSemana(lidos);
+        if (!setEquals(novos, lidos)) _planosLidos[antes.id] = novos;
+      }
+      mudou = true;
+    }
+    return mudou;
   }
 
   Map<String, int> _lerMapaDeMs(String chave) {
@@ -821,9 +846,9 @@ class Estado extends ChangeNotifier {
   /// aparelho (chamado de `main.dart` quando a conta é a do dono, ver
   /// `Recursos.ehAdmin`).
   ///
-  /// É um plano comum, com os dias escritos à mão ([novoPlanoDaSemana]), e
-  /// não um plano fixo: assim ele pode ser compartilhado pelo link. Apagar o
-  /// plano o dispensa de vez neste aparelho.
+  /// Plano com conteúdo fixo de oito dias, com os dias escritos à mão
+  /// ([novoPlanoDaSemana]); não pode ser editado. Pode ser compartilhado pelo
+  /// link. Apagar o plano o dispensa de vez neste aparelho.
   Future<void> garantirPlanoDaSemana() async {
     if (_prefs.getBool(_kSemanaEntregue) ?? false) return;
     // Já veio da conta (outro aparelho): não entrega de novo.
@@ -856,6 +881,9 @@ class Estado extends ChangeNotifier {
     final i = _planos.indexWhere((p) => p.id == id);
     if (i == -1) throw ArgumentError('Plano não encontrado: $id');
     final atual = _planos[i];
+    if (!atual.podeEditar) {
+      throw ArgumentError('Plano fixo não pode ser editado: ${atual.titulo}');
+    }
     final novosLivros = livros ?? atual.livros;
     final novosDias = dias ?? atual.dias;
     final atualizado = atual.copyWith(
@@ -926,15 +954,21 @@ class Estado extends ChangeNotifier {
     PlanoDoUsuario plano, {
     required Set<int> lidos,
   }) async {
-    final i = _planos.indexWhere((p) => p.id == plano.id);
+    // Documento gravado pela versão de sete dias do plano da Semana: o
+    // espelho local recebe a versão nova, e o sétimo dia antigo conta como o
+    // Sábado e o Domingo.
+    final migrou = ehVersaoAntigaDoPlanoDaSemana(plano);
+    final atual = migrou ? atualizarPlanoDaSemana(plano) : plano;
+    final dias = migrou ? diasLidosDepoisDaSemana(lidos) : lidos;
+    final i = _planos.indexWhere((p) => p.id == atual.id);
     if (i >= 0) {
       // Já está na lista (aberto por link, ou outra cópia do app): troca no
       // lugar, para a posição na lista não saltar a cada abertura.
-      _planos[i] = plano;
+      _planos[i] = atual;
     } else {
-      _planos.insert(0, plano);
+      _planos.insert(0, atual);
     }
-    _planosLidos[plano.id] = lidos;
+    _planosLidos[atual.id] = dias;
     final conclusoesMudaram = _ajustarConclusoes();
     notifyListeners();
     await _gravarPlanos();
@@ -1183,6 +1217,11 @@ class Estado extends ChangeNotifier {
         // Mantém a ordem "mais novo primeiro", que é a da lista de Meus Planos.
         _planos.sort((a, b) => b.criadoEm.compareTo(a.criadoEm));
       }
+
+      // A cópia da conta pode ser da versão de sete dias do plano da Semana:
+      // atualiza depois da fusão, para o conteúdo novo não ser lido como uma
+      // edição que zera os dias marcados.
+      if (_atualizarPlanosDaSemana()) mudou = true;
 
       // O recomeço ("Fazer de novo") vence a união dos dias: o lado com a
       // marca mais nova fica com os seus dias e a sua data de conclusão, e o

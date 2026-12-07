@@ -12,6 +12,7 @@ class LeitorDeLivroControlador {
     required this.estado,
     required this.slug,
     required this.capitulo,
+    this.consulta = false,
   });
 
   final Estado estado;
@@ -19,6 +20,11 @@ class LeitorDeLivroControlador {
 
   /// Índice do capítulo, a partir de 0.
   final int capitulo;
+
+  /// O capítulo aberto como consulta, pelo link de uma resposta do chat: não
+  /// grava posição, não volta à fração salva e não marca o capítulo como lido
+  /// ao chegar ao fim. O livro continua com o progresso que já tinha.
+  final bool consulta;
 
   final rolagem = ScrollController();
 
@@ -42,7 +48,7 @@ class LeitorDeLivroControlador {
   /// a conta chega depois do primeiro desenho: [iniciar] roda de novo nessa
   /// hora, em vez de deixar o capítulo sem posição até a próxima abertura.
   void iniciar() {
-    if (_encerrado) return;
+    if (_encerrado || consulta) return;
     if (!Nuvem.instancia.logado) {
       if (!_esperandoConta) {
         _esperandoConta = true;
@@ -61,7 +67,7 @@ class LeitorDeLivroControlador {
 
   /// Guarda quanto do capítulo já foi rolado. Chamar quando a rolagem para.
   void guardarPosicao() {
-    if (_encerrado || !Nuvem.instancia.logado) return;
+    if (_encerrado || consulta || !Nuvem.instancia.logado) return;
     estado.leituraDeLivros.registrarPosicao(slug, capitulo, _fracaoAtual);
   }
 

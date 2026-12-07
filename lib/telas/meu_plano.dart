@@ -164,10 +164,10 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                         rotulo: 'Copiar link do plano',
                       ),
                     ),
-                    // Só o criador edita: os outros participantes veem o
-                    // mesmo título e a mesma escolha de devocionais que ele
-                    // definir.
-                    if (souCriador)
+                    // Só o criador edita, e plano fixo não deixa ninguém
+                    // editar: os demais participantes veem o mesmo título e
+                    // a mesma escolha de devocionais.
+                    if (souCriador && plano?.podeEditar == true)
                       const PopupMenuItem(
                         value: 'editar',
                         child: TabernaculoItemDeMenu(
@@ -204,15 +204,16 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                         _controller.excluir(context, compartilhado: false);
                     }
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: 'editar',
-                      child: TabernaculoItemDeMenu(
-                        icone: FontAwesomeIcons.penToSquare,
-                        rotulo: 'Editar plano',
+                  itemBuilder: (context) => [
+                    if (plano?.podeEditar != false)
+                      const PopupMenuItem(
+                        value: 'editar',
+                        child: TabernaculoItemDeMenu(
+                          icone: FontAwesomeIcons.penToSquare,
+                          rotulo: 'Editar plano',
+                        ),
                       ),
-                    ),
-                    PopupMenuItem(
+                    const PopupMenuItem(
                       value: 'excluir',
                       child: TabernaculoItemDeMenu(
                         icone: FontAwesomeIcons.trash,

@@ -312,6 +312,10 @@ class PlanoDoUsuario {
   /// Plano embutido no app (ver [planoDeJesus]): imutável para o usuário.
   bool get fixo => id == idDoPlanoDeJesus;
 
+  /// Conteúdo imutável: planos fixos e a série de oito dias da Semana não
+  /// podem ser editados.
+  bool get podeEditar => !fixo && titulo != tituloDoPlanoDaSemana;
+
   List<DiaDePlanoDoUsuario> get diasDoPlano {
     final proprios = diasProprios;
     if (proprios != null) return proprios;
@@ -583,9 +587,9 @@ const tituloDoPlanoDaSemana = 'A Semana que Mudou o Mundo';
 /// Um plano novo da série de sermões, com os dias escritos à mão (ver
 /// [_diasDoPlanoDaSemana]).
 ///
-/// É um plano comum, não [PlanoDoUsuario.fixo]: nasce na conta do dono do
-/// app e é compartilhado pelo link como qualquer outro. O id é gerado como o
-/// de todo plano porque o link se protege por um id difícil de adivinhar.
+/// Conteúdo fixo e compartilhável pelo link; não pode ser editado. O id é
+/// gerado como o de todo plano porque o link se protege por um id difícil de
+/// adivinhar.
 PlanoDoUsuario novoPlanoDaSemana({DateTime? criadoEm}) => PlanoDoUsuario(
   id: novoIdDePlano(),
   titulo: tituloDoPlanoDaSemana,
@@ -594,3 +598,40 @@ PlanoDoUsuario novoPlanoDaSemana({DateTime? criadoEm}) => PlanoDoUsuario(
   criadoEm: criadoEm ?? DateTime.now(),
   diasProprios: _diasDaSemana(),
 );
+
+/// O título do sétimo dia na primeira versão do plano da Semana, quando o
+/// Sábado e o Domingo dividiam o mesmo cartão.
+const _tituloDoSetimoDiaAntigo =
+    'Sábado e Domingo (O Silêncio do Túmulo e a Ressurreição)';
+
+/// Se [plano] é a versão de sete dias do plano da Semana, com o Sábado e o
+/// Domingo no mesmo dia.
+///
+/// O título e o sétimo dia antigo identificam a versão: um plano editado pelo
+/// dono (outro título, ou dias remontados de livros e dias) não é tocado.
+bool ehVersaoAntigaDoPlanoDaSemana(PlanoDoUsuario plano) {
+  final dias = plano.diasProprios;
+  return plano.titulo == tituloDoPlanoDaSemana &&
+      dias != null &&
+      dias.length == 7 &&
+      dias.last.titulo == _tituloDoSetimoDiaAntigo;
+}
+
+/// Atualiza a versão de sete dias do plano da Semana para a de oito, com o
+/// Sábado e o Domingo em dias separados. Devolve o mesmo plano quando ele não
+/// é a versão antiga; o id, o progresso e as demais escolhas ficam como estão.
+PlanoDoUsuario atualizarPlanoDaSemana(PlanoDoUsuario plano) {
+  if (!ehVersaoAntigaDoPlanoDaSemana(plano)) return plano;
+  return plano.copyWith(
+    dias: _diasDoPlanoDaSemana.length,
+    diasProprios: _diasDaSemana(),
+    // O conteúdo mudou: o espelho da conta e a fusão precisam preferir esta
+    // cópia à antiga que ainda está na nuvem.
+    atualizadoEm: DateTime.now(),
+  );
+}
+
+/// Os dias lidos depois de [atualizarPlanoDaSemana]: quem marcou o sétimo dia
+/// antigo leu o Sábado e o Domingo juntos, então os dois dias novos contam.
+Set<int> diasLidosDepoisDaSemana(Set<int> lidos) =>
+    lidos.contains(7) ? {...lidos, 8} : lidos;

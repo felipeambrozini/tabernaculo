@@ -207,6 +207,14 @@ class _TelaChatState extends State<TelaChat> {
                           return TabernaculoBalcaoDeMensagem(
                             mensagem: mensagem,
                             persona: widget.persona,
+                            // A resposta do Spurgeon pode remeter aos livros da
+                            // Biblioteca: o toque abre o capítulo em modo
+                            // consulta, que não conta como leitura iniciada.
+                            aoAbrirCitacao: widget.persona.remeteABiblioteca
+                                ? (obra, capitulo) => context.push(
+                                    '/consultar/${obra.slug}/$capitulo',
+                                  )
+                                : null,
                             // Só a resposta da IA pode ser denunciada; a
                             // pergunta é de quem está lendo. A pergunta que
                             // antecedeu vai junto para dar contexto à revisão.

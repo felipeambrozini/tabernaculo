@@ -23,14 +23,23 @@ final _obra = obrasDaBiblioteca.firstWhere((o) => o.slug == _slug);
 
 const _temas = {'claro': Brightness.light, 'escuro': Brightness.dark};
 
-GoRouter _roteador(String inicial) => GoRouter(
+GoRouter _roteador(String inicial, {bool consulta = false}) => GoRouter(
   initialLocation: inicial,
   routes: [
+    GoRoute(
+      path: '/consultar/:slug/:capitulo',
+      builder: (context, state) => TelaLeitorDeLivro(
+        slug: state.pathParameters['slug']!,
+        capitulo: int.tryParse(state.pathParameters['capitulo']!) ?? 0,
+        consulta: true,
+      ),
+    ),
     GoRoute(
       path: '/biblioteca/:slug/:capitulo',
       builder: (context, state) => TelaLeitorDeLivro(
         slug: state.pathParameters['slug']!,
         capitulo: int.tryParse(state.pathParameters['capitulo']!) ?? 0,
+        consulta: consulta,
       ),
     ),
   ],
@@ -58,6 +67,21 @@ void main() {
   Future<Estado> abrirEstado() async =>
       Estado(await SharedPreferences.getInstance());
 
+  /// Rola com o dedo até não restar nada embaixo, como a pessoa lendo.
+  Future<void> lerAteOFim(WidgetTester tester) async {
+    final posicao = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    for (var i = 0; i < 40 && posicao.extentAfter > 1; i++) {
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -1500),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(posicao.extentAfter, lessThanOrEqualTo(1));
+  }
+
   group('capítulo da Biblioteca', () {
     Future<Estado> abrir(WidgetTester tester, int capitulo) async {
       final estado = await abrirEstado();
@@ -71,21 +95,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       return estado;
-    }
-
-    /// Rola com o dedo até não restar nada embaixo, como a pessoa lendo.
-    Future<void> lerAteOFim(WidgetTester tester) async {
-      final posicao = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position;
-      for (var i = 0; i < 40 && posicao.extentAfter > 1; i++) {
-        await tester.drag(
-          find.byType(SingleChildScrollView).first,
-          const Offset(0, -1500),
-        );
-        await tester.pumpAndSettle();
-      }
-      expect(posicao.extentAfter, lessThanOrEqualTo(1));
     }
 
     testWidgets('rolar até o fim marca o capítulo como lido', (tester) async {
@@ -164,6 +173,65 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('capítulo aberto como consulta pelo chat', () {
+    Future<Estado> abrirConsulta(WidgetTester tester, int capitulo) async {
+      final estado = await abrirEstado();
+      await tester.pumpWidget(
+        EscopoDoEstado(
+          estado: estado,
+          child: MaterialApp.router(
+            routerConfig: _roteador(
+              '/biblioteca/$_slug/$capitulo',
+              consulta: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return estado;
+    }
+
+    testWidgets('ler até o fim não marca nem mexe na posição guardada', (
+      tester,
+    ) async {
+      final estado = await abrirConsulta(tester, 1);
+      await estado.leituraDeLivros.registrarPosicao(_slug, 0, 0.5);
+
+      await lerAteOFim(tester);
+
+      expect(estado.leituraDeLivros.foiLido(_slug, 0), isFalse);
+      expect(estado.leituraDeLivros.posicaoDe(_slug)?.fracao, 0.5);
+    });
+
+    testWidgets('o último capítulo não oferece "Terminar a leitura"', (
+      tester,
+    ) async {
+      await abrirConsulta(tester, capitulos.length);
+      expect(find.text('Terminar a leitura'), findsNothing);
+      expect(find.text('Capítulo lido'), findsNothing);
+      expect(find.text('Marcar como lido'), findsNothing);
+    });
+
+    testWidgets('passar de capítulo continua em consulta, sem gravar leitura', (
+      tester,
+    ) async {
+      final estado = await abrirConsulta(tester, 1);
+      await tester.timedDrag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(-400, 0),
+        const Duration(milliseconds: 200),
+      );
+      await tester.pumpAndSettle();
+
+      final roteador = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      expect(roteador.state.uri.path, '/consultar/$_slug/2');
+      expect(find.text('Capítulo 2 de ${capitulos.length}'), findsOneWidget);
+      expect(estado.leituraDeLivros.posicaoDe(_slug), isNull);
+      expect(estado.leituraDeLivros.quantosLidos(_slug), 0);
+      await tester.pump(const Duration(seconds: 3));
     });
   });
 

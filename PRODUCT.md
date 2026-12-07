@@ -55,7 +55,8 @@ vitoriana dele, tratando o leitor por "tu".
   nada e avisa "Entre para guardar a leitura do dia", com a ação "Entrar".
   Na Biblioteca, chegar ao fim de
   um capítulo marca o capítulo. Conta rolar até o fim ou, em capítulo que cabe
-  na tela, ficar 20 s com ele aberto.
+  na tela, ficar 20 s com ele aberto. O modo consulta, aberto por uma menção
+  do chat, não marca nem grava posição.
 - Tema claro ou escuro (padrão segue o aparelho, dá para fixar) e escala do
   texto de leitura, pelas barras do leitor e do devocional.
 - Lembrete diário opcional (Android e web; fora do iOS por ora), com horários
@@ -96,7 +97,11 @@ vitoriana dele, tratando o leitor por "tu".
   cristão do ministério dele e Flutter) e responde "Não posso ajudar com
   isso." ao resto. O Felipe produz sermões, cortes, descrições de devocionais
   e prompts de imagem nas regras dele; as duas personas conhecem os livros da
-  Biblioteca e leem o texto exato das leituras do dia do próprio app.
+  Biblioteca e leem o texto exato das leituras do dia do próprio app. O
+  Spurgeon remete a um livro pelo título ("como escrevi no capítulo 4 de ..."),
+  nunca pelo texto do livro: o capítulo é escolhido pelo app lendo a obra
+  citada, e o toque na menção abre o capítulo em modo consulta, sem iniciar
+  leitura nem mexer no progresso.
 - Painel admin (`/admin`, só web e só a conta do dono): liga/desliga cada
   recurso na hora (conversas, planos personalizados, cronograma, cada leitura
   do devocional, ouvir textos, Biblioteca e comentário no capítulo) e edita os
@@ -120,8 +125,9 @@ vitoriana dele, tratando o leitor por "tu".
   não exclui, não compartilha), com boas-vindas no primeiro login. Planos em
   andamento aparecem na Hoje.
 - Plano "A Semana que Mudou o Mundo": a série de sermões com os oito dias
-  escritos à mão, entregue só à conta do dono do app, uma vez por aparelho,
-  como plano comum. Compartilha pelo link, com o convite "Venha ler comigo o
+  escritos à mão; conteúdo fixo de oito dias, não pode ser editado. Entregue
+  só à conta do dono do app, uma vez por aparelho, como plano comum.
+  Compartilha pelo link, com o convite "Venha ler comigo o
   plano ... no Tabernáculo", e cada dia mostra o título e a descrição.
 - Planos personalizados: escolher livros e a duração; compartilháveis por
   link, com progresso de cada participante (exige conta Google). O seletor
@@ -203,7 +209,9 @@ vitoriana dele, tratando o leitor por "tu".
   (40 obras, entre elas *Somente pela Graça*): leitura por capítulo, continuar
   de onde
   parou, progresso por livro e favoritos com nota por parágrafo. "Terminar a
-  leitura" fica no último capítulo e no sumário do livro. Os versículos
+  leitura" fica no último capítulo e no sumário do livro. O capítulo aberto
+  por uma menção no chat entra em modo consulta: não restaura nem grava
+  posição, não marca leitura e não conclui o livro. Os versículos
   citados saem da King James do app, nunca de tradução nova. É uma aba da barra
   de
   baixo (no lugar de Notas, que virou um ícone na barra de cima do Devocional,
