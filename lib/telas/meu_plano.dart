@@ -183,7 +183,7 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                           rotulo: 'Sair do plano',
                         ),
                       )
-                    else
+                    else if (plano?.podeExcluir ?? true)
                       const PopupMenuItem(
                         value: 'excluir',
                         child: TabernaculoItemDeMenu(
@@ -193,7 +193,9 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                       ),
                   ],
                 ),
-              ] else if (!_controller.compartilhado && plano?.fixo != true)
+              ] else if (!_controller.compartilhado &&
+                  plano?.fixo != true &&
+                  (plano?.podeEditar != false || plano?.podeExcluir != false))
                 PopupMenuButton<String>(
                   tooltip: 'Opções do plano',
                   onSelected: (opcao) {
@@ -213,13 +215,14 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                           rotulo: 'Editar plano',
                         ),
                       ),
-                    const PopupMenuItem(
-                      value: 'excluir',
-                      child: TabernaculoItemDeMenu(
-                        icone: FontAwesomeIcons.trash,
-                        rotulo: 'Excluir plano',
+                    if (plano?.podeExcluir ?? true)
+                      const PopupMenuItem(
+                        value: 'excluir',
+                        child: TabernaculoItemDeMenu(
+                          icone: FontAwesomeIcons.trash,
+                          rotulo: 'Excluir plano',
+                        ),
                       ),
-                    ),
                   ],
                 ),
             ],

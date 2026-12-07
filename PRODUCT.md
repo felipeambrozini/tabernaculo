@@ -125,10 +125,11 @@ vitoriana dele, tratando o leitor por "tu".
   não exclui, não compartilha), com boas-vindas no primeiro login. Planos em
   andamento aparecem na Hoje.
 - Plano "A Semana que Mudou o Mundo": a série de sermões com os oito dias
-  escritos à mão; conteúdo fixo de oito dias, não pode ser editado. Entregue
-  só à conta do dono do app, uma vez por aparelho, como plano comum.
-  Compartilha pelo link, com o convite "Venha ler comigo o
-  plano ... no Tabernáculo", e cada dia mostra o título e a descrição.
+  escritos à mão; conteúdo fixo de oito dias, não pode ser editado nem
+  excluído. Participantes podem sair sem afetar os demais. Entregue só à conta
+  do dono do app, uma vez por aparelho, como plano comum. Compartilha pelo
+  link, com o convite "Venha ler comigo o plano ... no Tabernáculo", e cada
+  dia mostra o título e a descrição.
 - Planos personalizados: escolher livros e a duração; compartilháveis por
   link, com progresso de cada participante (exige conta Google). O seletor
   tem atalhos para o Antigo e o Novo Testamento inteiros, e com 2+ livros dá

@@ -68,9 +68,9 @@ lembrete apaga o documento.
   Android, iOS e web — `Nuvem.iniciar` (`lib/dados/nuvem.dart`) não distingue
   plataforma. O login nativo (Android/iOS) usa
   `GoogleSignIn.instance.authenticate()` mais `signInWithCredential`; a web usa
-  `signInWithPopup` em desktop e `signInWithRedirect` em navegador mobile, onde
-  o popup falha ao trocar o token com a janela original por causa do
-  armazenamento particionado do navegador.
+  `signInWithPopup`, inclusive em navegador mobile, para o retorno da
+  autenticação não ser entregue a um PWA ou app instalado em vez da aba
+  original. Reautenticação na web usa `reauthenticateWithPopup`.
 - **Segurança no Firestore:** Os dados da conta (cópia de favoritos, notas,
   progresso e última leitura da Bíblia, conversas, horários do lembrete, planos
   e leitura da Biblioteca) ficam num único documento por usuário,

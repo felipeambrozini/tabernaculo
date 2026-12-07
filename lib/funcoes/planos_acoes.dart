@@ -69,6 +69,7 @@ Future<bool> excluirPlano(
   required bool compartilhado,
 }) async {
   if (planoId == idDoPlanoDeJesus) return false;
+  if (estado.planoDoUsuario(planoId)?.podeExcluir == false) return false;
   final confirmou = await confirmar(
     context,
     titulo: 'Excluir plano?',

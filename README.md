@@ -53,10 +53,11 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **A Semana que Mudou o Mundo**: a série de sermões da Semana Santa, com os
   oito dias escritos à mão (título, descrição e os trechos de cada dia, em
   `lib/dados/plano_da_semana_dias.dart`). Conteúdo fixo de oito dias, não pode
-  ser editado. Diferente do plano de Jesus, não é de todo mundo: nasce uma
-  vez na conta do dono do app (`Estado.garantirPlanoDaSemana`) e é
-  compartilhado pelo link. Os dias escritos à mão vivem no espelho local e
-  no documento compartilhado (`diasProprios`), e cada dia aparece com o seu
+  ser editado nem excluído; participantes podem sair sem afetar os demais.
+  Diferente do plano de Jesus, não é de todo mundo: nasce uma vez na conta do
+  dono do app (`Estado.garantirPlanoDaSemana`) e é compartilhado pelo link. Os
+  dias escritos à mão vivem no espelho local e no documento compartilhado
+  (`diasProprios`), e cada dia aparece com o seu
   título e a sua descrição. Um plano da Semana já entregue com os sete dias
   antigos é corrigido ao carregar, mantendo id e progresso: o dia 7 antigo
   (Sábado e Domingo juntos) passa a valer também como dia 8.
@@ -1289,13 +1290,12 @@ que está funcionando.
   **remoção não sincroniza** (funde e nunca apaga) nos domínios de cópia e
   planos. Login por `signInWithPopup` na web; no Android/iOS usa
   `google_sign_in` nativo.
-- **Login web em navegador mobile usa `signInWithRedirect`** (21/08/2026): no
-  Chrome/Safari de iOS e Android o `signInWithPopup` abre a janela e deixa
-  escolher a conta, mas a troca de token com a janela original falha
-  (armazenamento particionado do navegador mobile) — daí `entrar()` em
-  `lib/dados/nuvem.dart` checar `defaultTargetPlatform` (que reflete o
-  user-agent mesmo com `kIsWeb`) e usar redirect só nesse caso, mantendo popup
-  no desktop.
+- **Login web em navegador mobile usa `signInWithPopup`** (07/12/2026): um
+  retorno full-page para URL do app pode ser entregue ao PWA ou app instalado,
+  deixando a aba web original sem concluir o login. O popup mantém o retorno
+  da autenticação com a janela original e evita esse roteamento. `entrar()` e
+  `_reautenticar()` em `lib/dados/nuvem.dart` usam popup também no iOS/Android
+  móvel, não só no desktop.
 - **`lib/firebase_options.dart` lê as chaves por `String.fromEnvironment`**
   (19/08/2026):
   não é mais gerado pelo `flutterfire configure`. As chaves ficam no `.env.json`

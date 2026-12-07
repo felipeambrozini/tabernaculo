@@ -105,26 +105,32 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
                         onPressed: () =>
                             compartilharPlano(context, estado, plano),
                       ),
-                    IconButton(
-                      tooltip: souCriador ? 'Excluir plano' : 'Sair do plano',
-                      // O ícone do menu do plano: lixeira para excluir,
-                      // porta de saída para quem só participa e sai.
-                      icon: FaIcon(
-                        souCriador
-                            ? FontAwesomeIcons.trash
-                            : FontAwesomeIcons.rightFromBracket,
-                        size: 20,
-                        color: cor.primary,
+                    if (souCriador) ...[
+                      if (plano.podeExcluir)
+                        IconButton(
+                          tooltip: 'Excluir plano',
+                          icon: FaIcon(
+                            FontAwesomeIcons.trash,
+                            size: 20,
+                            color: cor.primary,
+                          ),
+                          onPressed: () => excluirPlano(
+                            context,
+                            estado,
+                            plano.id,
+                            compartilhado: plano.compartilhado,
+                          ),
+                        ),
+                    ] else
+                      IconButton(
+                        tooltip: 'Sair do plano',
+                        icon: FaIcon(
+                          FontAwesomeIcons.rightFromBracket,
+                          size: 20,
+                          color: cor.primary,
+                        ),
+                        onPressed: () => sairDoPlano(context, estado, plano.id),
                       ),
-                      onPressed: () => souCriador
-                          ? excluirPlano(
-                              context,
-                              estado,
-                              plano.id,
-                              compartilhado: plano.compartilhado,
-                            )
-                          : sairDoPlano(context, estado, plano.id),
-                    ),
                   ],
                 ],
               ),

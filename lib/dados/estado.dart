@@ -847,8 +847,8 @@ class Estado extends ChangeNotifier {
   /// `Recursos.ehAdmin`).
   ///
   /// Plano com conteúdo fixo de oito dias, com os dias escritos à mão
-  /// ([novoPlanoDaSemana]); não pode ser editado. Pode ser compartilhado pelo
-  /// link. Apagar o plano o dispensa de vez neste aparelho.
+  /// ([novoPlanoDaSemana]); não pode ser editado nem excluído. Pode ser
+  /// compartilhado pelo link; participantes podem sair.
   Future<void> garantirPlanoDaSemana() async {
     if (_prefs.getBool(_kSemanaEntregue) ?? false) return;
     // Já veio da conta (outro aparelho): não entrega de novo.

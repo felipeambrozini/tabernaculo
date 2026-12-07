@@ -1671,6 +1671,14 @@ void _testesDoPlanoDeJesus() {
       );
     });
 
+    test('não pode ser excluído; participantes podem sair', () {
+      final plano = novoPlanoDaSemana();
+      expect(plano.podeExcluir, isFalse);
+      expect(plano.podeEditar, isFalse);
+      expect(planoDeJesus.podeExcluir, isFalse);
+      expect(plano.copyWith(titulo: 'Outro plano').podeExcluir, isTrue);
+    });
+
     test('todo trecho aponta para livro e capítulo do canon', () {
       for (final dia in novoPlanoDaSemana().diasDoPlano) {
         expect(dia.faixas, isNotEmpty);

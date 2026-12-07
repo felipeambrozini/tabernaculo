@@ -6,12 +6,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
-    show
-        ChangeNotifier,
-        TargetPlatform,
-        defaultTargetPlatform,
-        kIsWeb,
-        visibleForTesting;
+    show ChangeNotifier, kIsWeb, visibleForTesting;
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1295,16 +1290,12 @@ class Nuvem extends ChangeNotifier {
   /// janela sai bloqueada. Quem chama trata `FirebaseAuthException` (o
   /// usuário fechou a janela, ou o navegador bloqueou o popup).
   ///
-  /// Na web o login é popup do navegador, exceto em iOS/Android: aí o popup
-  /// abre, a conta é escolhida, e a troca de token entre a janela e a
-  /// original falha (armazenamento particionado do navegador mobile) — por
-  /// isso o redirect, mesmo abrindo mão da proteção contra partição que o
-  /// popup dá no desktop (ver SECURITY.md). `defaultTargetPlatform` já
-  /// reflete o user-agent do navegador mobile mesmo com `kIsWeb`, sem
-  /// depender de pacote novo. Nas demais plataformas é o fluxo nativo do
-  /// `google_sign_in`, que devolve as credenciais para o
-  /// `signInWithCredential` do Firebase. Quem cancela fora da web sai sem
-  /// erro, como o popup fechado na web.
+  /// Na web o login é popup do navegador. Um `signInWithRedirect` volta para
+  /// uma URL do app e, com PWA ou app instalado, o sistema pode entregá-la ao
+  /// aplicativo em vez da aba original; a aba da web fica sem concluir o
+  /// login. Nas demais plataformas é o fluxo nativo do `google_sign_in`, que
+  /// devolve as credenciais para o `signInWithCredential` do Firebase. Quem
+  /// cancela fora da web sai sem erro, como o popup fechado na web.
   Future<void> entrar() async {
     // Síncrono até aqui (nenhum await acima) — não consome o gesto que abre
     // o popup/seletor de conta logo adiante.
@@ -1312,14 +1303,7 @@ class Nuvem extends ChangeNotifier {
     notifyListeners();
     try {
       if (kIsWeb) {
-        final mobil =
-            defaultTargetPlatform == TargetPlatform.iOS ||
-            defaultTargetPlatform == TargetPlatform.android;
-        if (mobil) {
-          await FirebaseAuth.instance.signInWithRedirect(GoogleAuthProvider());
-        } else {
-          await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
-        }
+        await entrarNaWeb(FirebaseAuth.instance);
         return;
       }
       if (!_googlePronto) {
@@ -1501,22 +1485,14 @@ class Nuvem extends ChangeNotifier {
   /// Prova de novo a identidade de [usuario], sem trocar a sessão — o que
   /// [apagarDados] precisa quando o Firebase recusa por login antigo demais.
   ///
-  /// Mesmo fluxo de plataforma que [entrar] (popup/redirect na web conforme
-  /// mobile ou não, `google_sign_in` nativo fora dela), mas reautenticando o
-  /// próprio [usuario] em vez de abrir uma sessão nova. Sem este split, o
-  /// antigo `signInWithPopup` — só web — lançava em todo Android/iOS com
-  /// sessão antiga, e apagar a conta parava ali, com os dados do Firestore
-  /// já apagados mas a conta em si intacta.
+  /// Mesmo fluxo de plataforma que [entrar] (popup na web, `google_sign_in`
+  /// nativo fora dela), mas reautenticando o próprio [usuario] em vez de abrir
+  /// uma sessão nova. Sem este split, o antigo `signInWithPopup` — só web —
+  /// lançava em todo Android/iOS com sessão antiga, e apagar a conta parava
+  /// ali, com os dados do Firestore já apagados mas a conta em si intacta.
   Future<void> _reautenticar(User usuario) async {
     if (kIsWeb) {
-      final mobil =
-          defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.android;
-      if (mobil) {
-        await usuario.reauthenticateWithRedirect(GoogleAuthProvider());
-      } else {
-        await usuario.reauthenticateWithPopup(GoogleAuthProvider());
-      }
+      await usuario.reauthenticateWithPopup(GoogleAuthProvider());
       return;
     }
     if (!_googlePronto) {
@@ -1530,4 +1506,9 @@ class Nuvem extends ChangeNotifier {
       GoogleAuthProvider.credential(idToken: conta.authentication.idToken),
     );
   }
+}
+
+@visibleForTesting
+Future<void> entrarNaWeb(FirebaseAuth auth) async {
+  await auth.signInWithPopup(GoogleAuthProvider());
 }

@@ -326,7 +326,7 @@ service cloud.firestore {
     // qualquer participante lê o documento inteiro — é isso que permite ver
     // o progresso de todos — e cada um só pode escrever na própria entrada:
     // entrar (criar a própria entrada), marcar dias ou sair (apagá-la). Só o
-    // criador apaga o plano para todos.
+    // criador apaga o plano para todos, exceto "A Semana que Mudou o Mundo".
     match /planos/{planoId} {
       function google() {
         return request.auth != null &&
@@ -370,6 +370,8 @@ service cloud.firestore {
         return resource.data.criadoPor == request.auth.uid &&
             alterados.hasOnly(['titulo', 'livros', 'dias', 'incluirDevocionais',
                 'devocionalAntes', 'revisao', 'diasProprios']) &&
+            (resource.data.titulo != 'A Semana que Mudou o Mundo' ||
+                !('titulo' in alterados)) &&
             (!('revisao' in alterados) || request.resource.data.revisao is int) &&
             (!('titulo' in alterados) ||
                 (request.resource.data.titulo is string &&
@@ -458,9 +460,12 @@ service cloud.firestore {
           (soAParticipacaoDoProprio(request.auth.uid) || planoEditavelPeloCriador());
 
       // Excluir plano já apagado passa (resource == null): é idempotente e
-      // não expõe nada, já que o documento não existe.
+      // não expõe nada, já que o documento não existe. "A Semana que Mudou o
+      // Mundo" não pode ser excluída; participantes ainda podem sair.
       allow delete: if google() &&
-          (resource == null || resource.data.criadoPor == request.auth.uid);
+          (resource == null ||
+              (resource.data.criadoPor == request.auth.uid &&
+                  resource.data.titulo != 'A Semana que Mudou o Mundo'));
     }
 
     // Lembrete diário do devocional (ver lib/dados/lembretes.dart e

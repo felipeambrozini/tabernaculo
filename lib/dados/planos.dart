@@ -289,8 +289,8 @@ class PlanoDoUsuario {
   final bool compartilhado;
 
   /// O uid de quem criou, só em plano compartilhado — é quem tem o poder de
-  /// excluir para todos; os demais só podem sair (ver `excluirPlano` e
-  /// `sairDoPlano` em `lib/funcoes/planos_acoes.dart`).
+  /// excluir para todos, salvo plano inexcluível; os demais só podem sair (ver
+  /// `excluirPlano` e `sairDoPlano` em `lib/funcoes/planos_acoes.dart`).
   final String? criadoPor;
 
   /// Se o plano intercala os devocionais dos livros entre os capítulos —
@@ -315,6 +315,11 @@ class PlanoDoUsuario {
   /// Conteúdo imutável: planos fixos e a série de oito dias da Semana não
   /// podem ser editados.
   bool get podeEditar => !fixo && titulo != tituloDoPlanoDaSemana;
+
+  /// A série de oito dias da Semana permanece disponível; só não pode ser
+  /// excluída. Quem não quer mais participar pode sair sem apagar para os
+  /// demais.
+  bool get podeExcluir => !fixo && titulo != tituloDoPlanoDaSemana;
 
   List<DiaDePlanoDoUsuario> get diasDoPlano {
     final proprios = diasProprios;
@@ -587,9 +592,9 @@ const tituloDoPlanoDaSemana = 'A Semana que Mudou o Mundo';
 /// Um plano novo da série de sermões, com os dias escritos à mão (ver
 /// [_diasDoPlanoDaSemana]).
 ///
-/// Conteúdo fixo e compartilhável pelo link; não pode ser editado. O id é
-/// gerado como o de todo plano porque o link se protege por um id difícil de
-/// adivinhar.
+/// Conteúdo fixo e compartilhável pelo link; não pode ser editado nem excluído.
+/// Participantes podem sair. O id é gerado como o de todo plano porque o link
+/// se protege por um id difícil de adivinhar.
 PlanoDoUsuario novoPlanoDaSemana({DateTime? criadoEm}) => PlanoDoUsuario(
   id: novoIdDePlano(),
   titulo: tituloDoPlanoDaSemana,

@@ -159,6 +159,21 @@ await caso('quem não criou não exclui o plano',
 await caso('criadora exclui o plano',
   assertSucceeds(deleteDoc(plano(alice, 'p1'))));
 
+await caso('cria A Semana que Mudou o Mundo',
+  assertSucceeds(setDoc(plano(alice, 'p14'), {
+    ...planoValido(),
+    titulo: 'A Semana que Mudou o Mundo',
+  })));
+await caso('participante entra em A Semana que Mudou o Mundo',
+  assertSucceeds(updateDoc(plano(bob, 'p14'),
+    {'participantes.bob': {nome: 'Bob', lidos: []}})));
+await caso('participante sai de A Semana que Mudou o Mundo',
+  assertSucceeds(updateDoc(plano(bob, 'p14'), {'participantes.bob': deleteField()})));
+await caso('criadora não renomeia A Semana que Mudou o Mundo',
+  assertFails(updateDoc(plano(alice, 'p14'), {titulo: 'Outro nome'})));
+await caso('criadora não exclui A Semana que Mudou o Mundo',
+  assertFails(deleteDoc(plano(alice, 'p14'))));
+
 // Dias escritos à mão (`diasProprios`): plano que não é uma receita de
 // livros e dias, como o da série de sermões (ver PlanoDoUsuario.diasProprios
 // em lib/dados/planos.dart). `dias` tem de concordar com a lista: é o total
