@@ -91,6 +91,12 @@ await caso('cria plano sem os bools de devocionais (documento antigo)', (() => {
   const {incluirDevocionais, devocionalAntes, ...semBools} = planoValido();
   return assertSucceeds(setDoc(plano(alice, 'p2'), semBools));
 })());
+await caso('cria plano da Biblioteca com origem',
+  assertSucceeds(setDoc(plano(alice, 'p2-biblioteca'),
+    {...planoValido(), origem: 'biblioteca'})));
+await caso('recusa origem desconhecida',
+  assertFails(setDoc(plano(alice, 'p2-origem'),
+    {...planoValido(), origem: 'livros'})));
 await caso('recusa campo extra na criação',
   assertFails(setDoc(plano(alice, 'p3'), {...planoValido(), lixo: 'x'.repeat(100)})));
 await caso('recusa incluirDevocionais que não é bool',

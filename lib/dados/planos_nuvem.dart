@@ -191,6 +191,7 @@ class PlanosNaNuvem {
         'titulo': plano.titulo,
         'livros': plano.livros,
         'dias': plano.dias,
+        'origem': plano.origem.name,
         'incluirDevocionais': plano.incluirDevocionais,
         'devocionalAntes': plano.devocionalAntes,
         // Plano com os dias escritos à mão (ver PlanoDoUsuario.diasProprios):

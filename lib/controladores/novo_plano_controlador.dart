@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../dados/biblioteca.dart';
 import '../dados/canon.dart';
 import '../dados/conteudo.dart';
 import '../dados/estado.dart';
@@ -13,13 +14,17 @@ import '../telas/novo_plano.dart';
 /// opções de devocionais, prévia e a criação do plano. A tela só monta a UI e
 /// escuta este controller — toda decisão mora aqui.
 class NovoPlanoControlador extends ChangeNotifier {
-  NovoPlanoControlador({required this.estado}) {
+  NovoPlanoControlador({
+    required this.estado,
+    this.origem = OrigemDoPlano.biblia,
+  }) {
     Conteudo.instancia.aquecerIndiceDeDevocionais().then((_) {
       if (!_descartado) notifyListeners();
     });
   }
 
   final Estado estado;
+  final OrigemDoPlano origem;
 
   final form = GlobalKey<FormState>();
   final titulo = TextEditingController();
@@ -44,7 +49,10 @@ class NovoPlanoControlador extends ChangeNotifier {
   int get totalDeCapitulos {
     var total = 0;
     for (final slug in livros) {
-      total += livroPorSlug(slug)?.capitulos ?? 0;
+      total += switch (origem) {
+        OrigemDoPlano.biblia => livroPorSlug(slug)?.capitulos ?? 0,
+        OrigemDoPlano.biblioteca => obraPorSlug(slug)?.totalDeCapitulos ?? 0,
+      };
     }
     return total;
   }
@@ -52,14 +60,16 @@ class NovoPlanoControlador extends ChangeNotifier {
   List<DiaDePlanoDoUsuario> get previa => montarPlanoDeLeitura(
     livros: livros,
     dias: int.tryParse(dias.text) ?? 0,
-    incluirDevocionais: incluirDevocionais,
+    incluirDevocionais: origem == OrigemDoPlano.biblia && incluirDevocionais,
     devocionalAntes: devocionalAntes,
+    origem: origem,
   );
 
   Future<void> escolherLivros(BuildContext context) async {
     final escolhidos = await mostrarSeletorDeLivros(
       context,
       jaEscolhidos: livros,
+      origem: origem,
     );
     if (escolhidos == null) return;
     livros
@@ -129,8 +139,9 @@ class NovoPlanoControlador extends ChangeNotifier {
       titulo: titulo.text,
       livros: livros,
       dias: int.parse(dias.text),
-      incluirDevocionais: incluirDevocionais,
+      incluirDevocionais: origem == OrigemDoPlano.biblia && incluirDevocionais,
       devocionalAntes: devocionalAntes,
+      origem: origem,
     );
     if (!context.mounted) return;
     context.pop(plano);

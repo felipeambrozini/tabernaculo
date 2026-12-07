@@ -370,8 +370,9 @@ service cloud.firestore {
         return resource.data.criadoPor == request.auth.uid &&
             alterados.hasOnly(['titulo', 'livros', 'dias', 'incluirDevocionais',
                 'devocionalAntes', 'revisao', 'diasProprios']) &&
-            (resource.data.titulo != 'A Semana que Mudou o Mundo' ||
-                !('titulo' in alterados)) &&
+            (((('origem' in resource.data && resource.data.origem == 'biblioteca'))
+                || resource.data.titulo != 'A Semana que Mudou o Mundo' ||
+                !('titulo' in alterados))) &&
             (!('revisao' in alterados) || request.resource.data.revisao is int) &&
             (!('titulo' in alterados) ||
                 (request.resource.data.titulo is string &&
@@ -407,10 +408,13 @@ service cloud.firestore {
       // a edição checava o tipo.
       allow create: if google() &&
           request.resource.data.keys().hasOnly([
-            'titulo', 'livros', 'dias', 'incluirDevocionais',
+            'titulo', 'livros', 'dias', 'origem', 'incluirDevocionais',
             'devocionalAntes', 'criadoPor', 'criadoEm', 'participantes',
             'diasProprios'
           ]) &&
+          (!('origem' in request.resource.data) ||
+              (request.resource.data.origem is string &&
+                  request.resource.data.origem in ['biblia', 'biblioteca'])) &&
           (!('incluirDevocionais' in request.resource.data) ||
               request.resource.data.incluirDevocionais is bool) &&
           (!('devocionalAntes' in request.resource.data) ||
@@ -465,7 +469,9 @@ service cloud.firestore {
       allow delete: if google() &&
           (resource == null ||
               (resource.data.criadoPor == request.auth.uid &&
-                  resource.data.titulo != 'A Semana que Mudou o Mundo'));
+                  (('origem' in resource.data &&
+                        resource.data.origem == 'biblioteca') ||
+                      resource.data.titulo != 'A Semana que Mudou o Mundo')));
     }
 
     // Lembrete diário do devocional (ver lib/dados/lembretes.dart e

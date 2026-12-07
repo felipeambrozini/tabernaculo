@@ -17,7 +17,12 @@ import '../widgets/widgets.dart';
 /// conta: sem ela, um aviso com o botão de entrar ocupa o lugar da lista. O
 /// interruptor [Recursos.planoPersonalizado] desliga a aba inteira.
 class TabernaculoAbaDosMeusPlanos extends StatelessWidget {
-  const TabernaculoAbaDosMeusPlanos({super.key});
+  const TabernaculoAbaDosMeusPlanos({
+    super.key,
+    this.origem = OrigemDoPlano.biblia,
+  });
+
+  final OrigemDoPlano origem;
 
   @override
   Widget build(BuildContext context) {
@@ -34,23 +39,29 @@ class TabernaculoAbaDosMeusPlanos extends StatelessWidget {
           );
         }
         if (!Nuvem.instancia.logado) {
-          return const TabernaculoCartaoDeEntrar(
+          return TabernaculoCartaoDeEntrar(
             titulo: 'Entre para ver seus planos',
-            descricao:
-                'Os planos de leitura ficam guardados na sua conta. Entre '
-                'para ler "A Vida de Jesus em 30 dias" e criar os seus.',
+            descricao: origem == OrigemDoPlano.biblioteca
+                ? 'Os planos de leitura ficam guardados na sua conta. Entre '
+                      'para criar os seus.'
+                : 'Os planos de leitura ficam guardados na sua conta. Entre '
+                      'para ler "A Vida de Jesus em 30 dias" e criar os seus.',
           );
         }
-        return _ListaDePlanos(estado: EscopoDoEstado.de(context));
+        return _ListaDePlanos(
+          estado: EscopoDoEstado.de(context),
+          origem: origem,
+        );
       },
     );
   }
 }
 
 class _ListaDePlanos extends StatelessWidget {
-  const _ListaDePlanos({required this.estado});
+  const _ListaDePlanos({required this.estado, required this.origem});
 
   final Estado estado;
+  final OrigemDoPlano origem;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +69,7 @@ class _ListaDePlanos extends StatelessWidget {
     // de volta como não iniciado.
     final planos = [
       for (final plano in estado.planosParaExibir)
-        if (!estado.planoEstaConcluido(plano)) plano,
+        if (plano.origem == origem && !estado.planoEstaConcluido(plano)) plano,
     ];
 
     return TabernaculoLarguraDeLeitura(
@@ -108,7 +119,10 @@ class _ListaDePlanos extends StatelessWidget {
   // que faz a aba resetar para esta lista ao voltar de outra aba com um
   // plano aberto (TabernaculoMoldura._irParaAba).
   Future<void> _abrirNovoPlano(BuildContext context) async {
-    final criado = await context.push<PlanoDoUsuario>('/plano/novo');
+    final rotaNovo = origem == OrigemDoPlano.biblioteca
+        ? '/biblioteca/novo'
+        : '/plano/novo';
+    final criado = await context.push<PlanoDoUsuario>(rotaNovo);
     if (criado == null || !context.mounted) return;
     context.push('/plano/${criado.id}');
   }

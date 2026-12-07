@@ -543,6 +543,15 @@ final _router = GoRouter(
                   ),
                   routes: [
                     GoRoute(
+                      path: 'novo',
+                      builder: (context, state) => TabernaculoAncoraDeFoco(
+                        child: TelaNovoPlano(
+                          estado: EscopoDoEstado.de(context),
+                          origem: OrigemDoPlano.biblioteca,
+                        ),
+                      ),
+                    ),
+                    GoRoute(
                       path: ':slug',
                       builder: (context, state) => TabernaculoAncoraDeFoco(
                         child: TelaDoLivro(slug: state.pathParameters['slug']!),

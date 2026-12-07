@@ -15,6 +15,7 @@ import '../funcoes/aviso.dart';
 import '../funcoes/conclusao_do_plano.dart';
 import 'botao.dart';
 import 'cartao.dart';
+import 'cartao_de_dia.dart';
 import 'faixa.dart';
 import 'filete.dart';
 import 'progresso_fino.dart';
@@ -166,6 +167,11 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
                     TabernaculoBotaoDeDevocional(
                       tipo: tipo,
                       chaveDoDia: chaveDoDia,
+                    ),
+                  ItemDaBiblioteca(:final slug, :final capitulo) =>
+                    TabernaculoBotaoDeCapituloDaBiblioteca(
+                      slug: slug,
+                      capitulo: capitulo,
                     ),
                 },
             ],

@@ -13,16 +13,24 @@ import '../widgets/widgets.dart';
 /// uma prévia dos primeiros dias, para quem cria ver o resultado antes de
 /// confirmar.
 class TelaNovoPlano extends StatefulWidget {
-  const TelaNovoPlano({super.key, required this.estado});
+  const TelaNovoPlano({
+    super.key,
+    required this.estado,
+    this.origem = OrigemDoPlano.biblia,
+  });
 
   final Estado estado;
+  final OrigemDoPlano origem;
 
   @override
   State<TelaNovoPlano> createState() => _TelaNovoPlanoState();
 }
 
 class _TelaNovoPlanoState extends State<TelaNovoPlano> {
-  late final _controller = NovoPlanoControlador(estado: widget.estado);
+  late final _controller = NovoPlanoControlador(
+    estado: widget.estado,
+    origem: widget.origem,
+  );
 
   @override
   void dispose() {
@@ -39,7 +47,7 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
       builder: (context, _) {
         if (Nuvem.instancia.logado) return _formulario(context);
         return Scaffold(
-          appBar: TabernaculoAppBar(title: const Text('Novo plano de leitura')),
+          appBar: TabernaculoAppBar(title: Text(_tituloDaTela)),
           body: Nuvem.instancia.carregandoConta
               ? const TabernaculoVerificandoConta()
               : const TabernaculoCartaoDeEntrar(
@@ -51,6 +59,10 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
       },
     );
   }
+
+  String get _tituloDaTela => widget.origem == OrigemDoPlano.biblioteca
+      ? 'Novo plano da Biblioteca'
+      : 'Novo plano de leitura';
 
   Widget _formulario(BuildContext context) {
     final tema = Theme.of(context).textTheme;
@@ -64,7 +76,7 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
         final totalDeCapitulos = _controller.totalDeCapitulos;
 
         return Scaffold(
-          appBar: TabernaculoAppBar(title: const Text('Novo plano de leitura')),
+          appBar: TabernaculoAppBar(title: Text(_tituloDaTela)),
           body: TabernaculoLarguraDeLeitura(
             child: Form(
               key: _controller.form,
@@ -82,8 +94,14 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                     decoration: InputDecoration(
                       labelText: 'Nome do plano (opcional)',
                       hintText: livros.isEmpty
-                          ? 'Ex.: Ler os Evangelhos'
-                          : tituloDePlano(livros, dias),
+                          ? widget.origem == OrigemDoPlano.biblioteca
+                                ? 'Ex.: Ler os sermões'
+                                : 'Ex.: Ler os Evangelhos'
+                          : tituloDePlanoDoUsuario(
+                              livros,
+                              dias,
+                              origem: widget.origem,
+                            ),
                     ),
                   ),
                   const SizedBox(height: TabernaculoEspacamento.sp20),
@@ -104,6 +122,7 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                     const SizedBox(height: TabernaculoEspacamento.sp10),
                     TabernaculoLivrosEscolhidos(
                       livros: livros,
+                      origem: widget.origem,
                       aoRemover: _controller.removerLivro,
                       aoReordenar: _controller.reordenarLivros,
                       aoRestaurar: _controller.restaurarLivros,
@@ -128,13 +147,15 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                                 '${totalDeCapitulos == 1 ? 'capítulo' : 'capítulos'}',
                     ),
                   ),
-                  const SizedBox(height: TabernaculoEspacamento.sp20),
-                  TabernaculoOpcaoDeDevocionais(
-                    incluir: _controller.incluirDevocionais,
-                    antes: _controller.devocionalAntes,
-                    aoMudarIncluir: _controller.definirIncluirDevocionais,
-                    aoMudarOrdem: _controller.definirDevocionalAntes,
-                  ),
+                  if (widget.origem == OrigemDoPlano.biblia) ...[
+                    const SizedBox(height: TabernaculoEspacamento.sp20),
+                    TabernaculoOpcaoDeDevocionais(
+                      incluir: _controller.incluirDevocionais,
+                      antes: _controller.devocionalAntes,
+                      aoMudarIncluir: _controller.definirIncluirDevocionais,
+                      aoMudarOrdem: _controller.definirDevocionalAntes,
+                    ),
+                  ],
                   if (previa.isNotEmpty) ...[
                     const SizedBox(height: TabernaculoEspacamento.sp20),
                     TabernaculoCartao(
@@ -194,7 +215,11 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
 Future<List<String>?> mostrarSeletorDeLivros(
   BuildContext context, {
   required List<String> jaEscolhidos,
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
 }) => showDialog<List<String>>(
   context: context,
-  builder: (_) => TabernaculoSeletorDeLivrosDoPlano(jaEscolhidos: jaEscolhidos),
+  builder: (_) => TabernaculoSeletorDeLivrosDoPlano(
+    jaEscolhidos: jaEscolhidos,
+    origem: origem,
+  ),
 );

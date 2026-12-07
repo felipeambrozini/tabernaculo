@@ -133,6 +133,7 @@ void main() {
             hasLength(totalDeCapitulos[obra.slug]),
             reason: obra.slug,
           );
+          expect(obra.totalDeCapitulos, livro.length, reason: obra.slug);
           for (final (indice, capitulo) in livro.indexed) {
             final onde = '${obra.slug}, capítulo $indice';
             expect(capitulo.titulo.trim(), isNotEmpty, reason: onde);
@@ -524,7 +525,14 @@ void main() {
 
     testWidgets('a estante mostra o livro e abre o sumário', (tester) async {
       await abrir(tester, '/biblioteca');
-      await tester.scrollUntilVisible(find.text('Somente pela Graça'), 300);
+      await tester.scrollUntilVisible(
+        find.text('Somente pela Graça'),
+        300,
+        scrollable: find.descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.descendant(
@@ -945,7 +953,14 @@ void main() {
         of: find.widgetWithText(TabernaculoCartaoDaObra, 'Somente pela Graça'),
         matching: find.byTooltip('Compartilhar Somente pela Graça'),
       );
-      await tester.scrollUntilVisible(botao, 300);
+      await tester.scrollUntilVisible(
+        botao,
+        300,
+        scrollable: find.descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        ),
+      );
       await tester.ensureVisible(botao);
       await tester.pumpAndSettle();
       expect(botao, findsOneWidget);

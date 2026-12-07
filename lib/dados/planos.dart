@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'biblioteca.dart';
 import 'canon.dart';
 import 'conteudo.dart';
 import 'modelos.dart';
@@ -8,6 +9,9 @@ part 'plano_de_jesus_dias.dart';
 part 'plano_da_semana_dias.dart';
 
 int _contadorIdPlano = 0;
+
+/// Qual acervo os slugs de [PlanoDoUsuario.livros] abrem.
+enum OrigemDoPlano { biblia, biblioteca }
 
 /// O id do plano que todo mundo ganha ao entrar na conta. Fixo: não vive em
 /// `planos_do_usuario` nem na nuvem, então não há como editá-lo, excluí-lo ou
@@ -55,9 +59,23 @@ class DiaDePlanoDoUsuario {
       if (item is ItemDeCapitulo) item.faixa,
   ];
 
+  /// Capítulos da Biblioteca do dia, na ordem.
+  List<ItemDaBiblioteca> get capitulosDaBiblioteca => [
+    for (final item in itens)
+      if (item is ItemDaBiblioteca) item,
+  ];
+
   /// Rótulo curto do dia: capítulos seguidos do mesmo livro voltam a aparecer
   /// juntos ("Gênesis 1-3"), embora cada um tenha o seu botão.
   String get rotulo {
+    final capitulosDaBibliotecaNoDia = capitulosDaBiblioteca;
+    if (capitulosDaBibliotecaNoDia.isNotEmpty) {
+      return capitulosDaBibliotecaNoDia
+          .map(
+            (item) => '${nomeDaObraDaBiblioteca(item.slug)} ${item.capitulo}',
+          )
+          .join(', ');
+    }
     final juntas = <Faixa>[];
     for (final faixa in faixas) {
       final anterior = juntas.isEmpty ? null : juntas.last;
@@ -87,6 +105,11 @@ class DiaDePlanoDoUsuario {
     if (titulo != null) 'titulo': titulo,
     if (descricao != null) 'descricao': descricao,
     'faixas': [for (final faixa in faixas) faixa.paraJson()],
+    if (capitulosDaBiblioteca.isNotEmpty)
+      'capitulosDaBiblioteca': [
+        for (final item in capitulosDaBiblioteca)
+          {'slug': item.slug, 'capitulo': item.capitulo},
+      ],
   };
 
   /// Lê um dia gravado por [paraJson]; null se não sobra nenhum trecho válido.
@@ -95,7 +118,7 @@ class DiaDePlanoDoUsuario {
   ///
   /// Dado da nuvem é escrito por outro aparelho (ou por alguém mal
   /// intencionado, com o id do plano), então cada trecho é conferido antes de
-  /// entrar: livro do canon, capítulos dentro dele e faixa de versículo
+  /// entrar: livro conhecido, capítulo dentro dele e faixa de versículo
   /// coerente.
   static DiaDePlanoDoUsuario? doJson(
     Map<String, dynamic> json, {
@@ -103,13 +126,22 @@ class DiaDePlanoDoUsuario {
   }) {
     // O contêiner também vem de fora: uma lista de faixas com outro tipo
     // derrubaria a tela inteira no cast, não só este dia.
-    final faixas = json['faixas'];
-    if (faixas is! List) return null;
     final itens = <ItemDoDia>[];
-    for (final item in faixas) {
-      if (item is! Map<String, dynamic>) continue;
-      final faixa = _faixaGravada(item);
-      if (faixa != null) itens.add(ItemDeCapitulo(faixa));
+    final faixas = json['faixas'];
+    if (faixas is List) {
+      for (final item in faixas) {
+        if (item is! Map<String, dynamic>) continue;
+        final faixa = _faixaGravada(item);
+        if (faixa != null) itens.add(ItemDeCapitulo(faixa));
+      }
+    }
+    final capitulosDaBiblioteca = json['capitulosDaBiblioteca'];
+    if (capitulosDaBiblioteca is List) {
+      for (final item in capitulosDaBiblioteca) {
+        if (item is! Map<String, dynamic>) continue;
+        final capitulo = _capituloDaBibliotecaGravado(item);
+        if (capitulo != null) itens.add(capitulo);
+      }
     }
     if (itens.isEmpty) return null;
     final titulo = json['titulo'];
@@ -121,6 +153,19 @@ class DiaDePlanoDoUsuario {
       itens: itens,
     );
   }
+}
+
+/// Um capítulo da Biblioteca lido de JSON gravado, ou null se não faz sentido.
+ItemDaBiblioteca? _capituloDaBibliotecaGravado(Map<String, dynamic> json) {
+  final slug = json['slug'];
+  final capitulo = json['capitulo'];
+  if (slug is! String || capitulo is! int) return null;
+  final obra = obraPorSlug(slug);
+  if (obra == null) return null;
+  if (capitulo < 1) return null;
+  final total = obra.totalDeCapitulos;
+  if (total > 0 && capitulo > total) return null;
+  return ItemDaBiblioteca(slug: slug, capitulo: capitulo);
 }
 
 /// Uma [Faixa] lida de JSON gravado, ou null se o trecho não faz sentido.
@@ -154,6 +199,16 @@ Faixa? _faixaGravada(Map<String, dynamic> json) {
     ateVersiculo: temAteVersiculo ? ateVersiculo as int : null,
   );
 }
+
+OrigemDoPlano _origemGravada(Object? cru) => switch (cru) {
+  'biblioteca' => OrigemDoPlano.biblioteca,
+  _ => OrigemDoPlano.biblia,
+};
+
+bool _livroConhecido(String slug, OrigemDoPlano origem) => switch (origem) {
+  OrigemDoPlano.biblia => livroPorSlug(slug) != null,
+  OrigemDoPlano.biblioteca => obraPorSlug(slug) != null,
+};
 
 /// Lê a lista de dias escritos à mão gravada por [PlanoDoUsuario.paraJson] ou
 /// pelo documento compartilhado. Renumera de 1 em diante (o número é a chave
@@ -196,16 +251,18 @@ class PlanoDoUsuario {
     this.devocionalAntes = true,
     this.outrosParticipantes = 0,
     this.diasProprios,
+    this.origem = OrigemDoPlano.biblia,
   }) : atualizadoEm = atualizadoEm ?? criadoEm;
 
   factory PlanoDoUsuario.doJson(Map<String, dynamic> json) {
     final diasProprios = _diasPropriosGravados(json['diasProprios']);
+    final origem = _origemGravada(json['origem']);
     return PlanoDoUsuario(
       id: json['id'] as String? ?? '',
       titulo: json['titulo'] as String? ?? '',
       livros: [
         for (final l in json['livros'] as List? ?? const [])
-          if (l is String && livroPorSlug(l) != null) l,
+          if (l is String && _livroConhecido(l, origem)) l,
       ],
       dias: diasProprios?.length ?? json['dias'] as int? ?? 1,
       criadoEm: DateTime.fromMillisecondsSinceEpoch(
@@ -223,6 +280,7 @@ class PlanoDoUsuario {
       devocionalAntes: json['devocionalAntes'] as bool? ?? true,
       outrosParticipantes: json['outrosParticipantes'] as int? ?? 0,
       diasProprios: diasProprios,
+      origem: origem,
     );
   }
 
@@ -235,12 +293,13 @@ class PlanoDoUsuario {
     required DateTime criadoEm,
   }) {
     final diasProprios = _diasPropriosGravados(json['diasProprios']);
+    final origem = _origemGravada(json['origem']);
     return PlanoDoUsuario(
       id: id,
       titulo: json['titulo'] as String? ?? '',
       livros: [
         for (final l in json['livros'] as List? ?? const [])
-          if (l is String && livroPorSlug(l) != null) l,
+          if (l is String && _livroConhecido(l, origem)) l,
       ],
       dias: diasProprios?.length ?? json['dias'] as int? ?? 1,
       criadoEm: criadoEm,
@@ -253,6 +312,7 @@ class PlanoDoUsuario {
         criadoPor: json['criadoPor'] as String?,
       ),
       diasProprios: diasProprios,
+      origem: origem,
     );
   }
 
@@ -279,6 +339,9 @@ class PlanoDoUsuario {
   /// e no documento compartilhado, para os participantes lerem os mesmos
   /// trechos.
   final List<DiaDePlanoDoUsuario>? diasProprios;
+
+  /// Acervo dos slugs em [livros]: Bíblia ou Biblioteca.
+  final OrigemDoPlano origem;
 
   /// Quando título, livros, dias ou a configuração de devocionais mudaram
   /// pela última vez. É o desempate de [Estado.fundirPlanos]: o lado com o
@@ -314,12 +377,16 @@ class PlanoDoUsuario {
 
   /// Conteúdo imutável: planos fixos e a série de oito dias da Semana não
   /// podem ser editados.
-  bool get podeEditar => !fixo && titulo != tituloDoPlanoDaSemana;
+  bool get podeEditar =>
+      !fixo &&
+      (origem != OrigemDoPlano.biblia || titulo != tituloDoPlanoDaSemana);
 
   /// A série de oito dias da Semana permanece disponível; só não pode ser
   /// excluída. Quem não quer mais participar pode sair sem apagar para os
   /// demais.
-  bool get podeExcluir => !fixo && titulo != tituloDoPlanoDaSemana;
+  bool get podeExcluir =>
+      !fixo &&
+      (origem != OrigemDoPlano.biblia || titulo != tituloDoPlanoDaSemana);
 
   List<DiaDePlanoDoUsuario> get diasDoPlano {
     final proprios = diasProprios;
@@ -328,8 +395,9 @@ class PlanoDoUsuario {
     return montarPlanoDeLeitura(
       livros: livros,
       dias: dias,
-      incluirDevocionais: incluirDevocionais,
+      incluirDevocionais: origem == OrigemDoPlano.biblia && incluirDevocionais,
       devocionalAntes: devocionalAntes,
+      origem: origem,
     );
   }
 
@@ -343,7 +411,10 @@ class PlanoDoUsuario {
     }
     var total = 0;
     for (final slug in livros) {
-      total += livroPorSlug(slug)?.capitulos ?? 0;
+      total += switch (origem) {
+        OrigemDoPlano.biblia => livroPorSlug(slug)?.capitulos ?? 0,
+        OrigemDoPlano.biblioteca => obraPorSlug(slug)?.totalDeCapitulos ?? 0,
+      };
     }
     return total;
   }
@@ -385,6 +456,7 @@ class PlanoDoUsuario {
     diasProprios: identical(diasProprios, _semMudanca)
         ? this.diasProprios
         : diasProprios as List<DiaDePlanoDoUsuario>?,
+    origem: origem,
   );
 
   /// Virar compartilhado não é uma edição de conteúdo: o [atualizadoEm]
@@ -397,6 +469,7 @@ class PlanoDoUsuario {
     'titulo': titulo,
     'livros': livros,
     'dias': dias,
+    'origem': origem.name,
     'criadoEm': criadoEm.millisecondsSinceEpoch,
     'atualizadoEm': atualizadoEm.millisecondsSinceEpoch,
     if (compartilhado) 'compartilhado': true,
@@ -458,7 +531,11 @@ List<DiaDePlanoDoUsuario> montarPlanoDeLeitura({
   required int dias,
   bool incluirDevocionais = false,
   bool devocionalAntes = true,
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
 }) {
+  if (origem == OrigemDoPlano.biblioteca) {
+    return montarPlanoDeLeituraDaBiblioteca(livros: livros, dias: dias);
+  }
   final capitulos = <(String, int)>[];
   for (final slug in livros) {
     final livro = livroPorSlug(slug);
@@ -483,6 +560,41 @@ List<DiaDePlanoDoUsuario> montarPlanoDeLeitura({
         itens: incluirDevocionais
             ? _itensComDevocionais(faixas, devocionalAntes)
             : [for (final f in faixas) ItemDeCapitulo(f)],
+      ),
+    );
+  }
+  return plano;
+}
+
+/// Distribui os capítulos dos livros da Biblioteca por [dias] dias, na ordem
+/// escolhida, com contagens o mais parecidas possível.
+List<DiaDePlanoDoUsuario> montarPlanoDeLeituraDaBiblioteca({
+  required List<String> livros,
+  required int dias,
+}) {
+  final capitulos = <(String, int)>[];
+  for (final slug in livros) {
+    final obra = obraPorSlug(slug);
+    if (obra == null) continue;
+    for (var numero = 1; numero <= obra.totalDeCapitulos; numero++) {
+      capitulos.add((slug, numero));
+    }
+  }
+  if (capitulos.isEmpty || dias < 1) return const [];
+
+  final porDia = capitulos.length / dias;
+  final plano = <DiaDePlanoDoUsuario>[];
+  for (var dia = 0; dia < dias; dia++) {
+    final de = (dia * porDia).round();
+    final ate = ((dia + 1) * porDia).round();
+    if (ate <= de) continue;
+    plano.add(
+      DiaDePlanoDoUsuario(
+        numero: plano.length + 1,
+        itens: [
+          for (final (slug, capitulo) in capitulos.sublist(de, ate))
+            ItemDaBiblioteca(slug: slug, capitulo: capitulo),
+        ],
       ),
     );
   }
@@ -516,10 +628,30 @@ List<Faixa> _agruparEmFaixas(List<(String, int)> trecho) => [
     Faixa(livro: livro, deCapitulo: capitulo, ateCapitulo: capitulo),
 ];
 
+/// Nome curto de um livro do plano, da Bíblia ou da Biblioteca.
+String nomeDaObraDaBiblioteca(String slug) => obraPorSlug(slug)?.titulo ?? slug;
+
+/// Nome curto de um livro do plano, da Bíblia ou da Biblioteca.
+String nomeDoLivroDoPlano(
+  String slug, {
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
+}) => switch (origem) {
+  OrigemDoPlano.biblia => nomeDoLivro(slug),
+  OrigemDoPlano.biblioteca => nomeDaObraDaBiblioteca(slug),
+};
+
 /// Os nomes dos livros num resumo curto para listas: "Gênesis", "Gênesis e
 /// Êxodo" ou "Gênesis, Êxodo e mais 3 livros".
-String resumoDosLivros(List<String> livros) {
-  final nomes = [for (final slug in livros) nomeDoLivro(slug)];
+String resumoDosLivros(List<String> livros) => resumoDosLivrosDoPlano(livros);
+
+/// Os nomes dos livros num resumo curto para listas.
+String resumoDosLivrosDoPlano(
+  List<String> livros, {
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
+}) {
+  final nomes = [
+    for (final slug in livros) nomeDoLivroDoPlano(slug, origem: origem),
+  ];
   return switch (nomes.length) {
     0 => '',
     1 => nomes.first,
@@ -531,8 +663,16 @@ String resumoDosLivros(List<String> livros) {
 
 /// Os nomes de todos os livros do plano, sem truncar — ao contrário de
 /// [resumoDosLivros]: "Gênesis, Êxodo e Levítico".
-String listaDosLivros(List<String> livros) {
-  final nomes = [for (final slug in livros) nomeDoLivro(slug)];
+String listaDosLivros(List<String> livros) => listaDosLivrosDoPlano(livros);
+
+/// Os nomes de todos os livros do plano, sem truncar.
+String listaDosLivrosDoPlano(
+  List<String> livros, {
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
+}) {
+  final nomes = [
+    for (final slug in livros) nomeDoLivroDoPlano(slug, origem: origem),
+  ];
   return switch (nomes.length) {
     0 => '',
     1 => nomes.first,
@@ -542,8 +682,16 @@ String listaDosLivros(List<String> livros) {
 
 /// Título padrão de um plano, para quando quem cria não dá nome próprio:
 /// "Gênesis em 30 dias" ou "Gênesis, Êxodo e mais 64 livros em 365 dias".
-String tituloDePlano(List<String> livros, int dias) {
-  final livrosTexto = resumoDosLivros(livros);
+String tituloDePlano(List<String> livros, int dias) =>
+    tituloDePlanoDoUsuario(livros, dias);
+
+/// Título padrão de um plano da Bíblia ou da Biblioteca.
+String tituloDePlanoDoUsuario(
+  List<String> livros,
+  int dias, {
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
+}) {
+  final livrosTexto = resumoDosLivrosDoPlano(livros, origem: origem);
   if (livrosTexto.isEmpty) return 'Plano de leitura em $dias dias';
   return '$livrosTexto em $dias ${dias == 1 ? 'dia' : 'dias'}';
 }
@@ -616,7 +764,8 @@ const _tituloDoSetimoDiaAntigo =
 /// dono (outro título, ou dias remontados de livros e dias) não é tocado.
 bool ehVersaoAntigaDoPlanoDaSemana(PlanoDoUsuario plano) {
   final dias = plano.diasProprios;
-  return plano.titulo == tituloDoPlanoDaSemana &&
+  return plano.origem == OrigemDoPlano.biblia &&
+      plano.titulo == tituloDoPlanoDaSemana &&
       dias != null &&
       dias.length == 7 &&
       dias.last.titulo == _tituloDoSetimoDiaAntigo;

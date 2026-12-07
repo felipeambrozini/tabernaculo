@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../dados/biblioteca.dart';
 import '../dados/canon.dart';
+import '../dados/planos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/dialogos.dart';
@@ -21,9 +23,11 @@ class TabernaculoLivrosEscolhidos extends StatefulWidget {
     required this.aoRemover,
     this.aoReordenar,
     this.aoRestaurar,
+    this.origem = OrigemDoPlano.biblia,
   });
 
   final List<String> livros;
+  final OrigemDoPlano origem;
   final ValueChanged<String> aoRemover;
 
   /// Chamado com a nova ordem quando quem cria/edita confirma a reordenação.
@@ -47,6 +51,8 @@ class _TabernaculoLivrosEscolhidosState
 
   bool _expandido = false;
 
+  String _nome(String slug) => nomeDoLivroDoPlano(slug, origem: widget.origem);
+
   void _remover(BuildContext context, String slug) {
     final indice = widget.livros.indexOf(slug);
     widget.aoRemover(slug);
@@ -56,7 +62,7 @@ class _TabernaculoLivrosEscolhidosState
     // do Flutter nunca fecha sozinho (ver `funcoes/aviso.dart`).
     mostrarAviso(
       context,
-      '${nomeDoLivro(slug)} removido',
+      '${_nome(slug)} removido',
       rotuloDeAcao: 'Desfazer',
       aoAgir: () => restaurar([slug], indice < 0 ? 0 : indice),
     );
@@ -90,7 +96,7 @@ class _TabernaculoLivrosEscolhidosState
         if (colapsado)
           Text(
             '${livros.length} livros: '
-            '${nomeDoLivro(livros.first)}…${nomeDoLivro(livros.last)}',
+            '${_nome(livros.first)}…${_nome(livros.last)}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -106,8 +112,8 @@ class _TabernaculoLivrosEscolhidosState
                 // cada dia, então o chip já mostra onde cada um está.
                 label: Text(
                   livros.length > 1
-                      ? '${i + 1} · ${nomeDoLivro(visiveis[i])}'
-                      : nomeDoLivro(visiveis[i]),
+                      ? '${i + 1} · ${_nome(visiveis[i])}'
+                      : _nome(visiveis[i]),
                 ),
                 // Sem o tique do Material: neste sistema chip não carrega
                 // checkmark (ver o alternador de leitura).
@@ -141,6 +147,7 @@ class _TabernaculoLivrosEscolhidosState
                   final novaOrdem = await mostrarEditorDeOrdemDosLivros(
                     context,
                     livros: livros,
+                    origem: widget.origem,
                   );
                   if (novaOrdem != null) reordenar(novaOrdem);
                 },
@@ -231,6 +238,7 @@ class TabernaculoOpcaoDeDevocionais extends StatelessWidget {
 Future<List<String>?> mostrarEditorDeOrdemDosLivros(
   BuildContext context, {
   required List<String> livros,
+  OrigemDoPlano origem = OrigemDoPlano.biblia,
 }) {
   final ordem = [...livros];
   return showDialog<List<String>>(
@@ -258,7 +266,7 @@ Future<List<String>?> mostrarEditorDeOrdemDosLivros(
                 const TabernaculoFilete(largura: 48),
                 const SizedBox(height: TabernaculoEspacamento.sp8),
                 Text(
-                  'Quem lê começa pelo primeiro livro: a ordem decide o que cai em cada dia.',
+                  'Você escolhe a ordem, e ela define o que cai em cada dia.',
                   style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
                     color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
                   ),
@@ -275,7 +283,12 @@ Future<List<String>?> mostrarEditorDeOrdemDosLivros(
                     },
                     itemBuilder: (context, i) {
                       final slug = ordem[i];
-                      final capitulos = livroPorSlug(slug)?.capitulos ?? 0;
+                      final capitulos = switch (origem) {
+                        OrigemDoPlano.biblia =>
+                          livroPorSlug(slug)?.capitulos ?? 0,
+                        OrigemDoPlano.biblioteca =>
+                          obraPorSlug(slug)?.totalDeCapitulos ?? 0,
+                      };
                       return ListTile(
                         key: ValueKey(slug),
                         leading: ReorderableDragStartListener(
@@ -284,7 +297,10 @@ Future<List<String>?> mostrarEditorDeOrdemDosLivros(
                             child: FaIcon(FontAwesomeIcons.gripLines),
                           ),
                         ),
-                        title: Text('${i + 1}º · ${nomeDoLivro(slug)}'),
+                        title: Text(
+                          '${i + 1}º · '
+                          '${nomeDoLivroDoPlano(slug, origem: origem)}',
+                        ),
                         subtitle: Text(
                           '$capitulos ${capitulos == 1 ? 'capítulo' : 'capítulos'}',
                         ),

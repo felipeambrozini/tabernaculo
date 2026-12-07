@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dados/dia_da_leitura.dart';
 import '../dados/estado.dart';
+import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
+import '../dados/planos.dart';
 import '../dados/planos_nuvem.dart';
 import 'aviso.dart';
 import 'conclusao_do_plano.dart';
@@ -134,6 +136,60 @@ Future<void> marcarDiaDaLeituraAoTerminar(
           lido: false,
         ),
       );
+  }
+}
+
+/// Marca os dias da Biblioteca cujos capítulos acabaram de ficar todos lidos.
+Future<void> marcarDiasDaBibliotecaConcluidos(
+  BuildContext context,
+  Estado estado, {
+  required String slug,
+  required int capitulo,
+}) async {
+  if (!Nuvem.instancia.logado) return;
+  final leitura = estado.leituraDeLivros;
+  final capituloNoDia = capitulo + 1;
+  for (final plano in estado.planosDoUsuario) {
+    if (plano.origem != OrigemDoPlano.biblioteca) continue;
+    for (final dia in plano.diasDoPlano) {
+      if (estado.foiLidoNoPlano(plano.id, dia.numero)) continue;
+      final itens = dia.capitulosDaBiblioteca;
+      if (itens.isEmpty) continue;
+      if (!itens.any(
+        (item) => item.slug == slug && item.capitulo == capituloNoDia,
+      )) {
+        continue;
+      }
+      bool lido(ItemDaBiblioteca item) =>
+          leitura.foiLido(item.slug, item.capitulo - 1);
+      if (!itens.every(lido)) continue;
+      if (!context.mounted) return;
+      final marcou = await _gravarDiaDoPlano(
+        context,
+        estado,
+        plano.id,
+        dia.numero,
+        compartilhado: plano.compartilhado,
+        lido: true,
+      );
+      if (!marcou || !context.mounted) continue;
+      mostrarAviso(
+        context,
+        planoConcluido(estado, plano)
+            ? avisoDePlanoConcluido(plano)
+            : 'Dia ${dia.numero} de ${plano.titulo} marcado como lido',
+        rotuloDeAcao: 'Desfazer',
+        duracao: duracaoDeAvisoAutomatico,
+        aoAgir: () => _gravarDiaDoPlano(
+          context,
+          estado,
+          plano.id,
+          dia.numero,
+          compartilhado: plano.compartilhado,
+          lido: false,
+        ),
+      );
+    }
   }
 }
 

@@ -66,6 +66,8 @@ sealed class DiaDaLeitura {
           }
         case ItemDeDevocional():
           return null;
+        case ItemDaBiblioteca():
+          return null;
       }
     }
     return capitulos.isEmpty ? null : capitulos;

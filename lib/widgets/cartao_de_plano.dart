@@ -136,7 +136,7 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
               ),
               const SizedBox(height: TabernaculoEspacamento.sp2),
               Text(
-                listaDosLivros(plano.livros),
+                listaDosLivrosDoPlano(plano.livros, origem: plano.origem),
                 style: tema.bodySmall?.copyWith(color: cor.onSurfaceVariant),
               ),
               Text(

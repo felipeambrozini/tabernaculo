@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
+import '../dados/biblioteca.dart';
 import '../dados/canon.dart';
+import '../dados/planos.dart';
 import '../dados/conteudo.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/dialogos.dart';
@@ -18,9 +20,11 @@ class TabernaculoSeletorDeLivrosDoPlano extends StatefulWidget {
   const TabernaculoSeletorDeLivrosDoPlano({
     super.key,
     required this.jaEscolhidos,
+    this.origem = OrigemDoPlano.biblia,
   });
 
   final List<String> jaEscolhidos;
+  final OrigemDoPlano origem;
 
   @override
   State<TabernaculoSeletorDeLivrosDoPlano> createState() =>
@@ -85,6 +89,9 @@ class _TabernaculoSeletorDeLivrosDoPlanoState
 
   @override
   Widget build(BuildContext context) {
+    if (widget.origem == OrigemDoPlano.biblioteca) {
+      return _buildBiblioteca(context);
+    }
     final termo = Conteudo.normalizar(_busca.text);
     final livros = [
       for (final livro in canon)
@@ -191,6 +198,103 @@ class _TabernaculoSeletorDeLivrosDoPlanoState
                     if (_selecionados.contains(livro.slug) &&
                         !widget.jaEscolhidos.contains(livro.slug))
                       livro.slug,
+                ]),
+          child: const Text('Confirmar'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBiblioteca(BuildContext context) {
+    final termo = Conteudo.normalizar(_busca.text);
+    final livros = [
+      for (final obra in obrasDaBiblioteca)
+        if (termo.isEmpty ||
+            Conteudo.normalizar(obra.titulo).contains(termo) ||
+            Conteudo.normalizar(obra.subtitulo).contains(termo))
+          obra,
+    ];
+    return AlertDialog(
+      title: Text(
+        'Escolher livros (${_selecionados.length} de ${obrasDaBiblioteca.length})',
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      content: SizedBox(
+        width: larguraDeDialogo(context, 460),
+        height: alturaDeDialogo(context, 480),
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  TabernaculoBusca(
+                    controller: _busca,
+                    autofocus: !kIsWeb,
+                    hintText: 'Buscar livro',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: TabernaculoEspacamento.sp12),
+                  const Divider(),
+                ],
+              ),
+            ),
+            if (livros.isEmpty)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Nenhum livro encontrado'),
+                      const SizedBox(height: TabernaculoEspacamento.sp8),
+                      TabernaculoBotaoTerciario(
+                        onPressed: () => setState(_busca.clear),
+                        child: const Text('Limpar busca'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              SliverList.builder(
+                itemCount: livros.length,
+                itemBuilder: (context, i) {
+                  final obra = livros[i];
+                  return CheckboxListTile(
+                    dense: true,
+                    title: Text(obra.titulo),
+                    subtitle: Text(
+                      '${obra.totalDeCapitulos} '
+                      '${obra.totalDeCapitulos == 1 ? 'capítulo' : 'capítulos'}',
+                    ),
+                    value: _selecionados.contains(obra.slug),
+                    onChanged: (marcado) => setState(() {
+                      if (marcado == true) {
+                        _selecionados.add(obra.slug);
+                      } else {
+                        _selecionados.remove(obra.slug);
+                      }
+                    }),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TabernaculoBotaoTerciario(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        TabernaculoBotaoPrimario(
+          onPressed: _selecionados.isEmpty
+              ? null
+              : () => Navigator.pop(context, [
+                  for (final slug in widget.jaEscolhidos)
+                    if (_selecionados.contains(slug)) slug,
+                  for (final obra in obrasDaBiblioteca)
+                    if (_selecionados.contains(obra.slug) &&
+                        !widget.jaEscolhidos.contains(obra.slug))
+                      obra.slug,
                 ]),
           child: const Text('Confirmar'),
         ),

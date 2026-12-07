@@ -26,7 +26,10 @@ class TabernaculoCabecalhoDoPlano extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(listaDosLivros(plano.livros), style: tema.titleMedium),
+            Text(
+              listaDosLivrosDoPlano(plano.livros, origem: plano.origem),
+              style: tema.titleMedium,
+            ),
             const SizedBox(height: TabernaculoEspacamento.sp4),
             Text(
               '${plano.dias} dias · ${plano.totalDeCapitulos} capítulos',

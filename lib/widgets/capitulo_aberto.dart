@@ -15,6 +15,7 @@ import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/compartilhar_biblioteca.dart';
 import '../funcoes/dialogos.dart';
+import '../funcoes/marcar_dia_da_leitura.dart';
 import '../funcoes/terminar_leitura.dart';
 import 'alca_de_deslize.dart';
 import 'ancora_de_foco.dart';
@@ -168,14 +169,22 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   /// Quem chegou ao fim do capítulo leu: marca sozinho, sem aviso, porque o
   /// botão logo abaixo vira "Capítulo lido" à vista e desmarca num toque.
   /// `alternarLido` alterna, então só chama se ainda não estiver marcado.
-  void _marcarLidoAoChegarAoFim() {
+  Future<void> _marcarLidoAoChegarAoFim() async {
     if (widget.consulta) return;
     if (!Nuvem.instancia.logado) return;
     final leitura = widget.estado.leituraDeLivros;
     if (leitura.foiLido(_slug, widget.indice)) return;
-    leitura.alternarLido(_slug, widget.indice);
+    await leitura.alternarLido(_slug, widget.indice);
+    if (!mounted) return;
+    await marcarDiasDaBibliotecaConcluidos(
+      context,
+      widget.estado,
+      slug: _slug,
+      capitulo: widget.indice,
+    );
     // Quem enxerga vê o botão mudar; quem usa leitor de tela está com o foco
     // no texto, longe dele, e só saberia voltando lá.
+    if (!mounted) return;
     if (MediaQuery.accessibleNavigationOf(context)) {
       SemanticsService.sendAnnouncement(
         View.of(context),
@@ -183,6 +192,20 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
         Directionality.of(context),
       );
     }
+  }
+
+  Future<void> _alternarLido() async {
+    if (widget.consulta || !Nuvem.instancia.logado) return;
+    final leitura = widget.estado.leituraDeLivros;
+    final marcar = !leitura.foiLido(_slug, widget.indice);
+    await leitura.alternarLido(_slug, widget.indice);
+    if (!marcar || !mounted) return;
+    await marcarDiasDaBibliotecaConcluidos(
+      context,
+      widget.estado,
+      slug: _slug,
+      capitulo: widget.indice,
+    );
   }
 
   /// Arrastar na horizontal passa de capítulo, com as regras da Bíblia: o
@@ -543,11 +566,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                           Center(
                                             child:
                                                 TabernaculoBotaoTerciario.icon(
-                                                  onPressed: () =>
-                                                      leitura.alternarLido(
-                                                        _slug,
-                                                        widget.indice,
-                                                      ),
+                                                  onPressed: _alternarLido,
                                                   icon: FaIcon(
                                                     lido
                                                         ? FontAwesomeIcons

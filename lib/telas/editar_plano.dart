@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../dados/biblioteca.dart';
 import '../dados/canon.dart';
 import '../dados/planos.dart';
 import '../estilo/espacamento.dart';
@@ -40,7 +41,10 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
   int totalDeCapitulos() {
     var total = 0;
     for (final slug in livros) {
-      total += livroPorSlug(slug)?.capitulos ?? 0;
+      total += switch (plano.origem) {
+        OrigemDoPlano.biblia => livroPorSlug(slug)?.capitulos ?? 0,
+        OrigemDoPlano.biblioteca => obraPorSlug(slug)?.totalDeCapitulos ?? 0,
+      };
     }
     return total;
   }
@@ -79,6 +83,7 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
           final escolhidos = await mostrarSeletorDeLivros(
             dialogContext,
             jaEscolhidos: livros,
+            origem: plano.origem,
           );
           if (escolhidos == null) return;
           setDialogState(() {
@@ -178,6 +183,7 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
                 const SizedBox(height: TabernaculoEspacamento.sp10),
                 TabernaculoLivrosEscolhidos(
                   livros: livros,
+                  origem: plano.origem,
                   aoRemover: (slug) =>
                       setDialogState(() => livros.remove(slug)),
                   aoReordenar: (novaOrdem) => setDialogState(
@@ -219,15 +225,18 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
                             '${totalDeCapitulos() == 1 ? 'capítulo' : 'capítulos'}',
                 ),
               ),
-              const SizedBox(height: TabernaculoEspacamento.sp20),
-              TabernaculoOpcaoDeDevocionais(
-                incluir: incluirDevocionais,
-                antes: devocionalAntes,
-                aoMudarIncluir: (marcado) =>
-                    setDialogState(() => incluirDevocionais = marcado ?? false),
-                aoMudarOrdem: (antes) =>
-                    setDialogState(() => devocionalAntes = antes),
-              ),
+              if (plano.origem == OrigemDoPlano.biblia) ...[
+                const SizedBox(height: TabernaculoEspacamento.sp20),
+                TabernaculoOpcaoDeDevocionais(
+                  incluir: incluirDevocionais,
+                  antes: devocionalAntes,
+                  aoMudarIncluir: (marcado) => setDialogState(
+                    () => incluirDevocionais = marcado ?? false,
+                  ),
+                  aoMudarOrdem: (antes) =>
+                      setDialogState(() => devocionalAntes = antes),
+                ),
+              ],
             ],
           );
         }

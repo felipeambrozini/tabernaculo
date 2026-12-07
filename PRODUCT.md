@@ -149,6 +149,17 @@ vitoriana dele, tratando o leitor por "tu".
   o plano, e o seu progresso recomeçou"; até lá, os dias antigos dele não
   contam na lista de participantes. Só vale para planos do usuário, não para
   o cronograma anual fixo.
+- Planos da Biblioteca: na aba Biblioteca, "Meus planos" cria planos de leitura
+  com nome opcional, um ou mais livros da Biblioteca e duração em dias. Os
+  capítulos são distribuídos em ordem, com contagens o mais parecidas possível;
+  a prévia mostra os primeiros dias. As regras de progresso, conta, prévia,
+  edição e reinício, compartilhamento por link, participantes e dias válidos
+  são as dos planos personalizados, mas os devocionais da Bíblia não entram.
+  `PlanoDoUsuario.origem` separa planos da Bíblia e da Biblioteca; slugs,
+  capítulos e rótulos seguem o acervo da origem. Cada botão abre o capítulo na
+  Biblioteca. Quando todos os capítulos de um dia estiverem lidos, o dia é
+  marcado automaticamente, com a mesma recuperação por rede e aviso de
+  reinício dos demais planos; leitura por consulta não conta.
 - Fim de plano: marcar o último dia que faltava, pela tela do plano, pelo
   cartão da Hoje ou chegando ao fim da leitura, mostra "Você concluiu o
   plano {nome}", sem comemoração nem sequência de dias. O único registro
@@ -207,8 +218,8 @@ vitoriana dele, tratando o leitor por "tu".
   no sumário e no capítulo) abre a tela só com o que foi
   marcado naquela aba (`/notas?aba=biblia|devocional|biblioteca`).
 - Biblioteca de livros de Spurgeon em domínio público, traduzidos para o app
-  (40 obras, entre elas *Somente pela Graça*): leitura por capítulo, continuar
-  de onde
+  (40 obras, entre elas *Somente pela Graça*): a aba Biblioteca tem "Livros" e
+  "Meus planos". A estante oferece leitura por capítulo, continuar de onde
   parou, progresso por livro e favoritos com nota por parágrafo. "Terminar a
   leitura" fica no último capítulo e no sumário do livro. O capítulo aberto
   por uma menção no chat entra em modo consulta: não restaura nem grava

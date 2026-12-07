@@ -115,6 +115,16 @@ final class ItemDeCapitulo extends ItemDoDia {
   final Faixa faixa;
 }
 
+/// Um capítulo de um livro da Biblioteca num dia de plano.
+final class ItemDaBiblioteca extends ItemDoDia {
+  const ItemDaBiblioteca({required this.slug, required this.capitulo});
+
+  final String slug;
+
+  /// Número do capítulo no livro, a partir de 1.
+  final int capitulo;
+}
+
 /// Um devocional citado por um capítulo do dia. [chaveDoDia] é a chave
 /// 'DD-MM' do devocional em si — não tem relação com a posição do dia no
 /// plano do usuário, que não tem data.

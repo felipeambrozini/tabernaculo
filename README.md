@@ -62,11 +62,12 @@ Flutter (Android, iOS e web a partir do mesmo código).
   antigos é corrigido ao carregar, mantendo id e progresso: o dia 7 antigo
   (Sábado e Domingo juntos) passa a valer também como dia 8.
 - **Planos personalizados**: escolher um ou mais livros e em quantos dias, com
-  prévia antes de confirmar. O seletor tem atalhos para marcar o Antigo ou o
-  Novo Testamento inteiros de uma vez, e com 2+ livros dá para escolher a
-  ordem de leitura ("Alterar ordem de leitura"). Dá para compartilhar por link
-  pelo botão de compartilhar do cartão do plano (o convite vai com o nome do
-  plano); cada participante
+  nome opcional e prévia antes de confirmar. O seletor tem atalhos para marcar
+  o Antigo ou o Novo Testamento inteiros de uma vez, e com 2+ livros dá para
+  escolher a ordem de leitura ("Alterar ordem de leitura"). A aba Biblioteca
+  tem a variante "Meus planos" para livros da Biblioteca, com as mesmas regras,
+  exceto devocionais. Dá para compartilhar por link pelo botão de compartilhar
+  do cartão do plano (o convite vai com o nome do plano); cada participante
   entra com a própria conta Google e o progresso de todos aparece junto (Meus
   Planos). O cartão do plano em Meus Planos ganha o ícone de grupo quando mais
   alguém, além de quem criou, entrou nele. Quem criou pode excluir o plano

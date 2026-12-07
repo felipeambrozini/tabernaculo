@@ -827,13 +827,18 @@ class Estado extends ChangeNotifier {
     required int dias,
     bool incluirDevocionais = false,
     bool devocionalAntes = true,
+    OrigemDoPlano origem = OrigemDoPlano.biblia,
   }) async {
     final tituloDoPlano = titulo.trim().isEmpty
-        ? tituloDePlano(livros, dias)
+        ? tituloDePlanoDoUsuario(livros, dias, origem: origem)
         : titulo.trim();
-    if (tituloDoPlano == tituloDoPlanoDaSemana) {
+    if (origem == OrigemDoPlano.biblia &&
+        tituloDoPlano == tituloDoPlanoDaSemana) {
       for (final existente in _planos) {
-        if (existente.titulo == tituloDoPlanoDaSemana) return existente;
+        if (existente.origem == OrigemDoPlano.biblia &&
+            existente.titulo == tituloDoPlanoDaSemana) {
+          return existente;
+        }
       }
     }
     final plano = PlanoDoUsuario(
@@ -842,8 +847,9 @@ class Estado extends ChangeNotifier {
       livros: livros,
       dias: dias,
       criadoEm: DateTime.now(),
-      incluirDevocionais: incluirDevocionais,
+      incluirDevocionais: origem == OrigemDoPlano.biblia && incluirDevocionais,
       devocionalAntes: devocionalAntes,
+      origem: origem,
     );
     _planos.insert(0, plano);
     notifyListeners();
@@ -868,7 +874,10 @@ class Estado extends ChangeNotifier {
     }
     if (jaRecebida) return;
     // Já veio da conta (outro aparelho): não entrega de novo.
-    if (_planos.any((p) => p.titulo == tituloDoPlanoDaSemana)) {
+    if (_planos.any(
+      (p) =>
+          p.origem == OrigemDoPlano.biblia && p.titulo == tituloDoPlanoDaSemana,
+    )) {
       await _prefs.setBool(_kSemanaEntregue, true);
       return;
     }
@@ -903,7 +912,8 @@ class Estado extends ChangeNotifier {
     final novoTitulo = titulo?.trim().isNotEmpty == true
         ? titulo!.trim()
         : atual.titulo;
-    if (novoTitulo == tituloDoPlanoDaSemana &&
+    if (atual.origem == OrigemDoPlano.biblia &&
+        novoTitulo == tituloDoPlanoDaSemana &&
         atual.titulo != tituloDoPlanoDaSemana) {
       throw ArgumentError('Título reservado para $tituloDoPlanoDaSemana');
     }
@@ -955,7 +965,10 @@ class Estado extends ChangeNotifier {
   bool _deduplicarPlanoDaSemana({String? preferirId}) {
     final indices = <int>[];
     for (var i = 0; i < _planos.length; i++) {
-      if (_planos[i].titulo == tituloDoPlanoDaSemana) indices.add(i);
+      if (_planos[i].origem == OrigemDoPlano.biblia &&
+          _planos[i].titulo == tituloDoPlanoDaSemana) {
+        indices.add(i);
+      }
     }
     if (indices.length < 2) return false;
 
@@ -994,7 +1007,10 @@ class Estado extends ChangeNotifier {
       _planosRecomecados.remove(idRemovido);
     }
     _planos.removeWhere(
-      (p) => p.titulo == tituloDoPlanoDaSemana && p.id != idDoMantido,
+      (p) =>
+          p.origem == OrigemDoPlano.biblia &&
+          p.titulo == tituloDoPlanoDaSemana &&
+          p.id != idDoMantido,
     );
     return true;
   }

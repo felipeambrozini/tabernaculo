@@ -1,11 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../dados/modelos.dart';
+import '../dados/planos.dart';
 import '../dados/dia_da_leitura.dart';
 import '../estilo/espacamento.dart';
 import 'botao.dart';
 import 'faixa.dart';
+
+class TabernaculoBotaoDeCapituloDaBiblioteca extends StatelessWidget {
+  const TabernaculoBotaoDeCapituloDaBiblioteca({
+    super.key,
+    required this.slug,
+    required this.capitulo,
+  });
+
+  final String slug;
+  final int capitulo;
+
+  @override
+  Widget build(BuildContext context) {
+    final rotulo = '${nomeDaObraDaBiblioteca(slug)} $capitulo';
+    return TabernaculoBotaoSecundario.icon(
+      icon: const FaIcon(FontAwesomeIcons.bookBookmark, size: 17),
+      label: Text(rotulo),
+      onPressed: () => context.push('/biblioteca/$slug/$capitulo'),
+    );
+  }
+}
 
 /// Um dia de leitura: número, o que se lê e o botão de marcar como lido.
 ///
@@ -152,6 +175,11 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
                             TabernaculoBotaoDeDevocional(
                               tipo: tipo,
                               chaveDoDia: chaveDoDia,
+                            ),
+                          ItemDaBiblioteca(:final slug, :final capitulo) =>
+                            TabernaculoBotaoDeCapituloDaBiblioteca(
+                              slug: slug,
+                              capitulo: capitulo,
                             ),
                         },
                     ],

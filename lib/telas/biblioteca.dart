@@ -7,12 +7,13 @@ import '../dados/config_admin.dart';
 import '../dados/estado.dart';
 import '../dados/recursos.dart';
 import '../dados/temas_da_biblioteca.dart';
+import '../dados/planos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/compartilhar_biblioteca.dart';
 import '../widgets/widgets.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com o filtro por tema na barra de cima.
+/// com o filtro por tema na barra de cima, e os planos de leitura próprios.
 class TelaBiblioteca extends StatefulWidget {
   const TelaBiblioteca({super.key});
 
@@ -48,53 +49,72 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
 
     return ListenableBuilder(
       listenable: ConfigAdmin.instancia,
-      builder: (context, _) => Scaffold(
-        appBar: TabernaculoAppBar(
-          title: const Text('Biblioteca'),
-          actions: [
-            if (Recursos.biblioteca)
-              TabernaculoBotaoDeTema(
-                tema: tema,
-                aoEscolher: (t) => setState(() => _tema = t),
-              ),
-            const TabernaculoBotaoDeNotas(origem: OrigemDasNotas.biblioteca),
-            TabernaculoBotaoDeAjustes(estado: estado),
-          ],
-        ),
-        body: !Recursos.biblioteca
-            ? const TabernaculoAvisoVazio(
-                icone: FontAwesomeIcons.bookBookmark,
-                titulo: 'Biblioteca desativada',
-                detalhe: 'A Biblioteca está desativada temporariamente',
-              )
-            : TabernaculoLarguraDeLeitura(
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    TabernaculoEspacamento.sp16,
-                    TabernaculoEspacamento.sp8,
-                    TabernaculoEspacamento.sp16,
-                    TabernaculoEspacamento.sp32,
-                  ),
-                  itemCount: obras.length + cabeca,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: TabernaculoEspacamento.sp12),
-                  itemBuilder: (context, indice) {
-                    if (tema != null && indice == 0) {
-                      return TabernaculoTemaEscolhido(
-                        tema: tema,
-                        quantos: obras.length,
-                        aoVerTodos: () => setState(() => _tema = null),
-                      );
-                    }
-                    final obra = obras[indice - cabeca];
-                    return TabernaculoCartaoDaObra(
-                      obra: obra,
-                      aoAbrir: () => context.push('/biblioteca/${obra.slug}'),
-                      aoCompartilhar: () => compartilharBiblioteca(obra),
-                    );
-                  },
+      builder: (context, _) => DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: TabernaculoAppBar(
+            title: const Text('Biblioteca'),
+            actions: [
+              if (Recursos.biblioteca)
+                TabernaculoBotaoDeTema(
+                  tema: tema,
+                  aoEscolher: (t) => setState(() => _tema = t),
                 ),
-              ),
+              const TabernaculoBotaoDeNotas(origem: OrigemDasNotas.biblioteca),
+              TabernaculoBotaoDeAjustes(estado: estado),
+            ],
+            bottom: Recursos.biblioteca
+                ? const TabBar(
+                    tabs: [
+                      Tab(text: 'Livros'),
+                      Tab(text: 'Meus planos'),
+                    ],
+                  )
+                : null,
+          ),
+          body: !Recursos.biblioteca
+              ? const TabernaculoAvisoVazio(
+                  icone: FontAwesomeIcons.bookBookmark,
+                  titulo: 'Biblioteca desativada',
+                  detalhe: 'A Biblioteca está desativada temporariamente',
+                )
+              : TabBarView(
+                  children: [
+                    TabernaculoLarguraDeLeitura(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(
+                          TabernaculoEspacamento.sp16,
+                          TabernaculoEspacamento.sp8,
+                          TabernaculoEspacamento.sp16,
+                          TabernaculoEspacamento.sp32,
+                        ),
+                        itemCount: obras.length + cabeca,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: TabernaculoEspacamento.sp12),
+                        itemBuilder: (context, indice) {
+                          if (tema != null && indice == 0) {
+                            return TabernaculoTemaEscolhido(
+                              tema: tema,
+                              quantos: obras.length,
+                              aoVerTodos: () => setState(() => _tema = null),
+                            );
+                          }
+                          final obra = obras[indice - cabeca];
+                          return TabernaculoCartaoDaObra(
+                            obra: obra,
+                            aoAbrir: () =>
+                                context.push('/biblioteca/${obra.slug}'),
+                            aoCompartilhar: () => compartilharBiblioteca(obra),
+                          );
+                        },
+                      ),
+                    ),
+                    const TabernaculoAbaDosMeusPlanos(
+                      origem: OrigemDoPlano.biblioteca,
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
