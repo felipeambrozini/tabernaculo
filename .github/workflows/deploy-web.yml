@@ -72,6 +72,9 @@ jobs:
       # este passo um erro do analyzer não impedia o deploy do site.
       - run: flutter analyze
       - run: flutter test
+      # O gerador das páginas de texto (abaixo) lê o FAQ do faq.dart e confere
+      # o sitemap e os rewrites: se algo deles não bate, para aqui.
+      - run: node --test tool/paginas_estaticas.test.mjs
       # Preenche os placeholders de web/firebase-messaging-sw.js com os mesmos
       # secrets do Firebase usados no --dart-define abaixo — um service
       # worker não lê --dart-define, só JS estático (ver o comentário no
@@ -125,6 +128,11 @@ jobs:
             --dart-define=WHATSAPP_NUMERO=${{ secrets.WHATSAPP_NUMERO }} \
             --dart-define=RECAPTCHA_V3_SITE_KEY=${{ secrets.RECAPTCHA_V3_SITE_KEY }} \
             --dart-define=FCM_VAPID_KEY=${{ secrets.FCM_VAPID_KEY }}
+      # sobre.html, faq.html, privacidade.html e termos.html: o index.html do
+      # build com título, canonical e texto de cada página, para rastreador e
+      # ferramenta de IA, que não leem o canvas (ver o comentário do script).
+      # O firebase.json reescreve /tabernaculo/<rota> para eles.
+      - run: node tool/paginas_estaticas.mjs build/web
       # O Firebase Hosting serve da raiz do domínio; o app mora em /tabernaculo/,
       # então o build vai para public/tabernaculo (o base-href acima combina). O
       # 404.html também sobe à raiz do public: é lá que o Hosting procura a
@@ -162,6 +170,10 @@ jobs:
           # pastas com ponto, ou este .well-known nem subiria.
           mkdir -p public/.well-known
           cp hospedagem/.well-known/assetlinks.json public/.well-known/
+          # Página de links do Felipe (felipeambrozini.com.br/links), com a foto
+          # em arquivo próprio ao lado do index.html.
+          mkdir -p public/links
+          cp hospedagem/links/* public/links/
       # firestore:rules e storage junto com hosting: sem isto, uma
       # mudança em firestore.rules ou storage.rules no repositório não
       # publicava nada — as regras ficavam divergentes do repo até alguém

@@ -57,6 +57,22 @@
         "function": "registrarErro"
       },
       {
+        "source": "/tabernaculo/sobre",
+        "destination": "/tabernaculo/sobre.html"
+      },
+      {
+        "source": "/tabernaculo/faq",
+        "destination": "/tabernaculo/faq.html"
+      },
+      {
+        "source": "/tabernaculo/privacidade",
+        "destination": "/tabernaculo/privacidade.html"
+      },
+      {
+        "source": "/tabernaculo/termos",
+        "destination": "/tabernaculo/termos.html"
+      },
+      {
         "source": "/tabernaculo/**",
         "destination": "/tabernaculo/index.html"
       },
@@ -115,6 +131,15 @@
       },
       {
         "source": "/tabernaculo/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/tabernaculo/@(sobre|faq|privacidade|termos)",
         "headers": [
           {
             "key": "Cache-Control",

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/lembretes.dart';
+import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/aviso.dart';
 import 'package:devocional/funcoes/lembretes_acoes.dart';
 import 'package:devocional/widgets/widgets.dart';
@@ -417,6 +418,128 @@ void main() {
         ),
         throwsStateError,
       );
+    });
+  });
+
+  group('convite da Hoje', () {
+    // Com um dia do cronograma marcado: a vez do convite.
+    Future<Estado> comDiaLido({Map<String, Object> extra = const {}}) async {
+      SharedPreferences.setMockInitialValues({
+        'dias_lidos': ['2026-12-01'],
+        ...extra,
+      });
+      return Estado(await SharedPreferences.getInstance());
+    }
+
+    // Numa lista, como na Hoje: com fonte grande o cartão rola em vez de
+    // estourar.
+    Widget hoje(Estado estado, {Brightness brilho = Brightness.light}) =>
+        MaterialApp(
+          theme: construirTema(brilho: brilho),
+          home: Scaffold(
+            body: ListenableBuilder(
+              listenable: estado,
+              builder: (context, _) => ListView(
+                children: [TabernaculoCartaoDeLembrete(estado: estado)],
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('sem dia lido não aparece', (tester) async {
+      await tester.pumpWidget(hoje(estado));
+      expect(find.text('Lembrete diário'), findsNothing);
+    });
+
+    testWidgets('com os lembretes já ligados não aparece', (tester) async {
+      final comLido = await comDiaLido(extra: {'lembretes_ativos': true});
+      await tester.pumpWidget(hoje(comLido));
+      expect(comLido.lembretesAtivos, isTrue);
+      expect(find.text('Lembrete diário'), findsNothing);
+    });
+
+    testWidgets('depois do primeiro dia lido, liga os lembretes e some', (
+      tester,
+    ) async {
+      final comLido = await comDiaLido();
+      await tester.pumpWidget(hoje(comLido));
+      expect(find.text('Lembrete diário'), findsOneWidget);
+
+      await tester.tap(find.text('Ligar lembretes'));
+      await tester.pumpAndSettle();
+
+      expect(comLido.lembretesAtivos, isTrue);
+      expect(falsas.agendamentos, hasLength(1));
+      expect(find.text('Lembrete diário'), findsNothing);
+      expect(find.text('Lembretes ligados'), findsOneWidget);
+      await tester.pump(duracaoDeAviso);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('permissão negada avisa e o convite fica', (tester) async {
+      falsas.permissaoConcedida = false;
+      final comLido = await comDiaLido();
+      await tester.pumpWidget(hoje(comLido));
+
+      await tester.tap(find.text('Ligar lembretes'));
+      await tester.pumpAndSettle();
+
+      expect(comLido.lembretesAtivos, isFalse);
+      expect(
+        find.textContaining('Permissão de notificação negada'),
+        findsOneWidget,
+      );
+      expect(find.text('Lembrete diário'), findsOneWidget);
+      await tester.pump(duracaoDeErro);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Agora não dispensa de vez', (tester) async {
+      final comLido = await comDiaLido();
+      await tester.pumpWidget(hoje(comLido));
+
+      await tester.tap(find.text('Agora não'));
+      await tester.pump();
+      expect(find.text('Lembrete diário'), findsNothing);
+      expect(comLido.conviteDeLembreteDispensado, isTrue);
+
+      final reaberto = Estado(await SharedPreferences.getInstance());
+      expect(reaberto.conviteDeLembreteDispensado, isTrue);
+    });
+
+    for (final brilho in Brightness.values) {
+      testWidgets('atende às diretrizes de toque, rótulo e contraste '
+          '(${brilho.name})', (tester) async {
+        final semantica = tester.ensureSemantics();
+        final comLido = await comDiaLido();
+        await tester.pumpWidget(hoje(comLido, brilho: brilho));
+        expect(find.text('Lembrete diário'), findsOneWidget);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantica.dispose();
+      });
+    }
+
+    testWidgets('com fonte em 200%, os botões quebram linha sem estourar', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final comLido = await comDiaLido();
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 800),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: hoje(comLido),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Ligar lembretes'), findsOneWidget);
     });
   });
 }

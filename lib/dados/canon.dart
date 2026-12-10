@@ -501,6 +501,10 @@ const enderecoDoSite = 'https://www.felipeambrozini.com.br/tabernaculo/';
 String linkDoVersiculo(String slug, int capitulo, int versiculo) =>
     '$enderecoDoSite?ler=$slug.$capitulo.$versiculo';
 
+/// Link direto para um capítulo, sem versículo (o `joao.3` de [alvoDoLink]).
+String linkDoCapitulo(String slug, int capitulo) =>
+    '$enderecoDoSite?ler=$slug.$capitulo';
+
 /// A referência de vários versículos do mesmo capítulo, juntando os vizinhos
 /// em faixa: "João 3:16-18, 20" para os versículos 16, 17, 18 e 20, em
 /// qualquer ordem de entrada. [referenciaDoCapitulo] é "João 3".

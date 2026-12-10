@@ -184,6 +184,10 @@ class _IntroducaoAberta extends StatelessWidget {
     );
 
     if (dentroDeAreaDeSelecao) return conteudo;
-    return TabernaculoAreaDeSelecaoComCompartilhar(child: conteudo);
+    return TabernaculoAreaDeSelecaoComCompartilhar(
+      referencia: 'Introdução de ${introducao.livro}',
+      link: linkDoCapitulo(slug, 1),
+      child: conteudo,
+    );
   }
 }

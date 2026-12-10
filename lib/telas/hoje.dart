@@ -72,12 +72,16 @@ class _TelaHojeState extends State<TelaHoje> {
                   if (!estado.ajudaDispensada) ...[
                     TabernaculoCartaoDeAjuda(estado: estado),
                     const SizedBox(height: TabernaculoEspacamento.sp16),
-                  ] else
+                  ] else ...[
                     // Na mesma vaga, depois do "Como usar": o convite para
                     // instalar a versão web como app (só web, fora do app
                     // instalado, até "Agora não"). O cartão traz o próprio
                     // respiro de baixo, já que pode não aparecer.
                     TabernaculoCartaoDeInstalar(estado: estado),
+                    // Depois do primeiro dia lido, o convite do lembrete
+                    // diário, que espera o de instalar sair da tela.
+                    TabernaculoCartaoDeLembrete(estado: estado),
+                  ],
                   // A leitura do plano abre a tela, antes dos devocionais: é a
                   // razão do app existir. A leitura da hora vem logo depois, no
                   // cartão que ganha o filete; promessas mantém o cartão sem ele,

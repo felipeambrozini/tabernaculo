@@ -419,11 +419,7 @@ class _SecaoDeLembretes {
   Future<void> _alternar(BuildContext context, bool novo) async {
     final concedida = await alternarLembretes(estado, novo);
     if (!concedida && context.mounted) {
-      mostrarErro(
-        context,
-        'Permissão de notificação negada. Ative em Configurações do '
-        'aparelho para usar os lembretes.',
-      );
+      mostrarErro(context, avisoDePermissaoNegada);
     }
   }
 }

@@ -68,17 +68,16 @@ Flutter (Android, iOS e web a partir do mesmo código).
   tem a variante "Meus planos" para livros da Biblioteca, com as mesmas regras,
   exceto devocionais. Dá para compartilhar por link pelo botão de compartilhar
   do cartão do plano (o convite vai com o nome do plano); cada participante
-  entra com a própria conta Google e o progresso de todos aparece junto (Meus
-  Planos). O cartão do plano em Meus Planos ganha o ícone de grupo quando mais
-  alguém, além de quem criou, entrou nele. Quem criou pode excluir o plano
-  (some para todos os participantes,
+  entra com a própria conta (Google ou Apple) e o progresso de todos aparece
+  junto (Meus Planos). O cartão do plano em Meus Planos ganha o ícone de grupo
+  quando mais alguém, além de quem criou, entrou nele. Quem criou pode excluir
+  o plano (some para todos os participantes,
   com o progresso de cada um); quem só participa pode sair, e some só o
    próprio progresso. Quem criou também edita o plano depois — nome, livros,
   ordem de leitura, dias e a inclusão/posição dos devocionais — pelo menu de
   opções; mudar livros (inclusive só a ordem) ou dias pede confirmação e
-  reinicia o progresso marcado. Os planos personalizados exigem a conta Google e
-  o
-  interruptor `planoPersonalizadoAtivo` ligado no painel.
+  reinicia o progresso marcado. Os planos personalizados exigem conta Google
+  ou Apple e o interruptor `planoPersonalizadoAtivo` ligado no painel.
 - **Leitura em voz alta**: botão Ouvir narra capítulos da Bíblia, Manhã e
   Noite, Promessas de Deus, as introduções, o comentário de Spurgeon de cada
   versículo (na folha do versículo) e os capítulos dos livros da Biblioteca
@@ -155,7 +154,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
   botão de ouvir moram na folha, e fechá-la encerra a leitura — a mesma regra
   de não deixar áudio tocando sem o botão à vista da troca de aba e de
   capítulo.
-- **Conta Google (Web, Android e iOS)**: ler é livre (Bíblia, devocionais,
+- **Conta Google ou Apple (Web, Android e iOS)**: ler é livre (Bíblia, devocionais,
   Biblioteca, busca, chat dos convidados), mas o que é pessoal exige a conta: os
   dias lidos do cronograma, os planos, o progresso dos livros, os favoritos, as
   notas e o capítulo onde a Bíblia parou. Sem conta, essas telas mostram o
@@ -166,8 +165,11 @@ Flutter (Android, iOS e web a partir do mesmo código).
   leitura da Bíblia sobem sozinhos para a conta de quem
   entrar (depois do consentimento da LGPD neste aparelho), para não perder nada
   se o navegador limpar o armazenamento e para o mesmo plano, o mesmo livro e o
-  mesmo capítulo aparecerem no celular e na web. Quem entra vê o próprio avatar
-  (foto da conta Google, ou a inicial do nome sem foto) na saudação da aba Hoje.
+  mesmo capítulo aparecerem no celular e na web. O botão Entrar abre uma folha
+  com "Entrar com Google" e, quando o interruptor `loginAppleAtivo` está ligado
+  no painel, "Entrar com Apple". Quem entra vê o próprio avatar
+  (a foto que o provedor envia, quando houver, ou a inicial do nome) na
+  saudação da aba Hoje.
   Ao abrir, nome e foto voltam assim que o Firebase Auth restaura a sessão
   salva — sem esperar o App Check, que só o Firestore precisa. Nesse instante
   curto o cabeçalho mostra "Verificando
@@ -354,10 +356,10 @@ leitura do lembrete.
 
 - Flutter (Dart), `flutter_localizations` para `pt_BR`.
 - `shared_preferences` é o armazenamento local (progresso, favoritos, notas e
-  planos), igual em todas as plataformas, sem banco. Quem entra com a
-  conta Google (Android, iOS ou web) também espelha favoritos, notas, progresso,
-  conversas, lembretes, planos e livros num documento do Firestore — ver a
-  conta na nuvem, acima.
+  planos), igual em todas as plataformas, sem banco. Quem entra com uma conta
+  Google ou Apple (Android, iOS ou web) também espelha favoritos, notas,
+  progresso, conversas, lembretes, planos e livros num documento do Firestore
+  — ver a conta na nuvem, acima.
 - `share_plus` para compartilhar um versículo (cartão-imagem + texto, ver
   `lib/funcoes/cartao_imagem.dart`) ou exportar a cópia. O lembrete
   diário é híbrido, Android e web (ver `lembretesSuportados` em
@@ -582,7 +584,7 @@ para um livro volta para a estante.
 - **O que o usuário guarda** (`lib/dados/leitura_de_livros.dart`, dentro do
   `Estado`): onde parou (capítulo e fração da rolagem, para o "continuar de
   onde parei"), capítulos lidos e destaques com nota por parágrafo. Fica no
-  aparelho e, **com a conta Google, sobe para a nuvem**
+  aparelho e, **com a conta Google ou Apple, sobe para a nuvem**
   (campo `livros` do documento `usuarios/{uid}`, com a regra em
   `firestore.rules`):
   celular e web logados mostram o mesmo progresso. Por livro, a "volta" (quantas
@@ -653,9 +655,10 @@ motivo novo.
   iOS exigiria a chave APNs que este projeto não tem cadastrada no Console.
 - **Sincronização entre aparelhos** — a cópia por exportar/importar cobria o
   risco real (perder as notas). Reaberta em 09/08/2026 quando o motivo mudou
-  (o app passou a ser compartilhado com dezenas de pessoas): a conta Google,
-  na web, no Android e no iOS, é a forma atual de não perder nada (ver "Conta
-  Google" acima); exportar/importar continua como cópia manual, sem conta.
+  (o app passou a ser compartilhado com dezenas de pessoas): a conta Google ou
+  Apple, na web, no Android e no iOS, é a forma atual de não perder nada (ver
+  "Conta Google ou Apple" acima); exportar/importar continua como cópia
+  manual, sem conta.
 - **Camada monocromática do ícone do Android** — a silhueta de rosto vira o
   avatar de "sem foto"; testada e descartada. Não reabrir sem trocar a marca
   por um monograma ou símbolo.
@@ -732,9 +735,9 @@ motivo novo.
 - **A assinatura de Spurgeon é tinta dourada chapada (`#E3C567`)**, tingida
   pelo tema com `BlendMode.srcIn`, em vez de dois arquivos para manter em
   sincronia.
-- **O avatar da Hoje é a foto da conta Google de quem entrou, nunca uma
-  imagem fixa do app** (20/08/2026) — antes era a foto do Felipe embutida no
-  app, escondida na web. `Nuvem.fotoUrl` lê
+- **O avatar da Hoje é a foto que o provedor envia (ou a inicial do nome),
+  nunca uma imagem fixa do app** (20/08/2026) — antes era a foto do Felipe
+  embutida no app, escondida na web. `Nuvem.fotoUrl` lê
   `FirebaseAuth.currentUser?.photoURL`;
   sem conta ou sem foto, cai na inicial do nome. Sem upload, sem Storage. O
   toque abre o perfil (`/perfil`), onde moram o Sair e o Apagar conta.
@@ -812,10 +815,14 @@ motivo novo.
   `/charles-spurgeon`, `/felipe-ambrozini`). No Firestore, os campos são
   `planoPersonalizadoAtivo`, `ouvirTextosAtivo`, `cronogramaAtivo`,
   `manhaAtivo`, `noiteAtivo`, `promessasAtivo`, `bibliotecaAtiva`,
-  `comentarioNoCapituloAtivo` e `conversasAtivas`. Os valores moram no Firestore
+  `comentarioNoCapituloAtivo` e `conversasAtivas`, mais `loginAppleAtivo`
+  (desligado por padrão: a opção Apple na folha de entrar só aparece depois da
+  assinatura paga do Apple Developer e da configuração no Firebase). Os valores
+  moram no Firestore
   (`config/recursos`, ver `lib/dados/config_admin.dart`) e o painel `/admin`
   (só web e só a conta do dono, com entrada na folha de ajustes) os edita na
-  hora; sem o documento, cada campo vale o padrão ligado. `conversas` exige o
+  hora; sem o documento, cada campo vale o padrão ligado, exceto o Apple.
+  `conversas` exige o
   convite da conta aberta: um documento `convidados/{email}` (id = e-mail em
   minúsculas), porque o chat chama a API paga do Gemini e abrir
   para todo mundo antes da hora custaria sem controle — convidar alguém é
@@ -834,7 +841,8 @@ motivo novo.
    o login de verdade nunca roda no ambiente de teste, e sem o override os
    testes de Conversas não veriam o recurso.
 - **Planos próprios não têm allowlist** (`Recursos.planos`): basta a conta
-   Google logada e o interruptor global `planoPersonalizadoAtivo` ligado —
+   Google ou Apple logada e o interruptor global `planoPersonalizadoAtivo`
+   ligado —
    quem entra vê a aba e cria planos. A seção de e-mails dos planos saiu do
    painel; só a allowlist do chat continua por e-mail.
 - **A aba Conversas é visível para todo mundo; só o chat em si é que
@@ -872,9 +880,12 @@ motivo novo.
   de ações, e na web o clique que tira uma seleção também a abriria. O texto
   vira selecionável e copiável
   de fábrica, e o mesmo clique forte que abre a seleção nativa ganha um botão
-  a mais para compartilhar o trecho escolhido (via `share_plus`, sem
-  formatação de referência — a seleção pode não bater com um parágrafo
-  inteiro). `SelectableRegionState` não expõe o texto selecionado
+  a mais para compartilhar o trecho escolhido (via `share_plus`). Como a
+  seleção pode não bater com um parágrafo inteiro, o trecho vai com a origem
+  da tela e o link que a reabre (`textoDoTrecho`, 10/12/2026): "Introdução
+  de João" e o capítulo 1, o nome da leitura e a data no Devocional, a obra
+  e o capítulo na Biblioteca. `SelectableRegionState` não expõe o texto
+  selecionado
   publicamente; o widget captura pelo `onSelectionChanged` do `SelectionArea`
   e lê o valor mais recente ao montar o menu. **O texto dos versículos no
   leitor da Bíblia não é selecionável**: ali o toque longo seleciona versículos
@@ -1000,7 +1011,7 @@ motivo novo.
   (`paused`/`hidden`) o app despeja na hora o que esperava o debounce de 2 s. A
   retomada não força mais a atestação do App Check (`revalidarAppCheck(forcar:
   false)`): só o PERMISSION_DENIED força, e aí `revalidarAcessoAoFirestore`
-  renova também o token da conta Google antes da única repetição. Apagar a
+  renova também o token da conta antes da única repetição. Apagar a
   conta para as sincronias e
   reautentica **antes** de apagar qualquer coisa quando o login tem mais de 5
   min; cancelado, nada é apagado.
@@ -1027,7 +1038,7 @@ motivo novo.
   orientação de indicar essa ajuda.
 - **Consentimento da LGPD**: antes do primeiro login no aparelho,
   `entrarNaConta` mostra `TabernaculoConsentimentoDaNuvem`, cujo botão é o
-  próprio gesto que abre a janela do Google; quem já estava logado o recebe ao
+  próprio gesto que abre a janela do provedor; quem já estava logado o recebe ao
   abrir o app (`_pedirConsentimento` em `main.dart`), e recusar sai da conta.
   Sem consentimento neste aparelho (`Estado.consentimentoDaNuvem`) nada sobe
   nem desce: nem o documento `usuarios/{uid}` (`Nuvem`) nem os planos da
@@ -1243,7 +1254,8 @@ que está funcionando.
   `linkDoVersiculo` em `lib/dados/canon.dart`
   fazem a ida e volta.
 - **Planos só para quem tem conta**: a aba "Meus planos" continua visível, mas
-  sem login mostra o `TabernaculoCartaoDeEntrar` (aviso + "Entrar com Google")
+  sem login mostra o `TabernaculoCartaoDeEntrar` (aviso + "Entrar", que abre a
+  folha de entrar, com Google e, se ligada no painel, Apple)
   no lugar da lista, e o plano fixo "A Vida de Jesus em 30 dias" também some da
   Hoje (`Recursos.planos`). Um link de plano compartilhado aberto sem
   conta continua pedindo login (o mesmo `TabernaculoCartaoDeEntrar`, em
@@ -1275,7 +1287,7 @@ que está funcionando.
   abre o leitor num versículo ou num devocional, e os leitores abrem a busca
   (`Ctrl+F` na Bíblia; lupa na barra do devocional, que abre direto na aba
   "Devocionais" via `TelaBusca(abaInicial:)`).
-- **Conta Google e cópia na nuvem (Web, Android e iOS)** (19/08/2026):
+- **Conta Google ou Apple e cópia na nuvem (Web, Android e iOS)** (19/08/2026):
   `Sincronia` em `lib/dados/nuvem.dart` é um ouvinte de fora sobre o
   `ChangeNotifier` do `Estado`, reaproveitando `exportar()`/`importar()` para
   favoritos/notas e `serializarConversas`, `serializarPlanos`,
@@ -1289,14 +1301,30 @@ que está funcionando.
   (`usuarios/{uid}`) com campos `copia`, `conversas`, `lembretes`, `planos` e
   `livros`;
   **remoção não sincroniza** (funde e nunca apaga) nos domínios de cópia e
-  planos. Login por `signInWithPopup` na web; no Android/iOS usa
-  `google_sign_in` nativo.
+  planos. Login por `signInWithPopup` na web, para Google e Apple; no
+  Android/iOS o Google usa `google_sign_in` nativo e a Apple o
+  `signInWithProvider` do Firebase (folha do sistema no iOS, aba do navegador
+  no Android).
 - **Login web em navegador mobile usa `signInWithPopup`** (07/12/2026): um
   retorno full-page para URL do app pode ser entregue ao PWA ou app instalado,
   deixando a aba web original sem concluir o login. O popup mantém o retorno
   da autenticação com a janela original e evita esse roteamento. `entrar()` e
   `_reautenticar()` em `lib/dados/nuvem.dart` usam popup também no iOS/Android
   móvel, não só no desktop.
+- **Login com Google ou Apple numa folha só** (09/12/2026): o botão Entrar
+  passou a abrir `TabernaculoFolhaDeEntrar`
+  (`lib/widgets/folha_de_entrar.dart`) com as duas opções, em vez de ir direto
+  ao Google. `Nuvem.entrar` recebe `ProvedorDeEntrada`: na web os dois usam
+  `signInWithPopup`, e fora dela a Apple usa o `signInWithProvider` do
+  Firebase. A reautenticação do Apagar conta escolhe o provedor pelo
+  `sign_in_provider` do token, a mesma fonte das regras; com o Google fixo, a
+  conta Apple não apagava. A opção Apple fica atrás do interruptor
+  `loginAppleAtivo` (desligado por padrão, ao contrário dos outros): o
+  provedor só funciona depois da assinatura paga do Apple Developer e da
+  configuração no Firebase, e o painel `/admin` liga quando estiver pronto. O
+  login continua começando dentro do toque (o provedor na folha ou o
+  "Concordar e entrar" do consentimento), nunca depois de um `await`, para o
+  navegador não bloquear a janela.
 - **`lib/firebase_options.dart` lê as chaves por `String.fromEnvironment`**
   (19/08/2026):
   não é mais gerado pelo `flutterfire configure`. As chaves ficam no `.env.json`
@@ -1369,6 +1397,37 @@ que está funcionando.
   Um rodapé só em HTML, dentro de `<noscript>`, repete esses links (YouTube,
   Instagram, FAQ, privacidade, termos) para rastreador e leitor de tela sem
   JavaScript — sem aparecer para quem usa o app normalmente.
+- **Páginas de texto com HTML próprio** (10/12/2026): até aqui `/sobre`,
+  `/faq`, `/privacidade` e `/termos` entregavam o mesmo `index.html`, com o
+  título e o canonical da inicial, e o buscador as tratava como cópia dela.
+  No deploy, `tool/paginas_estaticas.mjs` grava `sobre.html`, `faq.html`,
+  `privacidade.html` e `termos.html` ao lado do `index.html` do build: o
+  mesmo arquivo com título, descrição, canonical e Open Graph de cada página
+  e o bloco `main` do `<noscript>` trocado pelo texto dela. O FAQ sai do
+  próprio `lib/telas/faq.dart` (a lista `_perguntas`, sem as perguntas do
+  chat), com os dados estruturados `FAQPage`; se o formato da lista mudar a
+  ponto de o leitor do script não entender, o deploy para. O `firebase.json`
+  reescreve `/tabernaculo/<rota>` para o arquivo (antes do rewrite do app) e
+  manda `no-cache`; o app abre igual, porque o resto do HTML é o mesmo.
+  `tool/paginas_estaticas.test.mjs` confere o leitor, o sitemap e os
+  rewrites, e roda no `deploy-web.yml` antes do build. A inicial ganhou
+  título com os termos de busca (King James 1611, Spurgeon), o `main` do
+  `<noscript>` com a descrição do app e o `sameAs` (YouTube e Instagram) no
+  autor do JSON-LD.
+- **Página de links** (`hospedagem/links/`, 10/12/2026): a página de links
+  do Felipe em `felipeambrozini.com.br/links`, copiada para `public/links/`
+  no deploy, com a foto em arquivo próprio (`felipe.webp` na página,
+  `felipe.jpg` na prévia de link) e caminhos absolutos, porque `/links` sem a
+  barra final resolveria um caminho relativo a partir da raiz.
+- **Convite do lembrete na Hoje** (`TabernaculoCartaoDeLembrete`,
+  10/12/2026): depois do primeiro dia marcado como lido (`Estado.temDiaLido`,
+  cronograma ou plano), um cartão convida a ligar o lembrete diário, com
+  "Ligar lembretes" (o mesmo `alternarLembretes` dos ajustes, com o mesmo
+  aviso de permissão negada) e "Agora não"
+  (`Estado.conviteDeLembreteDispensado`, por aparelho). Fica na vaga do
+  "Como usar" e do convite de instalar, depois
+  deste, e de fora onde o lembrete não existe ou pede o app instalado (iPhone
+  na aba do navegador).
 - **Sem Google Analytics, Sentry ou outra ferramenta de terceiros, de
   propósito** — o `llms.txt` declara publicamente "sem ferramenta de análise
   de uso de terceiros". O que existe é monitoramento próprio, sem PII: na web
@@ -1426,7 +1485,7 @@ que está funcionando.
 - **Denúncia de resposta da IA** (19/11/2026): o botão "Denunciar resposta"
   aparece só nas falas da persona (`TabernaculoBalcaoDeMensagem.aoDenunciar`),
   abre o diálogo com os motivos de `lib/dados/denuncias.dart` e grava em
-  `denuncias/{id}` (create-only nas regras, uid igual ao da conta Google).
+  `denuncias/{id}` (create-only nas regras, uid igual ao da conta).
   Vão a pergunta que antecedeu (se ainda estiver no histórico), a resposta, o
   motivo, o detalhe opcional, a persona, os ids de conversa e mensagem, a
   versão e a plataforma; nunca o e-mail ou o nome.
@@ -1485,11 +1544,34 @@ flutter pub get
 flutter run
 ```
 
-Para o app ter acesso à nuvem (conta Google) e à IA, crie um `.env.json` com
-as chaves (baseado no `.env.example.json` da raiz — copie e preencha). O VS
+Para o app ter acesso à nuvem (conta Google ou Apple) e à IA, crie um
+`.env.json` com as chaves (baseado no `.env.example.json` da raiz — copie e
+preencha). O VS
 Code carrega no F5 via `--dart-define-from-file=.env.json`
 (`.vscode/launch.json`). Sem ele, o app abre normal e degrada só nesses
 recursos. O SDK é gerido pelo FVM (ver `.fvmrc`), canal `stable`.
+
+### Login com Apple
+
+O botão "Entrar com Apple" precisa de configuração fora do código, porque a
+Apple exige o Apple Developer Program pago. Ele nasce escondido: o interruptor
+`loginAppleAtivo` (painel `/admin`, desligado por padrão) só deve ser ligado
+depois desta configuração:
+
+- no Firebase, Authentication → Sign-in method → Apple, com o Service ID, o
+  Team ID, o Key ID e a chave privada criados no Apple Developer;
+- no Apple Developer, o Service ID com o retorno
+  `https://<projeto>.firebaseapp.com/__/auth/handler` e o domínio do app em
+  "Domains and Subdomains"; no App ID do iOS, a capability "Sign in with
+  Apple" (o `ios/Runner/Runner.entitlements` já declara a permissão, e o
+  perfil de provisionamento precisa incluí-la);
+- o e-mail de relay da Apple (`noreply@<projeto>.firebaseapp.com`) para quem
+  escolhe esconder o endereço.
+
+Sem essa configuração o botão resolve o login em "Entrar com Apple não está
+disponível agora." Depois de configurar, ligue `loginAppleAtivo` no painel; o
+Google não muda: continua no mesmo provedor do Firebase e no
+`GOOGLE_SERVER_CLIENT_ID` do `.env.json`.
 
 ## Testes e análise
 

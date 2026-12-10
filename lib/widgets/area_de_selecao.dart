@@ -1,21 +1,33 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../dados/canon.dart';
+
 /// Um [SelectionArea] com "Compartilhar" a mais no menu de seleção. O texto
 /// vira selecionável e copiável de fábrica (o próprio SelectionArea resolve
 /// isso), e o mesmo clique forte que hoje abre a seleção nativa passa a
 /// mostrar, junto com Copiar, um botão que compartilha o trecho escolhido —
-/// sem um gesto novo. Sem formatação de referência: o trecho selecionado
-/// pode ser parte de um versículo, um parágrafo do devocional ou da
-/// introdução, sem uma referência única por trás. Usada igual nas três
-/// telas de leitura (Bíblia, Devocional, Introdução).
+/// sem um gesto novo. O trecho selecionado pode ser parte de um versículo,
+/// um parágrafo do devocional ou da introdução, sem uma referência única por
+/// trás; por isso vai junto a origem da tela ([referencia], como "Manhã e
+/// Noite, 10 de dezembro") e o [link] que a reabre, e quem recebe sabe de
+/// onde veio. Usada igual nas telas de leitura (Devocional, Introdução,
+/// capítulo da Biblioteca).
 class TabernaculoAreaDeSelecaoComCompartilhar extends StatefulWidget {
   const TabernaculoAreaDeSelecaoComCompartilhar({
     super.key,
     required this.child,
+    this.referencia,
+    this.link,
   });
 
   final Widget child;
+
+  /// De onde o trecho vem, numa linha própria depois dele.
+  final String? referencia;
+
+  /// O link que reabre a origem, na última linha.
+  final String? link;
 
   @override
   State<TabernaculoAreaDeSelecaoComCompartilhar> createState() =>
@@ -41,7 +53,15 @@ class _AreaDeSelecaoComCompartilharState
               label: 'Compartilhar',
               onPressed: () {
                 estado.hideToolbar();
-                SharePlus.instance.share(ShareParams(text: selecionado));
+                SharePlus.instance.share(
+                  ShareParams(
+                    text: textoDoTrecho(
+                      trecho: selecionado,
+                      referencia: widget.referencia,
+                      link: widget.link,
+                    ),
+                  ),
+                );
               },
             ),
           );
@@ -54,4 +74,20 @@ class _AreaDeSelecaoComCompartilharState
       child: widget.child,
     );
   }
+}
+
+/// O texto que sai ao compartilhar um trecho selecionado: o trecho entre
+/// aspas, a origem e o link, cada um na sua linha, como em [textoCitado].
+/// Sem origem nem link, o trecho sai sozinho, como antes.
+String textoDoTrecho({
+  required String trecho,
+  String? referencia,
+  String? link,
+}) {
+  if (referencia == null && link == null) return trecho;
+  return [
+    '"$trecho"',
+    if (referencia != null) referencia,
+    if (link != null) link,
+  ].join('\n');
 }

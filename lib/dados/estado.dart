@@ -47,6 +47,7 @@ class Estado extends ChangeNotifier {
   static const chaveModoDoTema = 'modo_do_tema';
   static const _kAjudaDispensada = 'ajuda_dispensada';
   static const _kConviteDeInstalarDispensado = 'convite_de_instalar_dispensado';
+  static const _kConviteDeLembreteDispensado = 'convite_de_lembrete_dispensado';
   static const _kSwipeTooltipDispensado = 'swipe_tooltip_dispensado';
   static const _kSetasDoRodape = 'setas_do_rodape';
   static const _kLetraVermelha = 'letra_vermelha';
@@ -126,6 +127,9 @@ class Estado extends ChangeNotifier {
 
   /// O cartão "Instalar como app" da Hoje (só web) foi dispensado.
   bool _conviteDeInstalarDispensado = false;
+
+  /// O cartão "Lembrete diário" da Hoje foi dispensado.
+  bool _conviteDeLembreteDispensado = false;
 
   /// Se o aviso de boas-vindas (que apresenta o plano de Jesus) já apareceu.
   bool _boasVindasVistas = false;
@@ -262,6 +266,8 @@ class Estado extends ChangeNotifier {
     _ajudaDispensada = _prefs.getBool(_kAjudaDispensada) ?? false;
     _conviteDeInstalarDispensado =
         _prefs.getBool(_kConviteDeInstalarDispensado) ?? false;
+    _conviteDeLembreteDispensado =
+        _prefs.getBool(_kConviteDeLembreteDispensado) ?? false;
     _boasVindasVistas = _prefs.getBool(_kBoasVindasVistas) ?? false;
     _consentimentoDaNuvem = _prefs.getBool(_kConsentimentoDaNuvem) ?? false;
     _maiorDeIdade = _prefs.getBool(_kMaiorDeIdade);
@@ -537,6 +543,24 @@ class Estado extends ChangeNotifier {
     notifyListeners();
     await _prefs.setBool(_kConviteDeInstalarDispensado, true);
   }
+
+  // --- convite para ligar o lembrete diário --------------------------------- //
+
+  bool get conviteDeLembreteDispensado => _conviteDeLembreteDispensado;
+
+  /// O cartão "Lembrete diário" da Hoje é dispensado por aparelho: quem toca
+  /// em "Agora não" não o vê mais. Os lembretes continuam nos ajustes.
+  Future<void> dispensarConviteDeLembrete() async {
+    if (_conviteDeLembreteDispensado) return;
+    _conviteDeLembreteDispensado = true;
+    notifyListeners();
+    await _prefs.setBool(_kConviteDeLembreteDispensado, true);
+  }
+
+  /// Algum dia já foi marcado como lido, no cronograma ou num plano. É o
+  /// sinal de que a pessoa começou a ler, e a vez do convite do lembrete.
+  bool get temDiaLido =>
+      _lidos.isNotEmpty || _planosLidos.values.any((dias) => dias.isNotEmpty);
 
   // --- boas-vindas depois do primeiro login ---------------------------------- //
 

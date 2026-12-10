@@ -193,8 +193,13 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
     );
   }
 
-  static Widget _comSelecao(Widget filho) =>
-      kIsWeb ? filho : TabernaculoAreaDeSelecaoComCompartilhar(child: filho);
+  Widget _comSelecao(Widget filho) => kIsWeb
+      ? filho
+      : TabernaculoAreaDeSelecaoComCompartilhar(
+          referencia: '$nomeDaLeitura, ${dataLonga(data)}',
+          link: link,
+          child: filho,
+        );
 
   /// A folha do texto: copiar, compartilhar, anotar e favoritar a leitura. O
   /// compartilhar mora aqui, e não solto no cartão, junto das outras ações do

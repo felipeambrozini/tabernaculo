@@ -24,7 +24,7 @@
        aparelho; o zoom do navegador continua permitido (o app tem escala de
        texto própria, mas WCAG pede que o zoom da página não seja bloqueado). -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Bíblia em tradução autoral da King James 1611, devocionais de Spurgeon e 40 livros dele na Biblioteca.">
+  <meta name="description" content="Bíblia em tradução autoral da King James 1611, devocionais de Spurgeon e 40 livros dele na Biblioteca. Gratuito e sem anúncio.">
   <meta name="application-name" content="Tabernáculo">
   <link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/">
 
@@ -36,8 +36,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tabernáculo">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Tabernáculo">
-  <meta property="og:description" content="Bíblia na tradução autoral da King James 1611, devocionais de Spurgeon e 40 livros dele na Biblioteca.">
+  <meta property="og:title" content="Tabernáculo: Bíblia King James 1611 e devocionais de Spurgeon">
+  <meta property="og:description" content="Bíblia na tradução autoral da King James 1611, devocionais de Spurgeon e 40 livros dele na Biblioteca. Gratuito e sem anúncio.">
   <meta property="og:image" content="https://www.felipeambrozini.com.br/tabernaculo/og.png">
   <meta property="og:url" content="https://www.felipeambrozini.com.br/tabernaculo/">
   <meta name="twitter:card" content="summary_large_image">
@@ -72,7 +72,12 @@
   <link rel="icon" type="image/png" href="favicon-claro.png" media="(prefers-color-scheme: light)"/>
   <link rel="icon" type="image/png" href="favicon-escuro.png" media="(prefers-color-scheme: dark)"/>
 
-  <title>Tabernáculo</title>
+  <!-- O título leva os termos que alguém procuraria (King James, Spurgeon):
+       só o nome não aparece nessas buscas. As páginas de Sobre, FAQ,
+       Privacidade e Termos ganham título próprio no deploy
+       (tool/paginas_estaticas.mjs). O Flutter troca o título da aba para
+       "Tabernáculo" depois de abrir. -->
+  <title>Tabernáculo: Bíblia King James 1611 e devocionais de Spurgeon</title>
   <link rel="manifest" href="manifest.json">
 
   <!--
@@ -100,7 +105,11 @@
     "author": {
       "@type": "Person",
       "name": "Felipe Ambrozini",
-      "url": "https://www.felipeambrozini.com.br/tabernaculo/sobre"
+      "url": "https://www.felipeambrozini.com.br/tabernaculo/sobre",
+      "sameAs": [
+        "https://www.youtube.com/@felipe_ambrozini",
+        "https://www.instagram.com/felipe_ambrozini/"
+      ]
     }
   }
   </script>
@@ -151,13 +160,21 @@
   <!--
     O app inteiro é desenhado em canvas (CanvasKit): nenhum rastreador lê o
     conteúdo das telas, nem os links de "Onde me encontrar" da tela Sobre.
-    Este rodapé só existe no HTML estático para dar a rastreadores e leitores
-    de tela sem JavaScript um jeito de achar os canais de contato.
+    Este bloco só existe no HTML estático: é o que rastreador, ferramenta de
+    IA e leitor de tela sem JavaScript leem do app. O main é trocado pelo
+    texto de cada página no deploy (tool/paginas_estaticas.mjs); o rodapé
+    fica igual em todas.
   -->
   <noscript>
+    <main>
+      <h1>Tabernáculo</h1>
+      <p>Aplicativo devocional diário em português: a Bíblia completa numa tradução autoral da King James 1611, com os 31.102 versículos do original, e os devocionais Manhã e Noite e Promessas de Deus, de Charles Spurgeon, traduzidos na íntegra.</p>
+      <p>Traz também introduções aos 66 livros na voz de Spurgeon, 40 livros dele na Biblioteca, um cronograma para ler a Bíblia inteira em um ano, planos de leitura, favoritos, notas, busca e leitura em voz alta. É gratuito e não tem anúncio. Instalado como app pelo navegador, abre sem internet o que já foi lido.</p>
+      <p>O Tabernáculo precisa de JavaScript para abrir.</p>
+    </main>
     <footer>
-      <p>Tabernáculo: Bíblia em tradução autoral da King James 1611, devocionais de Spurgeon e 40 livros dele na Biblioteca.</p>
       <p>
+        <a href="sobre">Sobre</a> ·
         <a href="https://www.youtube.com/@felipe_ambrozini">YouTube</a> ·
         <a href="https://www.instagram.com/felipe_ambrozini/">Instagram</a> ·
         <a href="faq">Perguntas frequentes</a> ·

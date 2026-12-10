@@ -61,12 +61,15 @@ vitoriana dele, tratando o leitor por "tu".
   texto de leitura, pelas barras do leitor e do devocional.
 - Lembrete diário opcional (Android e web; fora do iOS por ora), com horários
   ajustáveis: push de uma Cloud Function agendada, mais um alarme local de
-  reserva no Android para o caso de o push não chegar.
+  reserva no Android para o caso de o push não chegar. Depois do primeiro dia
+  marcado como lido, a Hoje convida uma vez a ligar o lembrete; "Agora não"
+  esconde o convite de vez, e os lembretes continuam nos ajustes.
 - Cópia de segurança de favoritos, notas, progresso e última leitura da Bíblia
-  por exportar/importar (folha de compartilhar); conta Google em todas as
-  plataformas, que guarda o que é pessoal: dias lidos do cronograma, planos,
+  por exportar/importar (folha de compartilhar); conta Google ou Apple em todas
+  as plataformas, que guarda o que é pessoal: dias lidos do cronograma, planos,
   progresso dos livros, favoritos, notas e o capítulo onde a Bíblia parou.
-  Ler continua livre, sem conta.
+  O botão Entrar abre uma folha com as duas opções de login. Ler continua
+  livre, sem conta.
 - Navegação: abas Hoje, Bíblia, Devocional, Biblioteca, Plano e Conversas; Sobre
   (créditos, canais e ajuda), Perguntas frequentes e Política de privacidade
   moram na folha de ajustes; os Termos de serviço abrem de dentro de Sobre. Na
@@ -104,9 +107,10 @@ vitoriana dele, tratando o leitor por "tu".
   leitura nem mexer no progresso.
 - Painel admin (`/admin`, só web e só a conta do dono): liga/desliga cada
   recurso na hora (conversas, planos personalizados, cronograma, cada leitura
-  do devocional, ouvir textos, Biblioteca e comentário no capítulo) e edita os
+  do devocional, ouvir textos, Biblioteca, comentário no capítulo e o login com
+  Apple, que nasce desligado) e edita os
   convidados do chat, um e-mail por
-  convite (os planos próprios não têm lista: basta a conta Google).
+  convite (os planos próprios não têm lista: basta ter conta).
   Ferramenta de operação, não parte da leitura diária — por isso é a única
   exceção à regra de "um app só em todas as plataformas".
 - Leitura em voz alta (MP3 pré-gerados, voz que remete ao tom de Charles
@@ -131,7 +135,7 @@ vitoriana dele, tratando o leitor por "tu".
   link, com o convite "Venha ler comigo o plano ... no Tabernáculo", e cada
   dia mostra o título e a descrição.
 - Planos personalizados: escolher livros e a duração; compartilháveis por
-  link, com progresso de cada participante (exige conta Google). O seletor
+  link, com progresso de cada participante (exige conta Google ou Apple). O seletor
   tem atalhos para o Antigo e o Novo Testamento inteiros, e com 2+ livros dá
   para escolher a ordem de leitura. Quem criou
   pode excluir o plano para todos; quem só participa pode sair, afetando só
@@ -165,9 +169,10 @@ vitoriana dele, tratando o leitor por "tu".
   plano {nome}", sem comemoração nem sequência de dias. O único registro
   que fica é a data de conclusão, que sobe com a conta e some se um dia for
   desmarcado ou se o plano for feito de novo.
-- Avatar da conta (foto do Google ou inicial do nome) na saudação da aba
-  Hoje, sem upload. O toque abre o perfil: nome e e-mail, o cronograma de
-  anos anteriores só para consulta, os planos concluídos com a data e o
+- Avatar da conta (a foto que o provedor envia, quando houver, ou a inicial
+  do nome) na saudação da aba Hoje, sem upload. O toque abre o perfil: nome
+  e e-mail, o cronograma de anos anteriores só para consulta, os planos
+  concluídos com a data e o
   "Fazer de novo", a contagem de favoritos e notas das três origens (com
   "Ver favoritos e notas", a única tela que junta todas) e a conta, com Sair
   (confirma na conta o que ainda não subiu e limpa o aparelho) e Apagar conta
@@ -202,7 +207,9 @@ vitoriana dele, tratando o leitor por "tu".
   da Biblioteca, só fora da web (na web o clique que tira uma seleção abriria
   a folha de ações do parágrafo). Onde há seleção, o menu dela (o clique
   forte que já abre a seleção) ganha um botão de Compartilhar para o trecho
-  escolhido. O texto da Bíblia não é selecionável: o toque longo seleciona
+  escolhido, que sai com a origem (a leitura e a data, a obra e o capítulo,
+  a introdução do livro) e o link que a reabre. O texto da Bíblia não é
+  selecionável: o toque longo seleciona
   versículos, e Compartilhar vem pelo toque no versículo (a mesma folha de
   Copiar, Anotar, Favoritar). No Devocional (Manhã, Noite e Promessas de
   Deus), tocar no texto abre a folha com Copiar, Compartilhar, Anotar e
@@ -272,8 +279,8 @@ vitoriana dele, tratando o leitor por "tu".
   James do app.
 - Decisões recusadas de propósito (não reabrir sem motivo novo): streak de
   dias, cores de marcação, widget na tela inicial, lembretes em iOS (exigiria
-  a chave APNs no Console — Android e web já têm), sincronização fora da conta
-  Google. Offline de verdade na web foi recusado no início e implementado
+  a chave APNs no Console — Android e web já têm), sincronização fora da
+  conta. Offline de verdade na web foi recusado no início e implementado
   depois (ver Capabilities). Áudio foi recusado no início e revisto depois
   (ver Operating Context).
 - Flutter no canal `stable` (`.fvmrc` e `deploy-web.yml`).
@@ -336,7 +343,7 @@ vitoriana dele, tratando o leitor por "tu".
    são checados contra as fontes; nada de conteúdo inventado ou atribuído.
 5. Os dados são do leitor: favoritos, notas e progresso podem sempre ser
    exportados e importados. Ler é livre; guardar o que é pessoal exige a
-   conta Google, com consentimento, igual em todas as plataformas.
+   conta Google ou Apple, com consentimento, igual em todas as plataformas.
 
 ## Accessibility & Inclusion
 

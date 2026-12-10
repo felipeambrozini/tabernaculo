@@ -215,7 +215,41 @@ await caso('rota interna cai no index.html do app', async () => {
     'rota interna não devolve HTML',
   );
   const html = await resposta.text();
-  conferir(html.includes('<title>Tabernáculo</title>'), 'não é o index do app');
+  conferir(
+    html.includes('<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/">'),
+    'não é o index do app',
+  );
+});
+
+// Cada página de texto tem HTML próprio (tool/paginas_estaticas.mjs): título e
+// canonical dela, e o mesmo bootstrap do app, que abre igual.
+for (const rota of ['sobre', 'faq', 'privacidade', 'termos']) {
+  await caso(`/${rota} tem título e canonical próprios`, async () => {
+    const resposta = await pedir(`${APP}/${rota}`);
+    conferir(resposta.status === 200, `status ${resposta.status}`);
+    conferir(
+      (resposta.headers.get('cache-control') || '').includes('no-cache'),
+      'sem no-cache',
+    );
+    const html = await resposta.text();
+    conferir(
+      html.includes(`<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/${rota}">`),
+      'canonical não é o da página',
+    );
+    conferir(html.includes('flutter_bootstrap.js'), 'não abre o app');
+    if (rota === 'faq') conferir(html.includes('FAQPage'), 'falta o FAQPage');
+  });
+}
+
+await caso('página de links responde com a foto', async () => {
+  let resposta = await pedir('/links');
+  // O Hosting pode mandar /links para /links/ antes de servir o index.html.
+  if ([301, 302].includes(resposta.status)) resposta = await pedir('/links/');
+  conferir(resposta.status === 200, `status ${resposta.status}`);
+  const html = await resposta.text();
+  conferir(html.includes('/links/felipe.webp'), 'não é a página de links');
+  const foto = await pedir('/links/felipe.webp');
+  conferir(foto.status === 200, `foto: status ${foto.status}`);
 });
 
 await caso('API de erro está publicada pelo rewrite', async () => {

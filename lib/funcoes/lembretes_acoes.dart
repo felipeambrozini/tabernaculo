@@ -21,6 +21,12 @@ Future<void> _agendarLembretes(Estado estado) => Lembretes.instancia.agendar(
   noite: horaDeMinutos(estado.minutosLembreteNoite),
 );
 
+/// O aviso de quando a pessoa nega a permissão de notificação, igual nos
+/// ajustes e no convite da Hoje.
+const avisoDePermissaoNegada =
+    'Permissão de notificação negada. Ative em Configurações do '
+    'aparelho para usar os lembretes.';
+
 /// Liga ou desliga os três lembretes diários. Pede permissão antes de ligar;
 /// devolve false sem mudar nada se ela for negada.
 ///

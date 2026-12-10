@@ -22,7 +22,10 @@ A última seção lista o roteiro de virada.
   `start_url`, `categories` e ícones maskable; `web/index.html` com
   `lang="pt-BR"`, canonical, Open Graph, tema claro/escuro, JSON-LD e
   carregamento com tela de espera. `robots.txt`, `sitemap.xml` e `llms.txt` na
-  raiz do domínio.
+  raiz do domínio. Sobre, FAQ, Privacidade e Termos ganham HTML próprio no
+  deploy (`tool/paginas_estaticas.mjs`): título, canonical e o texto que
+  rastreador e IA leem sem o canvas (o FAQ inteiro, com `FAQPage`). A página
+  de links do Felipe sobe em `/links` (`hospedagem/links/`).
 - **Portão de 18 anos.** `TabernaculoPortaoDeIdade` precede o chat; a
   declaração fica por aparelho/navegador (`Estado.maiorDeIdade`) e não sobe
   para a nuvem.
@@ -60,8 +63,9 @@ depois da virada:
    `/` para `/tabernaculo/`, mas em domínios ligados depois o Firebase pode não
    aplicar a regra e servir o "Site Not Found" na raiz; por isso o deploy copia
    `hospedagem/index.html` para a raiz do `public` como fallback.
-2. **OAuth consent screen.** Publicar o app (sair de "Testing") para que
-   contas fora da lista de testadores possam entrar com Google.
+2. **OAuth consent screen.** Feito (conferido em 10/12/2026): o app já está
+   publicado, e contas fora da lista de testadores entram com Google na web
+   e no Android.
 3. **Firestore: PITR, backup e proteção contra exclusão.** Feito (conferido em
    27/11/2026): point-in-time recovery ligado (7 dias), backup diário com
    retenção de 7 dias e `deleteProtectionState` ligado. Nada disso tem
@@ -83,16 +87,22 @@ depois da virada:
    pagos: 2.000 pedidos por dia, 60 por minuto e 300 mil tokens de entrada
    por minuto (a variante "prio", que o app não usa, com 100/dia, 10/min e
    100 mil tokens/min). Trocar de modelo exige repetir o teto no novo. A
-   Function de erro já tem `maxInstances: 10` e limite por cliente. Falta o
-   alerta de orçamento.
+   Function de erro já tem `maxInstances: 10` e limite por cliente. Alerta
+   de orçamento feito (conferido em 10/12/2026).
 6. **Restrições das chaves.** Feito (conferido em 27/11/2026): Gemini e
    Firebase web por referenciador (`www`, apex, domínios do Firebase e
    `localhost`), Android por pacote e SHA-1, cada chave só com as APIs que
    usa. As chaves iOS ainda aceitam só `com.felipeambrozini.devocional`; se
    houver testador no iPhone, incluir `com.felipeambrozini.tabernaculo`.
-7. **Teste em aparelho real.** iPhone (Safari, instalar na tela de início e
-   push) e Android (Chrome e APK de testador) com rede instável e offline.
-   O comportamento do service worker e do CanvasKit varia por motor.
+7. **Teste em aparelho real.** Feito (conferido em 10/12/2026): iPhone
+   (Safari, instalar na tela de início e push) e Android (Chrome e APK de
+   testador) com rede instável e offline. O comportamento do service worker
+   e do CanvasKit varia por motor: repetir depois de mudança no worker.
+8. **Search Console e Bing Webmaster Tools.** Feito (conferido em
+   10/12/2026): domínio verificado nos dois e `sitemap.xml` enviado. O índice
+   do Bing é o que o ChatGPT e o Copilot usam. Nenhum dos dois põe rastreio
+   no visitante. Depois do deploy das páginas de texto, pedir a indexação
+   de `/faq` nos dois.
 
 ## Roteiro de virada
 

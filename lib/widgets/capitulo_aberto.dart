@@ -354,8 +354,13 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     // parágrafo). A área de seleção envolve o detector de arrasto, e não o
     // contrário: o reconhecedor mais fundo da árvore ganha a disputa, como na
     // Bíblia.
-    Widget comSelecao(Widget filho) =>
-        kIsWeb ? filho : TabernaculoAreaDeSelecaoComCompartilhar(child: filho);
+    Widget comSelecao(Widget filho) => kIsWeb
+        ? filho
+        : TabernaculoAreaDeSelecaoComCompartilhar(
+            referencia: '${widget.obra.titulo}, ${_capitulo.titulo}',
+            link: linkDaBiblioteca(_slug, capitulo: widget.indice + 1),
+            child: filho,
+          );
 
     return CallbackShortcuts(
       bindings: {
