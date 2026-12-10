@@ -57,9 +57,9 @@ A última seção lista o roteiro de virada.
 Estes itens não se resolvem em código e precisam ser feitos à mão antes ou
 depois da virada:
 
-1. **DNS do apex.** `felipeambrozini.com.br` sem registro A/AAAA: hoje só
-   `www` (CNAME para `devocional-15815.web.app`) responde. Publicar o apex e
-   redirecionar para `www` no Firebase Hosting. O `firebase.json` redireciona
+1. **DNS do apex.** Feito (conferido pelo smoke test em 10/12/2026): o
+   `felipeambrozini.com.br` responde e abre o app, além do `www` (CNAME para
+   `devocional-15815.web.app`). O `firebase.json` redireciona
    `/` para `/tabernaculo/`, mas em domínios ligados depois o Firebase pode não
    aplicar a regra e servir o "Site Not Found" na raiz; por isso o deploy copia
    `hospedagem/index.html` para a raiz do `public` como fallback.

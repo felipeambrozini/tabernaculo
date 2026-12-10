@@ -309,7 +309,12 @@ if (hostname.endsWith('felipeambrozini.com.br')) {
     });
     conferir(resposta.status === 200, `status ${resposta.status}`);
     const html = await resposta.text();
-    conferir(html.includes('<title>Tabernáculo</title>'), 'a raiz do apex não abre o app');
+    // O canonical do app (e o do index.html de fallback da raiz), e não o
+    // título: o título da inicial leva os termos de busca e muda com eles.
+    conferir(
+      html.includes('<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/">'),
+      'a raiz do apex não abre o app',
+    );
   });
 }
 
