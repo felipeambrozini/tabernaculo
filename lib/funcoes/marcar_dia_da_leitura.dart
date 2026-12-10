@@ -6,9 +6,8 @@ import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
 import '../dados/planos.dart';
-import '../dados/planos_nuvem.dart';
 import 'aviso.dart';
-import 'conclusao_do_plano.dart';
+import 'dia_do_plano.dart';
 import 'convite_para_marcar.dart';
 
 /// A pessoa chegou ao fim do capítulo [numero] de [livro], aberto pela
@@ -110,32 +109,24 @@ Future<void> marcarDiaDaLeituraAoTerminar(
       if (!Nuvem.instancia.logado) return;
       final plano = estado.planoDoUsuario(planoId);
       if (plano == null || estado.foiLidoNoPlano(planoId, numero)) return;
-      final marcou = await _gravarDiaDoPlano(
-        context,
+      final mensageiro = ScaffoldMessenger.of(context);
+      final marcou = await gravarDiaDoPlano(
+        mensageiro,
         estado,
-        planoId,
+        plano,
         numero,
-        compartilhado: plano.compartilhado,
         lido: true,
       );
-      if (!marcou || !context.mounted) return;
+      if (!marcou) return;
       // O último dia que faltava fecha o plano: o aviso diz isso, e não só o
       // número do dia (ver conclusao_do_plano.dart).
-      mostrarAviso(
-        context,
-        planoConcluido(estado, plano)
-            ? avisoDePlanoConcluido(plano)
-            : 'Dia $numero de ${plano.titulo} marcado como lido',
+      mostrarAvisoNo(
+        mensageiro,
+        avisoDoDiaDoPlano(estado, plano, numero),
         rotuloDeAcao: 'Desfazer',
         duracao: duracaoDeAvisoAutomatico,
-        aoAgir: () => _gravarDiaDoPlano(
-          context,
-          estado,
-          planoId,
-          numero,
-          compartilhado: plano.compartilhado,
-          lido: false,
-        ),
+        aoAgir: () =>
+            gravarDiaDoPlano(mensageiro, estado, plano, numero, lido: false),
       );
   }
 }
@@ -184,74 +175,28 @@ Future<void> marcarDiasDaBibliotecaConcluidos(
           leitura.foiLido(item.slug, item.capitulo - 1);
       if (!itens.every(lido)) continue;
       if (!context.mounted) return;
-      final marcou = await _gravarDiaDoPlano(
-        context,
+      final mensageiro = ScaffoldMessenger.of(context);
+      final marcou = await gravarDiaDoPlano(
+        mensageiro,
         estado,
-        plano.id,
+        plano,
         dia.numero,
-        compartilhado: plano.compartilhado,
         lido: true,
       );
-      if (!marcou || !context.mounted) continue;
-      mostrarAviso(
-        context,
-        planoConcluido(estado, plano)
-            ? avisoDePlanoConcluido(plano)
-            : 'Dia ${dia.numero} de ${plano.titulo} marcado como lido',
+      if (!marcou) continue;
+      mostrarAvisoNo(
+        mensageiro,
+        avisoDoDiaDoPlano(estado, plano, dia.numero),
         rotuloDeAcao: 'Desfazer',
         duracao: duracaoDeAvisoAutomatico,
-        aoAgir: () => _gravarDiaDoPlano(
-          context,
+        aoAgir: () => gravarDiaDoPlano(
+          mensageiro,
           estado,
-          plano.id,
+          plano,
           dia.numero,
-          compartilhado: plano.compartilhado,
           lido: false,
         ),
       );
     }
-  }
-}
-
-/// Põe o dia [numero] do plano em [lido]. Num plano compartilhado o
-/// documento da nuvem é a verdade, como em `PlanoControlador.alternarDia`:
-/// sem conta não marca, e se a gravação falhar o espelho local volta ao que
-/// era. Devolve se gravou.
-Future<bool> _gravarDiaDoPlano(
-  BuildContext context,
-  Estado estado,
-  String planoId,
-  int numero, {
-  required bool compartilhado,
-  required bool lido,
-}) async {
-  if (estado.foiLidoNoPlano(planoId, numero) == lido) return false;
-  if (!compartilhado) {
-    await estado.alternarLidoNoPlano(planoId, numero);
-    return true;
-  }
-  // Sem conta não dá para gravar no documento: não marca, e não incomoda com
-  // aviso por algo que a pessoa não pediu.
-  if (!Nuvem.instancia.logado) return false;
-  final plano = estado.planoDoUsuario(planoId);
-  if (plano == null) return false;
-  final atual = {
-    for (final d in plano.diasDoPlano)
-      if (estado.foiLidoNoPlano(planoId, d.numero)) d.numero,
-  };
-  final novo = {...atual};
-  if (lido) {
-    novo.add(numero);
-  } else {
-    novo.remove(numero);
-  }
-  await estado.substituirLidosDoPlano(planoId, novo);
-  try {
-    await PlanosNaNuvem.instancia.gravarDias(planoId, numero, lido);
-    return true;
-  } on PlanosNaNuvemExcecao catch (erro) {
-    await estado.substituirLidosDoPlano(planoId, atual);
-    if (context.mounted) mostrarErro(context, erro.mensagem);
-    return false;
   }
 }

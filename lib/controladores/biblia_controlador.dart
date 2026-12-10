@@ -226,10 +226,11 @@ class BibliaControlador extends ChangeNotifier {
     }
   }
 
-  void abrirBusca(BuildContext context) => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => const TelaBusca()),
-  );
+  void abrirBusca(BuildContext context, {bool peloTeclado = false}) =>
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => TelaBusca(peloTeclado: peloTeclado)),
+      );
 
   /// O seletor abre na grade de capítulos do livro aberto; "Todos os
   /// livros" volta à lista para trocar de livro.

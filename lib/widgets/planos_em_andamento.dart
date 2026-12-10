@@ -7,12 +7,9 @@ import '../dados/dia_da_leitura.dart';
 import '../dados/conteudo.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
-import '../dados/nuvem.dart';
 import '../dados/planos.dart';
-import '../dados/planos_nuvem.dart';
 import '../estilo/espacamento.dart';
-import '../funcoes/aviso.dart';
-import '../funcoes/conclusao_do_plano.dart';
+import '../funcoes/dia_do_plano.dart';
 import 'botao.dart';
 import 'cartao.dart';
 import 'cartao_de_dia.dart';
@@ -126,26 +123,9 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const TabernaculoFilete(),
-                    const SizedBox(height: TabernaculoEspacamento.sp12),
-                    Text(plano.titulo, style: tema.titleLarge),
-                  ],
-                ),
-              ),
-              TabernaculoBotaoDeLido(
-                lido: estado.foiLidoNoPlano(plano.id, proximo.numero),
-                rotulo: proximo.rotulo,
-                aoAlternar: () => _alternar(context, proximo.numero),
-              ),
-            ],
-          ),
+          const TabernaculoFilete(),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+          Text(plano.titulo, style: tema.titleLarge),
           const SizedBox(height: TabernaculoEspacamento.sp8),
           Text(proximo.rotulo, style: tema.bodyLarge),
           const SizedBox(height: TabernaculoEspacamento.sp12),
@@ -176,7 +156,21 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
                 },
             ],
           ),
-          const SizedBox(height: TabernaculoEspacamento.sp20),
+          const SizedBox(height: TabernaculoEspacamento.sp10),
+          // Embaixo das leituras, onde o polegar alcança e na ordem de quem
+          // lê: primeiro o texto, depois a marca. Os planos são da conta, e
+          // a Hoje só mostra este cartão a quem entrou.
+          TabernaculoBotaoDeLido(
+            lido: estado.foiLidoNoPlano(plano.id, proximo.numero),
+            rotulo: proximo.rotulo,
+            aoAlternar: () => alternarDiaDoPlanoComDesfazer(
+              context,
+              estado,
+              plano,
+              proximo.numero,
+            ),
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp14),
           const TabernaculoFilete(),
           const SizedBox(height: TabernaculoEspacamento.sp14),
           Wrap(
@@ -208,48 +202,5 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// Num plano compartilhado o documento da nuvem é a verdade, então marcar
-  /// também grava lá — e desfaz o espelho se a gravação falhar, como em
-  /// `PlanoControlador.alternarDia`.
-  Future<void> _alternar(BuildContext context, int dia) async {
-    // Os planos são da conta: sem ela, nada grava (a Hoje nem mostra isto).
-    if (!Nuvem.instancia.logado) return;
-    // Capturado antes dos awaits: ao marcar o último dia, o cartão sai da Hoje
-    // (o plano deixa de estar em andamento) e o contexto deixa de existir.
-    final mensageiro = ScaffoldMessenger.of(context);
-    void avisarSeConcluiu(bool marcou) {
-      if (marcou && planoConcluido(estado, plano)) {
-        // O cartão sai da Hoje junto com o foco: mais tempo para o aviso.
-        mostrarAvisoNo(
-          mensageiro,
-          avisoDePlanoConcluido(plano),
-          duracao: duracaoDeAvisoAutomatico,
-        );
-      }
-    }
-
-    if (!plano.compartilhado) {
-      final marcou = !estado.foiLidoNoPlano(plano.id, dia);
-      await estado.alternarLidoNoPlano(plano.id, dia);
-      avisarSeConcluiu(marcou);
-      return;
-    }
-    final atual = {
-      for (final d in plano.diasDoPlano)
-        if (estado.foiLidoNoPlano(plano.id, d.numero)) d.numero,
-    };
-    final novo = {...atual};
-    final marcou = !novo.remove(dia);
-    if (marcou) novo.add(dia);
-    await estado.substituirLidosDoPlano(plano.id, novo);
-    try {
-      await PlanosNaNuvem.instancia.gravarDias(plano.id, dia, marcou);
-      avisarSeConcluiu(marcou);
-    } on PlanosNaNuvemExcecao catch (erro) {
-      await estado.substituirLidosDoPlano(plano.id, atual);
-      mostrarErroNo(mensageiro, erro.mensagem);
-    }
   }
 }

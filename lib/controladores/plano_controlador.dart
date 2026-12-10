@@ -11,7 +11,7 @@ import '../dados/planos.dart';
 import '../dados/planos_nuvem.dart';
 import '../dados/registro.dart';
 import '../funcoes/aviso.dart';
-import '../funcoes/conclusao_do_plano.dart';
+import '../funcoes/dia_do_plano.dart';
 import '../funcoes/planos_acoes.dart' as acoes;
 
 /// Estado e ações da tela de um plano: a cópia viva do plano, a assinatura do
@@ -342,46 +342,21 @@ class PlanoControlador extends ChangeNotifier {
     // (a tela mostra o convite de entrar no lugar dos dias).
     if (!Nuvem.instancia.logado) {
       if (context.mounted) {
-        mostrarAviso(context, 'Entre na sua conta para marcar dias.');
+        mostrarAviso(context, 'Entre na sua conta para marcar dias');
       }
       return;
     }
-    if (compartilhado) {
-      // O espelho local parte do que o documento diz; a gravação na nuvem só
-      // move este dia, então nada marcado noutro aparelho se perde.
-      final atual = {...meusLidos()};
-      final novo = {...atual};
-      final marcou = !novo.remove(dia);
-      if (marcou) novo.add(dia);
-      await estado.substituirLidosDoPlano(planoId, novo);
-      try {
-        await PlanosNaNuvem.instancia.gravarDias(planoId, dia, marcou);
-        if (context.mounted) _avisarConclusao(context, marcou: marcou);
-      } on PlanosNaNuvemExcecao catch (erro) {
-        // Devolve o espelho ao que o documento diz: sem rede a marcação não
-        // aconteceu de verdade.
-        await estado.substituirLidosDoPlano(planoId, atual);
-        if (context.mounted) mostrarErro(context, erro.mensagem);
-      }
-    } else {
-      final marcou = !estado.foiLidoNoPlano(planoId, dia);
-      await estado.alternarLidoNoPlano(planoId, dia);
-      if (context.mounted) _avisarConclusao(context, marcou: marcou);
-    }
-  }
-
-  /// Mensagem discreta ao fechar o último dia do plano: sem streak, sem
-  /// cobrança, só o ponto final. Só quando marcou (desmarcar o último dia
-  /// não celebra) e só na transição para o plano cheio. A regra de "cheio" é
-  /// a mesma dos outros caminhos ([planoConcluido]); no plano compartilhado
-  /// ela lê o espelho local, já atualizado antes de chegar aqui.
-  void _avisarConclusao(BuildContext context, {required bool marcou}) {
     final planoAtual = plano;
-    if (!marcou || planoAtual == null) return;
-    if (!planoConcluido(estado, planoAtual)) return;
-    if (context.mounted) {
-      mostrarAviso(context, avisoDePlanoConcluido(planoAtual));
-    }
+    if (planoAtual == null) return;
+    // Num plano compartilhado o ponto de partida é o que o documento diz,
+    // não o espelho local (ver [gravarDiaDoPlano]).
+    await alternarDiaDoPlanoComDesfazer(
+      context,
+      estado,
+      planoAtual,
+      dia,
+      lidosNaNuvem: planoAtual.compartilhado ? {...meusLidos()} : null,
+    );
   }
 
   Future<void> copiarLink(BuildContext context) async {

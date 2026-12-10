@@ -67,9 +67,13 @@ class _ListaDePlanos extends StatelessWidget {
   Widget build(BuildContext context) {
     // Plano concluído sai daqui e vai para o perfil; "Fazer de novo" o traz
     // de volta como não iniciado.
-    final planos = [
+    final daOrigem = [
       for (final plano in estado.planosParaExibir)
-        if (plano.origem == origem && !estado.planoEstaConcluido(plano)) plano,
+        if (plano.origem == origem) plano,
+    ];
+    final planos = [
+      for (final plano in daOrigem)
+        if (!estado.planoEstaConcluido(plano)) plano,
     ];
 
     return TabernaculoLarguraDeLeitura(
@@ -97,11 +101,16 @@ class _ListaDePlanos extends StatelessWidget {
             ],
           ),
           const SizedBox(height: TabernaculoEspacamento.sp12),
-          // O plano fixo está sempre na lista: vazia, é porque todos foram
-          // concluídos e moram no perfil agora.
+          // Na Bíblia o plano fixo está sempre na lista, então vazia é porque
+          // todos foram concluídos e moram no perfil. Na Biblioteca não há
+          // plano fixo: vazia pode ser só quem ainda não criou nenhum, e dizer
+          // "concluídos" a essa pessoa falaria de planos que ela nunca teve.
           if (planos.isEmpty)
             Text(
-              'Os planos concluídos ficam no seu perfil',
+              daOrigem.isEmpty
+                  ? 'Nenhum plano ainda: toque em Criar plano para escolher os '
+                        'livros'
+                  : 'Os planos concluídos ficam no seu perfil',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

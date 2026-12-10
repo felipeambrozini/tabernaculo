@@ -18,9 +18,18 @@ import '../widgets/widgets.dart';
 enum AbaDaBusca { biblia, devocionais }
 
 class TelaBusca extends StatefulWidget {
-  const TelaBusca({super.key, this.abaInicial = AbaDaBusca.biblia});
+  const TelaBusca({
+    super.key,
+    this.abaInicial = AbaDaBusca.biblia,
+    this.peloTeclado = false,
+  });
 
   final AbaDaBusca abaInicial;
+
+  /// Aberta pelo Ctrl+F: quem usa o atalho tem teclado físico, então o campo
+  /// já nasce com foco também na web, onde o foco automático fica desligado
+  /// para o teclado do celular não cobrir a lista.
+  final bool peloTeclado;
 
   @override
   State<TelaBusca> createState() => _TelaBuscaState();
@@ -62,9 +71,10 @@ class _TelaBuscaState extends State<TelaBusca> {
                     padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
                     child: TabernaculoBusca(
                       controller: _controller.controle,
-                      // Só fora da web: no celular o teclado abre junto e cobre
-                      // a lista antes de qualquer intenção de digitar.
-                      autofocus: !kIsWeb,
+                      // Na web, só pelo Ctrl+F: no celular o teclado abriria
+                      // junto e cobriria a lista antes de qualquer intenção
+                      // de digitar.
+                      autofocus: !kIsWeb || widget.peloTeclado,
                       hintText: 'Palavra, expressão ou referência',
                       // Além de atualizar o botão de limpar, dispara a busca
                       // automaticamente um instante depois que a digitação parar.

@@ -11,10 +11,14 @@ class TabernaculoCartaoDeEntrar extends StatelessWidget {
   const TabernaculoCartaoDeEntrar({
     super.key,
     this.onEntrar,
-    this.titulo = 'Este plano é compartilhado por link',
+    // O texto padrão é o de quem chega pelo link de um plano: o nome do plano
+    // só se lê com conta (as regras do Firestore só deixam participantes
+    // abrirem o documento), então o convite diz o que a pessoa ganha ao
+    // entrar, em vez de descrever o link.
+    this.titulo = 'Você recebeu o convite para um plano',
     this.descricao =
-        'Entre com sua conta para participar, marcar os dias lidos '
-        'e ver o progresso de todos.',
+        'Entre com sua conta para ver os dias, participar e acompanhar quem '
+        'lê junto.',
     this.embutido = false,
   });
 

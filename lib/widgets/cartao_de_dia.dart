@@ -32,10 +32,8 @@ class TabernaculoBotaoDeCapituloDaBiblioteca extends StatelessWidget {
 
 /// Um dia de leitura: número, o que se lê e o botão de marcar como lido.
 ///
-/// O botão tem texto ("Marcar como lido" / "Dia lido"), como o da Biblioteca:
-/// o círculo sozinho no canto só dizia o que fazia no tooltip, que não existe
-/// no toque. O tooltip continua com o nome do dia para o leitor de tela, porque
-/// no cronograma são até 31 botões iguais por mês.
+/// O botão de marcar é o [TabernaculoBotaoDeLido], com texto ("Marcar como
+/// lido" / "Dia lido"), o mesmo dos cartões da Hoje.
 ///
 /// Serve o cronograma anual (com data e borda dourada no dia de hoje) e os
 /// dias dos planos do usuário (uma sequência de 1 a N), porque são a mesma
@@ -222,26 +220,11 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
                       ),
                     )
                   else
-                    Tooltip(
-                      message: rotuloDoBotaoDeLido(
-                        lido: lido,
-                        rotulo: rotulo,
-                        pedeConta: pedeConta,
-                      ),
-                      child: TabernaculoBotaoTerciario.icon(
-                        onPressed: aoAlternar,
-                        icon: FaIcon(
-                          lido
-                              ? FontAwesomeIcons.circleCheck
-                              : FontAwesomeIcons.circle,
-                          size: 14,
-                          color: lido ? cor.secondary : null,
-                        ),
-                        label: Text(
-                          lido ? 'Dia lido' : 'Marcar como lido',
-                          style: lido ? TextStyle(color: cor.secondary) : null,
-                        ),
-                      ),
+                    TabernaculoBotaoDeLido(
+                      lido: lido,
+                      rotulo: rotulo,
+                      pedeConta: pedeConta,
+                      aoAlternar: aoAlternar,
                     ),
                 ],
               ),

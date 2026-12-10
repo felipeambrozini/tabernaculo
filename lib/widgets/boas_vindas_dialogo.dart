@@ -4,8 +4,14 @@ import 'botao.dart';
 
 /// Boas-vindas do primeiro login: apresenta o plano que toda conta ganha.
 /// Devolve `true` quando a pessoa pede para ver o plano.
+///
+/// Com [noPlanoDoLink], a pessoa entrou na tela de um plano que recebeu por
+/// link e veio para ele: o diálogo só apresenta A Vida de Jesus e fecha com
+/// "Entendi", sem levá-la embora do plano do convite.
 class TabernaculoBoasVindasDialogo extends StatelessWidget {
-  const TabernaculoBoasVindasDialogo({super.key});
+  const TabernaculoBoasVindasDialogo({super.key, this.noPlanoDoLink = false});
+
+  final bool noPlanoDoLink;
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +27,21 @@ class TabernaculoBoasVindasDialogo extends StatelessWidget {
         'alterado nem excluído.',
       ),
       actions: [
-        TabernaculoBotaoTerciario(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Depois'),
-        ),
-        TabernaculoBotaoPrimario(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Ver o plano'),
-        ),
+        if (noPlanoDoLink)
+          TabernaculoBotaoPrimario(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Entendi'),
+          )
+        else ...[
+          TabernaculoBotaoTerciario(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Depois'),
+          ),
+          TabernaculoBotaoPrimario(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ver o plano'),
+          ),
+        ],
       ],
     );
   }

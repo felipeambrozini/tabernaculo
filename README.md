@@ -23,9 +23,13 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Cronograma de leitura anual**, 365 dias (366 em ano bissexto), agrupado por
   mês, com marcação de lido e barra de progresso do ano. Sem conta, o
   calendário e a leitura de hoje aparecem sem nada pessoal (nenhum dia lido,
-  sem a linha "Progresso do ano"); marcar pede conta, e o toque no círculo
-  abre o convite de `lib/funcoes/convite_para_marcar.dart`, que marca o dia
-  se o login der certo.
+  sem a linha "Progresso do ano"); marcar pede conta, e o toque em "Marcar
+  como lido" abre o convite de `lib/funcoes/convite_para_marcar.dart`, que
+  marca o dia se o login der certo. O botão de marcar é um só
+  (`TabernaculoBotaoDeLido`, com texto) na Hoje e nas listas de dias. Na
+  restauração da sessão a leitura de hoje já aparece, com o botão e o
+  progresso do ano em blocos de espera estáticos
+  (`TabernaculoCartaoLeituraProgresso.verificandoConta`).
 - **Dia marcado ao terminar a leitura**: a Bíblia aberta pela faixa de um dia
   (a leitura de hoje, o cronograma, um plano) recebe o dia e todos os
   capítulos dele na URL
@@ -49,10 +53,14 @@ Flutter (Android, iOS e web a partir do mesmo código).
   `lib/dados/plano_de_jesus_dias.dart`) que toda conta ganha em Meus Planos —
   os quatro evangelhos em harmonia. Não vive no armazenamento nem na nuvem:
   não pode ser editado, excluído nem compartilhado; só o progresso é salvo. No
-  primeiro login o app mostra uma mensagem de boas-vindas que o apresenta.
-  Planos
+  primeiro login o app mostra uma mensagem de boas-vindas que o apresenta
+  (na tela de um plano aberto por link, só com "Entendi", sem levar a pessoa
+  para A Vida de Jesus). Planos
   em andamento (algum dia lido, nem todos) aparecem na Hoje, entre a leitura
-  do dia e os devocionais; vários viram uma lista horizontal.
+  do dia e os devocionais; vários viram uma lista horizontal. Todo dia de
+  plano marcado, pelo toque ou ao fim da leitura, passa por
+  `lib/funcoes/dia_do_plano.dart` (`gravarDiaDoPlano`, que grava na nuvem o
+  plano compartilhado e desfaz o espelho se falhar) e avisa com "Desfazer".
 - **A Semana que Mudou o Mundo**: a série de sermões da Semana Santa, com os
   oito dias escritos à mão (título, descrição e os trechos de cada dia, em
   `lib/dados/plano_da_semana_dias.dart`). Conteúdo fixo de oito dias, não pode

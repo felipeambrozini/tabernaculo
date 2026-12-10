@@ -64,18 +64,28 @@ class TelaFAQ extends StatelessWidget {
   }
 }
 
+/// O que abre sem internet muda com a plataforma: no Android o texto vem nos
+/// assets do app; na web o service worker guarda o que já foi lido. O áudio
+/// toca offline o que foi baixado, inclusive na web (ver `AudioOffline`).
+const _semInternet =
+    'No Android, a Bíblia, os devocionais e os livros da Biblioteca vêm '
+    'dentro do aplicativo e abrem sem internet. No site, o que você já leu '
+    'fica guardado no navegador e volta a abrir sem internet. A leitura em '
+    'voz alta toca sem internet o que você baixar: a Bíblia, as introduções '
+    'e os devocionais nos Ajustes, e cada livro da Biblioteca na página dele.';
+
 /// [chat] é [Recursos.conversas]: só quem tem acesso à função vê as
 /// perguntas que falam dela.
 List<(String, String)> _perguntas(bool chat) => [
   (
     'O aplicativo é gratuito?',
     chat
-        ? 'Sim, por completo. A Bíblia, os dois devocionais de Spurgeon, o '
-              'cronograma de leitura, a leitura em voz alta e o chat com '
-              'IA não têm custo nem anúncio.'
-        : 'Sim, por completo. A Bíblia, os dois devocionais de Spurgeon, o '
-              'cronograma de leitura e a leitura em voz alta não têm '
-              'custo nem anúncio.',
+        ? 'Sim, por completo. A Bíblia, os dois devocionais de Spurgeon, a '
+              'Biblioteca, o cronograma de leitura, a leitura em voz alta e '
+              'o chat com IA não têm custo nem anúncio.'
+        : 'Sim, por completo. A Bíblia, os dois devocionais de Spurgeon, a '
+              'Biblioteca, o cronograma de leitura e a leitura em voz alta '
+              'não têm custo nem anúncio.',
   ),
   (
     'Por que essa tradução da Bíblia?',
@@ -86,22 +96,17 @@ List<(String, String)> _perguntas(bool chat) => [
   (
     'Funciona sem internet?',
     chat
-        ? 'A leitura da Bíblia e dos devocionais funciona sem internet, '
-              'porque o texto vem de arquivos dentro do próprio '
-              'aplicativo. A leitura em voz alta, o chat com IA e a '
-              'sincronização da conta na nuvem precisam de conexão.'
-        : 'A leitura da Bíblia e dos devocionais funciona sem internet, '
-              'porque o texto vem de arquivos dentro do próprio '
-              'aplicativo. A leitura em voz alta e a sincronização da '
-              'conta na nuvem precisam de conexão.',
+        ? '$_semInternet O chat com IA e a sincronização da conta precisam '
+              'de conexão.'
+        : '$_semInternet A sincronização da conta precisa de conexão.',
   ),
   (
     'Preciso de uma conta para usar?',
-    'Para ler, não. A Bíblia, os devocionais e a Biblioteca abrem sem conta. '
-        'Para guardar, sim: o cronograma, os planos, o progresso dos livros, '
-        'os favoritos e as notas exigem uma conta Google ou Apple, que também '
-        'guarda a cópia de segurança na nuvem e permite participar de um plano '
-        'compartilhado.',
+    'Para ler, não. A Bíblia, os devocionais, a Biblioteca e a leitura do '
+        'dia no cronograma abrem sem conta. Para guardar, sim: marcar os dias '
+        'lidos, criar ou participar de um plano, guardar o progresso dos '
+        'livros, os favoritos e as notas exigem uma conta Google ou Apple, que '
+        'guarda tudo isso na nuvem.',
   ),
   (
     'O aplicativo tem anúncio ou rastreia meu uso?',
@@ -120,13 +125,13 @@ List<(String, String)> _perguntas(bool chat) => [
       'São duas personas: Charles Spurgeon e Felipe Ambrozini, o criador do '
           'aplicativo. As respostas são geradas por inteligência artificial, '
           'e o histórico de cada conversa fica salvo para quem quiser '
-          'retomá-la depois.',
+          'retomá-la depois. O chat é só para maiores de 18 anos.',
     ),
   (
     'Posso apagar meus dados?',
-    'Sim. Quem tem conta pode apagar a conta e a cópia salva na nuvem no '
-        'perfil, aberto pelo seu avatar na Hoje, pelo botão Apagar conta e '
-        'dados da nuvem. O que fica só no aparelho ou navegador '
-        'pode ser apagado limpando os dados do aplicativo ou do site.',
+    'Sim. Quem tem conta abre o perfil pelo seu avatar na Hoje e toca em '
+        'Apagar conta e dados: saem a conta, a cópia na nuvem e a cópia deste '
+        'aparelho. Sem conta, o que fica no aparelho ou no navegador sai '
+        'limpando os dados do aplicativo ou do site.',
   ),
 ];

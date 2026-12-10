@@ -19,6 +19,7 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
     required this.estado,
     required this.ano,
     this.logado = true,
+    this.verificandoConta = false,
   });
 
   final DiaDoPlano dia;
@@ -26,8 +27,15 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
   final int ano;
 
   /// Sem conta, o dia nunca aparece como lido, o progresso do ano some e o
-  /// círculo de marcar abre o convite para entrar.
+  /// botão de marcar abre o convite para entrar.
   final bool logado;
+
+  /// A sessão ainda está voltando (`Nuvem.carregandoConta`, até 10 s no
+  /// Android): as leituras do dia já aparecem e abrem, porque não dependem da
+  /// conta, e só o que é pessoal (o botão de marcar e o progresso do ano)
+  /// fica em espera, num bloco do tamanho dele ([_EmEspera]), para nada
+  /// pular quando a conta chegar.
+  final bool verificandoConta;
 
   @override
   Widget build(BuildContext context) {
@@ -38,37 +46,24 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
     final total = Conteudo.diasDoAno(ano);
     final progresso = estado.progressoDoAno(ano, total);
 
+    // Quem sai da conta tem os dados pessoais apagados do aparelho: dias lidos
+    // guardados aqui são de uma sessão que deve voltar, então o progresso do
+    // ano ganha a vaga já na espera. Sem eles, a espera não reserva o bloco,
+    // e quem não tem conta não vê o cartão encolher.
+    final esperaProgresso = verificandoConta && estado.diasLidosNoAno(ano) > 0;
+
     return TabernaculoCartao(
       padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const TabernaculoFilete(),
-                    const SizedBox(height: TabernaculoEspacamento.sp12),
-                    // Cabeçalho, como o título de TabernaculoCartao: o leitor
-                    // de tela pula entre as seções da Hoje por eles.
-                    Semantics(
-                      header: true,
-                      child: Text('Leitura de hoje', style: tema.titleLarge),
-                    ),
-                  ],
-                ),
-              ),
-              TabernaculoBotaoDeLido(
-                lido: lido,
-                rotulo: dia.rotulo,
-                pedeConta: !logado,
-                aoAlternar: () =>
-                    alternarLidoOuConvidar(context, estado, chave),
-              ),
-            ],
+          const TabernaculoFilete(),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+          // Cabeçalho, como o título de TabernaculoCartao: o leitor de tela
+          // pula entre as seções da Hoje por eles.
+          Semantics(
+            header: true,
+            child: Text('Leitura de hoje', style: tema.titleLarge),
           ),
           const SizedBox(height: TabernaculoEspacamento.sp8),
           Text(dia.rotulo, style: tema.bodyLarge),
@@ -86,44 +81,122 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
                 ),
             ],
           ),
-          if (logado) ...[
-            const SizedBox(height: TabernaculoEspacamento.sp20),
+          const SizedBox(height: TabernaculoEspacamento.sp10),
+          // Embaixo das leituras, onde o polegar alcança e na ordem de quem
+          // lê: primeiro o texto, depois a marca.
+          _EmEspera(
+            esperando: verificandoConta,
+            // O bloco fica com a altura do rótulo, não com a do alvo de 48.
+            recuo: const EdgeInsets.symmetric(
+              vertical: TabernaculoEspacamento.sp14,
+            ),
+            child: TabernaculoBotaoDeLido(
+              lido: lido,
+              rotulo: dia.rotulo,
+              pedeConta: !logado,
+              aoAlternar: () => alternarLidoOuConvidar(context, estado, chave),
+            ),
+          ),
+          if (logado || esperaProgresso) ...[
+            const SizedBox(height: TabernaculoEspacamento.sp14),
             const TabernaculoFilete(),
             const SizedBox(height: TabernaculoEspacamento.sp14),
             // Progresso do ano. Wrap, não Row com Spacer: em largura curta
             // (ou fonte grande, ver a escala de leitura) o contador cai para a
             // linha de baixo em vez de estourar a linha — o Row exigia que
             // rótulo + número + total coubessem lado a lado sempre.
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: TabernaculoEspacamento.sp8,
-              runSpacing: TabernaculoEspacamento.sp4,
-              children: [
-                Text('Progresso do ano', style: tema.labelMedium),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '${estado.diasLidosNoAno(ano)}',
-                      style: tema.titleMedium?.copyWith(color: cor.primary),
-                    ),
-                    const SizedBox(width: TabernaculoEspacamento.sp6),
-                    Text('de $total dias', style: tema.bodySmall),
-                  ],
-                ),
-              ],
+            // Na espera, fora da semântica por inteiro: anunciar "de 366 dias"
+            // sem o número que o acompanha não diria nada.
+            ExcludeSemantics(
+              excluding: verificandoConta,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: TabernaculoEspacamento.sp8,
+                runSpacing: TabernaculoEspacamento.sp4,
+                children: [
+                  Text('Progresso do ano', style: tema.labelMedium),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      _EmEspera(
+                        esperando: verificandoConta,
+                        child: Text(
+                          '${estado.diasLidosNoAno(ano)}',
+                          style: tema.titleMedium?.copyWith(color: cor.primary),
+                        ),
+                      ),
+                      const SizedBox(width: TabernaculoEspacamento.sp6),
+                      Text('de $total dias', style: tema.bodySmall),
+                    ],
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: TabernaculoEspacamento.sp8),
             // Trilho do tema, fio do metal por cima: o mesmo TabernaculoProgressoFino do
             // plano e do cronograma. O `outline` que vivia aqui era papel de
-            // borda, não de trilho.
-            TabernaculoProgressoFino(valor: progresso.clamp(0.0, 1.0)),
+            // borda, não de trilho. Na espera, só o trilho.
+            _EmEspera(
+              esperando: verificandoConta,
+              child: TabernaculoProgressoFino(valor: progresso.clamp(0.0, 1.0)),
+            ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Na espera da conta, [child] fica invisível e só guarda o lugar, e um bloco
+/// no tom mais alto da superfície ocupa o tamanho dele (menos o [recuo]).
+///
+/// O lugar é o do próprio widget, e não uma altura fixa: com a fonte do
+/// sistema grande o botão passa dos 48, e uma altura escrita à mão fazia o
+/// cartão pular justo quando a conta chegava. O baseline também é o dele, e a
+/// linha do progresso não muda de altura. Invisível, sai da semântica e do
+/// foco.
+///
+/// O bloco é estático, sem brilho correndo, como a ampulheta de
+/// `TabernaculoVerificandoConta`: a restauração pode levar segundos todo dia,
+/// e um brilho em loop cansaria.
+class _EmEspera extends StatelessWidget {
+  const _EmEspera({
+    required this.esperando,
+    required this.child,
+    this.recuo = EdgeInsets.zero,
+  });
+
+  final bool esperando;
+  final Widget child;
+  final EdgeInsets recuo;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!esperando) return child;
+    return Stack(
+      children: [
+        Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: child,
+        ),
+        Positioned.fill(
+          child: Padding(
+            padding: recuo,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

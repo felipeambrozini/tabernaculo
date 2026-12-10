@@ -134,27 +134,27 @@ class _TelaSobreState extends State<TelaSobre> {
                 // pode usar o chat só confundiria.
                 builder: (context, _) => Text(
                   Recursos.conversas
-                      ? 'Quem entra salva favoritos, anotações, dias de '
-                            'leitura marcados e o histórico das conversas do '
-                            'chat na nuvem, para não perdê-los se o '
-                            'navegador limpar o armazenamento. Sobem só '
-                            'esses itens, mais o e-mail e o identificador '
-                            'da conta, nunca o texto da Bíblia ou do '
-                            'devocional que você lê; o tamanho da letra e o '
-                            'tema continuam só no aparelho. Sem conta, a '
-                            'leitura é livre e nada sai daqui; guardar o '
-                            'cronograma, os planos, o progresso dos livros, '
-                            'os favoritos e as notas exige a conta.'
-                      : 'Quem entra salva favoritos, anotações e dias de '
-                            'leitura marcados na nuvem, para não perdê-los se '
-                            'o navegador limpar o armazenamento. Sobem só '
-                            'esses itens, mais o e-mail e o identificador '
-                            'da conta, nunca o texto da Bíblia ou do '
-                            'devocional que você lê; o tamanho da letra e o '
-                            'tema continuam só no aparelho. Sem conta, a '
-                            'leitura é livre e nada sai daqui; guardar o '
-                            'cronograma, os planos, o progresso dos livros, '
-                            'os favoritos e as notas exige a conta.',
+                      ? 'Quem entra guarda na nuvem os favoritos, as '
+                            'anotações, os dias lidos, os planos, o progresso '
+                            'dos livros, o capítulo onde a Bíblia parou, os '
+                            'horários dos lembretes e o histórico das '
+                            'conversas do chat, para não perder nada ao trocar '
+                            'de aparelho ou se o navegador limpar o '
+                            'armazenamento. Sobem também o e-mail e o '
+                            'identificador da conta, nunca o texto da Bíblia '
+                            'ou do devocional que você lê; o tamanho da letra '
+                            'e o tema continuam só no aparelho. Sem conta, a '
+                            'leitura é livre e nada do que é seu sai daqui.'
+                      : 'Quem entra guarda na nuvem os favoritos, as '
+                            'anotações, os dias lidos, os planos, o progresso '
+                            'dos livros, o capítulo onde a Bíblia parou e os '
+                            'horários dos lembretes, para não perder nada ao '
+                            'trocar de aparelho ou se o navegador limpar o '
+                            'armazenamento. Sobem também o e-mail e o '
+                            'identificador da conta, nunca o texto da Bíblia '
+                            'ou do devocional que você lê; o tamanho da letra '
+                            'e o tema continuam só no aparelho. Sem conta, a '
+                            'leitura é livre e nada do que é seu sai daqui.',
                   style: tema.bodyLarge?.copyWith(height: 1.7),
                 ),
               ),
@@ -248,8 +248,9 @@ class _TelaSobreState extends State<TelaSobre> {
                     'Nas telas de leitura, toque em Ouvir, ao lado do retrato '
                     'de Spurgeon, para escutar o texto. O áudio vem gravado de antemão, numa voz '
                     'inspirada na de Spurgeon, e soa mais natural que uma voz '
-                    'sintetizada na hora. Fora da web dá para baixar por '
-                    'categoria e ouvir offline, nos Ajustes. A demonstração '
+                    'sintetizada na hora. Para ouvir sem internet, baixe a '
+                    'Bíblia, as introduções e os devocionais nos Ajustes, e '
+                    'cada livro da Biblioteca na página dele. A demonstração '
                     'abaixo toca o Salmo 23.',
                     style: tema.bodyLarge?.copyWith(height: 1.7),
                   ),

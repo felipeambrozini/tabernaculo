@@ -125,7 +125,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
             const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
                 _controller.passarCapitulo(context, -1),
             const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
-                _controller.abrirBusca(context),
+                _controller.abrirBusca(context, peloTeclado: true),
           },
           // "Voltar" sai da seleção antes de sair da tela.
           child: TabernaculoAncoraDeFoco(

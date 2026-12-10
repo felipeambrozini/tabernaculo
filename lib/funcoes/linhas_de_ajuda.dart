@@ -4,20 +4,27 @@ import '../dados/recursos.dart';
 /// porque quem dispensou o cartão na primeira visita não tem como vê-lo de
 /// novo — e o caminho para a ajuda não pode depender só do primeiro dia.
 ///
-/// A linha sobre Conversas só entra para quem tem acesso à função (ver
-/// [Recursos.conversas]): sem o filtro, quem abre "Ver tudo" em Sobre lia uma
-/// instrução para uma aba que não existe para ele.
+/// As linhas de Conversas e de Ouvir só entram para quem vê a função (ver
+/// [Recursos.conversas] e [Recursos.ouvirTextos]): sem o filtro, quem abre
+/// "Ver tudo" em Sobre lia uma instrução para algo que não existe para ele.
+///
+/// Cada linha descreve o app como ele é hoje: uma ajuda que ensina um atalho
+/// removido ou manda fazer à mão o que o app já faz sozinho custa mais que
+/// nenhuma ajuda. Ao mudar o comportamento descrito aqui, mude a linha.
 List<String> get linhasDeAjuda => [
   'Na Bíblia, deslize o dedo para virar o capítulo; com mouse e teclado, '
       'use as setas.',
-  'O Devocional traz Manhã, Promessas e Noite, e vira sozinho com o horário.',
-  '"Ler tudo" abre a leitura do dia inteira.',
+  'O Devocional tem Manhã, Noite e Promessas de Deus. Até as 18h ele abre na '
+      'Manhã, e depois na Noite.',
+  'Na Hoje, toque em "Ler tudo" para abrir o texto inteiro no Devocional.',
   if (Recursos.conversas)
     'Na aba Conversas, o chat com Spurgeon e com Felipe: pergunte sobre a '
         'Palavra, peça uma aplicação, desabafe.',
-  'O retrato de Spurgeon no começo do capítulo e da introdução lê o texto '
-      'na voz dele: toque para ouvir, e toque de novo para encerrar.',
-  'No computador, a tecla P também começa e encerra a leitura, e a barra de '
-      'cima ganha um botão de parar enquanto ela toca.',
-  'No Plano, marque o dia quando terminar a leitura.',
+  if (Recursos.ouvirTextos)
+    'Nas telas de leitura, toque em Ouvir, ao lado do retrato de Spurgeon, '
+        'para escutar o texto na voz dele. Enquanto o áudio toca, a barra de '
+        'cima ganha um botão de parar.',
+  'Com conta, abra a leitura pelo dia do Plano: quando você chega ao fim dos '
+      'capítulos, o dia fica marcado como lido. Num dia com devocional, toque '
+      'em Marcar como lido.',
 ];

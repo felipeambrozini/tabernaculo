@@ -801,6 +801,8 @@ void main() {
       expect(find.text('Seus planos'), findsOneWidget);
       expect(find.text('Gênesis em 30 dias'), findsOneWidget);
       expect(find.text('1 de 30 dias lidos'), findsOneWidget);
+      // Consome os 8 s do aviso com Desfazer do dia marcado.
+      await tester.pump(const Duration(seconds: 9));
     });
 
     testWidgets('marcar o último dia mostra o aviso de conclusão', (
@@ -837,9 +839,11 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Você concluiu o plano João relâmpago'), findsOneWidget);
-      // Consome o timer de 3s que esconde o aviso: terminar o teste com
-      // ele pendente falha o invariante do framework.
-      await tester.pump(const Duration(seconds: 4));
+      // O aviso tem Desfazer, como todo dia marcado.
+      expect(find.text('Desfazer'), findsOneWidget);
+      // Consome os 8 s do aviso com Desfazer: terminar o teste com o timer
+      // pendente falha o invariante do framework.
+      await tester.pump(const Duration(seconds: 9));
     });
 
     testWidgets(

@@ -21,18 +21,26 @@ class TabernaculoLeituraDeHoje extends StatelessWidget {
     // (ver TelaHoje), então desligar reflete na hora, sem trocar de tela.
     if (!Recursos.cronograma) return const SizedBox.shrink();
     // A leitura do dia aparece com ou sem conta; só marcar e o progresso do
-    // ano são pessoais. Na restauração da sessão não mostra nada, para o
-    // cartão não trocar de forma para quem já está logado.
+    // ano são pessoais. Na restauração da sessão o cartão já entra com as
+    // leituras, e só a parte pessoal fica em espera (ver
+    // [TabernaculoCartaoLeituraProgresso.verificandoConta]): esconder o
+    // cartão inteiro deixava a Hoje sem a leitura do dia por até 10 s, e ele
+    // entrava depois empurrando o resto.
     return ListenableBuilder(
       listenable: Nuvem.instancia,
-      builder: (context, _) {
-        if (Nuvem.instancia.carregandoConta) return const SizedBox.shrink();
-        return _leitura(context, logado: Nuvem.instancia.logado);
-      },
+      builder: (context, _) => _leitura(
+        context,
+        logado: Nuvem.instancia.logado,
+        verificandoConta: Nuvem.instancia.carregandoConta,
+      ),
     );
   }
 
-  Widget _leitura(BuildContext context, {required bool logado}) {
+  Widget _leitura(
+    BuildContext context, {
+    required bool logado,
+    required bool verificandoConta,
+  }) {
     final estado = EscopoDoEstado.de(context);
     return TabernaculoCarregaUmaVez<DiaDoPlano?>(
       chave: Conteudo.chaveDoDia(data),
@@ -54,6 +62,7 @@ class TabernaculoLeituraDeHoje extends StatelessWidget {
           estado: estado,
           ano: data.year,
           logado: logado,
+          verificandoConta: verificandoConta,
         );
       },
     );

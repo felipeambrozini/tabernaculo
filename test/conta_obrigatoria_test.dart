@@ -283,17 +283,28 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
   });
 
-  testWidgets('restaurando a conta, a Hoje não mostra o cartão', (
-    tester,
-  ) async {
-    Nuvem.instancia.logadoForcado = false;
-    Nuvem.instancia.carregandoContaForcado = true;
+  testWidgets(
+    'restaurando a conta, a Hoje mostra as leituras e espera o botão de marcar',
+    (tester) async {
+      await carregarPlano(tester);
+      Nuvem.instancia.logadoForcado = false;
+      Nuvem.instancia.carregandoContaForcado = true;
 
-    await montar(tester, TabernaculoLeituraDeHoje(data: DateTime(2026, 3, 1)));
+      await montar(
+        tester,
+        TabernaculoLeituraDeHoje(data: DateTime(2026, 3, 1)),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TabernaculoCartaoLeituraProgresso), findsNothing);
-    expect(find.byType(TabernaculoCartaoDeEntrar), findsNothing);
-  });
+      // As leituras do dia não dependem da conta: o cartão já entra com elas.
+      expect(find.byType(TabernaculoCartaoLeituraProgresso), findsOneWidget);
+      expect(find.byType(TabernaculoBotaoDeFaixa), findsWidgets);
+      // O botão de marcar só guarda o lugar, invisível: nem o "Entrar" que
+      // sumiria sozinho nem um "Marcar como lido" que ainda não pode gravar.
+      expect(find.byType(TabernaculoCartaoDeEntrar), findsNothing);
+      expect(find.text('Marcar como lido').hitTestable(), findsNothing);
+    },
+  );
 
   group('fim da leitura do dia do cronograma', () {
     const chave = '2026-11-24';

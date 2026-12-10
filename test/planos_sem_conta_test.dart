@@ -160,7 +160,7 @@ void main() {
       await tester.pump();
 
       expect(estado.foiLidoNoPlano(plano.id, 1), isFalse);
-      expect(find.text('Entre na sua conta para marcar dias.'), findsOneWidget);
+      expect(find.text('Entre na sua conta para marcar dias'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
 

@@ -108,7 +108,7 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
         final local = widget.plano != null && !widget.plano!.compartilhado;
         return Scaffold(
           appBar: TabernaculoAppBar(
-            title: Text(widget.plano?.titulo ?? 'Plano'),
+            title: Text(widget.plano?.titulo ?? 'Plano compartilhado'),
           ),
           body: Nuvem.instancia.carregandoConta
               ? const TabernaculoVerificandoConta()

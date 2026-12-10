@@ -407,7 +407,7 @@ class PlanosNaNuvem {
     final usuario = _usuarioParaEscrever(origem, mensagemDeErro);
     if (usuario == null) {
       throw const PlanosNaNuvemExcecao(
-        'Entre na sua conta para marcar dias no plano.',
+        'Entre na sua conta para marcar dias no plano',
       );
     }
     try {

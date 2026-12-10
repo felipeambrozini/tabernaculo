@@ -172,7 +172,8 @@ class _TelaAdminState extends State<TelaAdmin> {
         if (config.carregado)
           TabernaculoInterruptor(
             titulo: 'Planos personalizados',
-            subtitulo: 'A aba Meus planos e a criação de planos próprios.',
+            subtitulo:
+                'A aba Meus planos, no Plano e na Biblioteca, e a criação de planos próprios.',
             valor: config.planoPersonalizadoAtivo,
             salvando: _salvando.contains('planoPersonalizadoAtivo'),
             aoMudar: (novo) => _alternar(
@@ -184,7 +185,8 @@ class _TelaAdminState extends State<TelaAdmin> {
         if (config.carregado)
           TabernaculoInterruptor(
             titulo: 'Cronograma anual',
-            subtitulo: 'A aba Cronograma dentro do Plano.',
+            subtitulo:
+                'A aba Cronograma dentro do Plano e a Leitura de hoje na Hoje.',
             valor: config.cronogramaAtivo,
             salvando: _salvando.contains('cronogramaAtivo'),
             aoMudar: (novo) => _alternar('cronogramaAtivo', 'Cronograma', novo),
@@ -227,7 +229,7 @@ class _TelaAdminState extends State<TelaAdmin> {
         if (config.carregado)
           TabernaculoInterruptor(
             titulo: 'Biblioteca',
-            subtitulo: 'Os livros de Spurgeon, na Hoje e no Devocional.',
+            subtitulo: 'A aba Biblioteca e o último livro aberto na Hoje.',
             valor: config.bibliotecaAtiva,
             salvando: _salvando.contains('bibliotecaAtiva'),
             aoMudar: (novo) => _alternar('bibliotecaAtiva', 'Biblioteca', novo),
@@ -236,7 +238,7 @@ class _TelaAdminState extends State<TelaAdmin> {
           TabernaculoInterruptor(
             titulo: 'Comentário no capítulo',
             subtitulo:
-                'O comentário de Spurgeon abaixo de cada versículo da Bíblia.',
+                'A opção de ver o comentário de Spurgeon abaixo de cada versículo.',
             valor: config.comentarioNoCapituloAtivo,
             salvando: _salvando.contains('comentarioNoCapituloAtivo'),
             aoMudar: (novo) => _alternar(

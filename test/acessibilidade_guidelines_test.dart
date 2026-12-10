@@ -4,6 +4,7 @@ import 'package:devocional/dados/conteudo.dart';
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/leitura_de_livros.dart';
 import 'package:devocional/dados/modelos.dart';
+import 'package:devocional/dados/nuvem.dart';
 import 'package:devocional/dados/personas.dart';
 import 'package:devocional/dados/planos.dart';
 import 'package:devocional/dados/recursos.dart';
@@ -1018,7 +1019,7 @@ void main() {
       // como cabeçalho, e o rótulo exato do título não existe sozinho.
       expect(
         tester.getSemantics(
-          find.bySemanticsLabel('Este plano é compartilhado por link'),
+          find.bySemanticsLabel('Você recebeu o convite para um plano'),
         ),
         isSemantics(isHeader: true),
       );
@@ -1201,6 +1202,227 @@ void main() {
             },
           );
         }
+      }
+    }
+  });
+
+  group('TabernaculoCartaoLeituraProgresso', () {
+    tearDown(() => Nuvem.instancia.logadoForcado = null);
+
+    Future<void> montar(
+      WidgetTester tester,
+      Brightness brilho, {
+      required bool logado,
+      bool verificandoConta = false,
+      bool comDiasLidosNoAparelho = false,
+    }) async {
+      _telaDeCelular(tester);
+      Nuvem.instancia.logadoForcado = logado;
+      // O cronograma sai de um asset: a leitura de arquivo é real, e o
+      // relógio falso do teste não a espera.
+      final dia = await tester.runAsync(() async {
+        await Conteudo.instancia.plano(bissexto: false);
+        return Conteudo.instancia.diaDoPlano(DateTime(2026, 3, 1));
+      });
+      final estado = Estado(await SharedPreferences.getInstance());
+      if (comDiasLidosNoAparelho) await estado.alternarLido('2026-03-01');
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Scaffold(
+            body: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                TabernaculoCartaoLeituraProgresso(
+                  dia: dia!,
+                  estado: estado,
+                  ano: 2026,
+                  logado: logado,
+                  verificandoConta: verificandoConta,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('com conta, mostra o botão de marcar e o progresso do ano', (
+      tester,
+    ) async {
+      await montar(tester, Brightness.light, logado: true);
+      expect(find.text('Marcar como lido').hitTestable(), findsOneWidget);
+      expect(find.text('Progresso do ano'), findsOneWidget);
+    });
+
+    testWidgets('sem conta, mostra o botão de marcar e esconde o progresso', (
+      tester,
+    ) async {
+      await montar(tester, Brightness.light, logado: false);
+      expect(find.text('Marcar como lido').hitTestable(), findsOneWidget);
+      expect(find.text('Progresso do ano'), findsNothing);
+    });
+
+    testWidgets('verificando a conta sem dias lidos, não reserva o progresso', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        Brightness.light,
+        logado: false,
+        verificandoConta: true,
+      );
+      expect(find.text('Marcar como lido').hitTestable(), findsNothing);
+      expect(find.text('Progresso do ano'), findsNothing);
+    });
+
+    testWidgets(
+      'verificando a conta com dias lidos no aparelho, reserva o progresso',
+      (tester) async {
+        await montar(
+          tester,
+          Brightness.light,
+          logado: false,
+          verificandoConta: true,
+          comDiasLidosNoAparelho: true,
+        );
+        expect(find.text('Marcar como lido').hitTestable(), findsNothing);
+        expect(find.text('Progresso do ano'), findsOneWidget);
+      },
+    );
+
+    final estados = {
+      'com conta': (logado: true, verificando: false, lidos: false),
+      'sem conta': (logado: false, verificando: false, lidos: false),
+      'verificando a conta': (logado: false, verificando: true, lidos: false),
+      'verificando a conta, com dias lidos no aparelho': (
+        logado: false,
+        verificando: true,
+        lidos: true,
+      ),
+    };
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        for (final MapEntry(key: nomeDoEstado, value: e) in estados.entries) {
+          testWidgets(
+            'no tema $nomeDoTema, $nomeDoEstado, atende $nomeDaDiretriz',
+            (tester) async {
+              final semantica = tester.ensureSemantics();
+              await montar(
+                tester,
+                brilho,
+                logado: e.logado,
+                verificandoConta: e.verificando,
+                comDiasLidosNoAparelho: e.lidos,
+              );
+              await _conferir(tester, diretriz);
+              semantica.dispose();
+            },
+          );
+        }
+      }
+    }
+  });
+
+  group('cartão do plano na Hoje', () {
+    setUp(() => Nuvem.instancia.logadoForcado = true);
+    tearDown(() => Nuvem.instancia.logadoForcado = null);
+
+    Future<void> montar(WidgetTester tester, Brightness brilho) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await estado.criarPlano(
+        titulo: 'Cartas',
+        livros: ['1joao', '2joao', '3joao'],
+        dias: 3,
+      );
+      await estado.alternarLidoNoPlano(plano.id, 1);
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Scaffold(
+            body: SingleChildScrollView(
+              child: ListenableBuilder(
+                listenable: estado,
+                builder: (_, _) => TabernaculoPlanosEmAndamento(estado: estado),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('o botão de marcar tem o texto "Marcar como lido"', (
+      tester,
+    ) async {
+      await montar(tester, Brightness.light);
+      expect(find.text('Marcar como lido'), findsOneWidget);
+    });
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        testWidgets('no tema $nomeDoTema, atende $nomeDaDiretriz', (
+          tester,
+        ) async {
+          final semantica = tester.ensureSemantics();
+          await montar(tester, brilho);
+          await _conferir(tester, diretriz);
+          semantica.dispose();
+        });
+      }
+    }
+  });
+
+  group('TabernaculoBoasVindasDialogo no plano do link', () {
+    Future<void> montar(WidgetTester tester, Brightness brilho) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showDialog<bool>(
+                  context: context,
+                  builder: (_) =>
+                      const TabernaculoBoasVindasDialogo(noPlanoDoLink: true),
+                ),
+                child: const Text('Abrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Abrir'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('só oferece o "Entendi"', (tester) async {
+      await montar(tester, Brightness.light);
+      expect(find.text('Entendi'), findsOneWidget);
+      expect(find.text('Ver o plano'), findsNothing);
+      expect(find.text('Depois'), findsNothing);
+    });
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        testWidgets('no tema $nomeDoTema, atende $nomeDaDiretriz', (
+          tester,
+        ) async {
+          final semantica = tester.ensureSemantics();
+          await montar(tester, brilho);
+          await _conferir(tester, diretriz);
+          semantica.dispose();
+        });
       }
     }
   });

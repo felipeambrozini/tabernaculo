@@ -129,8 +129,6 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                     ),
                   ],
                   const SizedBox(height: TabernaculoEspacamento.sp20),
-                  Text('Em quantos dias?', style: tema.titleMedium),
-                  const SizedBox(height: TabernaculoEspacamento.sp8),
                   TextFormField(
                     controller: _controller.dias,
                     keyboardType: TextInputType.number,
@@ -140,7 +138,10 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                     // digita; sem isto, o erro só aparecia ao tocar "Criar
                     // plano", mesmo com o valor inválido visível há tempo.
                     autovalidateMode: AutovalidateMode.onUserInteraction,
+                    // O rótulo mora no campo, e não num título solto acima:
+                    // só assim o leitor de tela anuncia o que se digita ali.
                     decoration: InputDecoration(
+                      labelText: 'Em quantos dias?',
                       helperText: totalDeCapitulos == 0
                           ? 'Escolha os livros para ver o tamanho do plano'
                           : 'O plano terá $totalDeCapitulos '

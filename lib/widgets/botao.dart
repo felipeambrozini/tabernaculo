@@ -58,10 +58,14 @@ class TabernaculoBotaoDeData extends StatelessWidget {
   );
 }
 
-/// Alterna "lido"/"não lido" de um dia: um círculo vazio enquanto falta ler,
-/// preenchido com o check assim que já foi. Usado nos cartões da Hoje (leitura
-/// de hoje e planos em andamento); o cartão de um dia do cronograma e dos
-/// planos (TabernaculoCartaoDeDia) tem botão com texto.
+/// Alterna "lido"/"não lido" de um dia: "Marcar como lido" com o círculo vazio
+/// enquanto falta ler, "Dia lido" com o check assim que já foi.
+///
+/// Tem texto porque o círculo sozinho só dizia o que fazia no tooltip, que
+/// não existe no toque, e é a ação do hábito diário. O tooltip continua com o
+/// nome do dia para o leitor de tela: no cronograma são até 31 botões iguais
+/// por mês. É a mesma peça nos cartões da Hoje (leitura de hoje e planos em
+/// andamento) e no dia do cronograma e dos planos (TabernaculoCartaoDeDia).
 class TabernaculoBotaoDeLido extends StatelessWidget {
   const TabernaculoBotaoDeLido({
     super.key,
@@ -84,18 +88,23 @@ class TabernaculoBotaoDeLido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cor = Theme.of(context).colorScheme;
-    return IconButton(
-      tooltip: rotuloDoBotaoDeLido(
+    return Tooltip(
+      message: rotuloDoBotaoDeLido(
         lido: lido,
         rotulo: rotulo,
         pedeConta: pedeConta,
       ),
-      icon: FaIcon(
-        lido ? FontAwesomeIcons.circleCheck : FontAwesomeIcons.circle,
-        color: lido ? cor.secondary : cor.onSurfaceVariant,
+      // A cor é a do botão terciário nos dois estados; o que muda é o ícone
+      // (círculo vazio, círculo com check) e o texto, para o estado não
+      // depender só de cor.
+      child: TabernaculoBotaoTerciario.icon(
+        onPressed: aoAlternar,
+        icon: FaIcon(
+          lido ? FontAwesomeIcons.circleCheck : FontAwesomeIcons.circle,
+          size: 14,
+        ),
+        label: Text(lido ? 'Dia lido' : 'Marcar como lido'),
       ),
-      onPressed: aoAlternar,
     );
   }
 }

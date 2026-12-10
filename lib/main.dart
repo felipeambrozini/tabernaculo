@@ -744,9 +744,15 @@ class _AppDevocionalState extends State<AppTabernaculo>
     if (Recursos.ehAdmin) unawaited(estado.garantirPlanoDaSemana());
     if (estado.boasVindasVistas) return;
     unawaited(estado.marcarBoasVindasVistas());
+    // Quem entrou na tela de um plano recebido por link veio para ele: as
+    // boas-vindas não o levam para A Vida de Jesus.
+    final caminho = _router.routerDelegate.currentConfiguration.uri.path;
+    final noPlanoDoLink =
+        caminho.startsWith('/plano/') && caminho != '/plano/$idDoPlanoDeJesus';
     showDialog<bool>(
       context: contexto,
-      builder: (_) => const TabernaculoBoasVindasDialogo(),
+      builder: (_) =>
+          TabernaculoBoasVindasDialogo(noPlanoDoLink: noPlanoDoLink),
     ).then((verPlano) {
       if (verPlano != true) return;
       _router.go('/plano');

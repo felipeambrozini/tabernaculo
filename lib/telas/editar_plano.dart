@@ -205,11 +205,6 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
                 ),
               ],
               const SizedBox(height: TabernaculoEspacamento.sp20),
-              Text(
-                'Em quantos dias?',
-                style: Theme.of(dialogContext).textTheme.titleMedium,
-              ),
-              const SizedBox(height: TabernaculoEspacamento.sp8),
               TextFormField(
                 controller: dias,
                 keyboardType: TextInputType.number,
@@ -218,7 +213,10 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
                 // Igual ao novo plano: o erro aparece enquanto digita,
                 // não só ao tocar "Mudar e reiniciar".
                 autovalidateMode: AutovalidateMode.onUserInteraction,
+                // O rótulo no campo, como no novo plano, para o leitor de
+                // tela anunciar o que se digita ali.
                 decoration: InputDecoration(
+                  labelText: 'Em quantos dias?',
                   helperText: totalDeCapitulos() == 0
                       ? 'Escolha os livros para ver o tamanho do plano'
                       : 'O plano terá ${totalDeCapitulos()} '

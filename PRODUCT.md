@@ -45,9 +45,13 @@ vitoriana dele, tratando o leitor por "tu".
   progresso é do ano (os dias lidos guardam o ano) e recomeça em 1º de janeiro;
   o histórico dos anos anteriores fica guardado. O calendário e a leitura de
   hoje aparecem sem conta, sem nenhum dia lido nem progresso do ano; marcar um
-  dia pede conta: o toque no círculo mostra um aviso curto ("Entre para
-  marcar a leitura") com a ação "Entrar", que marca o dia se o login der
-  certo.
+  dia pede conta: o toque em "Marcar como lido" mostra um aviso curto
+  ("Entre para marcar a leitura") com a ação "Entrar", que marca o dia se o
+  login der certo. O botão de marcar tem texto ("Marcar como lido" / "Dia
+  lido") em todo lugar, na Hoje e nas listas de dias, e fica embaixo das
+  leituras. Enquanto a sessão volta (até 10 s no Android), a leitura de hoje
+  já aparece e abre; só o botão e o progresso do ano ficam em espera, em
+  blocos estáticos do mesmo tamanho.
 - Marcação ao terminar de ler: quem abre a Bíblia pela faixa de um dia (do
   cronograma ou de um plano) e chega ao fim de todos os capítulos dele, mesmo
   em momentos diferentes, tem o dia marcado como lido, com aviso e
@@ -128,8 +132,14 @@ vitoriana dele, tratando o leitor por "tu".
   ao terminar um capítulo da Bíblia, o leitor avança e o próximo começa
   sozinho; devocionais, introduções, comentários e livros nunca encadeiam.
 - Plano fixo "A Vida de Jesus em 30 dias": toda conta o ganha (não edita,
-  não exclui, não compartilha), com boas-vindas no primeiro login. Planos em
-  andamento aparecem na Hoje.
+  não exclui, não compartilha), com boas-vindas no primeiro login. Quem
+  entrou pelo link de um plano fica nele: as boas-vindas só apresentam A Vida
+  de Jesus e fecham com "Entendi". Planos em andamento aparecem na Hoje;
+  marcar um dia de plano (na Hoje ou na tela do plano) avisa "Dia N de
+  {plano} marcado como lido" com "Desfazer", como o cronograma. O link de um
+  plano aberto sem conta convida a entrar ("Você recebeu o convite para um
+  plano"): o nome do plano só se lê com conta, porque só participantes abrem
+  o documento.
 - Plano "A Semana que Mudou o Mundo": a série de sermões com os oito dias
   escritos à mão; conteúdo fixo de oito dias, não pode ser editado nem
   excluído. Participantes podem sair sem afetar os demais. Entregue só à conta
