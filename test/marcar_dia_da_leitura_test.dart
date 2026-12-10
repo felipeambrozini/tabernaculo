@@ -71,7 +71,7 @@ void main() {
       await registrarCapituloLidoDoDia(contexto, estado, duas, 'salmos', 1);
       await tester.pump();
       expect(estado.foiLido(_chave), isTrue);
-      expect(find.text('Leitura do dia marcada como lida'), findsOneWidget);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsOneWidget);
       await fecharOAviso(tester);
     });
 
@@ -211,7 +211,7 @@ void main() {
       await tester.pump();
 
       expect(estado.foiLido(_chave), isTrue);
-      expect(find.text('Leitura do dia marcada como lida'), findsOneWidget);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsOneWidget);
       expect(find.text('Desfazer'), findsOneWidget);
       await fecharOAviso(tester);
     });
@@ -226,7 +226,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(estado.foiLido(_chave), isFalse);
-      expect(find.text('Leitura do dia marcada como lida'), findsNothing);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsNothing);
       await fecharOAviso(tester);
     });
 
@@ -238,7 +238,7 @@ void main() {
       await tester.pump();
 
       expect(estado.foiLido(_chave), isTrue);
-      expect(find.text('Leitura do dia marcada como lida'), findsNothing);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsNothing);
       await fecharOAviso(tester);
     });
 

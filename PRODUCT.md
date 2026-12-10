@@ -51,7 +51,9 @@ vitoriana dele, tratando o leitor por "tu".
 - Marcação ao terminar de ler: quem abre a Bíblia pela faixa de um dia (do
   cronograma ou de um plano) e chega ao fim de todos os capítulos dele, mesmo
   em momentos diferentes, tem o dia marcado como lido, com aviso e
-  "Desfazer". Sem conta, o fim da leitura de um dia do cronograma não grava
+  "Desfazer". No cronograma, o aviso traz a leitura de amanhã ("Amanhã:
+  Tiago 4 a 5, Gálatas 1"), sem comemoração. Sem conta, o fim da leitura de um
+  dia do cronograma não grava
   nada e avisa "Entre para guardar a leitura do dia", com a ação "Entrar".
   Na Biblioteca, chegar ao fim de
   um capítulo marca o capítulo. Conta rolar até o fim ou, em capítulo que cabe
@@ -251,7 +253,7 @@ vitoriana dele, tratando o leitor por "tu".
   bootstrap, `main.dart` com hash, fontes, CanvasKit, ícones, capas) e guarda o
   conteúdo (capítulos, devocionais, comentários) conforme é lido, com
   stale-while-revalidate; navegação e `flutter_bootstrap.js` tentam a rede por
-  4 s e caem no shell em cache, para a abertura depois de um deploy já rodar
+  2 s e caem no shell em cache, para a abertura depois de um deploy já rodar
   o build novo. Nomes de arquivo com hash de conteúdo tornam o cache imutável e
   seguro entre deploys (ver README.md, `--web-content-hash`).
 - Portão de 18 anos no chat: a primeira visita pede uma declaração explícita

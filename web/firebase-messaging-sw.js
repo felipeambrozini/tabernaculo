@@ -296,14 +296,18 @@ self.addEventListener('activate', (evento) => {
   );
 });
 
-/// Busca na rede com teto de 4 s e guarda a resposta boa no cache, pela URL.
+/// Busca na rede com teto de 2 s e guarda a resposta boa no cache, pela URL.
 /// Lança quando não há rede ou ela não responde a tempo: quem chama cai no
 /// cache. O teto evita ficar preso no "carregando" quando a conexão existe
-/// mas não entrega.
+/// mas não entrega. Eram 4 s até 10/12/2026: com rede ruim, a pessoa ficava
+/// esse tempo todo vendo só a marca antes de o app abrir do cache. O
+/// index.html e o flutter_bootstrap.js têm poucos KB, e numa rede que não os
+/// entrega em 2 s o build em cache é a melhor resposta (o novo chega na
+/// próxima abertura).
 async function daRedeComPrazo(requisicao, opcoes) {
   const cache = await caches.open(CACHE);
   const controle = new AbortController();
-  const relogio = setTimeout(() => controle.abort(), 4000);
+  const relogio = setTimeout(() => controle.abort(), 2000);
   try {
     const resposta = await fetch(requisicao, {
       ...opcoes,

@@ -15,7 +15,7 @@ A última seção lista o roteiro de virada.
   lembrete. O build usa `--web-content-hash --no-web-resources-cdn`; o
   `precache_manifest.json` gerado alimenta o `install` (shell, fontes,
   CanvasKit da variante do motor, ícones, capas) e o conteúdo entra em cache
-  conforme é lido. Navegação é rede-primeiro com teto de 4 s e cai no shell em
+  conforme é lido. Navegação é rede-primeiro com teto de 2 s e cai no shell em
   cache.
   O `flutter_service_worker.js` não é registrado e é removido no deploy.
 - **PWA e SEO.** `web/manifest.json` com `id`, `scope`, `lang`, `dir`,

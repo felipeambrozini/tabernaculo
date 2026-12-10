@@ -35,7 +35,10 @@ Flutter (Android, iOS e web a partir do mesmo código).
   regra do "capítulo lido" da Biblioteca) fica guardado no aparelho
   (`ProgressoDosDias`, até 60 dias em andamento), e o dia só é marcado quando
   todos estão lidos, mesmo em momentos diferentes: Gênesis de manhã, Salmos à
-  noite. Marca com aviso e "Desfazer" (sem conta, o fim da leitura de um dia
+  noite. Marca com aviso e "Desfazer"; no cronograma o aviso traz a leitura
+  de amanhã quando o cronograma já está carregado (`avisoDaLeituraDoDia`,
+  `Conteudo.diaDoPlanoEmCache`, 10/12/2026) (sem conta, o fim da leitura de um
+  dia
   do cronograma só avisa "Entre para guardar a leitura do dia", com
   "Entrar"); plano compartilhado grava na nuvem, como o botão do dia. Ficam
   de fora: o dia com devocional (a leitura dele não
@@ -1464,7 +1467,7 @@ que está funcionando.
   ícones, capas) com `cache: 'reload'`, para não guardar a cópia velha de um
   nome sem hash. O conteúdo (capítulos, devocionais, comentários) entra no cache
   conforme é lido, em stale-while-revalidate; navegação é rede-primeiro com
-  teto de 4 s e cai no `index.html` em cache. O `flutter_bootstrap.js`, que
+  teto de 2 s e cai no `index.html` em cache. O `flutter_bootstrap.js`, que
   não tem hash e aponta o `main.dart.<hash>.js`, também é rede-primeiro (sem o
   cache HTTP): servido do cache, a primeira abertura depois de um deploy
   rodava o build antigo. `activate` apaga do cache o que

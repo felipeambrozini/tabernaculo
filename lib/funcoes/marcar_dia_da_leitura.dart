@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../dados/conteudo.dart';
 import '../dados/dia_da_leitura.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
@@ -96,7 +97,7 @@ Future<void> marcarDiaDaLeituraAoTerminar(
       if (!context.mounted) return;
       mostrarAviso(
         context,
-        'Leitura do dia marcada como lida',
+        avisoDaLeituraDoDia(proximaLeituraDoCronograma(chave)),
         rotuloDeAcao: 'Desfazer',
         duracao: duracaoDeAvisoAutomatico,
         aoAgir: () {
@@ -137,6 +138,25 @@ Future<void> marcarDiaDaLeituraAoTerminar(
         ),
       );
   }
+}
+
+/// O aviso do dia do cronograma marcado ao fim da leitura. Com a leitura de
+/// amanhã à mão, ela vai junto: o fim da leitura aponta o próximo passo, sem
+/// comemoração nem cobrança (PRODUCT.md, princípio 1).
+String avisoDaLeituraDoDia(String? amanha) => amanha == null
+    ? 'Leitura do dia marcada como lida'
+    : 'Leitura do dia marcada como lida. Amanhã: $amanha';
+
+/// O rótulo da leitura do dia seguinte a [chave] ('AAAA-MM-DD'), quando o
+/// cronograma já está carregado (quem abriu a leitura pela Hoje ou pelo
+/// cronograma já o carregou). Sem ele, `null`, e o aviso sai sem o amanhã.
+String? proximaLeituraDoCronograma(String chave) {
+  final data = DateTime.tryParse(chave);
+  if (data == null) return null;
+  // Dia + 1 pelo calendário, não por 24 horas: atravessa a virada do ano
+  // e não tropeça em horário de verão.
+  final amanha = DateTime(data.year, data.month, data.day + 1);
+  return Conteudo.instancia.diaDoPlanoEmCache(amanha)?.rotulo;
 }
 
 /// Marca os dias da Biblioteca cujos capítulos acabaram de ficar todos lidos.

@@ -194,6 +194,19 @@ class Conteudo {
     return null;
   }
 
+  /// O mesmo que [diaDoPlano], só com o cronograma que já veio do asset:
+  /// `null` se ele ainda não foi carregado. Para quem não pode esperar o
+  /// carregamento, como o aviso do fim da leitura do dia.
+  DiaDoPlano? diaDoPlanoEmCache(DateTime data) {
+    final chave = chaveDoDia(data);
+    final dias = ehBissexto(data.year) ? _planoBissexto : _planoComum;
+    if (dias == null) return null;
+    for (final dia in dias) {
+      if (dia.data == chave) return dia;
+    }
+    return null;
+  }
+
   /// Decodifica um JSON grande fora da thread da interface. Manhã e Noite
   /// (1,5 MB), Promessas (535 KB) e os comentários de Salmos (1,5 MB)
   /// travariam um frame na decodificação síncrona. Os assets pequenos

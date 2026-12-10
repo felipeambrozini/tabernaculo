@@ -429,7 +429,7 @@ void main() {
       await esperar(tester);
 
       expect(estado.foiLido(chave), isTrue);
-      expect(find.text('Leitura do dia marcada como lida'), findsOneWidget);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsOneWidget);
       await tester.pump(const Duration(seconds: 9));
     });
 
@@ -440,7 +440,7 @@ void main() {
       );
       await esperar(tester);
       expect(estado.foiLido(chave), isFalse);
-      expect(find.text('Leitura do dia marcada como lida'), findsNothing);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsNothing);
       expect(estado.progressoDosDias.lidosDoDia('cronograma:$chave'), isEmpty);
     });
 
@@ -452,7 +452,7 @@ void main() {
       await esperar(tester);
 
       expect(estado.foiLido(chave), isFalse);
-      expect(find.text('Leitura do dia marcada como lida'), findsNothing);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsNothing);
       expect(estado.progressoDosDias.lidosDoDia('cronograma:$chave'), {
         '2joao.1',
       });
@@ -469,7 +469,7 @@ void main() {
       await esperar(tester);
 
       expect(estado.foiLido(chave), isTrue);
-      expect(find.text('Leitura do dia marcada como lida'), findsOneWidget);
+      expect(find.textContaining('Leitura do dia marcada como lida'), findsOneWidget);
       expect(estado.progressoDosDias.lidosDoDia('cronograma:$chave'), isEmpty);
       await tester.pump(const Duration(seconds: 9));
     });
