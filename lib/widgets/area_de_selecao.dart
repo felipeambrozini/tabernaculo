@@ -87,7 +87,7 @@ String textoDoTrecho({
   if (referencia == null && link == null) return trecho;
   return [
     '"$trecho"',
-    if (referencia != null) referencia,
-    if (link != null) link,
+    ?referencia,
+    ?link,
   ].join('\n');
 }
