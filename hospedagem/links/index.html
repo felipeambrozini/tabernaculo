@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <!-- A página mora em /links/ (deploy-web.yml copia hospedagem/links/
+         para lá). Caminhos absolutos: /links sem a barra final resolveria
+         um caminho relativo a partir da raiz. -->
+    <link rel="icon" type="image/png" href="/tabernaculo/favicon.png" />
+    <title>Felipe Ambrozini · Links</title>
+    <meta name="description" content="Sermões, cortes e devocionais de Felipe Ambrozini no YouTube, no Instagram e no TikTok, e o Tabernáculo, a Bíblia King James 1611 com os devocionais de Spurgeon." />
+    <link rel="canonical" href="https://www.felipeambrozini.com.br/links/" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Felipe Ambrozini · Teologia e Vida Cristã" />
+    <meta property="og:description" content="Sermão novo toda terça às 19h no YouTube, cortes no Instagram e no TikTok, e o Tabernáculo." />
+    <meta property="og:url" content="https://www.felipeambrozini.com.br/links/" />
+    <meta property="og:image" content="https://www.felipeambrozini.com.br/links/felipe.jpg" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="600" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg-0:#0d0704;
+        --bg-1:#170e07;
+        --bg-2:#24160c;
+        --leather:#5c3a21;
+        --leather-2:#7a4e2a;
+        --leather-3:#3e2415;
+        --gold:#c9a86a;
+        --gold-2:#e6c87e;
+        --gold-3:#9a7d4a;
+        --gold-soft:rgba(201,168,106,.28);
+        --gold-faint:rgba(201,168,106,.14);
+        --paper:#f3e9d2;
+        --paper-2:#d8c9a8;
+        --muted:#a99a7f;
+        --card:#1e1209;
+        --card-2:#271809;
+        --line:rgba(201,168,106,.22);
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        font-family:"Montserrat", system-ui, sans-serif;
+        color:var(--paper);
+        background:
+          radial-gradient(900px 520px at 50% -8%, rgba(201,168,106,.16), transparent 62%),
+          radial-gradient(700px 500px at 85% 18%, rgba(122,78,42,.20), transparent 60%),
+          radial-gradient(600px 500px at 8% 72%, rgba(92,58,33,.18), transparent 60%),
+          linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 48%, #090503 100%);
+        min-height:100vh;
+        -webkit-font-smoothing:antialiased;
+      }
+      /* textura sutil de couro */
+      body::before{
+        content:"";
+        position:fixed; inset:0; pointer-events:none; opacity:.5; z-index:0;
+        background-image:
+          radial-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+          radial-gradient(rgba(0,0,0,.22) 1px, transparent 1px);
+        background-size:7px 7px, 11px 11px;
+        background-position:0 0, 3px 5px;
+        mix-blend-mode:overlay;
+      }
+      .wrap{
+        position:relative; z-index:1;
+        max-width:560px; margin:0 auto;
+        padding:28px 18px 40px;
+      }
+      /* moldura fina dourada, como nas capas */
+      .frame{
+        border:1px solid var(--line);
+        outline:1px solid rgba(201,168,106,.08);
+        outline-offset:6px;
+        background:linear-gradient(180deg, rgba(255,255,255,.015), rgba(0,0,0,.12));
+        padding:34px 22px 26px;
+      }
+      @media (min-width:640px){
+        .wrap{padding:44px 24px 56px}
+        .frame{padding:44px 36px 32px}
+      }
+
+      .profile{text-align:center}
+      .avatar-ring{
+        width:168px; height:168px; margin:0 auto;
+        border-radius:50%;
+        padding:4px;
+        background:conic-gradient(from 210deg, var(--gold-3), var(--gold-2), var(--gold), var(--leather-2), var(--gold-2), var(--gold-3));
+        box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4);
+      }
+      .avatar{
+        width:100%; height:100%; border-radius:50%; overflow:hidden;
+        background:#0a0603; border:3px solid #120b06;
+      }
+      .avatar img{width:100%; height:100%; object-fit:cover; object-position:50% 0%; display:block}
+      .name{
+        font-family:"Cinzel", serif;
+        font-weight:700;
+        letter-spacing:.06em;
+        font-size:clamp(1.72rem, 6.2vw, 2.35rem);
+        line-height:1.08;
+        margin:22px 0 0;
+        color:var(--gold-2);
+        text-wrap:balance;
+      }
+      .name span{color:var(--gold-2)}
+      .role{
+        margin:10px 0 0;
+        font-size:.78rem; font-weight:600;
+        letter-spacing:.22em; text-transform:uppercase;
+        color:var(--gold);
+      }
+      .verse{
+        margin:20px auto 0; max-width:38ch;
+        font-size:.96rem; line-height:1.65; color:var(--paper-2);
+        font-style:italic; font-weight:500;
+      }
+      .verse cite{
+        display:block; margin-top:6px;
+        font-style:normal; font-size:.78rem; font-weight:700;
+        letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
+      }
+      .ornament{
+        display:flex; align-items:center; gap:12px;
+        margin:26px auto 0; max-width:340px;
+      }
+      .ornament::before,.ornament::after{
+        content:""; height:1px; flex:1;
+        background:linear-gradient(90deg, transparent, var(--gold-soft));
+      }
+      .ornament::after{background:linear-gradient(90deg, var(--gold-soft), transparent)}
+      .ornament i{
+        width:8px; height:8px; display:block; flex:none;
+        background:var(--gold); transform:rotate(45deg);
+        box-shadow:0 0 0 4px rgba(201,168,106,.10);
+      }
+      .tagline{
+        text-align:center; margin:16px 0 0;
+        font-size:.88rem; line-height:1.6; color:var(--muted); font-weight:500;
+      }
+
+      .links{display:flex; flex-direction:column; gap:14px; margin-top:26px}
+      .card{
+        display:flex; align-items:center; gap:16px;
+        text-decoration:none; color:inherit;
+        background:linear-gradient(180deg, var(--card-2), var(--card));
+        border:1px solid var(--line);
+        padding:18px 18px;
+        min-height:76px;
+        transition:transform .18s ease, border-color .18s ease, background .18s ease;
+        position:relative;
+      }
+      .card:hover, .card:focus-visible{
+        transform:translateY(-2px);
+        border-color:rgba(230,200,126,.55);
+        background:linear-gradient(180deg, #2f1c0d, #211307);
+        outline:none;
+      }
+      .card:active{transform:translateY(0)}
+      .icon{
+        width:52px; height:52px; flex:none;
+        display:grid; place-items:center;
+        border:1px solid var(--line);
+        background:radial-gradient(circle at 30% 20%, rgba(230,200,126,.14), rgba(0,0,0,.18));
+        color:var(--gold-2);
+      }
+      .icon svg{width:26px; height:26px; display:block}
+      .card-text{flex:1; min-width:0}
+      .card-title{
+        font-family:"Cinzel", serif; font-weight:700;
+        letter-spacing:.05em; font-size:1.06rem; line-height:1.2; color:var(--paper);
+        display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+      }
+      .badge{
+        font-family:"Montserrat", sans-serif;
+        font-size:.62rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+        color:#171006; background:linear-gradient(180deg, var(--gold-2), var(--gold));
+        padding:4px 7px; line-height:1;
+      }
+      .card-desc{margin:5px 0 0; font-size:.86rem; line-height:1.5; color:var(--muted); font-weight:500}
+      .handle{color:var(--paper-2); font-weight:600}
+      .arrow{flex:none; color:var(--gold); font-size:1.25rem; line-height:1; padding:8px 2px}
+
+      /* Destaque Tabernáculo */
+      .card--featured{
+        flex-direction:column; align-items:stretch; gap:0;
+        padding:0; overflow:hidden;
+        border-color:rgba(230,200,126,.42);
+        background:
+          radial-gradient(520px 220px at 18% 0%, rgba(230,200,126,.14), transparent 60%),
+          linear-gradient(180deg, #2b1a0c, #1a0f06);
+      }
+      .featured-top{display:flex; align-items:center; gap:16px; padding:20px 18px 6px}
+      .featured-top .icon{width:58px; height:58px}
+      .featured-top .icon svg{width:30px; height:30px}
+      .featured-top .card-title{font-size:1.28rem}
+      .featured-body{padding:4px 18px 18px 18px}
+      .featured-body p{margin:0; font-size:.90rem; line-height:1.65; color:var(--paper-2)}
+      .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+      .chip{
+        font-size:.74rem; font-weight:600; letter-spacing:.02em;
+        border:1px solid var(--line); color:var(--paper-2);
+        padding:7px 10px; background:rgba(0,0,0,.18); line-height:1.3;
+      }
+      .featured-cta{
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
+        border-top:1px solid var(--line);
+        padding:14px 18px;
+        background:rgba(0,0,0,.20);
+        font-family:"Cinzel", serif; font-weight:700; letter-spacing:.08em; font-size:.86rem; color:var(--gold-2); text-transform:uppercase;
+      }
+
+      .schedule{
+        margin-top:22px; text-align:center;
+        border:1px dashed rgba(201,168,106,.30);
+        padding:16px 14px;
+        background:rgba(0,0,0,.14);
+      }
+      .schedule strong{
+        display:block; font-family:"Cinzel", serif; letter-spacing:.06em;
+        font-size:.94rem; color:var(--paper); font-weight:700;
+      }
+      .schedule span{display:block; margin-top:5px; font-size:.84rem; line-height:1.55; color:var(--muted)}
+      .schedule b{color:var(--gold-2); font-weight:700}
+
+      footer{
+        text-align:center; margin-top:28px;
+        color:var(--muted); font-size:.78rem; line-height:1.7; font-weight:500;
+      }
+      footer .cross{color:var(--gold); font-size:1rem; display:block; margin-bottom:6px}
+      @media (prefers-reduced-motion: reduce){
+        *{transition:none !important; scroll-behavior:auto !important}
+        .card:hover{transform:none}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="frame">
+        <section class="profile" aria-label="Felipe Ambrozini">
+          <div class="avatar-ring">
+            <div class="avatar">
+              <img src="/links/felipe.webp" width="168" height="168" fetchpriority="high" alt="Felipe Ambrozini sorrindo, de jaqueta de couro marrom e camisa polo branca" />
+            </div>
+          </div>
+          <h1 class="name">FELIPE <span>AMBROZINI</span></h1>
+          <p class="role">Teologia e Vida Cristã</p>
+          <blockquote class="verse">
+            "E nós devemos dar a vida pelos irmãos."
+            <cite>1 João 3:16</cite>
+          </blockquote>
+          <div class="ornament" aria-hidden="true"><i></i></div>
+          <p class="tagline">Pílulas de reflexões bíblicas, sermões e devocionais.<br />Campinas, SP</p>
+        </section>
+
+        <nav class="links" aria-label="Links de Felipe Ambrozini">
+          <!-- Tabernáculo em destaque -->
+          <a class="card card--featured" href="https://www.felipeambrozini.com.br/tabernaculo/hoje" target="_blank" rel="noopener">
+            <div class="featured-top">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8 21h8"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M4 21h16"/><path d="M5 10l7-4 7 4"/><path d="M6 10v8M18 10v8M9 10v5M15 10v5"/><path d="M12 6v1"/></svg>
+              </span>
+              <div class="card-text">
+                <div class="card-title">TABERNÁCULO <span class="badge">Acesse agora</span></div>
+                <p class="card-desc">Bíblia, devocional e biblioteca em um só lugar</p>
+              </div>
+            </div>
+            <div class="featured-body">
+              <p>A Bíblia de estudos que eu sempre sonhei, agora no seu bolso: tradução King James 1611, devocionais de Charles Spurgeon de manhã e à noite, promessas, salmo do dia e plano de leitura de um ano.</p>
+              <div class="chips" aria-hidden="true">
+                <span class="chip">Bíblia King James 1611</span>
+                <span class="chip">Devocionais de Spurgeon</span>
+                <span class="chip">Biblioteca com 40 livros</span>
+                <span class="chip">Plano de leitura</span>
+              </div>
+            </div>
+            <div class="featured-cta"><span>Abrir o Tabernáculo</span><span aria-hidden="true">→</span></div>
+          </a>
+
+          <!-- Instagram -->
+          <a class="card" href="https://www.instagram.com/felipe_ambrozini/" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title">INSTAGRAM</span>
+              <span class="card-desc"><span class="handle">@felipe_ambrozini</span> · Cortes dos sermões, reflexões e bastidores do ministério</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <!-- YouTube -->
+          <a class="card" href="https://youtube.com/@felipe_ambrozini" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.8-2.7L10 9.3z" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title">YOUTUBE</span>
+              <span class="card-desc"><span class="handle">@felipe_ambrozini</span> · Sermões completos e devocionais em vídeo</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <!-- TikTok -->
+          <a class="card" href="https://www.tiktok.com/@felipeambrozini" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.8v3c-1.6 0-3-.5-4.1-1.3v6.3c0 3.4-2.4 5.7-5.6 5.7A5.5 5.5 0 0 1 5.5 15c0-3.1 2.5-5.6 5.7-5.5c.3 0 .7 0 1 .1v3.1c-.3-.1-.6-.2-1-.2a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5c1.5 0 2.6-1 2.6-2.7V3h2.8z"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title">TIKTOK</span>
+              <span class="card-desc"><span class="handle">@felipeambrozini</span> · Pílulas de reflexões bíblicas em vídeos curtos</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </nav>
+
+        <div class="schedule">
+          <strong>SERMÃO NOVO TODA TERÇA</strong>
+          <span>Às <b>19h</b> no YouTube, com cortes de quarta a terça no Instagram, no TikTok e no YouTube Shorts.</span>
+        </div>
+
+        <footer>
+          <span class="cross" aria-hidden="true">✝</span>
+          Felipe Ambrozini · Teologia e Vida Cristã<br />
+          Tabernáculo: Bíblia, devocional e biblioteca
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
