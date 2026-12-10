@@ -154,35 +154,33 @@ Flutter (Android, iOS e web a partir do mesmo código).
   botão de ouvir moram na folha, e fechá-la encerra a leitura — a mesma regra
   de não deixar áudio tocando sem o botão à vista da troca de aba e de
   capítulo.
-- **Conta Google ou Apple (Web, Android e iOS)**: ler é livre (Bíblia, devocionais,
-  Biblioteca, busca, chat dos convidados), mas o que é pessoal exige a conta: os
-  dias lidos do cronograma, os planos, o progresso dos livros, os favoritos, as
-  notas e o capítulo onde a Bíblia parou. Sem conta, essas telas mostram o
-  convite de entrar (o cronograma e a leitura de hoje aparecem, e o convite abre
-  ao marcar um dia) e a folha do versículo só oferece Copiar (e Compartilhar).
-  Favoritos, notas, progresso, conversas, horários dos lembretes, planos (com a
-  data de conclusão de cada um), a leitura dos livros da Biblioteca e a última
-  leitura da Bíblia sobem sozinhos para a conta de quem
+- **Conta Google ou Apple (Web, Android e iOS)**: ler é livre (Bíblia,
+  devocionais, Biblioteca, busca, chat dos convidados), mas o que é pessoal
+  exige a conta: os dias lidos do cronograma, os planos, o progresso dos livros,
+  os favoritos, as notas e o capítulo onde a Bíblia parou. Sem conta, essas
+  telas mostram o convite de entrar (o cronograma e a leitura de hoje aparecem,
+  e o convite abre ao marcar um dia) e a folha do versículo só oferece Copiar (e
+  Compartilhar). Favoritos, notas, progresso, conversas, horários dos lembretes,
+  planos (com a data de conclusão de cada um), a leitura dos livros da
+  Biblioteca e a última leitura da Bíblia sobem sozinhos para a conta de quem
   entrar (depois do consentimento da LGPD neste aparelho), para não perder nada
   se o navegador limpar o armazenamento e para o mesmo plano, o mesmo livro e o
   mesmo capítulo aparecerem no celular e na web. O botão Entrar abre uma folha
   com "Entrar com Google" e, quando o interruptor `loginAppleAtivo` está ligado
-  no painel, "Entrar com Apple". Quem entra vê o próprio avatar
-  (a foto que o provedor envia, quando houver, ou a inicial do nome) na
-  saudação da aba Hoje.
-  Ao abrir, nome e foto voltam assim que o Firebase Auth restaura a sessão
-  salva — sem esperar o App Check, que só o Firestore precisa. Nesse instante
-  curto o cabeçalho mostra "Verificando
-  conta" em vez do botão Entrar, que só aparece quando se sabe que não há
-  sessão. Se o Firebase não inicia (a web sem rede não baixa o SDK) ou não
-  responde em 10 s, a conta resolve pela última sessão que ele confirmou no
-  aparelho (`ultima_sessao_uid`): com ela, as telas pessoais mostram e gravam a
-  cópia local, sem sincronia, e o Sair falha sem apagar nada; sem ela, aparece o
-  convite de entrar. Os dados pessoais do aparelho têm dono (`dono_dos_dados`, o
-  uid da conta que os sincronizou): quando outra conta entra, eles saem do
-  aparelho antes de qualquer fusão, para nada de uma conta subir para outra. Sem
-  dono gravado (a primeira abertura desta versão), a conta que entra o adota sem
-  limpar.
+  no painel, "Entrar com Apple". Quem entra vê o próprio avatar (a foto que o
+  provedor envia, quando houver, ou a inicial do nome) na saudação da aba Hoje.
+  Ao abrir, nome e foto voltam assim que o Firebase Auth restaura a sessão salva
+  — sem esperar o App Check, que só o Firestore precisa. Nesse instante curto o
+  cabeçalho mostra "Verificando conta" em vez do botão Entrar, que só aparece
+  quando se sabe que não há sessão. Se o Firebase não inicia (a web sem rede não
+  baixa o SDK) ou não responde em 10 s, a conta resolve pela última sessão que
+  ele confirmou no aparelho (`ultima_sessao_uid`): com ela, as telas pessoais
+  mostram e gravam a cópia local, sem sincronia, e o Sair falha sem apagar nada;
+  sem ela, aparece o convite de entrar. Os dados pessoais do aparelho têm dono
+  (`dono_dos_dados`, o uid da conta que os sincronizou): quando outra conta
+  entra, eles saem do aparelho antes de qualquer fusão, para nada de uma conta
+  subir para outra. Sem dono gravado (a primeira abertura desta versão), a conta
+  que entra o adota sem limpar.
 - **Perfil** (`/perfil`, `lib/telas/perfil.dart`): tocar na foto da Hoje abre
   uma página com nome e e-mail, o cronograma de anos anteriores (cada ano abre
   em `/perfil/cronograma/AAAA`, só para consulta), os planos concluídos com a

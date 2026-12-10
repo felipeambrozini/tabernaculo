@@ -134,25 +134,24 @@ vitoriana dele, tratando o leitor por "tu".
   do dono do app, uma vez por aparelho, como plano comum. Compartilha pelo
   link, com o convite "Venha ler comigo o plano ... no Tabernáculo", e cada
   dia mostra o título e a descrição.
-- Planos personalizados: escolher livros e a duração; compartilháveis por
-  link, com progresso de cada participante (exige conta Google ou Apple). O seletor
+- Planos personalizados: escolher livros e a duração; compartilháveis por link,
+  com progresso de cada participante (exige conta Google ou Apple). O seletor
   tem atalhos para o Antigo e o Novo Testamento inteiros, e com 2+ livros dá
-  para escolher a ordem de leitura. Quem criou
-  pode excluir o plano para todos; quem só participa pode sair, afetando só
-  o próprio progresso. Ao criar o plano, uma caixa de marcar (desmarcada por
-  padrão) inclui junto os devocionais (Manhã, Noite, Promessas de Deus) cujo
-  versículo citado cai no capítulo do dia, antes ou depois dele, à escolha
-  de quem cria; a prévia do plano já mostra o resultado. Depois de criado,
-  quem criou pode editar tudo isso de novo pelo menu de opções do plano —
-  nome, livros, ordem de leitura, dias e a inclusão/posição dos devocionais;
-  mudar livros (inclusive só a ordem) ou
-  dias pede confirmação e reinicia o progresso marcado (o dia 5 de hoje pode
-  virar outro trecho da Bíblia). Num plano compartilhado o reinício vale
-  para todos: a edição grava uma revisão nova no plano, e o app de cada
-  participante zera os próprios dias ao vê-la, com o aviso "Quem criou mudou
-  o plano, e o seu progresso recomeçou"; até lá, os dias antigos dele não
-  contam na lista de participantes. Só vale para planos do usuário, não para
-  o cronograma anual fixo.
+  para escolher a ordem de leitura. Quem criou pode excluir o plano para todos;
+  quem só participa pode sair, afetando só o próprio progresso. Ao criar o
+  plano, uma caixa de marcar (desmarcada por padrão) inclui junto os devocionais
+  (Manhã, Noite, Promessas de Deus) cujo versículo citado cai no capítulo do
+  dia, antes ou depois dele, à escolha de quem cria; a prévia do plano já mostra
+  o resultado. Depois de criado, quem criou pode editar tudo isso de novo pelo
+  menu de opções do plano — nome, livros, ordem de leitura, dias e a
+  inclusão/posição dos devocionais; mudar livros (inclusive só a ordem) ou dias
+  pede confirmação e reinicia o progresso marcado (o dia 5 de hoje pode virar
+  outro trecho da Bíblia). Num plano compartilhado o reinício vale para todos: a
+  edição grava uma revisão nova no plano, e o app de cada participante zera os
+  próprios dias ao vê-la, com o aviso "Quem criou mudou o plano, e o seu
+  progresso recomeçou"; até lá, os dias antigos dele não contam na lista de
+  participantes. Só vale para planos do usuário, não para o cronograma anual
+  fixo.
 - Planos da Biblioteca: na aba Biblioteca, "Meus planos" cria planos de leitura
   com nome opcional, um ou mais livros da Biblioteca e duração em dias. Os
   capítulos são distribuídos em ordem, com contagens o mais parecidas possível;
