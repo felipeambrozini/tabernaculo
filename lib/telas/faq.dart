@@ -99,8 +99,8 @@ List<(String, String)> _perguntas(bool chat) => [
     'Preciso de uma conta para usar?',
     'Para ler, não. A Bíblia, os devocionais e a Biblioteca abrem sem conta. '
         'Para guardar, sim: o cronograma, os planos, o progresso dos livros, '
-        'os favoritos e as notas exigem a conta Google, que também guarda a '
-        'cópia de segurança na nuvem e permite participar de um plano '
+        'os favoritos e as notas exigem uma conta Google ou Apple, que também '
+        'guarda a cópia de segurança na nuvem e permite participar de um plano '
         'compartilhado.',
   ),
   (
@@ -125,7 +125,7 @@ List<(String, String)> _perguntas(bool chat) => [
   (
     'Posso apagar meus dados?',
     'Sim. Quem tem conta pode apagar a conta e a cópia salva na nuvem no '
-        'perfil, aberto pela sua foto na Hoje, pelo botão Apagar conta e '
+        'perfil, aberto pelo seu avatar na Hoje, pelo botão Apagar conta e '
         'dados da nuvem. O que fica só no aparelho ou navegador '
         'pode ser apagado limpando os dados do aplicativo ou do site.',
   ),

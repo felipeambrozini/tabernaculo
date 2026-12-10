@@ -153,8 +153,8 @@ class TabernaculoBotaoPrimario extends StatelessWidget {
 }
 
 /// A ação de "abrir alguma coisa" — Continuar leitura, faixa do cronograma,
-/// Entrar com Google, Compartilhar, Escolher livros (ver Buttons em
-/// DESIGN.md). Fio do metal com letra de destaque, nunca preenchido.
+/// Entrar, Compartilhar, Escolher livros (ver Buttons em DESIGN.md). Fio do
+/// metal com letra de destaque, nunca preenchido.
 class TabernaculoBotaoSecundario extends StatelessWidget {
   const TabernaculoBotaoSecundario({
     super.key,

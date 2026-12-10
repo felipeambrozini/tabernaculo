@@ -2,6 +2,7 @@ import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/modelos.dart';
 import 'package:devocional/dados/nuvem.dart';
 import 'package:devocional/dados/personas.dart';
+import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +114,7 @@ List<Widget> _todos() => [
   const TabernaculoCartaoLeituraProgressoAviso(mensagem: 'Carregando...'),
   const TabernaculoBotaoDeEntrar(),
   const TabernaculoBotaoDeEntrar(rotulo: 'Entrar', discreto: true),
+  TabernaculoFolhaDeEntrar(aoEscolher: (_) {}),
   SizedBox(height: 320, child: TabernaculoAvisoDeErro(aoTentarDeNovo: () {})),
   const TabernaculoBoasVindasDialogo(),
 ];
@@ -250,13 +252,106 @@ void main() {
         const TabernaculoBotaoDeEntrar(rotulo: 'Entrar', discreto: true),
       ]);
       expect(
-        find.widgetWithText(TabernaculoBotaoPrimario, 'Entrar com Google'),
+        find.widgetWithText(TabernaculoBotaoPrimario, 'Entrar'),
         findsOneWidget,
       );
       expect(
         find.widgetWithText(TabernaculoBotaoSecundario, 'Entrar'),
         findsOneWidget,
       );
+    });
+  });
+
+  group('TabernaculoFolhaDeEntrar', () {
+    setUp(() => Recursos.loginAppleForcado = true);
+    tearDown(() => Recursos.loginAppleForcado = null);
+
+    testWidgets('o toque devolve o provedor escolhido', (tester) async {
+      ProvedorDeEntrada? escolhido;
+      await _montar(tester, Brightness.dark, [
+        TabernaculoFolhaDeEntrar(
+          aoEscolher: (provedor) => escolhido = provedor,
+        ),
+      ]);
+      await tester.tap(find.text('Entrar com Apple'));
+      expect(escolhido, ProvedorDeEntrada.apple);
+      await tester.tap(find.text('Entrar com Google'));
+      expect(escolhido, ProvedorDeEntrada.google);
+    });
+
+    testWidgets('sem o interruptor, a Apple não aparece', (tester) async {
+      Recursos.loginAppleForcado = false;
+      await _montar(tester, Brightness.dark, [
+        TabernaculoFolhaDeEntrar(aoEscolher: (_) {}),
+      ]);
+      expect(find.text('Entrar com Google'), findsOneWidget);
+      expect(find.text('Entrar com Apple'), findsNothing);
+    });
+  });
+
+  group('uma escolha só por toque duplo', () {
+    testWidgets('o provedor abre um login só e não fecha a tela de baixo', (
+      tester,
+    ) async {
+      var chamadas = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: construirTema(brilho: Brightness.light),
+          home: Builder(
+            builder: (contexto) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => mostrarFolhaDeEntrar(
+                    contexto,
+                    aoEscolher: (_) async => chamadas++,
+                  ),
+                  child: const Text('tela de baixo'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('tela de baixo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Entrar com Google'));
+      await tester.tap(find.text('Entrar com Google'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(chamadas, 1);
+      expect(find.text('tela de baixo'), findsOneWidget);
+    });
+
+    testWidgets('o consentimento dispara o login uma vez só', (tester) async {
+      var concordou = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: construirTema(brilho: Brightness.light),
+          home: Builder(
+            builder: (contexto) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: contexto,
+                    builder: (_) => TabernaculoConsentimentoDaNuvem(
+                      rotuloDeConcordar: 'Concordar',
+                      rotuloDeRecusar: 'Cancelar',
+                      aoConcordar: () => concordou++,
+                    ),
+                  ),
+                  child: const Text('tela de baixo'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('tela de baixo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Concordar'));
+      await tester.tap(find.text('Concordar'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(concordou, 1);
+      expect(find.text('tela de baixo'), findsOneWidget);
     });
   });
 

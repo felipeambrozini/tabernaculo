@@ -134,22 +134,20 @@ class _TelaSobreState extends State<TelaSobre> {
                 // pode usar o chat só confundiria.
                 builder: (context, _) => Text(
                   Recursos.conversas
-                      ? 'Quem entra com a conta Google salva favoritos, '
-                            'anotações, dias de leitura marcados e o '
-                            'histórico das conversas do chat numa conta na '
-                            'nuvem, para não perdê-los se o navegador '
-                            'limpar o armazenamento. Sobem só esses itens, '
-                            'mais o e-mail e o identificador da conta, '
-                            'nunca o texto da Bíblia ou do devocional que '
-                            'você lê; o tamanho da letra e o tema continuam '
-                            'só no aparelho. Sem conta, a leitura é livre e '
-                            'nada sai daqui; guardar o cronograma, os '
-                            'planos, o progresso dos livros, os favoritos e '
-                            'as notas exige a conta.'
-                      : 'Quem entra com a conta Google salva favoritos, '
-                            'anotações e dias de leitura marcados numa '
-                            'conta na nuvem, para não perdê-los se o '
+                      ? 'Quem entra salva favoritos, anotações, dias de '
+                            'leitura marcados e o histórico das conversas do '
+                            'chat na nuvem, para não perdê-los se o '
                             'navegador limpar o armazenamento. Sobem só '
+                            'esses itens, mais o e-mail e o identificador '
+                            'da conta, nunca o texto da Bíblia ou do '
+                            'devocional que você lê; o tamanho da letra e o '
+                            'tema continuam só no aparelho. Sem conta, a '
+                            'leitura é livre e nada sai daqui; guardar o '
+                            'cronograma, os planos, o progresso dos livros, '
+                            'os favoritos e as notas exige a conta.'
+                      : 'Quem entra salva favoritos, anotações e dias de '
+                            'leitura marcados na nuvem, para não perdê-los se '
+                            'o navegador limpar o armazenamento. Sobem só '
                             'esses itens, mais o e-mail e o identificador '
                             'da conta, nunca o texto da Bíblia ou do '
                             'devocional que você lê; o tamanho da letra e o '
@@ -199,7 +197,7 @@ class _TelaSobreState extends State<TelaSobre> {
                           top: TabernaculoEspacamento.sp8,
                         ),
                         child: Text(
-                          'A conta fica no perfil, aberto pela sua foto na Hoje',
+                          'A conta fica no perfil, aberto pelo seu avatar na Hoje',
                           style: tema.bodyMedium?.copyWith(
                             color: cor.onSurfaceVariant,
                           ),

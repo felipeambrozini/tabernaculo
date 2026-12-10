@@ -717,7 +717,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Entre para ver seus planos'), findsOneWidget);
-      expect(find.text('Entrar com Google'), findsOneWidget);
+      expect(find.text('Entrar'), findsOneWidget);
       expect(find.text('A Vida de Jesus em 30 dias'), findsNothing);
       expect(find.text('Criar plano'), findsNothing);
     });

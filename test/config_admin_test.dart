@@ -83,6 +83,17 @@ void main() {
       ConfigAdmin.instancia.aplicarMapa({'conversasAtivas': 'sim'});
       expect(ConfigAdmin.instancia.conversasAtivas, isTrue);
     });
+
+    test('loginAppleAtivo é a exceção: ausente fica desligado', () {
+      ConfigAdmin.instancia.aplicarMapa({'manhaAtivo': true});
+      expect(ConfigAdmin.instancia.loginAppleAtivo, isFalse);
+
+      ConfigAdmin.instancia.aplicarMapa({'loginAppleAtivo': true});
+      expect(ConfigAdmin.instancia.loginAppleAtivo, isTrue);
+
+      ConfigAdmin.instancia.aplicarMapa({'loginAppleAtivo': 'sim'});
+      expect(ConfigAdmin.instancia.loginAppleAtivo, isFalse);
+    });
   });
 
   test('definir recusa campo desconhecido sem tocar no Firestore', () {

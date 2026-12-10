@@ -9,8 +9,8 @@ import '../widgets/widgets.dart';
 
 /// Política de privacidade completa: a versão longa do resumo que já vive em
 /// Sobre, com URL própria para quem chega por um link direto ou por exigência
-/// de uma conta Google. Todo item aqui espelha o que o código de fato faz
-/// (`lib/dados/nuvem.dart` e `lib/dados/conversas.dart`),
+/// de uma conta Google ou Apple. Todo item aqui espelha o que o código de fato
+/// faz (`lib/dados/nuvem.dart` e `lib/dados/conversas.dart`),
 /// não uma promessa separada do comportamento real.
 class TelaPrivacidade extends StatefulWidget {
   const TelaPrivacidade({super.key});
@@ -75,7 +75,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
               final chat = Recursos.conversas;
               final indice = <String, GlobalKey>{
                 'Sem conta': _semConta,
-                'Com conta Google': _comConta,
+                'Com conta': _comConta,
                 'Base legal e consentimento': _baseLegal,
                 'Planos de leitura compartilhados': _planos,
                 'Lembretes diários': _lembretes,
@@ -150,20 +150,21 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                           'no aparelho ou no navegador (armazenamento local), '
                           'e nada disso sai daqui. Guardar o cronograma, os '
                           'planos, o progresso dos livros, os favoritos e as '
-                          'notas exige entrar com conta Google.',
+                          'notas exige uma conta Google ou Apple.',
                     ),
                     TabernaculoSecaoDeTexto(
                       key: _comConta,
-                      titulo: 'Com conta Google',
+                      titulo: 'Com conta',
                       texto: chat
-                          ? 'Com a conta Google, ficam na nuvem do projeto '
+                          ? 'Com a conta, ficam na nuvem do projeto '
                                 '(Firebase), além do e-mail e do identificador '
                                 'da conta: favoritos, anotações, o cronograma, '
                                 'os planos, o progresso dos livros da '
                                 'Biblioteca, os horários dos lembretes e o '
                                 'histórico das conversas do chat com IA.\n\n'
-                                'O avatar mostra a foto da conta Google, sem '
-                                'upload próprio. Nunca sobe o texto da Bíblia '
+                                'O avatar mostra a foto que o provedor envia '
+                                'ou a inicial do nome, sem upload próprio. '
+                                'Nunca sobe o texto da Bíblia '
                                 'ou do devocional que você lê. Das datas, '
                                 'sobem só as que o app guarda: quando cada '
                                 'nota e cada plano mudaram e quando cada plano '
@@ -172,13 +173,14 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                                 'fica também no aparelho. Ao sair, os dados '
                                 'ficam na conta, saem do aparelho e voltam '
                                 'quando você entra de novo.'
-                          : 'Com a conta Google, ficam na nuvem do projeto '
+                          : 'Com a conta, ficam na nuvem do projeto '
                                 '(Firebase), além do e-mail e do identificador '
                                 'da conta: favoritos, anotações, o cronograma, '
                                 'os planos, o progresso dos livros da '
                                 'Biblioteca e os horários dos lembretes.\n\n'
-                                'O avatar mostra a foto da conta Google, sem '
-                                'upload próprio. Nunca sobe o texto da Bíblia '
+                                'O avatar mostra a foto que o provedor envia '
+                                'ou a inicial do nome, sem upload próprio. '
+                                'Nunca sobe o texto da Bíblia '
                                 'ou do devocional que você lê. Das datas, '
                                 'sobem só as que o app guarda: quando cada '
                                 'nota e cada plano mudaram e quando cada plano '
@@ -206,8 +208,9 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                       texto:
                           'Um plano criado para ser compartilhado por link mostra o '
                           'progresso de cada participante aos demais participantes '
-                          'do mesmo plano. Participar de um plano exige conta '
-                          'Google. Quem criou o plano pode excluí-lo para todos; '
+                          'do mesmo plano. Participar de um plano exige uma '
+                          'conta Google ou Apple. Quem criou o plano pode '
+                          'excluí-lo para todos; '
                           'quem só participa pode sair dele, afetando apenas o '
                           'próprio progresso.',
                     ),
@@ -322,7 +325,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                       titulo: 'Apagar seus dados',
                       texto: chat
                           ? 'Quem tem conta pode apagá-la no perfil, aberto '
-                                'pela foto na Hoje: o botão apaga favoritos, '
+                                'pelo avatar na Hoje: o botão apaga favoritos, '
                                 'anotações, progresso, planos e conversas da '
                                 'nuvem e do aparelho ou navegador, tira você '
                                 'dos planos compartilhados e apaga a própria '
@@ -332,7 +335,7 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                                 'limpar os dados do aplicativo ou do site pelo '
                                 'próprio sistema ou navegador.'
                           : 'Quem tem conta pode apagá-la no perfil, aberto '
-                                'pela foto na Hoje: o botão apaga favoritos, '
+                                'pelo avatar na Hoje: o botão apaga favoritos, '
                                 'anotações, progresso e planos da nuvem e do '
                                 'aparelho ou navegador, tira você dos planos '
                                 'compartilhados e apaga a própria conta.\n\n'

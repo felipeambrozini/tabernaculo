@@ -156,19 +156,19 @@ class _TelaTermosState extends State<TelaTermos> {
                       texto: chat
                           ? 'Ler não exige conta. Guardar o cronograma, os planos, '
                                 'o progresso dos livros, os favoritos e as '
-                                'notas exige entrar com conta Google, que '
-                                'também sincroniza as conversas na nuvem. Você é '
-                                'responsável pelo conteúdo que escreve em '
-                                'anotações e conversas. Planos de leitura '
-                                'compartilhados expõem o progresso a quem '
-                                'participa do mesmo plano.'
+                                'notas exige entrar com uma conta Google ou '
+                                'Apple, que também sincroniza as conversas na '
+                                'nuvem. Você é responsável pelo conteúdo que '
+                                'escreve em anotações e conversas. Planos de '
+                                'leitura compartilhados expõem o progresso a '
+                                'quem participa do mesmo plano.'
                           : 'Ler não exige conta. Guardar o cronograma, os planos, '
                                 'o progresso dos livros, os favoritos e as '
-                                'notas exige entrar com conta Google. Você é '
-                                'responsável pelo '
-                                'conteúdo que escreve em anotações. Planos de '
-                                'leitura compartilhados expõem o progresso a '
-                                'quem participa do mesmo plano.',
+                                'notas exige entrar com uma conta Google ou '
+                                'Apple. Você é responsável pelo conteúdo que '
+                                'escreve em anotações. Planos de leitura '
+                                'compartilhados expõem o progresso a quem '
+                                'participa do mesmo plano.',
                     ),
                     TabernaculoSecaoDeTexto(
                       key: _idade,

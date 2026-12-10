@@ -32,11 +32,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // O dono do app, pelo e-mail da conta Google. Vale para config/recursos e
-    // para convidados.
+    // para convidados. Fica só no Google de propósito: o painel é a conta do
+    // dono, e a sessão de outro provedor com o mesmo e-mail não abre o painel.
     function admin() {
       return request.auth != null &&
           request.auth.token.email == 'felipe.anegrini@gmail.com' &&
           request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // Os provedores que o app aceita: Google, de sempre, e Apple, desde o
+    // botão "Entrar com Apple". O Firebase Auth só cria sessão com um deles,
+    // mas o console pode habilitar outros; a lista fechada barra os demais,
+    // mesmo que alguém consiga um token deles.
+    function provedorConfiavel() {
+      return request.auth != null &&
+          request.auth.token.firebase.sign_in_provider in
+              ['google.com', 'apple.com'];
     }
 
     // Configuração remota do painel admin (ver lib/dados/config_admin.dart).
@@ -48,10 +59,11 @@ service cloud.firestore {
     //                            painel migra e apaga este campo, que segue
     //                            tolerado até lá
     //   emailsComPlanos          list de string — campo legado: a allowlist
-    //                            dos planos saiu (agora basta login Google),
-    //                            mas documentos antigos ainda podem tê-lo — e
-    //                            a escrita com merge reenvia o documento
-    //                            inteiro, então o campo continua tolerado
+    //                            dos planos saiu (agora basta ter conta, Google
+    //                            ou Apple), mas documentos antigos ainda podem
+    //                            tê-lo — e a escrita com merge reenvia o
+    //                            documento inteiro, então o campo continua
+    //                            tolerado
     //   planoPersonalizadoAtivo  bool — aba "Meus planos"
     //   cronogramaAtivo          bool — aba "Cronograma" dentro do Plano
     //   manhaAtivo               bool — devocional da manhã
@@ -61,13 +73,18 @@ service cloud.firestore {
     //   bibliotecaAtiva          bool — a Biblioteca de livros de Spurgeon
     //   comentarioNoCapituloAtivo bool — comentário de Spurgeon sob cada versículo
     //                            (ausente vale ligado)
+    //   loginAppleAtivo          bool — opção "Entrar com Apple" na folha de
+    //                            entrar (ausente vale DESLIGADO: o provedor
+    //                            Apple só existe depois da assinatura paga e
+    //                            da configuração no Firebase)
     //   atualizadoEm             timestamp do servidor, gravado em toda escrita
     //
     // Leitura pública: o gating precisa funcionar sem login (quem não tem
     // acesso vê o convite do WhatsApp, não um erro). Escrita só do dono, pelo
     // e-mail da conta Google — sem ele, qualquer logado desligaria o app
-    // inteiro. Campo ausente vale ligado (ver aplicarMapa), por isso a regra
-    // aceita documento parcial: o painel grava com merge, um campo por vez.
+    // inteiro. Campo ausente vale ligado, exceto loginAppleAtivo (ver
+    // aplicarMapa), por isso a regra aceita documento parcial: o painel grava
+    // com merge, um campo por vez.
     match /config/recursos {
       function formaValida() {
         let dados = request.resource.data;
@@ -76,7 +93,7 @@ service cloud.firestore {
           'planoPersonalizadoAtivo',
           'cronogramaAtivo', 'manhaAtivo', 'noiteAtivo', 'promessasAtivo',
           'ouvirTextosAtivo', 'bibliotecaAtiva',
-          'comentarioNoCapituloAtivo', 'atualizadoEm'
+          'comentarioNoCapituloAtivo', 'loginAppleAtivo', 'atualizadoEm'
         ]);
         let boolOk = (!('conversasAtivas' in dados) || dados.conversasAtivas is bool) &&
             (!('planoPersonalizadoAtivo' in dados) || dados.planoPersonalizadoAtivo is bool) &&
@@ -87,7 +104,8 @@ service cloud.firestore {
             (!('ouvirTextosAtivo' in dados) || dados.ouvirTextosAtivo is bool) &&
             (!('bibliotecaAtiva' in dados) || dados.bibliotecaAtiva is bool) &&
             (!('comentarioNoCapituloAtivo' in dados) ||
-                dados.comentarioNoCapituloAtivo is bool);
+                dados.comentarioNoCapituloAtivo is bool) &&
+            (!('loginAppleAtivo' in dados) || dados.loginAppleAtivo is bool);
         let emailsOk = (!('emailsComConversas' in dados) ||
             (dados.emailsComConversas is list && dados.emailsComConversas.size() < 5000)) &&
             (!('emailsComPlanos' in dados) ||
@@ -102,19 +120,21 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Convidados do chat: um documento por conta, com o e-mail em minúsculas
+    // Convites do chat: um documento por conta, com o e-mail em minúsculas
     // como id (ver lib/dados/config_admin.dart). Fora de config/recursos de
     // propósito: aquele documento é público, e a lista dentro dele entregava
     // o e-mail de todos os convidados a qualquer pessoa. Aqui cada conta lê
     // só o próprio convite (existir é ter acesso), e só o dono lista e
-    // escreve.
+    // escreve. O convite é por e-mail, não por conta: vale para Google e para
+    // Apple, que também verifica o endereço. Quem escolhe esconder o e-mail na
+    // Apple entra com o endereço de relay
+    // (`@privaterelay.appleid.com`), que só casa com um convite escrito assim.
     //
     // Contrato do documento convidados/{email}:
     //   criadoEm  timestamp do servidor
     match /convidados/{email} {
       function meuConvite() {
-        return request.auth != null &&
-            request.auth.token.firebase.sign_in_provider == 'google.com' &&
+        return provedorConfiavel() &&
             request.auth.token.email.lower() == email;
       }
 
@@ -131,16 +151,14 @@ service cloud.firestore {
     }
 
     // Cada um lê e escreve só o próprio documento, identificado pelo uid da
-    // conta Google. Sem este `match`, o padrão do Firestore já é negar tudo
-    // — mas ele fica explícito porque é a única linha que impede alguém de
-    // ler a cópia de outra pessoa. O provedor também é restrito: o app só
-    // entra com Google, e um provedor habilitado por engano no console não
-    // ganha documento.
+    // conta Google ou Apple. Sem este `match`, o padrão do Firestore já é
+    // negar tudo — mas ele fica explícito porque é a única linha que impede
+    // alguém de ler a cópia de outra pessoa. O provedor também é restrito: o
+    // app só entra com Google ou Apple, e um provedor habilitado por engano
+    // no console não ganha documento.
     match /usuarios/{uid} {
       function dono() {
-        return request.auth != null &&
-            request.auth.uid == uid &&
-            request.auth.token.firebase.sign_in_provider == 'google.com';
+        return provedorConfiavel() && request.auth.uid == uid;
       }
 
       // Esquema da cópia: as chaves de exportar() em estado.dart são fixas e
@@ -268,11 +286,6 @@ service cloud.firestore {
     // existe porque pergunta e resposta são texto livre; sem ele, uma conta
     // convidada inflava o documento até 1 MiB por denúncia.
     match /denuncias/{id} {
-      function google() {
-        return request.auth != null &&
-            request.auth.token.firebase.sign_in_provider == 'google.com';
-      }
-
       function valida() {
         let d = request.resource.data;
         return d.keys().hasOnly([
@@ -292,7 +305,7 @@ service cloud.firestore {
             d.plataforma is string && d.plataforma.size() <= 20;
       }
 
-      allow create: if google() && valida();
+      allow create: if provedorConfiavel() && valida();
       allow read, update, delete: if false;
     }
 
@@ -331,11 +344,6 @@ service cloud.firestore {
     // entrar (criar a própria entrada), marcar dias ou sair (apagá-la). Só o
     // criador apaga o plano para todos, exceto "A Semana que Mudou o Mundo".
     match /planos/{planoId} {
-      function google() {
-        return request.auth != null &&
-            request.auth.token.firebase.sign_in_provider == 'google.com';
-      }
-
       // Entrada própria válida: ausente (saindo do plano) ou com nome e
       // lista de dias dentro dos tetos, e só esses campos mais a revisão
       // do plano que a entrada segue (int, opcional).
@@ -409,7 +417,7 @@ service cloud.firestore {
       // 1 MiB. Os dois bools de devocionais são opcionais (documentos de
       // antes deles não os têm), mas quando vêm precisam ser bool — antes só
       // a edição checava o tipo.
-      allow create: if google() &&
+      allow create: if provedorConfiavel() &&
           request.resource.data.keys().hasOnly([
             'titulo', 'livros', 'dias', 'origem', 'incluirDevocionais',
             'devocionalAntes', 'criadoPor', 'criadoEm', 'participantes',
@@ -447,7 +455,7 @@ service cloud.firestore {
           minhaEntradaValida(request.auth.uid);
 
       function souParticipante() {
-        return google() &&
+        return provedorConfiavel() &&
             'participantes' in resource.data &&
             resource.data.participantes is map &&
             request.auth.uid in resource.data.participantes;
@@ -457,19 +465,19 @@ service cloud.firestore {
       // get também passa para documento inexistente: sem `resource == null`,
       // as regras negavam com PERMISSION_DENIED e o app nunca distinguia
       // "plano apagado" de "sem acesso", deixando o plano excluído na lista.
-      allow get: if google() && (resource == null || souParticipante());
+      allow get: if provedorConfiavel() && (resource == null || souParticipante());
       allow list: if souParticipante();
 
       // Entrar, marcar dias e sair são o mesmo tipo de escrita: só a
       // própria entrada. Quem ainda não participa pode criá-la (é o entrar
       // pelo link); quem participa pode mudá-la ou apagá-la.
-      allow update: if google() &&
+      allow update: if provedorConfiavel() &&
           (soAParticipacaoDoProprio(request.auth.uid) || planoEditavelPeloCriador());
 
       // Excluir plano já apagado passa (resource == null): é idempotente e
       // não expõe nada, já que o documento não existe. "A Semana que Mudou o
       // Mundo" não pode ser excluída; participantes ainda podem sair.
-      allow delete: if google() &&
+      allow delete: if provedorConfiavel() &&
           (resource == null ||
               (resource.data.criadoPor == request.auth.uid &&
                   (('origem' in resource.data &&
@@ -533,7 +541,7 @@ service cloud.firestore {
       // nada de usuário; FID/token são inviáveis de adivinhar), então o teto
       // de abuso — reescrever o lembrete de um identificador conhecido — é
       // aceitável. Nenhuma outra regra deste arquivo checa `request.app`:
-      // nas outras coleções a proteção é o login Google e o dono do
+      // nas outras coleções a proteção é o login Google ou Apple e o dono do
       // documento; exigir App Check nelas depende só da imposição no
       // console, que vale para o serviço inteiro, não por coleção.
       allow create, update: if valido();

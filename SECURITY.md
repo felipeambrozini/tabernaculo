@@ -66,11 +66,14 @@ lembrete apaga o documento.
 
 - **Plataformas:** A sincronização com a nuvem (Firebase) está disponível em
   Android, iOS e web — `Nuvem.iniciar` (`lib/dados/nuvem.dart`) não distingue
-  plataforma. O login nativo (Android/iOS) usa
-  `GoogleSignIn.instance.authenticate()` mais `signInWithCredential`; a web usa
-  `signInWithPopup`, inclusive em navegador mobile, para o retorno da
-  autenticação não ser entregue a um PWA ou app instalado em vez da aba
-  original. Reautenticação na web usa `reauthenticateWithPopup`.
+  plataforma. O login aceita Google e Apple (`ProvedorDeEntrada`). O Google
+  nativo (Android/iOS) usa `GoogleSignIn.instance.authenticate()` mais
+  `signInWithCredential`; a Apple usa `signInWithProvider`, com a folha do
+  sistema no iOS e uma aba do navegador no Android. A web usa
+  `signInWithPopup` para os dois provedores, inclusive em navegador mobile,
+  para o retorno da autenticação não ser entregue a um PWA ou app instalado em
+  vez da aba original. Reautenticação na web usa `reauthenticateWithPopup`,
+  escolhendo o provedor da sessão.
 - **Segurança no Firestore:** Os dados da conta (cópia de favoritos, notas,
   progresso e última leitura da Bíblia, conversas, horários do lembrete, planos
   e leitura da Biblioteca) ficam num único documento por usuário,
@@ -81,22 +84,27 @@ lembrete apaga o documento.
   `main`):** o padrão do Firestore nega tudo, e cada coleção abre só o
   necessário:
   - `usuarios/{uid}`: só o dono lê, cria, altera e apaga, com
-    `request.auth.uid == uid` e login pelo provedor Google
-    (`sign_in_provider == 'google.com'`). Toda escrita passa ainda por validação
-    de esquema: só os campos do contrato (`copia`, `conversas`, `lembretes`,
+    `request.auth.uid == uid` e login por um dos provedores do app, Google ou
+    Apple (`sign_in_provider in ['google.com', 'apple.com']`). Toda escrita
+    passa ainda por validação de esquema: só os campos do contrato (`copia`,
+    `conversas`, `lembretes`,
     `planos`, `livros`, `atualizadoEm`), com tipos e tetos de tamanho.
-  - `planos/{planoId}` (planos compartilhados): exige login Google. Qualquer
-    participante lê o documento inteiro, inclusive o **nome e os dias lidos dos
-    outros participantes**, que é o que mostra o progresso de todos. Cada um
+  - `planos/{planoId}` (planos compartilhados): exige um dos provedores do
+    app. Qualquer participante lê o documento inteiro, inclusive o **nome e os
+    dias lidos dos outros participantes**, que é o que mostra o progresso de
+    todos. Cada um
     escreve só a própria entrada (entrar, marcar dias, sair); só o criador edita
     título, livros, dias e devocionais ou apaga o plano. Quem tem o link (o id
     do plano) pode se incluir como participante e, daí em diante, lê o plano.
   - `config/recursos` (interruptores do painel admin): leitura (`get`) pública,
     sem login, porque o gating precisa funcionar antes de qualquer login; listar
     é negado; só o dono (e-mail da conta Google mais provedor Google) escreve,
-    com esquema validado. Não guarda dado de usuário.
-  - `convidados/{email}` (convites do chat): cada conta Google lê só o próprio
-    convite; só o dono lista, cria e apaga.
+    com esquema validado. Não guarda dado de usuário. A Apple fica fora de
+    propósito: o painel é a conta do dono.
+  - `convidados/{email}` (convites do chat): cada conta lê só o próprio
+    convite, por Google ou Apple (o convite é o e-mail verificado, inclusive o
+    de relay de quem esconde o endereço na Apple); só o dono lista, cria e
+    apaga.
   - `lembretes/{fid}` (cadastro do lembrete diário): **sem login**, porque o
     lembrete não pede conta. O id é o FID da instalação (documentos legados usam
     o token FCM). O app grava só `fid` (ou `token`), `minutosManha`,
@@ -108,11 +116,11 @@ lembrete apaga o documento.
     identificador alcança o documento, e o pior abuso é reagendar o lembrete
     daquela instalação. Nenhum dado de conta ou de leitura passa por aqui.
   - `denuncias/{id}` (denúncia de resposta da IA): só cria, e só com login
-    Google e `uid` igual ao da conta. O contrato aceita motivo de uma lista
-    fixa, a persona, os ids de conversa e mensagem, a pergunta, a resposta, o
-    detalhe e a versão, com tetos de tamanho (20.000 e 30.000 caracteres para
-    pergunta e resposta). Ler, alterar e apagar é negado ao cliente: quem
-    revisa é o dono, pelo Admin SDK/console.
+    Google ou Apple e `uid` igual ao da conta. O contrato aceita motivo de uma
+    lista fixa, a persona, os ids de conversa e mensagem, a pergunta, a
+    resposta, o detalhe e a versão, com tetos de tamanho (20.000 e 30.000
+    caracteres para pergunta e resposta). Ler, alterar e apagar é negado ao
+    cliente: quem revisa é o dono, pelo Admin SDK/console.
   - `erros/{hash}` (relatório de erro da web): leitura e escrita negadas ao
     cliente. A Function `registrarErro` grava com o Admin SDK, agregando por
     hash; o app não fala com o Firestore para isso.
@@ -284,7 +292,8 @@ pedido sem token válido é recusado depende da imposição (*enforcement*) do A
 Check, ligada por serviço no console do Firebase — configuração que não fica no
 repositório e não é verificável por ele. As regras não checam `request.app` em
 coleção nenhuma: em `usuarios`, `planos`, `config` e `convidados` a proteção é o
-login Google e o dono do documento; em `lembretes` o próprio `firestore.rules`
+login Google ou Apple e o dono do documento; em `lembretes` o próprio
+`firestore.rules`
 registra o App Check como opcional de propósito, porque aparelhos sem Play
 Integrity certificado não conseguiam registrar o lembrete. Por isso o App Check
 deve ser lido como camada adicional, não como barreira garantida: a barreira que
@@ -300,7 +309,7 @@ demanda se expirou, sem pagar uma atestação nova a cada volta à aba). A
 atestação nova é forçada só num caso: quando a busca dos planos da conta
 (`PlanosNaNuvem._puxarOsMeus`) recebe PERMISSION_DENIED, cenário típico de token
 expirado com o app suspenso; `Nuvem.revalidarAcessoAoFirestore` renova o token
-do App Check e o da conta Google antes de tentar uma única vez de novo. Se a
+do App Check e o da conta antes de tentar uma única vez de novo. Se a
 sessão saiu ou trocou no meio da leitura, a repetição é dispensada e nada é
 registrado: o PERMISSION_DENIED ali vem de `request.auth` sem a conta que pediu
 a leitura, não de token vencido. As demais sincronias não forçam atestação

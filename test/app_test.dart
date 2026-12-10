@@ -443,7 +443,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final linha = find.text(
-      'A conta fica no perfil, aberto pela sua foto na Hoje',
+      'A conta fica no perfil, aberto pelo seu avatar na Hoje',
     );
     await tester.scrollUntilVisible(
       linha,

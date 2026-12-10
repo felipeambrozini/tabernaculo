@@ -6,17 +6,18 @@ import '../estilo/espacamento.dart';
 import '../funcoes/conta_acoes.dart';
 import 'botao.dart';
 
-/// O botão de entrar com a conta Google, com o giro no lugar do "G" enquanto
-/// o login está no ar (e desabilitado, para um segundo toque não abrir outra
-/// janela). Ouve a [Nuvem] por conta própria: quem o usa costuma construí-lo
-/// dentro de um cartão que o pai não redesenha.
+/// O botão de entrar, com o giro no lugar do ícone enquanto o login está no ar
+/// (e desabilitado, para um segundo toque não abrir outra janela). Ouve a
+/// [Nuvem] por conta própria: quem o usa costuma construí-lo dentro de um
+/// cartão que o pai não redesenha.
 ///
-/// O toque chama `entrarNaConta` direto, sem `await` antes: na web, a janela
-/// do login só abre dentro do gesto do usuário.
+/// O toque abre a folha com Google e Apple (`entrarNaConta`). Chama direto,
+/// sem `await` antes: na web, a janela do login só abre dentro do gesto do
+/// usuário, que aqui é o toque no provedor dentro da folha.
 class TabernaculoBotaoDeEntrar extends StatelessWidget {
   const TabernaculoBotaoDeEntrar({
     super.key,
-    this.rotulo = 'Entrar com Google',
+    this.rotulo = 'Entrar',
     this.discreto = false,
     this.aoEntrar,
   });
@@ -52,7 +53,7 @@ class TabernaculoBotaoDeEntrar extends StatelessWidget {
                   semanticsLabel: 'Carregando',
                 ),
               )
-            : const FaIcon(FontAwesomeIcons.google, size: 16);
+            : const FaIcon(FontAwesomeIcons.rightToBracket, size: 16);
         return discreto
             ? TabernaculoBotaoSecundario.icon(
                 onPressed: onPressed,

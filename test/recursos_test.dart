@@ -43,6 +43,7 @@ void main() {
       Recursos.devocionalManhaForcado = null;
       Recursos.devocionalNoiteForcado = null;
       Recursos.promessasForcado = null;
+      Recursos.loginAppleForcado = null;
     });
 
     test('padrão é tudo ligado', () {
@@ -77,6 +78,19 @@ void main() {
       expect(Recursos.planoPersonalizado, isFalse);
       expect(Recursos.cronograma, isFalse);
       expect(Recursos.ouvirTextos, isTrue);
+    });
+
+    test('login com Apple começa desligado e liga pelo painel', () {
+      expect(Recursos.loginApple, isFalse);
+
+      ConfigAdmin.instancia.definirParaTeste(loginAppleAtivo: true);
+      expect(Recursos.loginApple, isTrue);
+    });
+
+    test('loginAppleForcado vence a configuração', () {
+      ConfigAdmin.instancia.definirParaTeste(loginAppleAtivo: false);
+      Recursos.loginAppleForcado = true;
+      expect(Recursos.loginApple, isTrue);
     });
   });
 

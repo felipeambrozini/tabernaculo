@@ -252,6 +252,9 @@ void main() {
     Nuvem.instancia.logadoForcado = true;
     await tester.tap(find.widgetWithText(SnackBarAction, 'Entrar'));
     await tester.pumpAndSettle();
+    // A folha com Google e Apple: o toque no provedor é que tenta o login.
+    await tester.tap(find.text('Entrar com Google'));
+    await tester.pumpAndSettle();
 
     // O dia é marcado; o aviso com Desfazer entra na fila, atrás do erro do
     // login falso do teste.
@@ -374,6 +377,8 @@ void main() {
         // conta chega como se ele tivesse completado.
         Nuvem.instancia.logadoForcado = true;
         await tester.tap(find.text('Entrar'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Entrar com Google'));
         await tester.pumpAndSettle();
 
         expect(estado.foiLido(chave), isTrue);

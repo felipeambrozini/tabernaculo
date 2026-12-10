@@ -75,8 +75,9 @@ class TabernaculoCartaoDePedirAcesso extends StatelessWidget {
         children: [
           const SizedBox(height: TabernaculoEspacamento.sp12),
           Text(
-            'O acesso é liberado pelo e-mail da conta Google, então entre '
-            'primeiro.',
+            'O acesso é liberado pelo e-mail da sua conta, então entre '
+            'primeiro. Quem entra com a Apple precisa compartilhar o e-mail '
+            'real, não o oculto.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

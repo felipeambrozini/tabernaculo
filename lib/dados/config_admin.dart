@@ -10,8 +10,10 @@ import 'registro.dart';
 ///
 /// Um documento no Firestore (`config/recursos`), lido por todo mundo e
 /// escrito só pelo admin (ver `firestore.rules`), guarda os interruptores de
-/// cada recurso. Sem ele (primeiro deploy, sem rede, teste) vale o padrão
-/// ligado de cada campo.
+/// cada recurso. Sem ele (primeiro deploy, sem rede, teste) vale o padrão de
+/// cada campo: ligado, exceto `loginAppleAtivo`, que começa desligado porque
+/// o provedor Apple só existe depois da assinatura paga e da configuração no
+/// Firebase.
 ///
 /// Os convidados do chat ficam fora dele, um documento por e-mail em
 /// `convidados/{email}`: o documento de configuração é público, e a lista
@@ -39,6 +41,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool _ouvirTextosAtivo = true;
   bool _bibliotecaAtiva = true;
   bool _comentarioNoCapituloAtivo = true;
+  bool _loginAppleAtivo = false;
 
   /// Se algum snapshot (ou mapa de teste) já foi aplicado. Antes disso os
   /// getters valem os padrões acima, e `Recursos.conversas` não libera ninguém.
@@ -60,6 +63,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool get ouvirTextosAtivo => _ouvirTextosAtivo;
   bool get bibliotecaAtiva => _bibliotecaAtiva;
   bool get comentarioNoCapituloAtivo => _comentarioNoCapituloAtivo;
+  bool get loginAppleAtivo => _loginAppleAtivo;
   bool get carregado => _carregado;
 
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _assinatura;
@@ -141,8 +145,9 @@ class ConfigAdmin extends ChangeNotifier {
   }
 
   /// Aplica um mapa do Firestore (ou null, documento ainda inexistente) aos
-  /// campos. Campo ausente ou fora do tipo mantém o padrão ligado — um
-  /// documento velho nunca desliga um recurso novo por acidente.
+  /// campos. Campo ausente ou fora do tipo mantém o padrão do campo (ligado,
+  /// exceto `loginAppleAtivo`, que começa desligado) — um documento velho
+  /// nunca desliga um recurso novo por acidente.
   @visibleForTesting
   void aplicarMapa(Map<String, dynamic>? mapa) {
     if (mapa == null) {
@@ -165,6 +170,7 @@ class ConfigAdmin extends ChangeNotifier {
     _ouvirTextosAtivo = ligado('ouvirTextosAtivo');
     _bibliotecaAtiva = ligado('bibliotecaAtiva');
     _comentarioNoCapituloAtivo = ligado('comentarioNoCapituloAtivo');
+    _loginAppleAtivo = ligado('loginAppleAtivo', padrao: false);
     _carregado = true;
     notifyListeners();
   }
@@ -202,6 +208,7 @@ class ConfigAdmin extends ChangeNotifier {
     bool? ouvirTextosAtivo,
     bool? bibliotecaAtiva,
     bool? comentarioNoCapituloAtivo,
+    bool? loginAppleAtivo,
     bool carregado = true,
   }) {
     if (conversasAtivas != null) _conversasAtivas = conversasAtivas;
@@ -218,6 +225,7 @@ class ConfigAdmin extends ChangeNotifier {
     if (comentarioNoCapituloAtivo != null) {
       _comentarioNoCapituloAtivo = comentarioNoCapituloAtivo;
     }
+    if (loginAppleAtivo != null) _loginAppleAtivo = loginAppleAtivo;
     _carregado = carregado;
     notifyListeners();
   }
@@ -236,6 +244,7 @@ class ConfigAdmin extends ChangeNotifier {
     _ouvirTextosAtivo = true;
     _bibliotecaAtiva = true;
     _comentarioNoCapituloAtivo = true;
+    _loginAppleAtivo = false;
     _carregado = false;
     notifyListeners();
   }
@@ -259,6 +268,7 @@ class ConfigAdmin extends ChangeNotifier {
       'ouvirTextosAtivo',
       'bibliotecaAtiva',
       'comentarioNoCapituloAtivo',
+      'loginAppleAtivo',
     };
     if (!conhecidos.contains(campo)) {
       throw ArgumentError('Campo desconhecido: $campo');

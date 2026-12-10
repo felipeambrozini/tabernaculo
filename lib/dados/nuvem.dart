@@ -40,6 +40,16 @@ final _espacos = RegExp(r'\s+');
 /// de app nenhuma.
 const _recaptchaSiteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
 
+/// Quem autentica a conta. Google é o caminho de sempre; Apple entrou depois,
+/// para quem usa iPhone e para quem prefere não usar a conta Google.
+enum ProvedorDeEntrada { google, apple }
+
+/// A credencial que o Firebase espera para [provedor].
+AuthProvider _credencialDe(ProvedorDeEntrada provedor) => switch (provedor) {
+  ProvedorDeEntrada.google => GoogleAuthProvider(),
+  ProvedorDeEntrada.apple => AppleAuthProvider(),
+};
+
 /// Liga o [Estado] a um depósito remoto sem que o Estado saiba disso.
 ///
 /// Não há gancho novo em `estado.dart`: o Estado já é um ChangeNotifier e já
@@ -717,7 +727,7 @@ Future<void> fundirLembretesDaConta(Estado estado, String remota) async {
   );
 }
 
-/// Conta Google e cópia na nuvem. Um valor só para o app inteiro, como
+/// Conta (Google ou Apple) e cópia na nuvem. Um valor só para o app inteiro, como
 /// `Lembretes.instancia` em `lib/dados/lembretes.dart` — e pela mesma razão:
 /// os botões de Entrar e Sair (Hoje e plano compartilhado) não têm como
 /// compartilhar uma instância sem um Provider inteiro só para isto.
@@ -866,10 +876,10 @@ class Nuvem extends ChangeNotifier {
   String? uidForcado;
 
   /// Primeiro nome de quem entrou, para a saudação de `TabernaculoCabecalhoDaHoje`
-  /// (`lib/widgets/cabecalho_da_hoje.dart`). null sem conta, ou se a conta Google não devolveu nome.
+  /// (`lib/widgets/cabecalho_da_hoje.dart`). null sem conta, ou se a conta não devolveu nome.
   String? get primeiroNome => nome?.trim().split(_espacos).firstOrNull;
 
-  /// O nome completo da conta Google, para o cabeçalho do perfil. null sem
+  /// O nome completo da conta, para o cabeçalho do perfil. null sem
   /// conta, ou se a conta não devolveu nome.
   String? get nome =>
       nomeForcado ??
@@ -1031,7 +1041,7 @@ class Nuvem extends ChangeNotifier {
       FirebaseAppCheck.instance.getToken(forcar);
 
   /// Renova os dois tokens que uma leitura do Firestore usa: o do App Check
-  /// (atestação do app) e o da conta Google, que as regras leem em
+  /// (atestação do app) e o da conta, que as regras leem em
   /// `request.auth`. Chamado só quando uma leitura com sessão válida recebe
   /// PERMISSION_DENIED — o sintoma de um dos dois ter vencido com o app
   /// suspenso. [uid] é a conta que pediu a leitura: se ela trocar enquanto
@@ -1050,10 +1060,9 @@ class Nuvem extends ChangeNotifier {
     await revalidarAppCheck();
     if (!_contaPedida(uid)) return;
     try {
-      await (obterTokenDaConta ?? _obterTokenDaConta)(true).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () => null,
-      );
+      await (obterTokenDaConta ?? _obterTokenDaConta)(
+        true,
+      ).timeout(const Duration(seconds: 10), onTimeout: () => null);
     } catch (erro, pilha) {
       Registro.esperado('Nuvem.revalidarConta', erro, pilha);
     }
@@ -1290,20 +1299,30 @@ class Nuvem extends ChangeNotifier {
   /// janela sai bloqueada. Quem chama trata `FirebaseAuthException` (o
   /// usuário fechou a janela, ou o navegador bloqueou o popup).
   ///
-  /// Na web o login é popup do navegador. Um `signInWithRedirect` volta para
-  /// uma URL do app e, com PWA ou app instalado, o sistema pode entregá-la ao
-  /// aplicativo em vez da aba original; a aba da web fica sem concluir o
-  /// login. Nas demais plataformas é o fluxo nativo do `google_sign_in`, que
-  /// devolve as credenciais para o `signInWithCredential` do Firebase. Quem
-  /// cancela fora da web sai sem erro, como o popup fechado na web.
-  Future<void> entrar() async {
+  /// Na web o login é popup do navegador, para Google e Apple. Um
+  /// `signInWithRedirect` volta para uma URL do app e, com PWA ou app
+  /// instalado, o sistema pode entregá-la ao aplicativo em vez da aba
+  /// original; a aba da web fica sem concluir o login.
+  ///
+  /// Nas demais plataformas o Google passa pelo fluxo nativo do
+  /// `google_sign_in`, que devolve as credenciais para o
+  /// `signInWithCredential` do Firebase. A Apple usa o
+  /// `signInWithProvider`, que no iOS abre a folha do sistema e no Android
+  /// uma aba do navegador com a página da Apple. O cancelamento da Apple sobe
+  /// como `FirebaseAuthException` (`canceled` no iOS, `web-context-canceled`
+  /// no Android), tratado por quem chama como o popup fechado na web.
+  Future<void> entrar(ProvedorDeEntrada provedor) async {
     // Síncrono até aqui (nenhum await acima) — não consome o gesto que abre
     // o popup/seletor de conta logo adiante.
     _entrando = true;
     notifyListeners();
     try {
       if (kIsWeb) {
-        await entrarNaWeb(FirebaseAuth.instance);
+        await entrarNaWeb(FirebaseAuth.instance, provedor);
+        return;
+      }
+      if (provedor == ProvedorDeEntrada.apple) {
+        await FirebaseAuth.instance.signInWithProvider(AppleAuthProvider());
         return;
       }
       if (!_googlePronto) {
@@ -1485,14 +1504,20 @@ class Nuvem extends ChangeNotifier {
   /// Prova de novo a identidade de [usuario], sem trocar a sessão — o que
   /// [apagarDados] precisa quando o Firebase recusa por login antigo demais.
   ///
-  /// Mesmo fluxo de plataforma que [entrar] (popup na web, `google_sign_in`
-  /// nativo fora dela), mas reautenticando o próprio [usuario] em vez de abrir
-  /// uma sessão nova. Sem este split, o antigo `signInWithPopup` — só web —
-  /// lançava em todo Android/iOS com sessão antiga, e apagar a conta parava
-  /// ali, com os dados do Firestore já apagados mas a conta em si intacta.
+  /// O provedor é o da conta aberta, não o Google fixo: quem entrou com a
+  /// Apple precisa reconfirmar na Apple, e o Firebase recusa a credencial do
+  /// outro provedor. Mesmo split de plataforma que [entrar] (popup na web,
+  /// fluxo nativo fora dela), mas reautenticando o próprio [usuario] em vez de
+  /// abrir uma sessão nova. Sem isto, apagar a conta parava na reautenticação,
+  /// com os dados do Firestore já apagados mas a conta em si intacta.
   Future<void> _reautenticar(User usuario) async {
+    final provedor = await _provedorDaConta(usuario);
     if (kIsWeb) {
-      await usuario.reauthenticateWithPopup(GoogleAuthProvider());
+      await usuario.reauthenticateWithPopup(_credencialDe(provedor));
+      return;
+    }
+    if (provedor == ProvedorDeEntrada.apple) {
+      await usuario.reauthenticateWithProvider(AppleAuthProvider());
       return;
     }
     if (!_googlePronto) {
@@ -1506,9 +1531,23 @@ class Nuvem extends ChangeNotifier {
       GoogleAuthProvider.credential(idToken: conta.authentication.idToken),
     );
   }
+
+  /// Quem autenticou a sessão aberta, pela mesma fonte que as regras do
+  /// Firestore consultam: o `sign_in_provider` do token, não a lista de
+  /// provedores vinculados a `providerData`. Hoje os dois coincidem (o app não
+  /// vincula provedores); se um dia vincular, a reautenticação precisa ser com
+  /// quem entrou agora.
+  Future<ProvedorDeEntrada> _provedorDaConta(User usuario) async {
+    final resultado = await usuario.getIdTokenResult();
+    final sessao = resultado.claims?['firebase'];
+    final provedor = sessao is Map ? sessao['sign_in_provider'] : null;
+    return provedor == 'apple.com'
+        ? ProvedorDeEntrada.apple
+        : ProvedorDeEntrada.google;
+  }
 }
 
 @visibleForTesting
-Future<void> entrarNaWeb(FirebaseAuth auth) async {
-  await auth.signInWithPopup(GoogleAuthProvider());
+Future<void> entrarNaWeb(FirebaseAuth auth, ProvedorDeEntrada provedor) async {
+  await auth.signInWithPopup(_credencialDe(provedor));
 }

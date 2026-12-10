@@ -9,9 +9,9 @@ import 'botao.dart';
 /// destaque, não só uma linha perdida na política.
 ///
 /// [aoConcordar] roda dentro do próprio toque do botão, sem `await` antes: na
-/// web é ele que abre a janela de login do Google, e o navegador só a deixa
+/// web é ele que abre a janela de login do provedor, e o navegador só a deixa
 /// abrir dentro do gesto do usuário (ver `entrarNaConta`).
-class TabernaculoConsentimentoDaNuvem extends StatelessWidget {
+class TabernaculoConsentimentoDaNuvem extends StatefulWidget {
   const TabernaculoConsentimentoDaNuvem({
     super.key,
     required this.rotuloDeConcordar,
@@ -26,6 +26,25 @@ class TabernaculoConsentimentoDaNuvem extends StatelessWidget {
   final VoidCallback? aoRecusar;
 
   @override
+  State<TabernaculoConsentimentoDaNuvem> createState() =>
+      _TabernaculoConsentimentoDaNuvemState();
+}
+
+class _TabernaculoConsentimentoDaNuvemState
+    extends State<TabernaculoConsentimentoDaNuvem> {
+  /// A primeira escolha vale. O toque duplo (dedo trêmulo, duplo toque do
+  /// leitor de tela) não pode fechar de novo a rota de baixo nem disparar
+  /// dois logins.
+  var _decidiu = false;
+
+  void _decidir(VoidCallback? acao) {
+    if (_decidiu) return;
+    _decidiu = true;
+    Navigator.pop(context);
+    acao?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
@@ -37,13 +56,13 @@ class TabernaculoConsentimentoDaNuvem extends StatelessWidget {
           const Text(
             'Favoritos, anotações, dias de leitura e conversas do chat falam '
             'da sua fé, e a lei os trata como dados pessoais sensíveis.\n\n'
-            'Com a conta Google, eles ficam guardados na nuvem do aplicativo '
+            'Com a sua conta, eles ficam guardados na nuvem do aplicativo '
             '(Firebase, do Google, que pode usar servidores fora do Brasil), '
             'só para sincronizar entre os seus aparelhos. Nada disso é vendido '
             'nem usado para anúncio. Ao concordar, você consente com esse '
             'uso.\n\n'
             'Você pode retirar o consentimento quando quiser, apagando a cópia '
-            'da nuvem no seu perfil, aberto pela sua foto na Hoje.',
+            'da nuvem no seu perfil, aberto pelo seu avatar na Hoje.',
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -56,18 +75,12 @@ class TabernaculoConsentimentoDaNuvem extends StatelessWidget {
       ),
       actions: [
         TabernaculoBotaoTerciario(
-          onPressed: () {
-            Navigator.pop(context);
-            aoRecusar?.call();
-          },
-          child: Text(rotuloDeRecusar),
+          onPressed: () => _decidir(widget.aoRecusar),
+          child: Text(widget.rotuloDeRecusar),
         ),
         TabernaculoBotaoPrimario(
-          onPressed: () {
-            Navigator.pop(context);
-            aoConcordar();
-          },
-          child: Text(rotuloDeConcordar),
+          onPressed: () => _decidir(widget.aoConcordar),
+          child: Text(widget.rotuloDeConcordar),
         ),
       ],
     );

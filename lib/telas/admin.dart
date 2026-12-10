@@ -245,6 +245,17 @@ class _TelaAdminState extends State<TelaAdmin> {
               novo,
             ),
           ),
+        if (config.carregado)
+          TabernaculoInterruptor(
+            titulo: 'Login com Apple',
+            subtitulo:
+                'A opção "Entrar com Apple" na folha de entrar. Precisa da '
+                'assinatura do Apple Developer e da configuração no Firebase.',
+            valor: config.loginAppleAtivo,
+            salvando: _salvando.contains('loginAppleAtivo'),
+            aoMudar: (novo) =>
+                _alternar('loginAppleAtivo', 'Login com Apple', novo),
+          ),
         const SizedBox(height: TabernaculoEspacamento.sp24),
         const TabernaculoFilete(largura: 64),
         const SizedBox(height: TabernaculoEspacamento.sp16),

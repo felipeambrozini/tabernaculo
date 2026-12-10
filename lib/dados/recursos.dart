@@ -7,9 +7,9 @@ import 'nuvem.dart';
 ///
 /// Os valores vivem no Firestore (`config/recursos`, ver `config_admin.dart`)
 /// e o painel admin (`/admin`, só web e só o dono) os edita sem reimplantar.
-/// Sem o documento (primeiro deploy, sem rede, teste), cada campo vale o
-/// padrão ligado — desligar exige um gesto explícito do admin, nunca a
-/// ausência de dado.
+/// Sem o documento (primeiro deploy, sem rede, teste), vale o padrão de cada
+/// campo: ligado, exceto `loginApple`, que começa desligado até o provedor
+/// Apple existir no Firebase.
 class Recursos {
   Recursos._();
 
@@ -41,8 +41,8 @@ class Recursos {
   /// verdade, os planos ficariam fechados nos testes.
   static bool? planosForcado;
 
-  /// Se a conta aberta pode criar planos próprios: basta a conta Google
-  /// logada e o interruptor global [planoPersonalizado] ligado. Não há
+  /// Se a conta aberta pode criar planos próprios: basta estar logado (Google
+  /// ou Apple) e o interruptor global [planoPersonalizado] ligado. Não há
   /// allowlist por e-mail — quem entra passa a ver a aba.
   static bool get planos {
     final forcado = planosForcado;
@@ -73,6 +73,16 @@ class Recursos {
 
   /// Override para teste, mesmo padrão de [conversasForcado].
   static bool? comentarioNoCapituloForcado;
+
+  /// A opção "Entrar com Apple" na folha de entrar. Começa desligada, ao
+  /// contrário dos outros interruptores: o provedor Apple exige a assinatura
+  /// paga do Apple Developer Program e a configuração no Firebase (ver README,
+  /// "Login com Apple"). Sem isso, o botão só daria erro.
+  static bool get loginApple =>
+      loginAppleForcado ?? ConfigAdmin.instancia.loginAppleAtivo;
+
+  /// Override para teste, mesmo padrão de [conversasForcado].
+  static bool? loginAppleForcado;
 
   /// Cronograma anual (aba "Cronograma" dentro do Plano).
   static bool get cronograma =>

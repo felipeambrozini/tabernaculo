@@ -423,7 +423,7 @@ do metal nos estados certos.
   Cancelar, Ler tudo, Sair, Exportar.
 - **Outlined** (OutlinedButton, com ícone quando entra num contexto): fio do
   metal a 50% com letra de destaque — Continuar leitura, faixa do cronograma,
-  Entrar com Google. É o botão de "abrir alguma coisa".
+  Entrar. É o botão de "abrir alguma coisa".
 - **Hover / Focus:** o hover do Filled é o overlay padrão do Material 3, a letra
   (`onPrimary`) a ~8% sobre o metal — no escuro escurece o ouro (a letra é o
   couro), no claro clareia o bronze (a letra é o pergaminho-alto); sem animação

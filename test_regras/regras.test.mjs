@@ -28,14 +28,19 @@ const env = await initializeTestEnvironment({
 });
 
 const google = {firebase: {sign_in_provider: 'google.com'}};
+const apple = {firebase: {sign_in_provider: 'apple.com'}};
 const alice = env.authenticatedContext('alice', google);
 const bob = env.authenticatedContext('bob', google);
+const ana = env.authenticatedContext('ana', apple);
 const semGoogle = env.authenticatedContext('carol',
   {firebase: {sign_in_provider: 'password'}});
 const anonimo = env.unauthenticatedContext();
 const carolDoGoogle = env.authenticatedContext('carol-google', google);
 const dono = env.authenticatedContext('dono', {
   email: 'felipe.anegrini@gmail.com', ...google,
+});
+const donoPorApple = env.authenticatedContext('dono-apple', {
+  email: 'felipe.anegrini@gmail.com', ...apple,
 });
 const outroEmail = env.authenticatedContext('intruso', {
   email: 'outro@example.com', ...google,
@@ -105,10 +110,18 @@ await caso('recusa devocionalAntes que não é bool',
   assertFails(setDoc(plano(alice, 'p5'), {...planoValido(), devocionalAntes: 1})));
 await caso('recusa criador fora de participantes',
   assertFails(setDoc(plano(alice, 'p6'), {...planoValido(), participantes: {}})));
-await caso('recusa plano criado por login que não é Google',
+await caso('recusa plano criado por login fora dos provedores do app',
   assertFails(setDoc(plano(semGoogle, 'p7'),
     {...planoValido(), criadoPor: 'carol',
       participantes: {carol: {nome: 'Carol', lidos: []}}})));
+await caso('plano criado por conta Apple passa',
+  assertSucceeds(setDoc(plano(ana, 'p-apple'), {
+    ...planoValido(),
+    criadoPor: 'ana',
+    participantes: {ana: {nome: 'Ana', lidos: []}},
+  })));
+await caso('conta Apple lê o próprio plano',
+  assertSucceeds(getDoc(plano(ana, 'p-apple'))));
 
 // Os updates não mudaram, mas dependem do documento que o create exige:
 // sem isto nada acusaria se uma mudança futura no create os quebrasse.
@@ -342,10 +355,18 @@ await caso('dono grava comentarioNoCapituloAtivo em config/recursos',
 await caso('recusa comentarioNoCapituloAtivo que não é bool',
   assertFails(setDoc(recursos(dono),
     {comentarioNoCapituloAtivo: 'sim', atualizadoEm: serverTimestamp()})));
+await caso('dono grava loginAppleAtivo em config/recursos',
+  assertSucceeds(setDoc(recursos(dono),
+    {loginAppleAtivo: true, atualizadoEm: serverTimestamp()}, {merge: true})));
+await caso('recusa loginAppleAtivo que não é bool',
+  assertFails(setDoc(recursos(dono),
+    {loginAppleAtivo: 'sim', atualizadoEm: serverTimestamp()})));
 await caso('recusa campo desconhecido em config/recursos, mesmo vindo do dono',
   assertFails(setDoc(recursos(dono), {campoInventado: 1, atualizadoEm: serverTimestamp()})));
 await caso('outro e-mail não grava config/recursos',
   assertFails(setDoc(recursos(outroEmail), configValida())));
+await caso('dono por Apple não grava config/recursos',
+  assertFails(setDoc(recursos(donoPorApple), configValida())));
 await caso('usuário comum não grava config/recursos',
   assertFails(setDoc(recursos(alice), configValida())));
 await caso('anônimo não grava config/recursos',
@@ -381,9 +402,16 @@ await caso('conta sem e-mail no token não lê o convite alheio',
 await caso('outro convidado não lê o convite alheio',
   assertFails(getDoc(convite(comEmail('vizinho', 'vizinho@example.com'),
     'outro@example.com'))));
-await caso('mesmo e-mail por senha, sem Google, não lê o convite',
+await caso('mesmo e-mail por senha, fora dos provedores do app, não lê o convite',
   assertFails(getDoc(convite(comEmail('senha', 'outro@example.com', 'password'),
     'outro@example.com'))));
+await caso('convidado Apple lê o próprio convite',
+  assertSucceeds(getDoc(convite(
+    comEmail('ana', 'ana@example.com', 'apple.com'), 'ana@example.com'))));
+await caso('e-mail de relay da Apple lê o convite do relay',
+  assertSucceeds(getDoc(convite(
+    comEmail('ana-relay', 'ana@privaterelay.appleid.com', 'apple.com'),
+    'ana@privaterelay.appleid.com'))));
 await caso('e-mail em maiúsculas no token lê o convite em minúsculas',
   assertSucceeds(getDoc(convite(comEmail('caixa', 'Outro@Example.com'),
     'outro@example.com'))));
@@ -476,8 +504,14 @@ await caso('conversas como string é recusada',
 await caso('conversas como lista é recusada',
   assertFails(setDoc(usuario(alice),
     {conversas: ['não', 'é', 'mapa'], atualizadoEm: serverTimestamp()})));
-await caso('login que não é Google não ganha documento',
+await caso('login fora dos provedores do app não ganha documento',
   assertFails(setDoc(doc(semGoogle.firestore(), 'usuarios', 'carol'),
+    {conversas: {}, atualizadoEm: serverTimestamp()})));
+await caso('conta Apple grava o próprio documento',
+  assertSucceeds(setDoc(doc(ana.firestore(), 'usuarios', 'ana'),
+    {conversas: {}, atualizadoEm: serverTimestamp()})));
+await caso('conta Apple não grava no documento alheio',
+  assertFails(setDoc(doc(ana.firestore(), 'usuarios', 'alice'),
     {conversas: {}, atualizadoEm: serverTimestamp()})));
 await caso('outro usuário não grava no documento alheio',
   assertFails(setDoc(doc(bob.firestore(), 'usuarios', 'alice'),
@@ -534,9 +568,12 @@ await caso('denúncia com uid de outra conta é recusada',
 await caso('denúncia anônima é recusada',
   assertFails(setDoc(doc(anonimo.firestore(), 'denuncias', 'd3'),
     {...denunciaValida(), uid: 'ninguem'})));
-await caso('denúncia de login que não é Google é recusada',
+await caso('denúncia de login fora dos provedores do app é recusada',
   assertFails(setDoc(doc(semGoogle.firestore(), 'denuncias', 'd4'),
     {...denunciaValida(), uid: 'carol'})));
+await caso('denúncia de conta Apple passa',
+  assertSucceeds(setDoc(denuncia(ana, 'd-apple'),
+    {...denunciaValida(), uid: 'ana'})));
 await caso('denúncia com motivo fora da lista é recusada',
   assertFails(setDoc(denuncia(alice, 'd5'),
     {...denunciaValida(), motivo: 'qualquer coisa'})));

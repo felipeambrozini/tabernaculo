@@ -40,7 +40,7 @@ void main() {
       final texto = textoDaPagina(tester);
 
       expect(texto, contains('Ler não exige conta'));
-      expect(texto, contains('exige entrar com conta Google'));
+      expect(texto, contains('exige uma conta Google ou Apple'));
       expect(texto, contains('saem do aparelho'));
       expect(texto, contains('da nuvem e do aparelho ou navegador'));
       expect(texto, isNot(contains('mesmo jeito')));
