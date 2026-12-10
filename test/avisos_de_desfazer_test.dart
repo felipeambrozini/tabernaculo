@@ -75,6 +75,54 @@ void main() {
       await tester.pump(const Duration(seconds: 12));
     });
 
+    testWidgets('concluir pelo teclado deixa o foco na âncora da aba', (
+      tester,
+    ) async {
+      final estado = await abrir();
+      final plano = await estado.criarPlano(
+        titulo: 'Cartas',
+        livros: ['2joao', '3joao'],
+        dias: 2,
+      );
+      await estado.alternarLidoNoPlano(plano.id, 1);
+      await tester.pumpWidget(
+        EscopoDoEstado(
+          estado: estado,
+          child: MaterialApp(
+            home: TabernaculoAncoraDeFoco(
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: ListenableBuilder(
+                    listenable: estado,
+                    builder: (_, _) =>
+                        TabernaculoPlanosEmAndamento(estado: estado),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // O foco no botão de marcar, como o Tab o deixaria, e Enter.
+      final botao = find.descendant(
+        of: find.byType(TabernaculoBotaoDeLido),
+        matching: find.byType(TextButton),
+      );
+      final no = Focus.of(tester.element(find.text('Marcar como lido')));
+      no.requestFocus();
+      await tester.pump();
+      expect(no.hasPrimaryFocus, isTrue);
+      tester.widget<TextButton>(botao).onPressed!();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(TabernaculoBotaoDeLido), findsNothing);
+      expect(FocusManager.instance.primaryFocus, isA<NoDeAncoraDeFoco>());
+      await tester.pump(const Duration(seconds: 12));
+    });
+
     testWidgets('plano ainda em andamento não mostra o cartão nem o aviso', (
       tester,
     ) async {

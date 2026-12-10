@@ -126,6 +126,9 @@ class _TelaBibliaState extends State<TelaBiblia> {
                 _controller.passarCapitulo(context, -1),
             const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
                 _controller.abrirBusca(context, peloTeclado: true),
+            // O mesmo atalho no Mac, onde a busca é Cmd+F.
+            const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
+                _controller.abrirBusca(context, peloTeclado: true),
           },
           // "Voltar" sai da seleção antes de sair da tela.
           child: TabernaculoAncoraDeFoco(

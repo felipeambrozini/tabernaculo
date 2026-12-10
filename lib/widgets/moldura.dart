@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../funcoes/aviso.dart';
 import '../dados/voz.dart';
 import 'ancora_de_foco.dart';
 import 'layout_leitura.dart';
@@ -149,6 +150,8 @@ class TabernaculoMoldura extends StatelessWidget {
     if (i != navigationShell.currentIndex && !Voz.instancia.pausado) {
       Voz.instancia.parar();
     }
+    // O "Desfazer" que ficou para o leitor de tela é da aba de onde se sai.
+    if (i != navigationShell.currentIndex) fecharAvisoQueFica();
     // Folhas e diálogos abertos moram no Navigator da aba (não no raiz), então
     // sobreviveriam à troca e reapareceriam ao voltar para ela.
     navigationShell

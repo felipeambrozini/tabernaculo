@@ -88,6 +88,18 @@ class TabernaculoBotaoDeLido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Um nó só, com o estado marcado: o leitor de tela anuncia "marcado" ou
+    // "não marcado", o par do verbo do botão. O texto continua o visível
+    // ("Marcar como lido"), para o controle por voz achar o botão pelo que
+    // está escrito nele. `checked` e não `toggled`: o toggled vira
+    // interruptor, e "Marcar como lido, desativado" soaria como botão
+    // desabilitado.
+    return MergeSemantics(
+      child: Semantics(checked: lido, child: _botao()),
+    );
+  }
+
+  Widget _botao() {
     return Tooltip(
       message: rotuloDoBotaoDeLido(
         lido: lido,

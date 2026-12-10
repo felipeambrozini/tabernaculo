@@ -282,7 +282,10 @@ Flutter (Android, iOS e web a partir do mesmo código).
   janela larga (a partir de 720px), coluna de leitura com largura confortável
   e centralizada no desktop.
 - Navegação por gesto e por teclado: deslizar troca de capítulo no celular; na
-  web as setas passam de capítulo e `Ctrl+F` abre a busca. Em todas as
+  web as setas passam de capítulo e `Ctrl+F` (`Cmd+F` no Mac) abre a busca
+  com o cursor no campo, que também nasce com foco quando a busca é aberta
+  pelo teclado ou pelo mouse (no toque fica sem, para o teclado do celular
+  não cobrir a lista). Em todas as
   plataformas o capítulo termina com o botão "Próximo: Êxodo 1", e o título da
   barra de cima é o único seletor: abre a grade de capítulos do livro aberto,
   com o capítulo atual marcado e "Todos os livros" para trocar de livro. A
@@ -1294,8 +1297,8 @@ que está funcionando.
   `lib/widgets/item_de_achado*.dart`) — import circular entre arquivos é
   permitido em Dart, não é um erro: a busca
   abre o leitor num versículo ou num devocional, e os leitores abrem a busca
-  (`Ctrl+F` na Bíblia; lupa na barra do devocional, que abre direto na aba
-  "Devocionais" via `TelaBusca(abaInicial:)`).
+  (`Ctrl+F` ou `Cmd+F` na Bíblia; lupa na barra do devocional, que abre
+  direto na aba "Devocionais" via `TelaBusca(abaInicial:)`).
 - **Conta Google ou Apple e cópia na nuvem (Web, Android e iOS)** (19/08/2026):
   `Sincronia` em `lib/dados/nuvem.dart` é um ouvinte de fora sobre o
   `ChangeNotifier` do `Estado`, reaproveitando `exportar()`/`importar()` para

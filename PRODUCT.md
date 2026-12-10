@@ -377,7 +377,17 @@ vitoriana dele, tratando o leitor por "tu".
   vermelhos (`TabernaculoCores.carmim` e `carmimClaro`) passam de 4,5:1 em
   todo fundo de versículo, inclusive o selecionado.
 - Suporte à navegação por teclado no desktop (setas trocam capítulo, Ctrl+F
-  abre a busca).
+  ou Cmd+F abre a busca). Quando o plano concluído sai da Hoje junto com o
+  botão que tinha o foco, o foco vai para a âncora da aba, e o próximo Tab
+  recomeça pelo primeiro controle da tela.
+- Avisos com ação ("Desfazer", "Tentar de novo") fecham sozinhos em 8 s, mas
+  com leitor de tela ou acesso por botão (`accessibleNavigation`) ficam até a
+  pessoa fechar no X, porque achar a ação pelo leitor leva mais tempo (WCAG
+  2.2.1). Esse aviso fecha ao trocar de aba ou abrir outra tela por cima;
+  diálogos, folhas e voltar de uma tela não o fecham. Os avisos sem ação
+  fecham sozinhos sempre.
+- O botão de marcar o dia anuncia o estado ("marcado" quando lido) junto do
+  texto visível, num nó só.
 - Leitor de tela na web: a árvore de semântica do Flutter liga na abertura
   (`SemanticsBinding.instance.ensureSemantics()` em `lib/main.dart`), sem
   depender do botão escondido "Enable accessibility". A saudação, "Leitura de

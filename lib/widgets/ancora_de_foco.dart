@@ -13,6 +13,12 @@ class TabernaculoAncoraDeFoco extends StatefulWidget {
 
   final Widget child;
 
+  /// O nó da âncora em volta de [context], se houver. Para quem tira da tela
+  /// o controle que tinha o foco (o cartão do plano concluído na Hoje) mandar
+  /// o foco para cá, em vez de deixá-lo cair fora da tela.
+  static FocusNode? noDe(BuildContext context) =>
+      context.findAncestorStateOfType<_TabernaculoAncoraDeFocoState>()?._no;
+
   @override
   State<TabernaculoAncoraDeFoco> createState() =>
       _TabernaculoAncoraDeFocoState();

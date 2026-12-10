@@ -325,6 +325,10 @@ ThemeData construirTema({
       // Sem isto a ação ("Desfazer") caía no inversePrimary, que sem valor no
       // esquema vira onPrimary: couro sobre couro, 1,3:1.
       actionTextColor: esquema.secondary,
+      // O X do aviso que fica (leitor de tela, ver _mostrarNo): no padrão ele
+      // é claro, feito para fundo escuro, e sumia no pergaminho. Metal, como
+      // a ação ao lado.
+      closeIconColor: esquema.secondary,
       elevation: 0,
       // Sem sombra, o fio do metal cheio separa o aviso da página.
       shape: RoundedRectangleBorder(

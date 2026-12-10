@@ -35,6 +35,7 @@ import 'dados/registro.dart';
 import 'dados/url_da_pagina.dart';
 import 'dados/voz.dart';
 import 'estilo/tema.dart';
+import 'funcoes/aviso.dart';
 import 'funcoes/abrir_na_biblia.dart';
 import 'funcoes/lembretes_acoes.dart';
 import 'funcoes/link_do_site.dart';
@@ -351,7 +352,7 @@ final _router = GoRouter(
     }
     return null;
   },
-  observers: [_observadorDaVoz],
+  observers: [_observadorDaVoz, ObservadorDoAviso()],
   errorBuilder: (context, state) {
     // Rota desconhecida (link velho, digitado ou com caminho corrompido):
     // voltar para a primeira aba em vez da tela de erro padrão do go_router.
@@ -500,6 +501,7 @@ final _router = GoRouter(
           // rodaria para as filhas e as mandaria de volta para a do horário.
           if (d.caminho == 'devocional')
             StatefulShellBranch(
+              observers: [ObservadorDoAviso()],
               routes: [
                 GoRoute(
                   path: '/devocional',
@@ -534,6 +536,7 @@ final _router = GoRouter(
             // O sumário e o capítulo moram dentro da aba, cada um com URL própria:
             // a barra de baixo continua à vista e o F5 reabre o capítulo.
             StatefulShellBranch(
+              observers: [ObservadorDoAviso()],
               routes: [
                 GoRoute(
                   path: '/${d.caminho}',
@@ -582,6 +585,7 @@ final _router = GoRouter(
             // go_router sobrevive ao reset, porque o go_router não sabe que
             // ela existe.
             StatefulShellBranch(
+              observers: [ObservadorDoAviso()],
               routes: [
                 GoRoute(
                   path: '/${d.caminho}',
@@ -618,6 +622,7 @@ final _router = GoRouter(
             )
           else
             StatefulShellBranch(
+              observers: [ObservadorDoAviso()],
               routes: [
                 GoRoute(
                   path: '/${d.caminho}',

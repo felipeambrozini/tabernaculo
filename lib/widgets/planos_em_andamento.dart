@@ -10,6 +10,7 @@ import '../dados/modelos.dart';
 import '../dados/planos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/dia_do_plano.dart';
+import 'ancora_de_foco.dart';
 import 'botao.dart';
 import 'cartao.dart';
 import 'cartao_de_dia.dart';
@@ -107,6 +108,22 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
   final PlanoDoUsuario plano;
   final Estado estado;
 
+  /// Marcar o último dia conclui o plano, e o cartão sai da Hoje levando o
+  /// botão que tinha o foco. Quem navega pelo teclado ficava sem ponto de
+  /// partida; o foco vai para a âncora da aba, e o próximo Tab recomeça
+  /// pelo primeiro controle da tela.
+  Future<void> _alternar(BuildContext context, int numero) async {
+    final ancora = TabernaculoAncoraDeFoco.noDe(context);
+    final focoAqui =
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<_CartaoDoPlanoDeHoje>()
+            ?.plano
+            .id ==
+        plano.id;
+    await alternarDiaDoPlanoComDesfazer(context, estado, plano, numero);
+    if (focoAqui && estado.planoEstaConcluido(plano)) ancora?.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
@@ -163,12 +180,7 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
           TabernaculoBotaoDeLido(
             lido: estado.foiLidoNoPlano(plano.id, proximo.numero),
             rotulo: proximo.rotulo,
-            aoAlternar: () => alternarDiaDoPlanoComDesfazer(
-              context,
-              estado,
-              plano,
-              proximo.numero,
-            ),
+            aoAlternar: () => _alternar(context, proximo.numero),
           ),
           const SizedBox(height: TabernaculoEspacamento.sp14),
           const TabernaculoFilete(),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:devocional/dados/canon.dart';
 import 'package:devocional/funcoes/aviso.dart';
 import 'package:devocional/funcoes/dialogos.dart';
@@ -238,5 +240,153 @@ void main() {
       expect(find.text('2 · Êxodo'), findsOneWidget);
       await tester.pump(duracaoDeAviso);
     });
+  });
+
+  group('mostrarAviso com ação', () {
+    late ScaffoldMessengerState mensageiro;
+    final navegador = GlobalKey<NavigatorState>();
+
+    Future<void> montar(WidgetTester tester, {required bool leitor}) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(accessibleNavigation: leitor),
+          child: MaterialApp(
+            navigatorKey: navegador,
+            navigatorObservers: [ObservadorDoAviso()],
+            home: Scaffold(
+              body: Builder(
+                builder: (context) {
+                  mensageiro = ScaffoldMessenger.of(context);
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    void mostrar() => mostrarAvisoNo(
+      mensageiro,
+      'Dia 2 de Cartas marcado como lido',
+      rotuloDeAcao: 'Desfazer',
+      aoAgir: () {},
+      duracao: duracaoDeAvisoAutomatico,
+    );
+
+    testWidgets('sem leitor de tela, fecha sozinho depois da duração', (
+      tester,
+    ) async {
+      await montar(tester, leitor: false);
+      mostrar();
+      await tester.pumpAndSettle();
+      expect(find.text('Desfazer'), findsOneWidget);
+      expect(find.byIcon(Icons.close), findsNothing);
+
+      await tester.pump(duracaoDeAvisoAutomatico);
+      await tester.pumpAndSettle();
+      expect(find.text('Desfazer'), findsNothing);
+    });
+
+    testWidgets('com leitor de tela, fica até a pessoa fechar no X', (
+      tester,
+    ) async {
+      await montar(tester, leitor: true);
+      mostrar();
+      await tester.pumpAndSettle();
+
+      // Bem depois dos 8 s, o Desfazer continua ao alcance do leitor.
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Desfazer'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.text('Desfazer'), findsNothing);
+    });
+
+    testWidgets('com leitor de tela, abrir outra tela fecha o aviso', (
+      tester,
+    ) async {
+      await montar(tester, leitor: true);
+      mostrar();
+      await tester.pumpAndSettle();
+
+      // Um diálogo por cima não leva o aviso: o Desfazer ainda vale.
+      unawaited(
+        showDialog<void>(
+          context: navegador.currentContext!,
+          builder: (_) => const AlertDialog(content: Text('Diálogo')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      navegador.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Desfazer'), findsOneWidget);
+
+      // Uma tela inteira, sim: o Desfazer não diria respeito a ela.
+      unawaited(
+        navegador.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('Outra tela')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Desfazer'), findsNothing);
+    });
+
+    testWidgets('com leitor de tela, aviso sem ação ainda fecha sozinho', (
+      tester,
+    ) async {
+      await montar(tester, leitor: true);
+      mostrarAvisoNo(mensageiro, 'Link copiado');
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.close), findsNothing);
+
+      await tester.pump(duracaoDeAviso);
+      await tester.pumpAndSettle();
+      expect(find.text('Link copiado'), findsNothing);
+    });
+  });
+
+  group('TabernaculoBotaoDeLido', () {
+    for (final lido in [false, true]) {
+      testWidgets('anuncia o estado ${lido ? 'lido' : 'não lido'} junto do '
+          'texto visível', (tester) async {
+        final semantica = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: TabernaculoBotaoDeLido(
+                  lido: lido,
+                  rotulo: 'Gênesis 1',
+                  aoAlternar: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final texto = lido ? 'Dia lido' : 'Marcar como lido';
+        // Um nó só: o texto visível vem primeiro (controle por voz), o
+        // tooltip diz qual dia, e o estado marcado diz se está lido.
+        expect(
+          tester.getSemantics(find.text(texto)),
+          isSemantics(
+            label: texto,
+            tooltip: lido
+                ? 'Desmarcar Gênesis 1'
+                : 'Marcar Gênesis 1 como lido',
+            isButton: true,
+            hasTapAction: true,
+            hasCheckedState: true,
+            isChecked: lido,
+          ),
+        );
+        semantica.dispose();
+      });
+    }
   });
 }

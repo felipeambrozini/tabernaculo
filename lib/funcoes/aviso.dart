@@ -103,13 +103,44 @@ void mostrarErroNo(
   aoAgir: aoAgir,
 );
 
-/// O corpo comum dos quatro avisos.
+/// O aviso com ação que ficou na tela para quem usa leitor de tela (ver
+/// [_mostrarNo]), enquanto não fecha.
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _avisoQueFica;
+
+/// Fecha o aviso que ficou na tela para o leitor de tela, se houver. Sem
+/// prazo, ele seguiria a pessoa para outra aba ou outra tela, com um
+/// "Desfazer" que ali não diz respeito a nada. Os avisos com prazo fecham
+/// sozinhos e não passam por aqui.
+void fecharAvisoQueFica() {
+  final aviso = _avisoQueFica;
+  _avisoQueFica = null;
+  aviso?.close();
+}
+
+/// Fecha o aviso que fica ([fecharAvisoQueFica]) quando uma tela inteira
+/// entra por cima. Folhas e diálogos não contam, e voltar de uma tela também
+/// não: o "Desfazer" de algo feito numa tela que fechou continua valendo.
+/// Um por Navigator (o raiz e o de cada aba), como pede o [NavigatorObserver].
+class ObservadorDoAviso extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute) fecharAvisoQueFica();
+  }
+}
+
+/// O corpo comum dos avisos.
 ///
 /// O ScaffoldMessenger tem um timer próprio para isso, mas ele nunca nasce
 /// quando o SnackBar tem ação (bug do Flutter, reproduzido em teste):
 /// um "Desfazer" ou um "Tentar de novo" deixava o aviso na tela para sempre.
 /// Então o fechamento sai daqui, e o `closed` do aviso garante que um fechar
 /// tardio não leva junto um aviso mais novo mostrado no meio do caminho.
+///
+/// A exceção é quem navega com leitor de tela ou acesso por botão
+/// (`MediaQuery.accessibleNavigation`): ali o aviso com ação fica até a
+/// pessoa fechar, com um X para isso, porque achar o "Desfazer" pelo leitor
+/// leva mais que 8 segundos (WCAG 2.2.1, tempo ajustável). O próximo aviso
+/// também o substitui.
 void _mostrarNo(
   ScaffoldMessengerState mensageiro,
   String texto, {
@@ -117,11 +148,22 @@ void _mostrarNo(
   String? rotuloDeAcao,
   VoidCallback? aoAgir,
 }) {
+  // Sem registrar dependência: o messenger não precisa se reconstruir quando
+  // a preferência muda, só ler o valor agora.
+  final fica =
+      rotuloDeAcao != null &&
+      mensageiro.mounted &&
+      (mensageiro.context
+              .getInheritedWidgetOfExactType<MediaQuery>()
+              ?.data
+              .accessibleNavigation ??
+          false);
   mensageiro.hideCurrentSnackBar();
   final aviso = mensageiro.showSnackBar(
     SnackBar(
       content: Text(texto),
       duration: duracao,
+      showCloseIcon: fica,
       action: rotuloDeAcao == null
           ? null
           : SnackBarAction(
@@ -133,6 +175,13 @@ void _mostrarNo(
             ),
     ),
   );
+  if (fica) {
+    _avisoQueFica = aviso;
+    aviso.closed.whenComplete(() {
+      if (identical(_avisoQueFica, aviso)) _avisoQueFica = null;
+    });
+    return;
+  }
   var fechou = false;
   aviso.closed.whenComplete(() => fechou = true);
   Future<void>.delayed(duracao, () {

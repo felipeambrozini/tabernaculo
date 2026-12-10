@@ -17,6 +17,17 @@ import '../widgets/widgets.dart';
 /// stream nem de teto de resultados.
 enum AbaDaBusca { biblia, devocionais }
 
+/// Se o campo da busca nasce com foco. Fora da web, sempre. Na web, só com
+/// teclado ou mouse ([FocusHighlightMode.traditional]: o atalho, o Tab até o
+/// botão de buscar, o clique no computador): no toque do celular o teclado
+/// abriria junto e cobriria a lista antes de qualquer intenção de digitar.
+/// [peloTeclado] garante o foco no atalho mesmo se o modo ainda não mudou.
+bool focarABusca({
+  required bool web,
+  required bool peloTeclado,
+  required FocusHighlightMode modo,
+}) => !web || peloTeclado || modo == FocusHighlightMode.traditional;
+
 class TelaBusca extends StatefulWidget {
   const TelaBusca({
     super.key,
@@ -26,9 +37,9 @@ class TelaBusca extends StatefulWidget {
 
   final AbaDaBusca abaInicial;
 
-  /// Aberta pelo Ctrl+F: quem usa o atalho tem teclado físico, então o campo
-  /// já nasce com foco também na web, onde o foco automático fica desligado
-  /// para o teclado do celular não cobrir a lista.
+  /// Aberta pelo Ctrl+F ou Cmd+F: quem usa o atalho tem teclado físico, então
+  /// o campo já nasce com foco também na web, onde o foco automático fica
+  /// desligado no toque para o teclado do celular não cobrir a lista.
   final bool peloTeclado;
 
   @override
@@ -71,10 +82,11 @@ class _TelaBuscaState extends State<TelaBusca> {
                     padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
                     child: TabernaculoBusca(
                       controller: _controller.controle,
-                      // Na web, só pelo Ctrl+F: no celular o teclado abriria
-                      // junto e cobriria a lista antes de qualquer intenção
-                      // de digitar.
-                      autofocus: !kIsWeb || widget.peloTeclado,
+                      autofocus: focarABusca(
+                        web: kIsWeb,
+                        peloTeclado: widget.peloTeclado,
+                        modo: FocusManager.instance.highlightMode,
+                      ),
                       hintText: 'Palavra, expressão ou referência',
                       // Além de atualizar o botão de limpar, dispara a busca
                       // automaticamente um instante depois que a digitação parar.
