@@ -58,7 +58,7 @@ dependencies:
   # Cada aba com o próprio caminho na URL, e Sobre e as conversas também
   # (ver lib/main.dart). Pacote da própria equipe do Flutter, não um clone de
   # terceiro.
-  go_router: ^18.1.4
+  go_router: ^18.1.5
   # Número da versão na tela Sobre (ver lib/telas/sobre.dart) e nome do pacote
   # na prova de identidade das chaves do Google (ver lib/dados/google.dart).
   package_info_plus: ^10.2.2
