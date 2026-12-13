@@ -60,6 +60,25 @@ void main() {
       expect(find.byType(TabernaculoTemaEscolhido), findsOneWidget);
     });
 
+    testWidgets('voltar para a aba com a busca ativa limpa a busca', (
+      tester,
+    ) async {
+      await montar(tester, true);
+      await tester.enterText(find.byType(TextField), 'graça');
+      await tester.pumpAndSettle();
+      expect(find.byType(TabernaculoCartaoDaObra), findsOneWidget);
+
+      // Sai da aba (outra aba por cima) e volta.
+      await montar(tester, false);
+      await montar(tester, true);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      expect(find.byType(TabernaculoCartaoDaObra), findsAtLeastNWidgets(2));
+    });
+
     testWidgets('voltar sem filtro ativo não quebra nada', (tester) async {
       await montar(tester, true);
       await montar(tester, false);

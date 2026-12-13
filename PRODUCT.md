@@ -251,7 +251,9 @@ vitoriana dele, tratando o leitor por "tu".
   cristã, Salvação, Biografia e história, Estudo bíblico e Puritanos, um tema
   por livro (`lib/dados/temas_da_biblioteca.dart`; um teste falha se um livro
   da estante ficar sem tema). O filtro por tema é limpo ao voltar para a
-  Biblioteca depois de abrir outra aba.
+  Biblioteca depois de abrir outra aba. A busca no topo da estante filtra a
+  lista pelo título enquanto se digita (sem acento e sem caixa), dentro do
+  tema escolhido, e também é limpa ao voltar para a aba.
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
   720px; gesto de deslizar troca capítulo no celular, setas na web.
 - Lembrete híbrido, Android e web (4 horários: Manhã, Noite, Promessas e Leitura

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../controladores/notas_controlador.dart';
 import '../dados/config_admin.dart';
+import '../dados/conteudo.dart';
 import '../dados/estado.dart';
 import '../dados/recursos.dart';
 import '../dados/temas_da_biblioteca.dart';
@@ -13,7 +14,8 @@ import '../funcoes/compartilhar_biblioteca.dart';
 import '../widgets/widgets.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com o filtro por tema na barra de cima, e os planos de leitura próprios.
+/// com o filtro por tema na barra de cima e a busca no topo da lista, e os
+/// planos de leitura próprios.
 class TelaBiblioteca extends StatefulWidget {
   const TelaBiblioteca({super.key});
 
@@ -23,6 +25,12 @@ class TelaBiblioteca extends StatefulWidget {
 
 class _TelaBibliotecaState extends State<TelaBiblioteca> {
   TemaDaBiblioteca? _tema;
+
+  /// O texto da busca na estante: filtra a lista de livros enquanto se digita,
+  /// junto do tema escolhido.
+  final _busca = TextEditingController();
+
+  String get _termo => _busca.text.trim();
 
   /// Se a aba estava à frente no `didChangeDependencies` anterior: o shell
   /// mantém a aba viva (Offstage + TickerMode), e a volta para a Biblioteca
@@ -35,15 +43,36 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     // O go_router desliga o TickerMode da aba escondida e liga ao voltar;
     // a troca de aba acorda este método.
     final ativa = TickerMode.valuesOf(context).enabled;
-    if (ativa && !_ativaAnterior) _tema = null;
+    if (ativa && !_ativaAnterior) _limparFiltros();
     _ativaAnterior = ativa;
+  }
+
+  void _limparFiltros() {
+    _tema = null;
+    _busca.clear();
+  }
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final estado = EscopoDoEstado.de(context);
     final tema = _tema;
-    final obras = obrasDoTema(tema);
+    final termo = _termo;
+    // A busca procura no título sem acento e sem caixa, como a dos livros da
+    // Bíblia, e dentro do tema escolhido.
+    final alvo = Conteudo.normalizar(termo);
+    final doTema = obrasDoTema(tema);
+    final obras = [
+      for (final obra in doTema)
+        if (alvo.isEmpty || Conteudo.normalizar(obra.titulo).contains(alvo))
+          obra,
+    ];
+    final semResultados = obras.isEmpty && termo.isNotEmpty;
     // Com um tema escolhido, a primeira linha da lista diz qual é.
     final cabeca = tema == null ? 0 : 1;
 
@@ -81,32 +110,87 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
               : TabBarView(
                   children: [
                     TabernaculoLarguraDeLeitura(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          TabernaculoEspacamento.sp16,
-                          TabernaculoEspacamento.sp8,
-                          TabernaculoEspacamento.sp16,
-                          TabernaculoEspacamento.sp32,
-                        ),
-                        itemCount: obras.length + cabeca,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: TabernaculoEspacamento.sp12),
-                        itemBuilder: (context, indice) {
-                          if (tema != null && indice == 0) {
-                            return TabernaculoTemaEscolhido(
-                              tema: tema,
-                              quantos: obras.length,
-                              aoVerTodos: () => setState(() => _tema = null),
-                            );
-                          }
-                          final obra = obras[indice - cabeca];
-                          return TabernaculoCartaoDaObra(
-                            obra: obra,
-                            aoAbrir: () =>
-                                context.push('/biblioteca/${obra.slug}'),
-                            aoCompartilhar: () => compartilharBiblioteca(obra),
-                          );
-                        },
+                      child: Column(
+                        children: [
+                          // A busca fica logo acima da estante, junto do tema
+                          // da barra: a lista se refaz a cada letra digitada.
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              TabernaculoEspacamento.sp16,
+                              TabernaculoEspacamento.sp12,
+                              TabernaculoEspacamento.sp16,
+                              TabernaculoEspacamento.sp4,
+                            ),
+                            child: TabernaculoBusca(
+                              controller: _busca,
+                              hintText: 'Buscar livro',
+                              onChanged: (_) => setState(() {}),
+                              aoLimpar: () {
+                                _busca.clear();
+                                setState(() {});
+                              },
+                            ),
+                          ),
+                          Expanded(
+                            child: ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(
+                                TabernaculoEspacamento.sp16,
+                                TabernaculoEspacamento.sp8,
+                                TabernaculoEspacamento.sp16,
+                                TabernaculoEspacamento.sp32,
+                              ),
+                              itemCount:
+                                  obras.length +
+                                  cabeca +
+                                  (semResultados ? 1 : 0),
+                              separatorBuilder: (_, _) => const SizedBox(
+                                height: TabernaculoEspacamento.sp12,
+                              ),
+                              itemBuilder: (context, indice) {
+                                if (tema != null && indice == 0) {
+                                  return TabernaculoTemaEscolhido(
+                                    tema: tema,
+                                    // O total do tema, não o que sobrou da
+                                    // busca: a linha é uma região viva, e a
+                                    // contagem filtrada a faria reanunciar a
+                                    // cada tecla digitada.
+                                    quantos: doTema.length,
+                                    aoVerTodos: () =>
+                                        setState(() => _tema = null),
+                                  );
+                                }
+                                if (semResultados && indice == cabeca) {
+                                  // A busca que zera a estante precisa ser
+                                  // ouvida por quem digita, mas o rótulo é
+                                  // fixo: com o termo dentro dele, a região
+                                  // viva repetiria a frase a cada letra.
+                                  return Semantics(
+                                    liveRegion: true,
+                                    label: 'Nenhum livro encontrado',
+                                    excludeSemantics: true,
+                                    child: Text(
+                                      tema == null
+                                          ? 'Nenhum livro com "$termo"'
+                                          : 'Nenhum livro com "$termo" em '
+                                                '${tema.nome}',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
+                                    ),
+                                  );
+                                }
+                                final obra = obras[indice - cabeca];
+                                return TabernaculoCartaoDaObra(
+                                  obra: obra,
+                                  aoAbrir: () =>
+                                      context.push('/biblioteca/${obra.slug}'),
+                                  aoCompartilhar: () =>
+                                      compartilharBiblioteca(obra),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const TabernaculoAbaDosMeusPlanos(

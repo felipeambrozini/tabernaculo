@@ -12,6 +12,7 @@ import 'package:devocional/dados/voz.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/aviso.dart';
 import 'package:devocional/telas/biblia.dart';
+import 'package:devocional/telas/biblioteca.dart';
 import 'package:devocional/telas/conversas.dart';
 import 'package:devocional/telas/historico.dart';
 import 'package:devocional/telas/leitor_de_livro.dart';
@@ -101,6 +102,39 @@ void main() {
           await _conferir(tester, diretriz);
           semantica.dispose();
         });
+      }
+    }
+  });
+
+  group('TelaBiblioteca com a busca da estante', () {
+    Future<void> montar(
+      WidgetTester tester,
+      Brightness brilho, {
+      String busca = '',
+    }) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(_app(brilho, estado, const TelaBiblioteca()));
+      await tester.pumpAndSettle();
+      if (busca.isNotEmpty) {
+        await tester.enterText(find.byType(TextField), busca);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        for (final busca in ['', 'somente']) {
+          testWidgets('no tema $nomeDoTema, '
+              '${busca.isEmpty ? 'sem busca' : 'com a busca preenchida'}, '
+              'atende $nomeDaDiretriz', (tester) async {
+            final semantica = tester.ensureSemantics();
+            await montar(tester, brilho, busca: busca);
+            await _conferir(tester, diretriz);
+            semantica.dispose();
+          });
+        }
       }
     }
   });

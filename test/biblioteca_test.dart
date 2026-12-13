@@ -564,6 +564,57 @@ void main() {
       );
     });
 
+    testWidgets('a busca filtra a estante pelo título enquanto se digita', (
+      tester,
+    ) async {
+      await abrir(tester, '/biblioteca');
+      expect(find.byType(TabernaculoCartaoDaObra), findsAtLeastNWidgets(2));
+
+      // Sem acento e sem caixa: "graca" acha "Somente pela Graça".
+      await tester.enterText(find.byType(TextField), 'graca');
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(TabernaculoCartaoDaObra, 'Somente pela Graça'),
+        findsOneWidget,
+      );
+      expect(find.byType(TabernaculoCartaoDaObra), findsOneWidget);
+    });
+
+    testWidgets('a busca sem resultado avisa, e o X limpa a busca', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await abrir(tester, '/biblioteca');
+      await tester.enterText(find.byType(TextField), 'nao existe');
+      await tester.pumpAndSettle();
+      expect(find.text('Nenhum livro com "nao existe"'), findsOneWidget);
+      // O anúncio do leitor de tela não repete o termo a cada letra.
+      expect(find.bySemanticsLabel('Nenhum livro encontrado'), findsOneWidget);
+      expect(find.byType(TabernaculoCartaoDaObra), findsNothing);
+
+      await tester.tap(find.byTooltip('Limpar busca'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TabernaculoCartaoDaObra), findsAtLeastNWidgets(2));
+      semantica.dispose();
+    });
+
+    testWidgets('a busca procura dentro do tema escolhido', (tester) async {
+      await abrir(tester, '/biblioteca');
+      await tester.tap(find.byTooltip('Filtrar por tema'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Sermões'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TabernaculoTemaEscolhido), findsOneWidget);
+
+      // *Somente pela Graça* é de Salvação, não de Sermões.
+      await tester.enterText(find.byType(TextField), 'somente');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Nenhum livro com "somente" em Sermões'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('o leitor mostra o capítulo e troca pelas setas do teclado', (
       tester,
     ) async {
