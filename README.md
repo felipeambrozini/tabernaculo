@@ -589,10 +589,10 @@ para um livro volta para a estante.
 - **Asset**: `assets/livros/<slug>.json`, `{slug, capitulos: [{titulo,
   paragrafos: []}]}`. Carregado sob demanda, um livro por vez.
 - **Capa**: `assets/imagens/capa_<slug>.webp`, 225x300, na família das capas
-  de livro descrita em `DESIGN.md` (couro granulado, medalhão com o símbolo da
-  obra, Spurgeon no púlpito). Sem o arquivo, aparece uma capa tipográfica.
-  `python tools/capa_para_webp.py <png> <slug>` tira o fundo branco do render e
-  grava o WebP.
+  de livro descrita em `DESIGN.md` (couro granulado, emblema da obra, Spurgeon
+  no púlpito). Sem o arquivo, aparece uma capa tipográfica.
+  `python tools/capa_para_webp.py <imagem> <slug>` tira o fundo claro do render
+  e grava o WebP.
 - **O que o usuário guarda** (`lib/dados/leitura_de_livros.dart`, dentro do
   `Estado`): onde parou (capítulo e fração da rolagem, para o "continuar de
   onde parei"), capítulos lidos e destaques com nota por parágrafo. Fica no

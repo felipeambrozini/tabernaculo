@@ -1,8 +1,9 @@
-"""Converte o render de uma capa (PNG sobre fundo branco) em WebP 225x300 com fundo transparente.
+"""Converte o render de uma capa (PNG ou WebP sobre fundo claro) em WebP 225x300 com fundo transparente.
 
-Uso: python tools/capa_para_webp.py <png> <slug>   (grava assets/imagens/capa_<slug>.webp)
+Uso: python tools/capa_para_webp.py <imagem> <slug>   (grava assets/imagens/capa_<slug>.webp)
 
-O fundo é o que se liga à borda da imagem e é claro e sem cor; a sombra de contato sai junto.
+O fundo é o que se liga à borda da imagem e é claro e sem cor (branco ou creme); a sombra de contato sai junto.
+O bloco de páginas do topo, que tem a cor do fundo mas a textura das folhas, é mantido no livro.
 O livro é recortado rente e encaixado em 225x300, como as outras capas.
 """
 
@@ -16,7 +17,9 @@ from scipy import ndimage
 DESTINO = Path(__file__).resolve().parent.parent / "assets" / "imagens"
 LARGURA, ALTURA = 225, 300
 BRILHO_MINIMO_DO_FUNDO = 130
-SATURACAO_MAXIMA_DO_FUNDO = 22
+SATURACAO_MAXIMA_DO_FUNDO = 50
+LIMIAR_DE_TEXTURA = 2.5
+ALTURA_MAXIMA_DE_PAGINAS = 120
 
 
 def mascara_do_livro(rgb: np.ndarray) -> np.ndarray:
@@ -32,9 +35,42 @@ def mascara_do_livro(rgb: np.ndarray) -> np.ndarray:
     return ndimage.binary_fill_holes(rotulos == maior)
 
 
+def extensao_das_paginas(rgb: np.ndarray, livro: np.ndarray) -> np.ndarray:
+    """Estende o livro para cima sobre o bloco de páginas do topo.
+
+    As páginas têm a cor do fundo, mas não a lisura: as linhas das folhas formam
+    uma textura fina que o fundo não tem. O recorte sobe enquanto a textura
+    cobre boa parte da largura do livro, e cada linha entra com a largura da
+    própria página.
+    """
+    cinza = rgb.mean(axis=2)
+    alta = cinza - ndimage.uniform_filter(cinza, size=9)
+    textura = np.sqrt(np.maximum(ndimage.uniform_filter(alta ** 2, size=15), 0))
+    texturizado = textura > LIMIAR_DE_TEXTURA
+    ys, xs = np.where(livro)
+    topo, esquerda, direita = ys.min(), xs.min(), xs.max()
+    linhas = []
+    vazias = 0
+    y = topo - 1
+    while y >= 0 and vazias <= 4 and topo - y <= ALTURA_MAXIMA_DE_PAGINAS:
+        faixa = texturizado[y, esquerda:direita + 1]
+        if faixa.mean() > 0.25:
+            inicio = esquerda + int(np.argmax(faixa))
+            fim = esquerda + len(faixa) - 1 - int(np.argmax(faixa[::-1]))
+            linhas.append((y, inicio, fim))
+            vazias = 0
+        else:
+            vazias += 1
+        y -= 1
+    for y, inicio, fim in linhas:
+        livro[y, inicio:fim + 1] = True
+    return livro
+
+
 def converter(origem: Path, slug: str) -> Path:
     imagem = Image.open(origem).convert("RGB")
-    livro = mascara_do_livro(np.array(imagem))
+    rgb = np.array(imagem)
+    livro = extensao_das_paginas(rgb, mascara_do_livro(rgb))
     recuada = ndimage.binary_erosion(livro, iterations=1)
     alfa = ndimage.gaussian_filter(recuada.astype(float), 0.8)
     rgba = imagem.convert("RGBA")
