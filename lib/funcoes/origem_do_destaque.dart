@@ -37,10 +37,7 @@ class OrigemDoDestaque {
       if (leituraRotulo == null || data == null) return null;
       return OrigemDoDestaque(
         referencia: '$leituraRotulo, ${dataLonga(data)}',
-        rotaDeAbrir:
-            '/$leitura?data=${data.year}-'
-            '${data.month.toString().padLeft(2, '0')}-'
-            '${data.day.toString().padLeft(2, '0')}',
+        rotaDeAbrir: '/$leitura?data=${parametroDeData(data)}',
         rotulo: 'Devocional',
       );
     }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../dados/canon.dart';
 import '../dados/conteudo.dart';
 import '../dados/modelos.dart';
+import '../funcoes/datas.dart';
 import '../telas/busca.dart';
 import '../telas/devocional.dart';
 
@@ -55,7 +56,7 @@ class DevocionalControlador extends ChangeNotifier {
     ),
   );
 
-  /// Navega para a leitura com a data na URL (`/devocional/manha?data=AAAA-MM-DD`):
+  /// Navega para a leitura com a data na URL (`/devocional/manha?data=dd-mm-aaaa`):
   /// o chip, o calendário e o "voltar para hoje" escrevem a URL, e a rota
   /// (main.dart) reconstrói a tela com `dataInicial`. A data de hoje não
   /// aparece na URL de propósito, para o link continuar limpo.
@@ -65,24 +66,27 @@ class DevocionalControlador extends ChangeNotifier {
   }
 
   /// O caminho da aba Devocional numa leitura e num dia
-  /// (`/devocional/manha`, `/devocional/noite?data=AAAA-MM-DD`): o mesmo que
+  /// (`/devocional/manha`, `/devocional/noite?data=dd-mm-aaaa`): o mesmo que
   /// main.dart declara, para quem leva até a leitura de fora da aba (a prévia
   /// da Hoje) cair na própria aba.
   static String caminhoDaLeitura(Leitura leitura, DateTime data) =>
       '/devocional/${leitura.name}${_parametroDeData(data)}';
 
   /// O mesmo caminho a partir do `?data=` cru de uma URL (os redirects de
-  /// main.dart), repassado como veio: a rota da leitura é quem o interpreta.
-  static String caminhoDaLeituraPeloParametro(Leitura leitura, String? data) =>
-      Uri(
-        path: '/devocional/${leitura.name}',
-        queryParameters: data == null ? null : {'data': data},
-      ).toString();
+  /// main.dart), normalizado no formato brasileiro: um link antigo
+  /// (`aaaa-mm-dd`) chega aqui assim e sai daqui no padrão novo.
+  static String caminhoDaLeituraPeloParametro(Leitura leitura, String? data) {
+    final dia = dataDoParametro(data);
+    return Uri(
+      path: '/devocional/${leitura.name}',
+      queryParameters: dia == null ? null : {'data': parametroDeData(dia)},
+    ).toString();
+  }
 
-  /// `?data=AAAA-MM-DD`, ou vazio no dia de hoje — para a URL de hoje
+  /// `?data=dd-mm-aaaa`, ou vazio no dia de hoje — para a URL de hoje
   /// continuar limpa, na navegação ([irPara]) e no link de [linkDaLeitura].
   static String _parametroDeData(DateTime data) =>
-      _mesmoDia(data, DateTime.now()) ? '' : '?data=${_formatoDeData(data)}';
+      _mesmoDia(data, DateTime.now()) ? '' : '?data=${parametroDeData(data)}';
 
   /// Link absoluto da leitura atual, o mesmo caminho que main.dart declara
   /// para cada leitura (`/devocional/manha`, `/devocional/noite`,
@@ -94,17 +98,13 @@ class DevocionalControlador extends ChangeNotifier {
   /// que foi mandado. A navegação ([irPara]) continua omitindo a data de hoje
   /// para a URL da tela ficar limpa.
   String linkDaLeitura() =>
-      '${enderecoDoSite}devocional/${leitura.name}?data=${_formatoDeData(data)}';
+      '${enderecoDoSite}devocional/${leitura.name}?data=${parametroDeData(data)}';
 
   /// O ano entra na comparação: a data da URL é completa, e "19 de agosto"
   /// de um ano não é o mesmo dia de outro. Sem ele, escolher no calendário o
   /// mesmo dia e mês de um ano diferente não navegava, e a tela ficava presa.
   static bool _mesmoDia(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
-
-  static String _formatoDeData(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 
   bool ehHoje(DateTime hoje) => _mesmoDia(data, hoje);
 

@@ -47,10 +47,10 @@ void main() {
 
     await abrirLinkDoSite(
       tester,
-      '/tabernaculo/devocional/noite?data=2026-11-26',
+      '/tabernaculo/devocional/noite?data=26-11-2026',
     );
 
-    expect(rotaAtual(tester), '/devocional/noite?data=2026-11-26');
+    expect(rotaAtual(tester), '/devocional/noite?data=26-11-2026');
     expect(find.byType(TelaDevocional), findsOneWidget);
   });
 

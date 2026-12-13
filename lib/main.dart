@@ -37,6 +37,7 @@ import 'dados/voz.dart';
 import 'estilo/tema.dart';
 import 'funcoes/aviso.dart';
 import 'funcoes/abrir_na_biblia.dart';
+import 'funcoes/datas.dart';
 import 'funcoes/lembretes_acoes.dart';
 import 'funcoes/link_do_site.dart';
 import 'funcoes/sair_da_conta.dart';
@@ -647,16 +648,12 @@ final _router = GoRouter(
       state.uri.queryParameters['versiculos'],
     );
 
-/// A data escolhida no calendário vem na URL como `?data=AAAA-MM-DD`, para o
-/// F5 e um link compartilhado reabrirem o dia certo. `null` (sem parâmetro ou
-/// valor inválido) deixa a tela cair no dia de hoje.
-DateTime? _dataDaRota(GoRouterState state) {
-  final texto = state.uri.queryParameters['data'];
-  if (texto == null) return null;
-  final data = DateTime.tryParse(texto);
-  if (data == null) return null;
-  return DateTime(data.year, data.month, data.day);
-}
+/// A data escolhida no calendário vem na URL como `?data=dd-mm-aaaa` (ou no
+/// antigo `aaaa-mm-dd`), para o F5 e um link compartilhado reabrirem o dia
+/// certo. `null` (sem parâmetro ou valor inválido) deixa a tela cair no dia de
+/// hoje.
+DateTime? _dataDaRota(GoRouterState state) =>
+    dataDoParametro(state.uri.queryParameters['data']);
 
 class AppTabernaculo extends StatefulWidget {
   const AppTabernaculo({super.key, required this.estado});

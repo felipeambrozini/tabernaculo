@@ -6,6 +6,7 @@ import '../dados/conteudo.dart';
 import '../dados/dia_da_leitura.dart';
 import '../dados/modelos.dart';
 import '../funcoes/abrir_na_biblia.dart';
+import '../funcoes/datas.dart';
 import 'botao.dart';
 
 /// Botão que abre a Bíblia numa faixa do cronograma.
@@ -77,17 +78,13 @@ class TabernaculoBotaoDeDevocional extends StatelessWidget {
         final dia = int.parse(partes[0]);
         final mes = int.parse(partes[1]);
         final ano = DateTime.now().year;
-        final parametroDeData =
-            '$ano-${mes.toString().padLeft(2, '0')}-'
-            '${dia.toString().padLeft(2, '0')}';
+        final data = parametroDeData(DateTime(ano, mes, dia));
         // Push, não go: vindo de um plano (/plano/:id), o go trocava de aba
         // e o devocional abria como raiz da aba Devocional — sem volta para
         // o plano (TabernaculoAppBar esconde a seta quando não há o que
         // desempilhar). O push empilha por cima do plano, então voltar
         // (seta no app e na web) retorna ao plano personalizado.
-        GoRouter.of(
-          context,
-        ).push('/devocional/${tipo.rota}?data=$parametroDeData');
+        GoRouter.of(context).push('/devocional/${tipo.rota}?data=$data');
       },
     );
   }

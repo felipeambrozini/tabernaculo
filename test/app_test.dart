@@ -831,7 +831,7 @@ void main() {
     await tester.pump();
     expect(
       roteador.state.uri.toString(),
-      '/devocional/noite?data=2025-12-25',
+      '/devocional/noite?data=25-12-2025',
       reason: 'o link de antes da 1.28 cai na leitura nova, com a data',
     );
 
@@ -860,7 +860,7 @@ void main() {
     // Sem pumpAndSettle: o corpo do dia 10 de janeiro não está no cache de
     // assets do teste, e o spinner girando não deixaria a tela assentar.
     final anoPassado = DateTime.now().year - 1;
-    roteador.go('/devocional/manha?data=$anoPassado-01-10');
+    roteador.go('/devocional/manha?data=10-01-$anoPassado');
     await tester.pump();
     await tester.pump();
     await tester.pump();
@@ -886,7 +886,7 @@ void main() {
     final agora = DateTime.now();
     final mes = agora.month.toString().padLeft(2, '0');
     final dia = agora.day.toString().padLeft(2, '0');
-    roteador.go('/devocional/manha?data=$anoPassado-$mes-$dia');
+    roteador.go('/devocional/manha?data=$dia-$mes-$anoPassado');
     await tester.pump();
     await tester.pump();
     await tester.pump();

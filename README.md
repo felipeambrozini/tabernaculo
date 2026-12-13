@@ -333,9 +333,9 @@ compartilhar qualquer uma direto. Dentro das abas:
 - `/devocional` só redireciona para a leitura do horário
   (`/devocional/manha` ou `/devocional/noite`), levando junto o `?data=`; cada
   leitura tem a própria URL (`/devocional/manha`, `/devocional/noite`,
-  `/devocional/promessas`), com `?data=AAAA-MM-DD` para outro dia. Os
-  caminhos de antes da 1.28 (`/manha`, `/noite`, `/promessas`) redirecionam
-  para os novos, com a data.
+  `/devocional/promessas`), com `?data=dd-mm-aaaa` para outro dia (o antigo
+  `aaaa-mm-dd` continua abrindo o dia certo). Os caminhos de antes da 1.28
+  (`/manha`, `/noite`, `/promessas`) redirecionam para os novos, com a data.
 - `/biblioteca/<slug>` abre o sumário de um livro e `/biblioteca/<slug>/<n>` o
   capítulo. São esses os links que os botões de compartilhar da Biblioteca
   enviam: o do cartão do livro leva ao sumário, o do cabeçalho do capítulo leva

@@ -9,11 +9,11 @@ void main() {
         textoDoTrecho(
           trecho: 'Busca a tua força no Senhor',
           referencia: 'Manhã e Noite, 10 de dezembro',
-          link: '${enderecoDoSite}devocional/manha?data=2026-12-10',
+          link: '${enderecoDoSite}devocional/manha?data=10-12-2026',
         ),
         '"Busca a tua força no Senhor"\n'
         'Manhã e Noite, 10 de dezembro\n'
-        '${enderecoDoSite}devocional/manha?data=2026-12-10',
+        '${enderecoDoSite}devocional/manha?data=10-12-2026',
       );
     });
 

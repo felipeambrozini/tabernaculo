@@ -13,8 +13,8 @@ void main() {
       );
       addTearDown(controlador.dispose);
       final dia =
-          '${hoje.year}-${hoje.month.toString().padLeft(2, '0')}-'
-          '${hoje.day.toString().padLeft(2, '0')}';
+          '${hoje.day.toString().padLeft(2, '0')}-'
+          '${hoje.month.toString().padLeft(2, '0')}-${hoje.year}';
 
       expect(
         controlador.linkDaLeitura(),
@@ -31,7 +31,7 @@ void main() {
 
       expect(
         controlador.linkDaLeitura(),
-        '${enderecoDoSite}devocional/promessas?data=2024-03-05',
+        '${enderecoDoSite}devocional/promessas?data=05-03-2024',
       );
     });
   });

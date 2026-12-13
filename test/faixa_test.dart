@@ -97,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final ano = DateTime.now().year;
-      expect(find.text('data=$ano-12-25'), findsOneWidget);
+      expect(find.text('data=25-12-$ano'), findsOneWidget);
       // Regressão: abrir o devocional a partir de um plano trocava de aba com
       // go e perdia a volta para o plano. Com push, voltar desempilha para a
       // origem (/inicio aqui, /plano/:id no app).
