@@ -27,7 +27,7 @@ test('o FAQ público sai do faq.dart sem as perguntas do chat', () => {
   }
 });
 
-test('o leitor entende literais vizinhos, ternário e if, e recusa interpolação', () => {
+test('o leitor entende literais vizinhos, ternário, if e constante de texto, e recusa interpolação', () => {
   const fonte = `
 List<(String, String)> _perguntas(bool chat) => [
   ('Um?', 'a ' 'b'),
@@ -40,6 +40,12 @@ List<(String, String)> _perguntas(bool chat) => [
     {pergunta: 'Dois?', resposta: 'sem'},
   ]);
   assert.equal(lerPerguntas(fonte, {chat: true}).length, 3);
+  const comConstante = `
+const _extra = 'de fora';
+_perguntas(bool chat) => [('Um?', 'olá $_extra e \${_extra}')];`;
+  assert.deepEqual(lerPerguntas(comConstante), [
+    {pergunta: 'Um?', resposta: 'olá de fora e de fora'},
+  ]);
   assert.throws(
     () => lerPerguntas(`_perguntas(bool chat) => [('Um?', 'olá \${nome}')];`),
     /interpolação/,

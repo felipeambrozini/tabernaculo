@@ -15,8 +15,9 @@
 //
 // O FAQ sai do próprio lib/telas/faq.dart (_perguntas, sem as do chat, que só
 // aparecem para convidados): mudou a pergunta no app, muda aqui no deploy
-// seguinte. Se o formato da lista mudar a ponto de o leitor abaixo não
-// entender, o script falha e o deploy para, em vez de publicar FAQ errado.
+// seguinte. Literais vizinhos, `chat ? a : b`, `if (chat)` e `$constante`, com
+// a constante de texto declarada por `const` no arquivo, são entendidos;
+// qualquer outro formato falha e o deploy para, em vez de publicar FAQ errado.
 //
 // Uso: node tool/paginas_estaticas.mjs [pasta do build]   (padrão build/web)
 
@@ -40,9 +41,74 @@ export function escapar(texto) {
 // Leitor da lista _perguntas do faq.dart
 // ---------------------------------------------------------------------------
 
+/// Lê os literais de texto vizinhos a partir de [i], como o Dart junta
+/// 'a ' 'b', resolvendo `$nome` e `${nome}` pelas [constantes] já lidas.
+/// Para no primeiro que não é literal e devolve o texto e onde parou.
+function literais(fonte, i, constantes) {
+  let texto = '';
+  for (;;) {
+    while (i < fonte.length && /\s/.test(fonte[i])) i++;
+    if (fonte.startsWith('//', i)) {
+      const fim = fonte.indexOf('\n', i);
+      i = fim < 0 ? fonte.length : fim;
+      continue;
+    }
+    if (fonte[i] !== "'" && fonte[i] !== '"') return {texto, fim: i};
+    const aspa = fonte[i++];
+    while (i < fonte.length && fonte[i] !== aspa) {
+      if (fonte[i] === '\n') throw new Error('faq.dart: texto sem fim');
+      if (fonte[i] === '$') {
+        const lido = interpolar(fonte, i, constantes);
+        texto += lido.valor;
+        i = lido.fim;
+        continue;
+      }
+      if (fonte[i] === '\\') {
+        const proximo = fonte[i + 1];
+        texto += proximo === 'n' ? '\n' : proximo;
+        i += 2;
+        continue;
+      }
+      texto += fonte[i++];
+    }
+    if (i >= fonte.length) throw new Error('faq.dart: texto sem fim');
+    i++;
+  }
+}
+
+/// O valor de `$nome` ou `${nome}` em [i], só para constante de texto
+/// declarada no arquivo, e sem expressão dentro das chaves.
+function interpolar(fonte, i, constantes) {
+  const recusar = () =>
+    new Error('faq.dart: interpolação em _perguntas, que este leitor não entende');
+  let j = i + 1;
+  const chaves = fonte[j] === '{';
+  if (chaves) j++;
+  const nome = /^[A-Za-z_][A-Za-z0-9_]*/.exec(fonte.slice(j, j + 64));
+  if (!nome) throw recusar();
+  j += nome[0].length;
+  if (chaves) {
+    if (fonte[j] !== '}') throw recusar();
+    j++;
+  }
+  if (!constantes.has(nome[0])) throw recusar();
+  return {valor: constantes.get(nome[0]), fim: j};
+}
+
+/// As constantes de texto do faq.dart (`const nome = '...';`), na ordem do
+/// arquivo: uma constante só enxerga as declaradas antes dela.
+function constantesDeTexto(fonte) {
+  const constantes = new Map();
+  for (const achado of fonte.matchAll(/^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*/gm)) {
+    const {texto} = literais(fonte, achado.index + achado[0].length, constantes);
+    constantes.set(achado[1], texto);
+  }
+  return constantes;
+}
+
 /// Quebra o trecho de Dart que começa logo depois do `[` da lista em fichas,
 /// até o `]` que a fecha. Literais vizinhos viram um só, como no Dart.
-function fichas(fonte, inicio) {
+function fichas(fonte, inicio, constantes) {
   const lista = [];
   let i = inicio;
   let profundidade = 0;
@@ -58,24 +124,8 @@ function fichas(fonte, inicio) {
       continue;
     }
     if (c === "'" || c === '"') {
-      let texto = '';
-      i++;
-      while (fonte[i] !== c) {
-        if (i >= fonte.length || fonte[i] === '\n') {
-          throw new Error('faq.dart: texto sem fim na lista _perguntas');
-        }
-        if (fonte[i] === '$') {
-          throw new Error('faq.dart: interpolação em _perguntas, que este leitor não entende');
-        }
-        if (fonte[i] === '\\') {
-          const proximo = fonte[i + 1];
-          texto += proximo === 'n' ? '\n' : proximo;
-          i += 2;
-          continue;
-        }
-        texto += fonte[i++];
-      }
-      i++;
+      const {texto, fim} = literais(fonte, i, constantes);
+      i = fim;
       const anterior = lista[lista.length - 1];
       if (anterior?.tipo === 'texto') {
         anterior.valor += texto;
@@ -114,12 +164,13 @@ function fichas(fonte, inicio) {
 }
 
 /// As perguntas e respostas de `_perguntas(chat)` do faq.dart, na ordem da
-/// tela. Entende literais (inclusive vizinhos), `chat ? a : b` e `if (chat)`.
+/// tela. Entende literais (inclusive vizinhos), `chat ? a : b`, `if (chat)` e
+/// `$constante` de texto declarada no arquivo.
 export function lerPerguntas(fonte, {chat = false} = {}) {
   const assinatura = '_perguntas(bool chat) => [';
   const inicio = fonte.indexOf(assinatura);
   if (inicio < 0) throw new Error('faq.dart: não achei _perguntas(bool chat)');
-  const lista = fichas(fonte, inicio + assinatura.length);
+  const lista = fichas(fonte, inicio + assinatura.length, constantesDeTexto(fonte));
   let p = 0;
 
   const esperar = (tipo, valor) => {
