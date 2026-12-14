@@ -64,7 +64,7 @@ dependencies:
   package_info_plus: ^10.2.2
   # Chamadas HTTP para a Gemini API, plano pago por uso (ver lib/dados/ia.dart). Único
   # cliente HTTP do app; funciona igual em Android e web.
-  http: ^1.6.0
+  http: ^1.7.0
   just_audio: ^0.10.6
   google_sign_in: ^7.2.0
   firebase_app_check: ^0.5.2
