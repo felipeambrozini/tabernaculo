@@ -187,7 +187,7 @@ jobs:
       # rewrite de /tabernaculo/api/erro para `registrarErro`, e o CLI recusa
       # publicar o Hosting se a Function ainda não existe no projeto — na
       # primeira publicação depois desta mudança, ordem inversa quebraria.
-      - uses: w9jds/firebase-action@13470c253db8ececabfa3f5529a04ca3a8886373 # v15.27.0
+      - uses: w9jds/firebase-action@13470c253db8ececabfa3f5529a04ca3a8886373 # v15
         with:
           args: deploy --only functions,hosting,firestore:rules,storage
         env:
