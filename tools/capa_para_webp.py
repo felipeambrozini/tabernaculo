@@ -1,10 +1,12 @@
-"""Converte o render de uma capa (PNG ou WebP sobre fundo claro) em WebP 225x300 com fundo transparente.
+"""Converte o render de uma capa (PNG ou WebP sobre fundo claro) em WebP 450x600 com fundo transparente.
 
 Uso: python tools/capa_para_webp.py <imagem> <slug>   (grava assets/imagens/capa_<slug>.webp)
 
 O fundo é o que se liga à borda da imagem, é claro e sem cor (branco ou creme) e é liso; a sombra de contato sai junto.
 O bloco de páginas do topo, que tem a cor do fundo mas não a lisura, e a lombada, que tem a cor do fundo mas o sombreado do couro, são mantidos no livro.
-O livro é recortado rente e encaixado em 225x300, como as outras capas.
+O livro é recortado rente e encaixado em 450x600, como as outras capas.
+Um PNG que já vem com fundo transparente usa o próprio canal alfa e pula o recorte do fundo: é o caminho
+para capa da mesma cor do fundo (livro creme sobre creme), que nenhum critério de pixel separa.
 """
 
 import sys
@@ -15,7 +17,7 @@ from PIL import Image
 from scipy import ndimage
 
 DESTINO = Path(__file__).resolve().parent.parent / "assets" / "imagens"
-LARGURA, ALTURA = 225, 300
+LARGURA, ALTURA = 450, 600
 BRILHO_MINIMO_DO_FUNDO = 130
 SATURACAO_MAXIMA_DO_FUNDO = 50
 LIMIAR_DE_TEXTURA = 2.5
@@ -97,14 +99,20 @@ def extensao_da_lombada(rgb: np.ndarray, livro: np.ndarray) -> np.ndarray:
     return livro
 
 
-def converter(origem: Path, slug: str) -> Path:
-    imagem = Image.open(origem).convert("RGB")
-    rgb = np.array(imagem)
+def recortar_pelo_fundo(imagem: Image.Image) -> Image.Image:
+    rgb = np.array(imagem.convert("RGB"))
     livro = extensao_da_lombada(rgb, extensao_das_paginas(rgb, mascara_do_livro(rgb)))
     recuada = ndimage.binary_erosion(livro, iterations=1)
     alfa = ndimage.gaussian_filter(recuada.astype(float), 0.8)
     rgba = imagem.convert("RGBA")
     rgba.putalpha(Image.fromarray((alfa * 255).astype(np.uint8)))
+    return rgba
+
+
+def converter(origem: Path, slug: str) -> Path:
+    imagem = Image.open(origem)
+    transparente = imagem.mode == "RGBA" and imagem.getchannel("A").getextrema()[0] < 255
+    rgba = imagem if transparente else recortar_pelo_fundo(imagem)
     rgba = rgba.crop(rgba.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
     escala = min(ALTURA / rgba.height, LARGURA / rgba.width)
     rgba = rgba.resize((round(rgba.width * escala), round(rgba.height * escala)), Image.LANCZOS)

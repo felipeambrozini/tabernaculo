@@ -14,7 +14,7 @@ class ObraDaBiblioteca {
   final String titulo;
   final String subtitulo;
 
-  /// Caminho da capa em `assets/imagens/` (WebP, 225x300, como as outras). Sem
+  /// Caminho da capa em `assets/imagens/` (WebP, 450x600, como as outras). Sem
   /// o arquivo ainda, a capa tipográfica ocupa o lugar.
   final String capa;
 
