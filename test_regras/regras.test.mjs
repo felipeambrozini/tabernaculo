@@ -261,6 +261,25 @@ await caso('criadora não troca os dias escritos à mão sem ajustar dias',
 await caso('criadora apaga os dias escritos à mão',
   assertSucceeds(updateDoc(plano(alice, 'p9'), {diasProprios: deleteField()})));
 
+// O Carisma é plano fixo do dono pelo título com os dias escritos à mão: um
+// plano comum chamado Carisma (receita de livros e dias) segue editável.
+await caso('Carisma com dias escritos à mão não é renomeado nem excluído', (async () => {
+  await assertSucceeds(setDoc(plano(alice, 'p18'),
+    {...planoComDias(7), titulo: 'Carisma'}));
+  await assertSucceeds(updateDoc(plano(bob, 'p18'),
+    {'participantes.bob': {nome: 'Bob', lidos: []}}));
+  await assertSucceeds(updateDoc(plano(bob, 'p18'), {'participantes.bob': deleteField()}));
+  await assertFails(updateDoc(plano(alice, 'p18'), {titulo: 'Outro nome'}));
+  await assertFails(deleteDoc(plano(alice, 'p18')));
+  // Apagar os dias tiraria a proteção no passo seguinte: também é negado.
+  await assertFails(updateDoc(plano(alice, 'p18'), {diasProprios: deleteField()}));
+})());
+await caso('plano comum chamado Carisma é renomeado e excluído', (async () => {
+  await assertSucceeds(setDoc(plano(alice, 'p19'), {...planoValido(), titulo: 'Carisma'}));
+  await assertSucceeds(updateDoc(plano(alice, 'p19'), {titulo: 'Outro nome'}));
+  await assertSucceeds(deleteDoc(plano(alice, 'p19')));
+})());
+
 // --- Firestore: planos, leitura, listagem e exclusão ------------------- //
 const planoDaAlice = (id) => setDoc(plano(alice, id),
   {...planoValido(), participantes: {alice: {nome: 'Alice', lidos: [1]}}});

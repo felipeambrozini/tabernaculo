@@ -146,6 +146,13 @@ vitoriana dele, tratando o leitor por "tu".
   do dono do app, uma vez por aparelho, como plano comum. Compartilha pelo
   link, com o convite "Venha ler comigo o plano ... no Tabernáculo", e cada
   dia mostra o título e a descrição.
+- Plano "Carisma": a Bíblia inteira, de Gênesis a Apocalipse, em 266 dias
+  divididos em 38 semanas de 7 dias. Mesmas regras da Semana: conteúdo fixo,
+  não pode ser editado nem excluído, participantes podem sair, entregue só à
+  conta do dono do app e compartilhado pelo link. A tela do plano mostra os
+  dias agrupados por semana; quando os sete dias de uma semana estão
+  marcados, a semana ganha o check sozinha, e desmarcar um dia tira o check.
+  O cabeçalho conta os dias e as semanas lidas.
 - Planos personalizados: escolher livros e a duração; compartilháveis por link,
   com progresso de cada participante (exige conta Google ou Apple). O seletor
   tem atalhos para o Antigo e o Novo Testamento inteiros, e com 2+ livros dá

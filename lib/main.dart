@@ -741,9 +741,10 @@ class _AppDevocionalState extends State<AppTabernaculo>
     final contexto = navigatorKey.currentContext;
     if (!Nuvem.instancia.logado || contexto == null) return;
     if (!estado.consentimentoDaNuvem) return _pedirConsentimento(contexto);
-    // A conta do dono ganha uma vez o plano da série de sermões, como plano
-    // comum para poder ser compartilhado (ver Estado.garantirPlanoDaSemana).
-    if (Recursos.ehAdmin) unawaited(estado.garantirPlanoDaSemana());
+    // A conta do dono ganha uma vez a série de sermões e o Carisma, como
+    // planos comuns para poder compartilhá-los (ver
+    // Estado.garantirPlanosDoDono).
+    if (Recursos.ehAdmin) unawaited(estado.garantirPlanosDoDono());
     if (estado.boasVindasVistas) return;
     unawaited(estado.marcarBoasVindasVistas());
     // Quem entrou na tela de um plano recebido por link veio para ele: as

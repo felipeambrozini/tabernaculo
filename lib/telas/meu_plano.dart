@@ -274,6 +274,17 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
     }
     if (proximoIndice != -1) _rolarAteProximoDia();
 
+    // As linhas depois do cabeçalho: cada dia e, num plano por semanas, o
+    // título da semana antes do primeiro dia dela (semana não nula).
+    final porSemanas = planoLocal.porSemanas;
+    final linhas = <({int indice, int? semana})>[
+      for (var i = 0; i < dias.length; i++) ...[
+        if (porSemanas && i % diasPorSemana == 0)
+          (indice: i, semana: semanaDoDia(dias[i].numero)),
+        (indice: i, semana: null),
+      ],
+    ];
+
     return TabernaculoLarguraDeLeitura(
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
@@ -293,7 +304,7 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
         // crescerem para milhares de dias, o caminho é scrollable_positioned_list
         // (mesmo próximo passo já anotado no cronograma).
         scrollCacheExtent: ScrollCacheExtent.pixels(dias.length * 240.0),
-        itemCount: dias.length + 1,
+        itemCount: linhas.length + 1,
         separatorBuilder: (_, _) =>
             const SizedBox(height: TabernaculoEspacamento.sp10),
         itemBuilder: (context, i) {
@@ -316,6 +327,9 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                   plano: planoLocal,
                   lidos: lidos,
                   totalDeDias: diaCount,
+                  semanasLidas: porSemanas
+                      ? semanasCompletas(meusLidos, diaCount)
+                      : null,
                 ),
                 if (_controller.compartilhado && dados != null) ...[
                   const SizedBox(height: TabernaculoEspacamento.sp10),
@@ -328,9 +342,21 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
               ],
             );
           }
-          final dia = dias[i - 1];
+          final linha = linhas[i - 1];
+          final semana = linha.semana;
+          if (semana != null) {
+            final diasDaSemana = dias.skip(linha.indice).take(diasPorSemana);
+            return TabernaculoCabecalhoDaSemana(
+              semana: semana,
+              diasLidos: diasDaSemana
+                  .where((dia) => meusLidos.contains(dia.numero))
+                  .length,
+              diasNaSemana: diasDaSemana.length,
+            );
+          }
+          final dia = dias[linha.indice];
           return TabernaculoCartaoDeDia(
-            key: (i - 1) == proximoIndice ? _chaveDoProximoDia : null,
+            key: linha.indice == proximoIndice ? _chaveDoProximoDia : null,
             numero: dia.numero,
             rotulo: dia.rotulo,
             titulo: dia.titulo,

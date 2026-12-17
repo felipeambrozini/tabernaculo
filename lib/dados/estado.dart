@@ -65,6 +65,7 @@ class Estado extends ChangeNotifier {
   static const _kPlanosConcluidos = 'planos_concluidos';
   static const _kPlanosRecomecados = 'planos_recomecados';
   static const _kSemanaEntregue = 'semana_entregue';
+  static const _kCarismaEntregue = 'carisma_entregue';
 
   /// 6h e 18h, os horários padrão do lembrete. Minutos desde meia-noite, não
   /// `TimeOfDay`: `estado.dart` não importa `material.dart`, e um `int` grava
@@ -332,7 +333,7 @@ class Estado extends ChangeNotifier {
     // O plano da Semana nasceu com sete dias e o Sábado e o Domingo juntos;
     // quem já tinha a versão antiga recebe a nova aqui, sem perder o que leu.
     final atualizouSemana = _atualizarPlanosDaSemana();
-    final deduplicouSemana = _deduplicarPlanoDaSemana();
+    final deduplicouSemana = _deduplicarPlanosFixos();
     if (atualizouSemana || deduplicouSemana) {
       unawaited(_gravarPlanos());
       unawaited(_gravarPlanosLidos());
@@ -881,34 +882,56 @@ class Estado extends ChangeNotifier {
     return plano;
   }
 
+  /// Entrega os planos fixos do dono ("A Semana que Mudou o Mundo" e o
+  /// "Carisma") à conta dele, uma vez por aparelho cada (chamado de
+  /// `main.dart` quando a conta é a do dono, ver `Recursos.ehAdmin`).
+  Future<void> garantirPlanosDoDono() async {
+    await garantirPlanoDaSemana();
+    await garantirPlanoCarisma();
+  }
+
   /// Entrega "A Semana que Mudou o Mundo" à conta do dono, uma vez por
-  /// aparelho (chamado de `main.dart` quando a conta é a do dono, ver
-  /// `Recursos.ehAdmin`).
+  /// aparelho.
   ///
   /// Plano com conteúdo fixo de oito dias, com os dias escritos à mão
   /// ([novoPlanoDaSemana]); não pode ser editado nem excluído. Pode ser
   /// compartilhado pelo link; participantes podem sair.
-  Future<void> garantirPlanoDaSemana() async {
-    final jaRecebida = _prefs.getBool(_kSemanaEntregue) ?? false;
-    if (_deduplicarPlanoDaSemana()) {
+  Future<void> garantirPlanoDaSemana() => _garantirPlanoDoDono(
+    chave: _kSemanaEntregue,
+    eh: ehPlanoDaSemana,
+    novo: novoPlanoDaSemana,
+  );
+
+  /// Entrega o "Carisma" (a Bíblia em 38 semanas, [novoPlanoCarisma]) à
+  /// conta do dono, uma vez por aparelho, com as mesmas regras da Semana.
+  Future<void> garantirPlanoCarisma() => _garantirPlanoDoDono(
+    chave: _kCarismaEntregue,
+    eh: ehPlanoCarisma,
+    novo: novoPlanoCarisma,
+  );
+
+  Future<void> _garantirPlanoDoDono({
+    required String chave,
+    required bool Function(PlanoDoUsuario) eh,
+    required PlanoDoUsuario Function() novo,
+  }) async {
+    final jaRecebido = _prefs.getBool(chave) ?? false;
+    if (_deduplicarPlanosFixos()) {
       notifyListeners();
       await _gravarPlanos();
       await _gravarPlanosLidos();
       await _gravarConclusoes();
     }
-    if (jaRecebida) return;
+    if (jaRecebido) return;
     // Já veio da conta (outro aparelho): não entrega de novo.
-    if (_planos.any(
-      (p) =>
-          p.origem == OrigemDoPlano.biblia && p.titulo == tituloDoPlanoDaSemana,
-    )) {
-      await _prefs.setBool(_kSemanaEntregue, true);
+    if (_planos.any(eh)) {
+      await _prefs.setBool(chave, true);
       return;
     }
-    _planos.insert(0, novoPlanoDaSemana());
+    _planos.insert(0, novo());
     notifyListeners();
     await _gravarPlanos();
-    await _prefs.setBool(_kSemanaEntregue, true);
+    await _prefs.setBool(chave, true);
   }
 
   /// Revisa um plano depois de criado: nome, livros, dias, e a inclusão e
@@ -983,16 +1006,25 @@ class Estado extends ChangeNotifier {
     await _gravarConclusoes();
   }
 
-  /// Há só uma série "A Semana que Mudou o Mundo", mesmo que caches antigos
-  /// ou sincronizações tenham trazido ids diferentes. Prefere a cópia
-  /// compartilhada; empate desempata pela origem mais antiga e pelo id.
-  bool _deduplicarPlanoDaSemana({String? preferirId}) {
+  /// Há só uma "A Semana que Mudou o Mundo" e um "Carisma", mesmo que
+  /// caches antigos ou sincronizações tenham trazido ids diferentes. Devolve
+  /// se removeu alguma cópia.
+  bool _deduplicarPlanosFixos({String? preferirId}) {
+    final semana = _deduplicarPlanoFixo(ehPlanoDaSemana, preferirId);
+    final carisma = _deduplicarPlanoFixo(ehPlanoCarisma, preferirId);
+    return semana || carisma;
+  }
+
+  /// Deixa uma cópia só dos planos em que [eh] vale. Prefere [preferirId], e
+  /// depois a cópia compartilhada; empate desempata pela origem mais antiga e
+  /// pelo id.
+  bool _deduplicarPlanoFixo(
+    bool Function(PlanoDoUsuario) eh,
+    String? preferirId,
+  ) {
     final indices = <int>[];
     for (var i = 0; i < _planos.length; i++) {
-      if (_planos[i].origem == OrigemDoPlano.biblia &&
-          _planos[i].titulo == tituloDoPlanoDaSemana) {
-        indices.add(i);
-      }
+      if (eh(_planos[i])) indices.add(i);
     }
     if (indices.length < 2) return false;
 
@@ -1030,12 +1062,7 @@ class Estado extends ChangeNotifier {
       _planosConcluidos.remove(idRemovido);
       _planosRecomecados.remove(idRemovido);
     }
-    _planos.removeWhere(
-      (p) =>
-          p.origem == OrigemDoPlano.biblia &&
-          p.titulo == tituloDoPlanoDaSemana &&
-          p.id != idDoMantido,
-    );
+    _planos.removeWhere((p) => eh(p) && p.id != idDoMantido);
     return true;
   }
 
@@ -1083,8 +1110,8 @@ class Estado extends ChangeNotifier {
     }
     _planosLidos[atual.id] = dias;
     final duplicataRemovida =
-        atual.titulo == tituloDoPlanoDaSemana &&
-        _deduplicarPlanoDaSemana(
+        ehPlanoFixoDoDono(atual) &&
+        _deduplicarPlanosFixos(
           preferirId: atual.compartilhado ? atual.id : null,
         );
     final conclusoesMudaram = _ajustarConclusoes() || duplicataRemovida;
@@ -1244,8 +1271,9 @@ class Estado extends ChangeNotifier {
     'planos_recomecados': {..._planosRecomecados},
   });
 
-  /// Funde planos remotos com os locais, por id e por dias lidos; "A Semana
-  /// que Mudou o Mundo" é reconciliada por título.
+  /// Funde planos remotos com os locais, por id e por dias lidos; os planos
+  /// fixos do dono (a Semana e o Carisma) são reconciliados pela identidade
+  /// de cada um ([ehPlanoFixoDoDono]).
   ///
   /// Funde, não substitui: criar planos em dois aparelhos offline e depois
   /// conectar não perde nenhum. O mesmo vale para os dias marcados: a união
@@ -1341,7 +1369,7 @@ class Estado extends ChangeNotifier {
       // atualiza depois da fusão, para o conteúdo novo não ser lido como uma
       // edição que zera os dias marcados.
       if (_atualizarPlanosDaSemana()) mudou = true;
-      if (_deduplicarPlanoDaSemana()) mudou = true;
+      if (_deduplicarPlanosFixos()) mudou = true;
 
       // O recomeço ("Fazer de novo") vence a união dos dias: o lado com a
       // marca mais nova fica com os seus dias e a sua data de conclusão, e o

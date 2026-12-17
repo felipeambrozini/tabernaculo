@@ -7,6 +7,7 @@ import 'modelos.dart';
 
 part 'plano_de_jesus_dias.dart';
 part 'plano_da_semana_dias.dart';
+part 'plano_carisma_dias.dart';
 
 int _contadorIdPlano = 0;
 
@@ -375,18 +376,19 @@ class PlanoDoUsuario {
   /// Plano embutido no app (ver [planoDeJesus]): imutável para o usuário.
   bool get fixo => id == idDoPlanoDeJesus;
 
-  /// Conteúdo imutável: planos fixos e a série de oito dias da Semana não
-  /// podem ser editados.
-  bool get podeEditar =>
-      !fixo &&
-      (origem != OrigemDoPlano.biblia || titulo != tituloDoPlanoDaSemana);
+  /// Conteúdo imutável: planos fixos e os planos fixos do dono (a Semana e
+  /// o Carisma, ver [ehPlanoFixoDoDono]) não podem ser editados.
+  bool get podeEditar => !fixo && !ehPlanoFixoDoDono(this);
 
-  /// A série de oito dias da Semana permanece disponível; só não pode ser
-  /// excluída. Quem não quer mais participar pode sair sem apagar para os
+  /// Os planos fixos do dono permanecem disponíveis; só não podem ser
+  /// excluídos. Quem não quer mais participar pode sair sem apagar para os
   /// demais.
-  bool get podeExcluir =>
-      !fixo &&
-      (origem != OrigemDoPlano.biblia || titulo != tituloDoPlanoDaSemana);
+  bool get podeExcluir => !fixo && !ehPlanoFixoDoDono(this);
+
+  /// Se os dias se leem agrupados em semanas de [diasPorSemana] (o Carisma):
+  /// a tela do plano mostra cada semana com um check que se marca sozinho
+  /// quando os sete dias dela estão lidos.
+  bool get porSemanas => ehPlanoCarisma(this);
 
   List<DiaDePlanoDoUsuario> get diasDoPlano {
     final proprios = diasProprios;
@@ -665,11 +667,17 @@ String resumoDosLivrosDoPlano(
 /// [resumoDosLivros]: "Gênesis, Êxodo e Levítico".
 String listaDosLivros(List<String> livros) => listaDosLivrosDoPlano(livros);
 
-/// Os nomes de todos os livros do plano, sem truncar.
+/// Os nomes de todos os livros do plano, sem truncar. A Bíblia inteira, na
+/// ordem do cânon, vira "Gênesis a Apocalipse" em vez de 66 nomes.
 String listaDosLivrosDoPlano(
   List<String> livros, {
   OrigemDoPlano origem = OrigemDoPlano.biblia,
 }) {
+  if (origem == OrigemDoPlano.biblia &&
+      livros.length == canon.length &&
+      livros.indexed.every((par) => canon[par.$1].slug == par.$2)) {
+    return '${canon.first.nome} a ${canon.last.nome}';
+  }
   final nomes = [
     for (final slug in livros) nomeDoLivroDoPlano(slug, origem: origem),
   ];
@@ -789,3 +797,80 @@ PlanoDoUsuario atualizarPlanoDaSemana(PlanoDoUsuario plano) {
 /// antigo leu o Sábado e o Domingo juntos, então os dois dias novos contam.
 Set<int> diasLidosDepoisDaSemana(Set<int> lidos) =>
     lidos.contains(7) ? {...lidos, 8} : lidos;
+
+/// Se [plano] é "A Semana que Mudou o Mundo": identificada pelo título, em
+/// qualquer aparelho (ver `Estado.garantirPlanoDaSemana`).
+bool ehPlanoDaSemana(PlanoDoUsuario plano) =>
+    plano.origem == OrigemDoPlano.biblia &&
+    plano.titulo == tituloDoPlanoDaSemana;
+
+/// O nome que identifica o plano "Carisma" em qualquer aparelho, junto com os
+/// dias escritos à mão (ver [ehPlanoCarisma]).
+const tituloDoPlanoCarisma = 'Carisma';
+
+/// Quantos dias tem cada semana de um plano lido [PlanoDoUsuario.porSemanas].
+const diasPorSemana = 7;
+
+/// Se [plano] é o "Carisma". "Carisma" é uma palavra comum: um plano que
+/// alguém criou com esse nome continua editável, porque o Carisma de verdade
+/// é o que tem os dias escritos à mão.
+bool ehPlanoCarisma(PlanoDoUsuario plano) =>
+    plano.origem == OrigemDoPlano.biblia &&
+    plano.titulo == tituloDoPlanoCarisma &&
+    plano.diasProprios != null;
+
+/// Os planos de conteúdo fixo que nascem na conta do dono e são
+/// compartilhados pelo link: não podem ser editados nem excluídos, e há só
+/// um de cada na conta (ver `Estado._deduplicarPlanosFixos`).
+bool ehPlanoFixoDoDono(PlanoDoUsuario plano) =>
+    ehPlanoDaSemana(plano) || ehPlanoCarisma(plano);
+
+/// Um plano novo "Carisma": a Bíblia inteira em 266 dias, 38 semanas de 7
+/// dias (ver [_diasDoPlanoCarisma]).
+///
+/// Como a Semana, nasce uma vez na conta do dono, é compartilhável pelo link
+/// e não pode ser editado nem excluído; participantes podem sair.
+PlanoDoUsuario novoPlanoCarisma({DateTime? criadoEm}) => PlanoDoUsuario(
+  id: novoIdDePlano(),
+  titulo: tituloDoPlanoCarisma,
+  livros: [for (final livro in canon) livro.slug],
+  dias: _diasDoPlanoCarisma.length,
+  criadoEm: criadoEm ?? DateTime.now(),
+  diasProprios: [
+    for (final (indice, faixas) in _diasDoPlanoCarisma.indexed)
+      DiaDePlanoDoUsuario(
+        numero: indice + 1,
+        itens: [
+          for (final (livro, de, ate) in faixas)
+            ItemDeCapitulo(
+              Faixa(livro: livro, deCapitulo: de, ateCapitulo: ate),
+            ),
+        ],
+      ),
+  ],
+);
+
+/// A semana do dia [numero] (de 1 em diante) num plano por semanas.
+int semanaDoDia(int numero) => (numero - 1) ~/ diasPorSemana + 1;
+
+/// Se a [semana] está completa: todos os seus dias, até [totalDeDias], estão
+/// em [lidos]. É o check da semana, que não se grava: sai dos dias marcados.
+bool semanaCompleta(int semana, Set<int> lidos, int totalDeDias) {
+  final primeiro = (semana - 1) * diasPorSemana + 1;
+  final ultimo = min(semana * diasPorSemana, totalDeDias);
+  if (primeiro > ultimo) return false;
+  for (var dia = primeiro; dia <= ultimo; dia++) {
+    if (!lidos.contains(dia)) return false;
+  }
+  return true;
+}
+
+/// Quantas semanas de um plano de [totalDeDias] dias estão completas.
+int semanasCompletas(Set<int> lidos, int totalDeDias) {
+  final semanas = (totalDeDias + diasPorSemana - 1) ~/ diasPorSemana;
+  var completas = 0;
+  for (var semana = 1; semana <= semanas; semana++) {
+    if (semanaCompleta(semana, lidos, totalDeDias)) completas++;
+  }
+  return completas;
+}
