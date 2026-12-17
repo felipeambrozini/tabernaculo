@@ -68,6 +68,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   _grupoDoCapituloDeLivro();
+  _grupoDoParagrafoComLista();
 
   group('cartão da obra com compartilhar', () {
     setUpAll(() => Biblioteca.instancia.capitulos('somente_pela_graca'));
@@ -1520,6 +1521,83 @@ void _grupoDoCapituloDeLivro() {
           await _conferir(tester, diretriz);
           semantica.dispose();
         });
+      }
+    }
+  });
+}
+
+/// O parágrafo que traz uma lista corrida mostra um item por linha, mas segue
+/// um alvo de toque só (o índice do favorito não muda); grifado e com nota,
+/// o texto em linhas continua legível no fundo de citação dos dois temas.
+void _grupoDoParagrafoComLista() {
+  group('parágrafo de livro com lista', () {
+    const texto =
+        'Ele concede quatro privilégios. 1. Será salvo. 2. Entrará. '
+        '3. Sairá. 4. Achará pastagens.';
+
+    Future<void> montar(
+      WidgetTester tester,
+      Brightness brilho, {
+      bool grifado = false,
+    }) async {
+      _telaDeCelular(tester);
+      Nuvem.instancia.logadoForcado = grifado;
+      addTearDown(() => Nuvem.instancia.logadoForcado = null);
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Scaffold(
+            body: TabernaculoParagrafoDeLivro(
+              texto: texto,
+              destaque: grifado
+                  ? const DestaqueDeLivro(
+                      slug: 'somente_pela_graca',
+                      capitulo: 1,
+                      paragrafo: 0,
+                      nota: 'Os quatro privilégios',
+                    )
+                  : null,
+              aoTocar: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('mostra cada item na própria linha, num alvo de toque só', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester, Brightness.light);
+      const emLinhas =
+          'Ele concede quatro privilégios.\n1. Será salvo.\n2. Entrará.\n'
+          '3. Sairá.\n4. Achará pastagens.';
+      expect(find.text(emLinhas), findsOneWidget);
+      expect(find.byType(InkWell), findsOneWidget);
+      // O leitor de tela lê o parágrafo num nó só, item por item.
+      expect(
+        tester.getSemantics(find.byType(InkWell)),
+        isSemantics(label: emLinhas, isButton: true),
+      );
+      semantica.dispose();
+    });
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        for (final grifado in [false, true]) {
+          testWidgets('no tema $nomeDoTema, '
+              '${grifado ? 'grifado com nota' : 'sem grifo'}, '
+              'atende $nomeDaDiretriz', (tester) async {
+            final semantica = tester.ensureSemantics();
+            await montar(tester, brilho, grifado: grifado);
+            await _conferir(tester, diretriz);
+            semantica.dispose();
+          });
+        }
       }
     }
   });

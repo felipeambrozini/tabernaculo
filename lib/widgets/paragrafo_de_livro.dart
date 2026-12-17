@@ -4,6 +4,7 @@ import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
 import '../estilo/espacamento.dart';
 import '../estilo/toque.dart';
+import '../funcoes/itens_de_lista.dart';
 
 /// Um parágrafo do livro. Grifado, ganha o fundo de citação e o fio do metal à
 /// esquerda; com nota, a nota aparece embaixo. A faixa à esquerda existe sempre
@@ -91,8 +92,12 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // A lista que vem corrida no parágrafo ganha uma linha
+                    // por item. Um Text só, com quebras de linha: o
+                    // parágrafo segue um único alvo de toque e um único nó
+                    // para o leitor de tela, com o mesmo índice de favorito.
                     Text(
-                      texto,
+                      itensDeLista(texto).join('\n'),
                       style: estilo ?? tema.bodyLarge?.copyWith(height: 1.7),
                     ),
                     if (nota.isNotEmpty) ...[
