@@ -46,6 +46,7 @@ class _TelaSobreState extends State<TelaSobre> {
       builder: (context, _) => Scaffold(
         appBar: TabernaculoAppBar(
           title: const Text('Sobre'),
+          voltarPara: '/hoje',
           actions: [
             TabernaculoBotaoDeAjustes(estado: EscopoDoEstado.de(context)),
             // A demonstração vive dentro de "A voz de Spurgeon", uma seção

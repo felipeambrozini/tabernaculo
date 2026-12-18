@@ -54,7 +54,10 @@ class _TelaTermosState extends State<TelaTermos> {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: TabernaculoAppBar(title: const Text('Termos de serviço')),
+      appBar: TabernaculoAppBar(
+        title: const Text('Termos de serviço'),
+        voltarPara: '/hoje',
+      ),
       body: TabernaculoLarguraDeLeitura(
         // O chat só existe para quem tem acesso à função (ver
         // Recursos.conversas); os termos não citam o que essa conta não

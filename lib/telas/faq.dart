@@ -18,7 +18,10 @@ class TelaFAQ extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: TabernaculoAppBar(title: const Text('Perguntas frequentes')),
+      appBar: TabernaculoAppBar(
+        title: const Text('Perguntas frequentes'),
+        voltarPara: '/hoje',
+      ),
       body: TabernaculoLarguraDeLeitura(
         // O chat só existe para quem tem acesso à função (ver
         // Recursos.conversas); as perguntas sobre ele não fazem sentido

@@ -62,7 +62,10 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: TabernaculoAppBar(title: const Text('Política de privacidade')),
+      appBar: TabernaculoAppBar(
+        title: const Text('Política de privacidade'),
+        voltarPara: '/hoje',
+      ),
       body: TabernaculoLarguraDeLeitura(
         // O chat só existe para quem tem acesso à função (ver
         // Recursos.conversas); as seções que falam dele ficam de fora da
