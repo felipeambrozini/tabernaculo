@@ -681,7 +681,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
     // reporte de rota, no app e nos testes. Ver o comentário de [_router].
     GoRouter.optionURLReflectsImperativeAPIs = true;
     widget.estado.addListener(_conferirTema);
-    _router.routerDelegate.addListener(_conferirTitulo);
+    _router.routeInformationProvider.addListener(_conferirTitulo);
     _conferirTitulo();
     Nuvem.instancia.addListener(_conferirBoasVindas);
     // Sessão já em cache: o Nuvem pode ter avisado antes de esta tela existir.
@@ -696,9 +696,14 @@ class _AppDevocionalState extends State<AppTabernaculo>
   /// Uma fonte só para o título do documento: o `MaterialApp.title` abaixo. Um
   /// `Title` por tela perderia para as abas vivas fora de cena do shell, que
   /// também construíram o deles, e a página aberta não ganharia o nome dela.
+  ///
+  /// Lê o provedor de informação de rota, e não `currentConfiguration` do
+  /// delegate: este não sai da rota de baixo quando algo é aberto por `push`
+  /// (a Bíblia aberta pela epígrafe, por exemplo), e o título ficaria no da
+  /// tela anterior. O provedor segue `go`, `push` e `pop`.
   void _conferirTitulo() {
     final titulo = tituloDaRota(
-      _router.routerDelegate.currentConfiguration.uri.path,
+      _router.routeInformationProvider.value.uri.path,
     );
     if (titulo == _titulo) return;
     // O delegate avisa no meio da navegação, às vezes durante o build.
@@ -730,7 +735,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
   @override
   void dispose() {
     widget.estado.removeListener(_conferirTema);
-    _router.routerDelegate.removeListener(_conferirTitulo);
+    _router.routeInformationProvider.removeListener(_conferirTitulo);
     Nuvem.instancia.removeListener(_conferirBoasVindas);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();

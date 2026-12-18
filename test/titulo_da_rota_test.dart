@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:devocional/dados/audio_offline.dart';
@@ -106,6 +107,15 @@ void main() {
       await ir('/sobre', 'Sobre o Tabernáculo');
       await ir('/biblia', 'Bíblia · Tabernáculo');
       await ir('/hoje', 'Hoje · Tabernáculo');
+
+      // Aberta por cima (`push`), a Bíblia ganha o título dela, e ao fechar
+      // volta o da tela de baixo.
+      unawaited(roteador.push('/ler/joao/10'));
+      await tester.pumpAndSettle();
+      expect(titulos.last, 'Bíblia · Tabernáculo');
+      roteador.pop();
+      await tester.pumpAndSettle();
+      expect(titulos.last, 'Hoje · Tabernáculo');
     });
   });
 }
