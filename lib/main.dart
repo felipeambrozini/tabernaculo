@@ -41,6 +41,7 @@ import 'funcoes/datas.dart';
 import 'funcoes/lembretes_acoes.dart';
 import 'funcoes/link_do_site.dart';
 import 'funcoes/sair_da_conta.dart';
+import 'funcoes/titulo_da_rota.dart';
 import 'telas/admin.dart';
 import 'telas/biblia.dart';
 import 'telas/biblioteca.dart';
@@ -669,6 +670,9 @@ class _AppDevocionalState extends State<AppTabernaculo>
   late double _escala = widget.estado.escalaDeLeitura;
   late ModoDoTema _modo = widget.estado.modoDoTema;
 
+  /// Título da aba do navegador, trocado a cada rota (ver [tituloDaRota]).
+  String _titulo = tituloDoApp;
+
   @override
   void initState() {
     super.initState();
@@ -677,6 +681,8 @@ class _AppDevocionalState extends State<AppTabernaculo>
     // reporte de rota, no app e nos testes. Ver o comentário de [_router].
     GoRouter.optionURLReflectsImperativeAPIs = true;
     widget.estado.addListener(_conferirTema);
+    _router.routerDelegate.addListener(_conferirTitulo);
+    _conferirTitulo();
     Nuvem.instancia.addListener(_conferirBoasVindas);
     // Sessão já em cache: o Nuvem pode ter avisado antes de esta tela existir.
     WidgetsBinding.instance.addPostFrameCallback((_) => _conferirBoasVindas());
@@ -685,6 +691,20 @@ class _AppDevocionalState extends State<AppTabernaculo>
     // (web) precisa acompanhar.
     WidgetsBinding.instance.addObserver(this);
     _espelharTema();
+  }
+
+  /// Uma fonte só para o título do documento: o `MaterialApp.title` abaixo. Um
+  /// `Title` por tela perderia para as abas vivas fora de cena do shell, que
+  /// também construíram o deles, e a página aberta não ganharia o nome dela.
+  void _conferirTitulo() {
+    final titulo = tituloDaRota(
+      _router.routerDelegate.currentConfiguration.uri.path,
+    );
+    if (titulo == _titulo) return;
+    // O delegate avisa no meio da navegação, às vezes durante o build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && titulo != _titulo) setState(() => _titulo = titulo);
+    });
   }
 
   @override
@@ -710,6 +730,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
   @override
   void dispose() {
     widget.estado.removeListener(_conferirTema);
+    _router.routerDelegate.removeListener(_conferirTitulo);
     Nuvem.instancia.removeListener(_conferirBoasVindas);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -821,7 +842,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
       estado: widget.estado,
       child: MaterialApp.router(
         routerConfig: _router,
-        title: 'Tabernáculo',
+        title: _titulo,
         debugShowCheckedModeBanner: false,
         builder: (context, child) =>
             TabernaculoEsconderMovimento(child: child!),
