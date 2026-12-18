@@ -150,7 +150,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
   progresso (ver "A Biblioteca"). Mensagem fora do tema de cada
   persona (receita culinária, por exemplo) recebe só "Não posso ajudar com
   isso.", e a orientação de crise prevalece sobre essa recusa.
-- **Introduções aos 66 livros**, na voz de Spurgeon, com título formal do livro
+- **Introduções aos 66 livros**, escritas com inteligência artificial no estilo
+  de Spurgeon (obra imaginada, não textos dele), com título formal do livro
   vindo da King James 1611.
 - **Favoritos e notas**: qualquer versículo pode ser marcado, anotado, copiado
   ou

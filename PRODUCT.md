@@ -21,8 +21,8 @@ App devocional diário em português brasileiro com a Bíblia completa (traduç�
 autoral da King James 1611, 31.102 versículos, exatamente o canon), devocionais
 de
 Charles Spurgeon (Manhã e Noite, e Promessas de Deus), cronograma anual de
-leitura e planos personalizados/compartilhados, introduções aos 66 livros na
-voz de Spurgeon, favoritos, notas, busca, leitura em voz alta e chat com IA
+leitura e planos personalizados/compartilhados, introduções aos 66 livros,
+escritas com IA no estilo de Spurgeon, favoritos, notas, busca, leitura em voz alta e chat com IA
 (Spurgeon e Felipe). Sucesso é a leitura devocional diária fiel: o texto
 certo, no ritmo certo, sem fricção.
 
