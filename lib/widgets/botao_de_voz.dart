@@ -193,7 +193,14 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
             : preparando
             ? 'Preparando a voz…'
             : ouvir;
+        // Em repouso, o tooltip e o Semantics logo abaixo dizem a mesma frase,
+        // e o tooltip, também exposto ao leitor de tela, a repetia ("Ouvir na
+        // voz de Spurgeon Ouvir na voz de Spurgeon"). `excludeFromSemantics`
+        // tira só a cópia; para o mouse ele segue valendo. Nos outros estados
+        // as frases diferem (o tooltip nomeia a ação, o rótulo explica o
+        // estado) e ficam as duas.
         return Tooltip(
+          excludeFromSemantics: repouso,
           message: preparando
               ? 'Cancelar o preparo'
               : ativo
@@ -564,9 +571,9 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
     this.casaComChave,
     this.alvo,
   }) : assert(
-          chave != null || casaComChave != null,
-          'Informe a chave ou o critério de chaves do indicador',
-        );
+         chave != null || casaComChave != null,
+         'Informe a chave ou o critério de chaves do indicador',
+       );
 
   /// A chave de voz desta tela ("capitulo:joao.3", "introducao:joao"): só o
   /// áudio dela aparece aqui; o de outra tela não rouba a barra.

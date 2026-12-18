@@ -126,8 +126,12 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // `container`: sem ele o cabeçalho se fundia ao nó do
+                      // cartão e o leitor de tela ouvia a epígrafe como parte
+                      // do título (ver TabernaculoCartao).
                       Semantics(
                         header: true,
+                        container: true,
                         child: Text(titulo, style: tema.headlineMedium),
                       ),
                       // A citação vem alinhada embaixo do título, não embaixo da

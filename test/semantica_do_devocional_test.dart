@@ -1,0 +1,155 @@
+import 'package:devocional/dados/audio_offline.dart';
+import 'package:devocional/dados/conteudo.dart';
+import 'package:devocional/dados/estado.dart';
+import 'package:devocional/dados/leitura_de_livros.dart';
+import 'package:devocional/dados/modelos.dart';
+import 'package:devocional/dados/recursos.dart';
+import 'package:devocional/dados/voz.dart';
+import 'package:devocional/estilo/tema.dart';
+import 'package:devocional/telas/devocional.dart';
+import 'package:devocional/widgets/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// O leitor de tela precisa ouvir o texto do devocional como texto, o título
+/// como título e a pílula de voz uma vez só. O que quebrava: o cabeçalho do
+/// cartão (um `Semantics` que não era contêiner) se fundia ao nó do cartão e
+/// levava junto todo o texto de dentro, e o tooltip da pílula repetia o
+/// rótulo dela.
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    Recursos.ouvirTextosForcado = true;
+    Voz.baseUrlForTest = 'https://test.audio';
+    AudioOffline.temOfflineParaTeste = (_) => false;
+  });
+  tearDown(() {
+    Recursos.ouvirTextosForcado = null;
+    Voz.baseUrlForTest = null;
+    AudioOffline.temOfflineParaTeste = null;
+  });
+
+  const texto =
+      'Aqui está o evangelho num versículo. Que a alma o leia devagar e '
+      'repouse nele, como quem encontra água fresca no deserto. Mais uma '
+      'frase para o texto passar das cinco linhas da prévia, porque ela só '
+      'desvanece quando o texto estoura. Outra frase longa para garantir o '
+      'corte real, com muitas palavras seguidas aqui. E mais uma, e outra, '
+      'até estourar de verdade as cinco linhas do cartão numa tela estreita.';
+  const dev = Devocional(
+    referencia: 'João 3:16',
+    versiculo: 'Porque Deus amou o mundo',
+    texto: texto,
+  );
+
+  const temas = {'claro': Brightness.light, 'escuro': Brightness.dark};
+
+  Future<void> montar(
+    WidgetTester tester,
+    Brightness brilho,
+    Widget cartao,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final estado = Estado(await SharedPreferences.getInstance());
+    await tester.pumpWidget(
+      EscopoDoEstado(
+        estado: estado,
+        child: MaterialApp(
+          theme: construirTema(brilho: brilho),
+          home: Scaffold(body: ListView(children: [cartao])),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  Widget cartaoDeLeitura() => TabernaculoCartaoDeLeitura(
+    titulo: 'Manhã',
+    nomeDaLeitura: 'Devocional da manhã',
+    data: DateTime(DateTime.now().year, 1, 1),
+    dev: dev,
+    texto: texto,
+    vozChave: 'devocional:manha:1/1',
+    vozReferencia: 'Manhã, 1 de janeiro',
+    link: 'https://exemplo.test/manha/01-01',
+    slugDeNota: slugDoDevocional('manha'),
+    diaDeNota: 1,
+  );
+
+  for (final tema in temas.entries) {
+    group('no tema ${tema.key}', () {
+      testWidgets('cartão do devocional: título, texto e voz são nós à parte', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await montar(tester, tema.value, cartaoDeLeitura());
+
+        // O título é só o título, sem levar a epígrafe nem o texto.
+        final titulo = tester.getSemantics(find.bySemanticsLabel('Manhã'));
+        expect(titulo, isSemantics(isHeader: true, label: 'Manhã'));
+
+        // O texto do devocional chega inteiro, como rótulo exato de um nó
+        // (a prova de que não está fundido a outro).
+        expect(find.bySemanticsLabel(texto), findsOneWidget);
+
+        // A pílula de voz diz o nome uma vez: sem o tooltip repetido, que no
+        // navegador virava "Ouvir na voz de Spurgeon Ouvir na voz de Spurgeon".
+        final voz = tester.getSemantics(
+          find.bySemanticsLabel('Ouvir na voz de Spurgeon'),
+        );
+        expect(
+          voz,
+          isSemantics(
+            isButton: true,
+            label: 'Ouvir na voz de Spurgeon',
+            tooltip: '',
+          ),
+        );
+        semantica.dispose();
+      });
+
+      testWidgets('cartão do devocional passa nas diretrizes de toque', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await montar(tester, tema.value, cartaoDeLeitura());
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantica.dispose();
+      });
+
+      testWidgets('prévia da Hoje: o texto é um nó próprio', (tester) async {
+        final semantica = tester.ensureSemantics();
+        final hoje = DateTime.now();
+        late Devocional promessa;
+        await tester.runAsync(() async {
+          promessa = (await Conteudo.instancia.promessa(hoje))!;
+        });
+        await montar(
+          tester,
+          tema.value,
+          TabernaculoPreviaDaLeitura(
+            data: hoje,
+            leitura: Leitura.promessas,
+            destaque: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Promessas de Deus')),
+          isSemantics(isHeader: true, label: 'Promessas de Deus'),
+        );
+        // A prévia mostra só cinco linhas, mas o leitor de tela recebe o
+        // texto inteiro, sem o desvanecimento.
+        expect(find.bySemanticsLabel(promessa.texto), findsOneWidget);
+        semantica.dispose();
+      });
+    });
+  }
+}

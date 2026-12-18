@@ -19,6 +19,12 @@ class TabernaculoComFadeAoFim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Nó próprio: o texto da prévia não pode se fundir ao do cartão em volta,
+    // senão o leitor de tela o ouve como rótulo de um grupo, e não como texto.
+    return Semantics(container: true, child: _construir());
+  }
+
+  Widget _construir() {
     return LayoutBuilder(
       builder: (context, constraints) {
         final painter = TextPainter(

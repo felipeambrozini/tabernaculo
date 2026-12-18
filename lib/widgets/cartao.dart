@@ -29,8 +29,13 @@ class TabernaculoCartao extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
+                    // `container`: sem ele o cabeçalho se funde ao nó do cartão
+                    // (o Card é o contêiner) e leva junto todo o texto de
+                    // dentro, que o leitor de tela passa a ouvir como o nome
+                    // do título. Com ele, o título é um nó só dele.
                     child: Semantics(
                       header: true,
+                      container: true,
                       child: Text(
                         titulo!,
                         style: Theme.of(context).textTheme.titleLarge,
