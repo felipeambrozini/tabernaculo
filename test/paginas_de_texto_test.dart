@@ -4,7 +4,6 @@ import 'package:devocional/telas/faq.dart';
 import 'package:devocional/telas/privacidade.dart';
 import 'package:devocional/telas/sobre.dart';
 import 'package:devocional/telas/termos.dart';
-import 'package:devocional/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
