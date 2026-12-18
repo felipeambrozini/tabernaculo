@@ -356,7 +356,9 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
     final visivel = widget.oQueOuvir == null
         ? 'Sem conexão. Toque para tentar'
         : 'Áudio do comentário sem conexão. Toque para tentar';
+    // O rótulo do Semantics abaixo já traz a mesma frase do tooltip.
     return Tooltip(
+      excludeFromSemantics: true,
       message: 'Sem conexão para checar o áudio. Toque para tentar de novo.',
       child: Semantics(
         button: true,

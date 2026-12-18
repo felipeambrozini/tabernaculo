@@ -112,6 +112,21 @@ void main() {
         semantica.dispose();
       });
 
+      testWidgets('a pílula sem conexão diz o aviso uma vez só', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        Voz.semRedeParaTeste = true;
+        addTearDown(() => Voz.semRedeParaTeste = false);
+        await montar(tester, tema.value, cartaoDeLeitura());
+
+        final voz = tester.getSemantics(
+          find.bySemanticsLabel(RegExp('indisponível sem conexão')),
+        );
+        expect(voz, isSemantics(isButton: true, tooltip: ''));
+        semantica.dispose();
+      });
+
       testWidgets('cartão do devocional passa nas diretrizes de toque', (
         tester,
       ) async {
