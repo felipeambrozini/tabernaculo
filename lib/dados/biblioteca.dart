@@ -49,7 +49,10 @@ const obrasDaBiblioteca = [
   ObraDaBiblioteca(
     slug: 'tesouro_de_davi',
     titulo: 'Tesouro de Davi',
-    subtitulo: 'Spurgeon sobre os Salmos, um capítulo por salmo',
+    // 149 capítulos, não 150: o Salmo 119 é o Alfabeto de Ouro, um livro à
+    // parte (ver `alfabeto_de_ouro` abaixo). O subtítulo avisa, para o sumário
+    // não parecer ter um salmo faltando.
+    subtitulo: 'Spurgeon sobre os Salmos, menos o 119, que está no Alfabeto de Ouro',
     capa: 'assets/imagens/capa_tesouro_de_davi.webp',
     totalDeCapitulos: 149,
   ),
