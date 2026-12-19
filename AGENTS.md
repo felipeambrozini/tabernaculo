@@ -2,7 +2,8 @@
 
 Este arquivo é o espelho do [CLAUDE.md](CLAUDE.md) para o OpenCode e o Codex.
 As regras são as mesmas. Só muda o jeito de chamar o que, no Claude Code, é
-agente, plugin ou skill. Ao mudar uma regra no CLAUDE.md, mude aqui também.
+agente, plugin ou skill. Ao mudar uma regra no CLAUDE.md, mude aqui também,
+e no [GEMINI.md](GEMINI.md), o espelho para o Gemini CLI.
 
 - Sempre que implementar algo (feature, fix, refactor), após codificar, atualize
   a documentação relevante (README.md, PRODUCT.md, etc.) se a mudança afetar o

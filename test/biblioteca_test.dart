@@ -85,6 +85,7 @@ void main() {
       () async {
         const totalDeCapitulos = {
           'um_catecismo_puritano': 82,
+          'confissao_de_fe_batista_de_1689': 33,
           'as_gloriosas_realizacoes_de_cristo': 8,
           'autobiografia': 106,
           'somente_pela_graca': 20,
@@ -110,11 +111,13 @@ void main() {
           'apenas_uma_reuniao_de_oracao': 41,
           'ate_que_ele_venha': 21,
           'conselhos_aos_obreiros_cristaos': 19,
+          'flechas_farpadas': 23,
           'pescadores_de_criancas': 23,
           'o_santo_e_o_seu_salvador': 13,
           'pedras_lisas_tiradas_de_antigos_riachos': 41,
           'tesouro_de_davi': 149,
           'respigas_entre_os_feixes': 146,
+          'nosso_proprio_hinario': 30,
           'conversas_com_lavradores': 19,
           'um_ministerio_completo': 12,
           'sermoes_em_velas': 2,
@@ -124,6 +127,7 @@ void main() {
           'a_arte_de_ilustrar': 5,
           'os_saleiros': 1,
           'quadros_do_peregrino': 21,
+          'oracoes_de_spurgeon': 28,
         };
         final proibidos = RegExp('[—–‘’“”]');
         for (final obra in obrasDaBiblioteca) {

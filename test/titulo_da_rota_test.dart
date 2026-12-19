@@ -88,6 +88,9 @@ void main() {
         await Conteudo.instancia.promessa(agora);
         await Conteudo.instancia.plano();
         await Conteudo.instancia.capitulo('genesis', 1);
+        // O push abaixo abre João 10: sem o capítulo carregado aqui, o leitor
+        // fica no indicador de carregamento e o pumpAndSettle não termina.
+        await Conteudo.instancia.capitulo('joao', 10);
       });
 
       await tester.pumpWidget(

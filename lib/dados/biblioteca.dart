@@ -19,6 +19,13 @@ const obrasDaBiblioteca = [
     totalDeCapitulos: 82,
   ),
   ObraDaBiblioteca(
+    slug: 'confissao_de_fe_batista_de_1689',
+    titulo: 'A Confissão de Fé Batista de 1689',
+    subtitulo: 'Os 32 capítulos, com o prefácio de Spurgeon',
+    capa: 'assets/imagens/capa_confissao_de_fe_batista_de_1689.webp',
+    totalDeCapitulos: 33,
+  ),
+  ObraDaBiblioteca(
     slug: 'o_santo_e_o_seu_salvador',
     titulo: 'O Santo e o Seu Salvador',
     subtitulo: 'O progresso da alma no conhecimento de Jesus',
@@ -40,6 +47,13 @@ const obrasDaBiblioteca = [
     totalDeCapitulos: 146,
   ),
   ObraDaBiblioteca(
+    slug: 'nosso_proprio_hinario',
+    titulo: 'Nosso Próprio Hinário',
+    subtitulo: 'Os 29 salmos e hinos que Spurgeon escreveu, com o prefácio',
+    capa: 'assets/imagens/capa_nosso_proprio_hinario.webp',
+    totalDeCapitulos: 30,
+  ),
+  ObraDaBiblioteca(
     slug: 'conversas_de_joao_lavrador',
     titulo: 'Conversas de João Lavrador',
     subtitulo: 'Conselhos simples para gente simples',
@@ -52,7 +66,8 @@ const obrasDaBiblioteca = [
     // 149 capítulos, não 150: o Salmo 119 é o Alfabeto de Ouro, um livro à
     // parte (ver `alfabeto_de_ouro` abaixo). O subtítulo avisa, para o sumário
     // não parecer ter um salmo faltando.
-    subtitulo: 'Spurgeon sobre os Salmos, menos o 119, que está no Alfabeto de Ouro',
+    subtitulo:
+        'Spurgeon sobre os Salmos, menos o 119, que está no Alfabeto de Ouro',
     capa: 'assets/imagens/capa_tesouro_de_davi.webp',
     totalDeCapitulos: 149,
   ),
@@ -262,6 +277,13 @@ const obrasDaBiblioteca = [
     totalDeCapitulos: 19,
   ),
   ObraDaBiblioteca(
+    slug: 'flechas_farpadas',
+    titulo: 'Flechas Farpadas',
+    subtitulo: 'Ilustrações e histórias dos sermões, em ordem alfabética',
+    capa: 'assets/imagens/capa_flechas_farpadas.webp',
+    totalDeCapitulos: 23,
+  ),
+  ObraDaBiblioteca(
     slug: 'autobiografia',
     titulo: 'Autobiografia',
     subtitulo: 'Diário, cartas e registros de C. H. Spurgeon',
@@ -295,6 +317,13 @@ const obrasDaBiblioteca = [
     subtitulo: 'Conferências sobre O Peregrino, de John Bunyan',
     capa: 'assets/imagens/capa_quadros_do_peregrino.webp',
     totalDeCapitulos: 21,
+  ),
+  ObraDaBiblioteca(
+    slug: 'oracoes_de_spurgeon',
+    titulo: 'As Orações de C. H. Spurgeon',
+    subtitulo: 'Vinte e seis orações públicas e um sermão sobre a oração',
+    capa: 'assets/imagens/capa_oracoes_de_spurgeon.webp',
+    totalDeCapitulos: 28,
   ),
 ];
 

@@ -18,7 +18,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Biblioteca** de livros de Spurgeon, lidos por capítulo, com continuar de
   onde
   parou, progresso por livro, favoritos e notas por parágrafo (ver "A
-  Biblioteca" abaixo). São 40 livros, na ordem de publicação em inglês: a
+  Biblioteca" abaixo). São 44 livros, na ordem de publicação em inglês: a
   estante abre com *Um Catecismo Puritano*, de 1855.
 - **Cronograma de leitura anual**, 365 dias (366 em ano bissexto), agrupado por
   mês, com marcação de lido e barra de progresso do ano. Sem conta, o
@@ -495,7 +495,7 @@ e não são versionadas aqui.
 | Manhã e Noite | 366 dias, todos com manhã e noite (732 entradas) |
 | Promessas de Deus | 366 de 366 traduzidos |
 | Cronograma anual | 365 dias (366 em ano bissexto), 455 faixas, os 1.189 capítulos |
-| Biblioteca | 40 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *Um Catecismo Puritano*, *O Santo e o Seu Salvador*, *Pedras Lisas Tiradas de Antigos Riachos*, *Respigas entre os Feixes*, *Conversas de João Lavrador*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Penas para Flechas*, *Lições aos Meus Alunos*, *Tipos e Emblemas*, *Comentando e Comentários*, *O Tabernáculo Metropolitano*, *As Gloriosas Realizações de Cristo*, *A Bíblia e o Jornal*, *O Consolador dos Aflitos*, *Pregadores Excêntricos*, *A Hora Livre*, *Retratos de João Lavrador*, *Conversas com Lavradores*, *Flores de um Jardim Puritano*, *Esboços de Sermões*, *Somente pela Graça*, *Alfabeto de Ouro*, *Segundo a Promessa*, *Os Saleiros*, *Ao Redor do Portão Estreito*, *Sermões em Velas*, *Memórias de Stambourne*, *O Maior Combate do Mundo*, *Mensagens à Multidão*, *O Fio do Labirinto*, *O Evangelho do Reino*, *A Arte de Ilustrar*, *O Ganhador de Almas*, *Até que Ele Venha*, *Conselhos aos Obreiros Cristãos*, *Autobiografia*, *Pescadores de Crianças*, *Um Ministério Completo*, *Apenas uma Reunião de Oração* e *Quadros do Peregrino* |
+| Biblioteca | 44 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *Um Catecismo Puritano*, *A Confissão de Fé Batista de 1689*, *O Santo e o Seu Salvador*, *Pedras Lisas Tiradas de Antigos Riachos*, *Respigas entre os Feixes*, *Nosso Próprio Hinário*, *Conversas de João Lavrador*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Penas para Flechas*, *Lições aos Meus Alunos*, *Tipos e Emblemas*, *Comentando e Comentários*, *O Tabernáculo Metropolitano*, *As Gloriosas Realizações de Cristo*, *A Bíblia e o Jornal*, *O Consolador dos Aflitos*, *Pregadores Excêntricos*, *A Hora Livre*, *Retratos de João Lavrador*, *Conversas com Lavradores*, *Flores de um Jardim Puritano*, *Esboços de Sermões*, *Somente pela Graça*, *Alfabeto de Ouro*, *Segundo a Promessa*, *Os Saleiros*, *Ao Redor do Portão Estreito*, *Sermões em Velas*, *Memórias de Stambourne*, *O Maior Combate do Mundo*, *Mensagens à Multidão*, *O Fio do Labirinto*, *O Evangelho do Reino*, *A Arte de Ilustrar*, *O Ganhador de Almas*, *Até que Ele Venha*, *Conselhos aos Obreiros Cristãos*, *Flechas Farpadas*, *Autobiografia*, *Pescadores de Crianças*, *Um Ministério Completo*, *Apenas uma Reunião de Oração*, *Quadros do Peregrino* e *As Orações de C. H. Spurgeon* |
 | 66 introduções | Completas, revisadas em fatos e linguagem; a frase final de cada uma conferida no original |
 | Comentários por versículo | 31.102, um por versículo, escritos e validados livro a livro |
 
@@ -577,6 +577,16 @@ para um livro volta para a estante.
   "Setas para virar o capítulo" dos ajustes está ligada. Na web o texto não é
   selecionável (a seleção por arrasto brigaria com o gesto), e "Copiar" fica na
   folha do parágrafo.
+- **Listas dentro do parágrafo**: a lista que vem corrida num parágrafo (`1.`,
+  `(1)`, `I.`, `a)` e afins) aparece com um item por linha, nos livros e nos
+  devocionais (`lib/funcoes/itens_de_lista.dart`, chamada por
+  `TabernaculoParagrafoDeLivro`). A divisão é só da exibição: nos dados o
+  parágrafo continua um só, com o mesmo índice de favorito, nota e progresso,
+  e Copiar, Compartilhar e Ouvir levam o texto como está no JSON. Para não
+  pegar referência bíblica, data ou abreviatura, o marcador só conta depois de
+  fim de frase e em sequência de pelo menos dois (1, 2...); a enumeração em
+  prosa ("(1) ...; (2) ...; e (3) ...") fica inteira. Os casos estão em
+  `test/itens_de_lista_test.dart`.
 - **Terminar a leitura**: no último capítulo, avançar (gesto, seta ou o botão
   "Terminar a leitura") pede confirmação, dá o livro como lido e volta à
   estante com a posição e os capítulos lidos zerados; destaques e notas
@@ -759,7 +769,10 @@ motivo novo.
   de `Clipboard.setData`.
 - **A assinatura de Spurgeon é tinta dourada chapada (`#E3C567`)**, tingida
   pelo tema com `BlendMode.srcIn`, em vez de dois arquivos para manter em
-  sincronia.
+  sincronia. Aparece no fim do devocional e no fim do capítulo de livro cujo
+  último parágrafo é só a assinatura ("C. H. Spurgeon", ver
+  `TabernaculoAssinaturaDeSpurgeon`): o leitor troca esse parágrafo pela
+  imagem, e os índices de favoritos e notas não mudam.
 - **O avatar da Hoje é a foto que o provedor envia (ou a inicial do nome),
   nunca uma imagem fixa do app** (20/08/2026) — antes era a foto do Felipe
   embutida no app, escondida na web. `Nuvem.fotoUrl` lê

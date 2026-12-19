@@ -178,19 +178,7 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
               aoTocar: () => _abrirAcoes(context, estado, destaque),
             ),
             const SizedBox(height: TabernaculoEspacamento.sp8),
-            Center(
-              child: Image.asset(
-                'assets/imagens/assinatura_spurgeon.webp',
-                height: 40,
-                semanticLabel: 'Assinatura de Charles Spurgeon',
-                // A imagem é tinta chapada num tom só, o próprio dourado claro do
-                // tema escuro, e sobre pergaminho ela sumiria. Como é de uma cor
-                // só, tingir o mesmo arquivo pelo tema resolve, e evita ter duas
-                // versões do asset para manter em sincronia.
-                color: cor.secondary,
-                colorBlendMode: BlendMode.srcIn,
-              ),
-            ),
+            const TabernaculoAssinaturaDeSpurgeon(),
           ],
         ),
       ),

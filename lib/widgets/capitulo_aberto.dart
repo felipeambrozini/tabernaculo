@@ -21,6 +21,7 @@ import 'alca_de_deslize.dart';
 import 'ancora_de_foco.dart';
 import 'app_bar.dart';
 import 'area_de_selecao.dart';
+import 'assinatura_de_spurgeon.dart';
 import 'barra_de_capitulo.dart';
 import 'botao.dart';
 import 'botao_de_voz.dart';
@@ -65,6 +66,16 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   late final LeitorDeLivroControlador _controlador;
 
   CapituloDoLivro get _capitulo => widget.capitulos[widget.indice];
+
+  /// Índice do último parágrafo quando ele é só a assinatura de Spurgeon, que
+  /// aparece como imagem no fim do texto; nulo nos outros capítulos.
+  int? get _indiceDaAssinatura {
+    final paragrafos = _capitulo.paragrafos;
+    return paragrafos.length > 1 && ehAssinaturaDeSpurgeon(paragrafos.last)
+        ? paragrafos.length - 1
+        : null;
+  }
+
   String get _slug => widget.obra.slug;
   bool get _ehUltimo => widget.indice == widget.capitulos.length - 1;
   String get _chaveDaVoz => chaveDoCapituloDoLivro(_slug, widget.indice + 1);
@@ -518,21 +529,47 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                   // aparece destacado.
                                   ListenableBuilder(
                                     listenable: Nuvem.instancia,
-                                    builder: (context, _) => Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final (n, paragrafo)
-                                            in _capitulo.paragrafos.indexed)
-                                          TabernaculoParagrafoDeLivro(
-                                            texto: paragrafo,
-                                            destaque: Nuvem.instancia.logado
-                                                ? destaques[n]
-                                                : null,
-                                            aoTocar: () => _abrirAcoes(n),
-                                          ),
-                                      ],
-                                    ),
+                                    builder: (context, _) {
+                                      // A assinatura no fim do texto vira a
+                                      // imagem, como nos devocionais; o
+                                      // parágrafo continua nos dados, e os
+                                      // índices de favorito e nota não mudam.
+                                      // Favoritada ou anotada antes, segue
+                                      // texto, para a nota ainda abrir.
+                                      final logado = Nuvem.instancia.logado;
+                                      final assinatura = _indiceDaAssinatura;
+                                      final comoImagem =
+                                          assinatura != null &&
+                                          !(logado &&
+                                              destaques[assinatura] != null);
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          for (final (n, paragrafo)
+                                              in _capitulo.paragrafos.indexed)
+                                            if (!comoImagem || n != assinatura)
+                                              TabernaculoParagrafoDeLivro(
+                                                texto: paragrafo,
+                                                destaque: logado
+                                                    ? destaques[n]
+                                                    : null,
+                                                aoTocar: () => _abrirAcoes(n),
+                                              ),
+                                          if (comoImagem) ...[
+                                            const SizedBox(
+                                              height:
+                                                  TabernaculoEspacamento.sp8,
+                                            ),
+                                            const SizedBox(
+                                              width: double.infinity,
+                                              child:
+                                                  TabernaculoAssinaturaDeSpurgeon(),
+                                            ),
+                                          ],
+                                        ],
+                                      );
+                                    },
                                   ),
                                   const SizedBox(
                                     height: TabernaculoEspacamento.sp16,

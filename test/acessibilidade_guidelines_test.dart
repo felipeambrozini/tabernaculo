@@ -69,6 +69,7 @@ void main() {
 
   _grupoDoCapituloDeLivro();
   _grupoDoParagrafoComLista();
+  _grupoDaAssinaturaNoFimDoCapitulo();
 
   group('cartão da obra com compartilhar', () {
     setUpAll(() => Biblioteca.instancia.capitulos('somente_pela_graca'));
@@ -1598,6 +1599,68 @@ void _grupoDoParagrafoComLista() {
             semantica.dispose();
           });
         }
+      }
+    }
+  });
+}
+
+/// O capítulo que termina com a assinatura de Spurgeon mostra a imagem da
+/// assinatura no fim do texto, como nos devocionais, no lugar do parágrafo
+/// "C. H. Spurgeon"; a imagem tem rótulo e não vira alvo de toque.
+void _grupoDaAssinaturaNoFimDoCapitulo() {
+  group('capítulo de livro com a assinatura no fim', () {
+    setUpAll(
+      () => Biblioteca.instancia.capitulos('conversas_de_joao_lavrador'),
+    );
+
+    Future<void> montar(WidgetTester tester, Brightness brilho) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        EscopoDoEstado(
+          estado: estado,
+          child: MaterialApp.router(
+            theme: construirTema(brilho: brilho),
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (context, state) => const TelaLeitorDeLivro(
+                    slug: 'conversas_de_joao_lavrador',
+                    capitulo: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('troca o parágrafo da assinatura pela imagem', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester, Brightness.light);
+      expect(
+        find.bySemanticsLabel('Assinatura de Charles Spurgeon'),
+        findsOneWidget,
+      );
+      expect(find.byType(TabernaculoAssinaturaDeSpurgeon), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^C\. H\. Spurgeon')), findsNothing);
+      semantica.dispose();
+    });
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        testWidgets('no tema $nomeDoTema, atende $nomeDaDiretriz', (
+          tester,
+        ) async {
+          final semantica = tester.ensureSemantics();
+          await montar(tester, brilho);
+          await _conferir(tester, diretriz);
+          semantica.dispose();
+        });
       }
     }
   });

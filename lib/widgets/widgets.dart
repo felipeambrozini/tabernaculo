@@ -60,6 +60,7 @@ export 'erro_de_resposta.dart';
 export 'esconder_movimento.dart';
 export 'faixa.dart';
 export 'fala_da_persona.dart';
+export 'assinatura_de_spurgeon.dart';
 export 'filete.dart';
 export 'folha_de_ajustes.dart';
 export 'folha_de_entrar.dart';

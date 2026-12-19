@@ -42,14 +42,17 @@ const temaDaObra = <String, TemaDaBiblioteca>{
   'pescadores_de_criancas': TemaDaBiblioteca.pregacao,
   'um_ministerio_completo': TemaDaBiblioteca.pregacao,
   'conselhos_aos_obreiros_cristaos': TemaDaBiblioteca.pregacao,
+  'flechas_farpadas': TemaDaBiblioteca.pregacao,
   // Vida cristã.
   'o_santo_e_o_seu_salvador': TemaDaBiblioteca.vidaCrista,
   'respigas_entre_os_feixes': TemaDaBiblioteca.vidaCrista,
+  'nosso_proprio_hinario': TemaDaBiblioteca.vidaCrista,
   'conversas_de_joao_lavrador': TemaDaBiblioteca.vidaCrista,
   'retratos_de_joao_lavrador': TemaDaBiblioteca.vidaCrista,
   'a_biblia_e_o_jornal': TemaDaBiblioteca.vidaCrista,
   'a_hora_livre': TemaDaBiblioteca.vidaCrista,
   'os_saleiros': TemaDaBiblioteca.vidaCrista,
+  'oracoes_de_spurgeon': TemaDaBiblioteca.vidaCrista,
   // Salvação.
   'somente_pela_graca': TemaDaBiblioteca.salvacao,
   'ao_redor_do_portao_estreito': TemaDaBiblioteca.salvacao,
@@ -66,6 +69,7 @@ const temaDaObra = <String, TemaDaBiblioteca>{
   'o_evangelho_do_reino': TemaDaBiblioteca.estudoBiblico,
   // Puritanos.
   'um_catecismo_puritano': TemaDaBiblioteca.puritanos,
+  'confissao_de_fe_batista_de_1689': TemaDaBiblioteca.puritanos,
   'pedras_lisas_tiradas_de_antigos_riachos': TemaDaBiblioteca.puritanos,
   'flores_de_um_jardim_puritano': TemaDaBiblioteca.puritanos,
   'quadros_do_peregrino': TemaDaBiblioteca.puritanos,

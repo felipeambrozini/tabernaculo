@@ -243,7 +243,7 @@ vitoriana dele, tratando o leitor por "tu".
   no sumário e no capítulo) abre a tela só com o que foi
   marcado naquela aba (`/notas?aba=biblia|devocional|biblioteca`).
 - Biblioteca de livros de Spurgeon em domínio público, traduzidos para o app
-  (40 obras, entre elas *Somente pela Graça*): a aba Biblioteca tem "Livros" e
+  (44 obras, entre elas *Somente pela Graça*): a aba Biblioteca tem "Livros" e
   "Meus planos". A estante oferece leitura por capítulo, continuar de onde
   parou, progresso por livro e favoritos com nota por parágrafo. "Terminar a
   leitura" fica no último capítulo e no sumário do livro. O capítulo aberto
@@ -328,7 +328,8 @@ vitoriana dele, tratando o leitor por "tu".
   claro; o destaque do claro é o metal escurecido (bronze) porque o dourado
   sobre pergaminho dá 2,1:1. As telas leem tudo do `ColorScheme`, nunca de
   `Cores` direto.
-- Assinatura de Spurgeon em dourado chapado `#E3C567`, tingida pelo tema.
+- Assinatura de Spurgeon em dourado chapado `#E3C567`, tingida pelo tema, no
+  fim do devocional e no fim dos textos de livro assinados por ele.
 - A voz vitoriana de Spurgeon em todo conteúdo devocional é compromisso de
   marca (calibrada em 56,3 "!" por 10 mil palavras).
 
