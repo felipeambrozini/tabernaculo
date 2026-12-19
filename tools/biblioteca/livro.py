@@ -7,8 +7,9 @@ Produz tools/biblioteca/<slug>_en.json com capitulos[{titulo, paragrafos[]}]. A
 traducao fica em tools/biblioteca/<slug>_pt/NN.json (um arquivo por capitulo, mesma
 quantidade de paragrafos que o ingles) e e feita fora deste script.
 --montar confere cada capitulo (checar_capitulo.py) e junta os arquivos em
-assets/livros/<slug>.json, o que o app le. As citacoes servem so a conferencia e
-nao vao para o asset.
+tools/biblioteca/montados/<slug>.json. O livro so passa para assets/livros/, o que
+o app le, depois da revisao do Opus: um asset fora do catalogo quebra o teste da
+Biblioteca. As citacoes servem so a conferencia e nao vao para o asset.
 
 O texto do CCEL separa capitulos por uma linha de sublinhados, traz o titulo em
 maiusculas na linha seguinte e separa paragrafos por linha em branco.
@@ -24,7 +25,7 @@ from pathlib import Path
 from checar_capitulo import MARCADOR, problemas, versiculo_king_james
 
 PASTA = Path(__file__).parent
-DESTINO = PASTA.parent.parent / "assets" / "livros"
+DESTINO = PASTA / "montados"
 SEPARADOR = re.compile(r"^\s*_{20,}\s*$", re.M)
 RODAPE_CCEL = "This document is from the Christian Classics Ethereal"
 

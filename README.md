@@ -660,7 +660,10 @@ para um livro volta para a estante.
      omissão de frases é o erro mais comum do tradutor: parágrafo com muito
      menos
      palavras ou frases que o original se refaz por inteiro.
-  6. `livro.py --montar <slug>` valida e grava `assets/livros/<slug>.json`.
+  6. `livro.py --montar <slug>` valida e grava
+     `tools/biblioteca/montados/<slug>.json`. O livro só passa para
+     `assets/livros/<slug>.json` depois da revisão, junto com a entrada no
+     catálogo: asset fora do catálogo quebra o teste da Biblioteca.
   Os JSON de trabalho (`<slug>_en.json` e `<slug>_pt/`) só existem enquanto o
   livro
   está sendo traduzido: depois do `--montar`, o que vale é o asset, e eles saem

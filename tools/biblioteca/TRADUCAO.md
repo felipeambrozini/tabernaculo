@@ -180,7 +180,8 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
   (`{"slug", "capitulos": [{"titulo", "paragrafos"}]}`). A tradução só começa
   quando `checar_en.py <slug>` imprime OK.
 - Fechamento de cada livro, nesta ordem:
-  1. `livro.py --montar <slug>`;
+  1. `livro.py --montar <slug>`, que grava em
+     `tools/biblioteca/montados/<slug>.json`, nunca em `assets/livros/`;
   2. `revisar_livro.py <slug>` e `auditar_livro.py <slug> --detalhe`, com a
      saída das duas gravada em `tools/biblioteca/<slug>_revisao.txt` (rode
      com `python -X utf8`, porque o console do Windows não é UTF-8);
@@ -188,15 +189,19 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
      dois scripts leem o `_pt` e pulam capítulo que falta sem dar erro, então
      rodá-los depois de apagar dá um "OK" falso;
   4. `<slug>_en.json` e `<slug>_revisao.txt` ficam para a revisão do Opus,
-     que compara o `_en.json` com `assets/livros/<slug>.json` e com o
-     relatório, corrige o asset direto e só então apaga os dois.
+     que compara o `_en.json` com `montados/<slug>.json` e com o
+     relatório, corrige o livro montado direto e só então apaga os dois;
+  5. só com a revisão do Opus aprovada o livro vai de `montados/` para
+     `assets/livros/<slug>.json`, junto com a entrada em `obrasDaBiblioteca`.
+     Livro em `assets/livros/` fora do catálogo quebra o teste da Biblioteca
+     e barra o push.
 - No fim da leva, um commit só: assets dos livros, capas, entradas em
   `obrasDaBiblioteca`, teste, docs e o que ficar em `tools/`, com o bump de
   versão (livro novo é funcionalidade nova: minor +1, patch 0, `+N` +1). A
   mensagem segue o formato de notas de versão ("Versão X.Y.Z: ...", corpo para
   quem lê ou testa), porque o `distribute-android.yml` usa o último commit como
   release notes. Commit e push só com o OK do usuário.
-- Depois que o Opus aprovar o livro, copie `assets/livros/<slug>.json` para
+- Depois que o livro estiver em `assets/livros/`, copie `<slug>.json` para
   `../audio_gen/assets/livros/` (fora deste repositório), onde o
   `gerar_livros.py` gera os mp3 (`LIVROS=<slug>`).
 
