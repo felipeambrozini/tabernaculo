@@ -17,6 +17,10 @@ on:
       - ".firebaserc"
       - ".github/workflows/deploy-web.yml"
       - ".github/workflows/distribute-ios.yml"
+      # Scripts de tradução, ícones e capas: rodam na máquina e o build não
+      # lê nada daqui. Um push só de tools/ cancelava a distribuição da
+      # versão anterior e mandava o APK com a mensagem errada como notas.
+      - "tools/**"
   workflow_dispatch:
 
 permissions:
