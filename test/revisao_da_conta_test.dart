@@ -75,8 +75,9 @@ void main() {
   });
 
   group('dica do parágrafo', () {
+    // A dica mora no botão do parágrafo, que é um nó à parte do texto.
     String? dica(WidgetTester tester) =>
-        tester.getSemantics(find.text('Texto')).hint;
+        tester.getSemantics(find.bySemanticsLabel('Opções do parágrafo')).hint;
 
     testWidgets('sem conta o livro só promete copiar', (tester) async {
       final semantica = tester.ensureSemantics();

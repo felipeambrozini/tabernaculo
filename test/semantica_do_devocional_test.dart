@@ -112,6 +112,61 @@ void main() {
         semantica.dispose();
       });
 
+      testWidgets('o parágrafo é um texto lido como texto e um botão curto', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await montar(tester, tema.value, cartaoDeLeitura());
+
+        // O corpo é um nó de texto, sem ação: lido como texto, não como o
+        // nome de um botão de mil caracteres.
+        final corpo = tester.getSemantics(find.bySemanticsLabel(texto));
+        expect(
+          corpo,
+          isSemantics(label: texto, isButton: false, hasTapAction: false),
+        );
+
+        // O toque continua, com um rótulo claro e a dica do que a folha faz.
+        final botao = tester.getSemantics(
+          find.bySemanticsLabel('Opções do parágrafo'),
+        );
+        expect(
+          botao,
+          isSemantics(
+            isButton: true,
+            hasTapAction: true,
+            label: 'Opções do parágrafo',
+            hint: 'Toque para copiar ou compartilhar',
+          ),
+        );
+        expect(botao.rect.height, greaterThanOrEqualTo(48));
+
+        // Lê-se o texto antes do botão que o acompanha.
+        final ordem = tester.semantics
+            .simulatedAccessibilityTraversal()
+            .map((no) => no.label)
+            .toList();
+        expect(
+          ordem.indexOf(texto),
+          lessThan(ordem.indexOf('Opções do parágrafo')),
+        );
+        semantica.dispose();
+      });
+
+      testWidgets('o botão do parágrafo abre as ações pela semântica', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await montar(tester, tema.value, cartaoDeLeitura());
+
+        tester.semantics.tap(find.semantics.byLabel('Opções do parágrafo'));
+        await tester.pumpAndSettle();
+
+        // A folha de ações do texto abriu.
+        expect(find.text('Copiar'), findsOneWidget);
+        semantica.dispose();
+      });
+
       testWidgets('a pílula sem conexão diz o aviso uma vez só', (
         tester,
       ) async {

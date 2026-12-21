@@ -1578,10 +1578,15 @@ void _grupoDoParagrafoComLista() {
           '3. Sairá.\n4. Achará pastagens.';
       expect(find.text(emLinhas), findsOneWidget);
       expect(find.byType(InkWell), findsOneWidget);
-      // O leitor de tela lê o parágrafo num nó só, item por item.
+      // O leitor de tela lê o texto num nó só, item por item, e o toque é um
+      // botão à parte, com rótulo curto.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(emLinhas)),
+        isSemantics(label: emLinhas, isButton: false, hasTapAction: false),
+      );
       expect(
         tester.getSemantics(find.byType(InkWell)),
-        isSemantics(label: emLinhas, isButton: true),
+        isSemantics(label: 'Opções do parágrafo', isButton: true),
       );
       semantica.dispose();
     });

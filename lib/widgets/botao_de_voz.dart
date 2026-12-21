@@ -208,7 +208,11 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
               : pausado
               ? 'Retomar a leitura'
               : '$ouvir na voz de Spurgeon',
+          // `container`: a pílula é sempre um nó só dela. Sem ele, ela se
+          // fundia ao nó do cartão em volta sempre que nenhum outro botão
+          // disputava o lugar, e o cartão inteiro virava o botão de ouvir.
           child: Semantics(
+            container: true,
             button: true,
             label: rotulo,
             child: Material(
@@ -361,6 +365,7 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
       excludeFromSemantics: true,
       message: 'Sem conexão para checar o áudio. Toque para tentar de novo.',
       child: Semantics(
+        container: true,
         button: true,
         label:
             '${widget.rotuloSemantico ?? '$_ouvir na voz de Spurgeon'}, indisponível sem conexão. Toque para tentar de novo',

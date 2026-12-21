@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/modelos.dart';
@@ -56,64 +57,105 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
         ? 'Toque para remover dos favoritos, $outrasAcoes'
         : 'Toque para favoritar, $outrasAcoes';
 
+    final itens = itensDeLista(texto).join('\n');
+
     return Padding(
       padding: const EdgeInsets.only(bottom: TabernaculoEspacamento.sp12),
       child: ConstrainedBox(
         // O alvo de uma linha curta ficava abaixo dos 48 dp: o mesmo mínimo da
         // Bíblia vale aqui, inclusive para quem lê com o texto ampliado.
         constraints: const BoxConstraints(minHeight: TabernaculoToque.minimo),
+        // Para o leitor de tela o parágrafo são dois nós irmãos: o texto, lido
+        // como texto, e o botão que abre a folha, com um rótulo curto. Com o
+        // texto dentro do botão, o nome do botão era o devocional inteiro
+        // (mais de mil caracteres) e o corpo não se navegava como texto. O
+        // `explicitChildNodes` segura os dois juntos, na ordem texto e botão,
+        // sem se misturar aos parágrafos vizinhos.
         child: Semantics(
-          button: true,
-          label: grifado ? 'Favorito' : null,
-          hint: dica,
-          child: InkWell(
-            onTap: aoTocar,
-            // Ink e não Container: o fundo do grifo é opaco e, pintado por
-            // cima do InkWell, escondia o splash e o foco do teclado.
-            child: Ink(
-              decoration: BoxDecoration(
-                color: grifado ? cor.surfaceContainerHighest : null,
-                border: Border(
-                  left: BorderSide(
-                    color: grifado ? cor.secondary : Colors.transparent,
-                    width: 3,
+          container: true,
+          explicitChildNodes: true,
+          child: Stack(
+            // `passthrough`: o botão segue recebendo o mínimo de 48 dp.
+            fit: StackFit.passthrough,
+            children: [
+              Semantics(
+                button: true,
+                label: grifado
+                    ? 'Opções do parágrafo favorito'
+                    : 'Opções do parágrafo',
+                hint: dica,
+                sortKey: const OrdinalSortKey(1),
+                child: InkWell(
+                  onTap: aoTocar,
+                  // Ink e não Container: o fundo do grifo é opaco e, pintado
+                  // por cima do InkWell, escondia o splash e o foco do teclado.
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      color: grifado ? cor.surfaceContainerHighest : null,
+                      border: Border(
+                        left: BorderSide(
+                          color: grifado ? cor.secondary : Colors.transparent,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.fromLTRB(
+                        TabernaculoEspacamento.sp10,
+                        TabernaculoEspacamento.sp4,
+                        TabernaculoEspacamento.sp4,
+                        TabernaculoEspacamento.sp4,
+                      ),
+                      // O texto desenhado já é lido pelo nó de texto abaixo; o
+                      // `InkWell` segue falando só do toque e do foco.
+                      child: ExcludeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // A lista que vem corrida no parágrafo ganha uma
+                            // linha por item. Um Text só, com quebras de linha:
+                            // o parágrafo segue um único alvo de toque e um
+                            // único nó de texto para o leitor de tela, com o
+                            // mesmo índice de favorito.
+                            Text(
+                              itens,
+                              style:
+                                  estilo ??
+                                  tema.bodyLarge?.copyWith(height: 1.7),
+                            ),
+                            if (nota.isNotEmpty) ...[
+                              const SizedBox(
+                                height: TabernaculoEspacamento.sp8,
+                              ),
+                              Text(
+                                nota,
+                                style: tema.bodyMedium?.copyWith(
+                                  fontStyle: FontStyle.italic,
+                                  color: cor.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              child: Container(
-                width: double.infinity,
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.fromLTRB(
-                  TabernaculoEspacamento.sp10,
-                  TabernaculoEspacamento.sp4,
-                  TabernaculoEspacamento.sp4,
-                  TabernaculoEspacamento.sp4,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // A lista que vem corrida no parágrafo ganha uma linha
-                    // por item. Um Text só, com quebras de linha: o
-                    // parágrafo segue um único alvo de toque e um único nó
-                    // para o leitor de tela, com o mesmo índice de favorito.
-                    Text(
-                      itensDeLista(texto).join('\n'),
-                      style: estilo ?? tema.bodyLarge?.copyWith(height: 1.7),
-                    ),
-                    if (nota.isNotEmpty) ...[
-                      const SizedBox(height: TabernaculoEspacamento.sp8),
-                      Text(
-                        nota,
-                        style: tema.bodyMedium?.copyWith(
-                          fontStyle: FontStyle.italic,
-                          color: cor.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
+              // O nó do texto: cobre o parágrafo sem desenhar nem pegar toque.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Semantics(
+                    container: true,
+                    sortKey: const OrdinalSortKey(0),
+                    label: nota.isEmpty ? itens : '$itens\n$nota',
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
