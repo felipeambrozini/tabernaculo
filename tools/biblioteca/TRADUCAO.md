@@ -148,9 +148,15 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   porque os MP3 da Bíblia são por capítulo e não servem para os trechos).
   Como ele é lido por data, chegar em janeiro não faz ninguém perder leitura.
 - Depois do lançamento, as grandes atualizações seguem esta ordem (decisão do
-  usuário em 18/12/2026): 1. *O Intérprete*; 2. *A Espada e a Trolha*; 3. os
-  dois Púlpitos (os sermões). A revista entra completa, de 1865 a 1892, numa
-  atualização só: nada de lançar por partes ou por ano.
+  usuário em 18 e 19/12/2026): 1. *O Intérprete*; 2. *A Espada e a Trolha*;
+  3. *O Púlpito de New Park Street*; 4. *O Púlpito do Tabernáculo
+  Metropolitano*. A revista entra completa, de 1865 a 1892, numa
+  atualização só: nada de lançar por partes ou por ano. Cada obra entra no
+  app já com texto e áudio: nada de texto primeiro e mp3 depois. Na geração
+  (duas contas do Kaggle, 30h por semana cada), o *New Park Street* leva
+  cerca de 67h e o *Tabernáculo Metropolitano* cerca de 674h. Por isso os
+  dois púlpitos entram separados: o *New Park Street* completo primeiro, e o
+  *Tabernáculo Metropolitano* inteiro numa atualização própria, depois.
 - O próximo livro é o que tem capa em `assets/imagens/capa_<slug>.webp` e ainda
   não tem `assets/livros/<slug>.json`, na ordem da estante.
 
@@ -240,6 +246,10 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
 - Onde o inglês trata o leitor por "thou/thee/thy", use "tu/te/teu" (é o
   registro dos livros do app). No restante, "você" quando o original for
   impessoal ou plural.
+- Sermões (os Púlpitos, *Cristo no Antigo Testamento* e outros livros de
+  sermões pregados) seguem os livros de sermão do app: Spurgeon fala à
+  congregação por "vós" e a um ouvinte só por "tu", sem misturar os dois no
+  mesmo parágrafo; "você" só dentro de diálogo. "You and I" é "vós e eu".
 - Mantenha as perguntas retóricas, as exclamações e as repetições de efeito.
 
 ## Escritura

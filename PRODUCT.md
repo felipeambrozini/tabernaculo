@@ -243,7 +243,7 @@ vitoriana dele, tratando o leitor por "tu".
   no sumário e no capítulo) abre a tela só com o que foi
   marcado naquela aba (`/notas?aba=biblia|devocional|biblioteca`).
 - Biblioteca de livros de Spurgeon em domínio público, traduzidos para o app
-  (44 obras, entre elas *Somente pela Graça*): a aba Biblioteca tem "Livros" e
+  (45 obras, entre elas *Somente pela Graça*): a aba Biblioteca tem "Livros" e
   "Meus planos". A estante oferece leitura por capítulo, continuar de onde
   parou, progresso por livro e favoritos com nota por parágrafo. "Terminar a
   leitura" fica no último capítulo e no sumário do livro. O capítulo aberto

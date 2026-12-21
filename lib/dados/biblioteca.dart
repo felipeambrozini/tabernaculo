@@ -298,6 +298,13 @@ const obrasDaBiblioteca = [
     totalDeCapitulos: 23,
   ),
   ObraDaBiblioteca(
+    slug: 'cristo_no_antigo_testamento',
+    titulo: 'Cristo no Antigo Testamento',
+    subtitulo: 'Sessenta sermões sobre os tipos e as profecias do Messias',
+    capa: 'assets/imagens/capa_cristo_no_antigo_testamento.webp',
+    totalDeCapitulos: 61,
+  ),
+  ObraDaBiblioteca(
     slug: 'um_ministerio_completo',
     titulo: 'Um Ministério Completo',
     subtitulo: 'Doze discursos aos pastores nas conferências do Colégio',

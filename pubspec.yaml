@@ -3,7 +3,7 @@ description: "Aplicativo devocional pessoal: tradução autoral da King James 16
 
 publish_to: 'none' 
 
-version: 1.42.1+88
+version: 1.43.0+89
 
 environment:
   sdk: ^3.12.0

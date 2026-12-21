@@ -31,6 +31,7 @@ const temaDaObra = <String, TemaDaBiblioteca>{
   'ate_que_ele_venha': TemaDaBiblioteca.sermoes,
   'apenas_uma_reuniao_de_oracao': TemaDaBiblioteca.sermoes,
   'mensagens_a_multidao': TemaDaBiblioteca.sermoes,
+  'cristo_no_antigo_testamento': TemaDaBiblioteca.sermoes,
   // Pregação e ministério.
   'penas_para_flechas': TemaDaBiblioteca.pregacao,
   'licoes_aos_meus_alunos': TemaDaBiblioteca.pregacao,

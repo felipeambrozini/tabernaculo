@@ -113,6 +113,7 @@ void main() {
           'conselhos_aos_obreiros_cristaos': 19,
           'flechas_farpadas': 23,
           'pescadores_de_criancas': 23,
+          'cristo_no_antigo_testamento': 61,
           'o_santo_e_o_seu_salvador': 13,
           'pedras_lisas_tiradas_de_antigos_riachos': 41,
           'tesouro_de_davi': 149,
