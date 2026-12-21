@@ -702,9 +702,22 @@ class _AppDevocionalState extends State<AppTabernaculo>
   /// (a Bíblia aberta pela epígrafe, por exemplo), e o título ficaria no da
   /// tela anterior. O provedor segue `go`, `push` e `pop`.
   void _conferirTitulo() {
-    final titulo = tituloDaRota(
-      _router.routeInformationProvider.value.uri.path,
-    );
+    final caminho = _router.routeInformationProvider.value.uri.path;
+    final titulo = tituloDaRota(caminho);
+    // O título do capítulo de um livro mora no asset do livro. Com ele ainda
+    // fora da memória, a aba fica com o nome do livro e ganha o capítulo
+    // quando a carga termina. Só se re-confere quando o livro chegou: uma
+    // falha de carga não pode virar um laço.
+    final livro = livroNaRota(caminho);
+    if (livro != null &&
+        livro.capitulo != null &&
+        !Biblioteca.instancia.carregado(livro.slug)) {
+      unawaited(
+        Biblioteca.instancia.capitulos(livro.slug).then((capitulos) {
+          if (capitulos != null && mounted) _conferirTitulo();
+        }),
+      );
+    }
     if (titulo == _titulo) return;
     // O delegate avisa no meio da navegação, às vezes durante o build.
     WidgetsBinding.instance.addPostFrameCallback((_) {

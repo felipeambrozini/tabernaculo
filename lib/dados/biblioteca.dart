@@ -357,6 +357,20 @@ class Biblioteca {
     _tentou.remove(slug);
   }
 
+  /// Se o livro já foi lido do asset e está em memória.
+  bool carregado(String slug) => _livros.containsKey(slug);
+
+  /// O título do capítulo [capitulo] (a partir de 1, como na URL), sem ler o
+  /// asset: `null` se o livro ainda não foi carregado ou o número não existe.
+  /// Serve a quem precisa do título na hora, como o da aba do navegador.
+  String? tituloDoCapitulo(String slug, int capitulo) {
+    final capitulos = _livros[slug];
+    if (capitulos == null || capitulo < 1 || capitulo > capitulos.length) {
+      return null;
+    }
+    return capitulos[capitulo - 1].titulo;
+  }
+
   /// Os capítulos do livro, ou `null` se o asset não existe ou está quebrado.
   Future<List<CapituloDoLivro>?> capitulos(String slug) async {
     final guardado = _livros[slug];

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:devocional/dados/audio_offline.dart';
+import 'package:devocional/dados/biblioteca.dart';
 import 'package:devocional/dados/conteudo.dart';
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/modelos.dart';
@@ -26,11 +27,11 @@ void main() {
 
     test('telas abertas por cima seguem a seção de onde vêm', () {
       expect(tituloDaRota('/ler/joao/3'), 'Bíblia · Tabernáculo');
+      expect(tituloDaRota('/biblioteca/novo'), 'Biblioteca · Tabernáculo');
       expect(
-        tituloDaRota('/biblioteca/o_interprete/2'),
-        contains('Biblioteca'),
+        tituloDaRota('/biblioteca/livro_que_nao_existe/2'),
+        'Biblioteca · Tabernáculo',
       );
-      expect(tituloDaRota('/consultar/o_interprete/2'), contains('Biblioteca'));
       expect(tituloDaRota('/perfil/cronograma/2024'), 'Perfil · Tabernáculo');
       expect(tituloDaRota('/notas'), 'Notas · Tabernáculo');
     });
@@ -52,6 +53,61 @@ void main() {
       expect(pares.map((p) => p.$1), ['sobre', 'faq', 'privacidade', 'termos']);
       for (final (rota, titulo) in pares) {
         expect(tituloDaRota('/$rota'), titulo, reason: '/$rota');
+      }
+    });
+  });
+
+  group('livros da Biblioteca', () {
+    setUp(() => Biblioteca.instancia.esquecer('tesouro_de_davi'));
+    tearDown(() => Biblioteca.instancia.esquecer('tesouro_de_davi'));
+
+    test('o livro usa o próprio nome', () {
+      expect(
+        tituloDaRota('/biblioteca/tesouro_de_davi'),
+        'Tesouro de Davi · Tabernáculo',
+      );
+      expect(
+        tituloDaRota('/biblioteca/alfabeto_de_ouro'),
+        'Alfabeto de Ouro · Tabernáculo',
+      );
+    });
+
+    test('o capítulo ainda não carregado fica com o nome do livro', () {
+      expect(
+        tituloDaRota('/biblioteca/tesouro_de_davi/23'),
+        'Tesouro de Davi · Tabernáculo',
+      );
+      expect(Biblioteca.instancia.carregado('tesouro_de_davi'), isFalse);
+    });
+
+    testWidgets('o capítulo carregado entra no título, nas duas rotas', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => Biblioteca.instancia.capitulos('tesouro_de_davi'),
+      );
+      expect(
+        tituloDaRota('/biblioteca/tesouro_de_davi/23'),
+        'Tesouro de Davi, Salmo 23 · Tabernáculo',
+      );
+      expect(
+        tituloDaRota('/consultar/tesouro_de_davi/23'),
+        'Tesouro de Davi, Salmo 23 · Tabernáculo',
+      );
+    });
+
+    testWidgets('capítulo que não existe fica com o nome do livro', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => Biblioteca.instancia.capitulos('tesouro_de_davi'),
+      );
+      for (final n in ['0', '150', 'abc']) {
+        expect(
+          tituloDaRota('/biblioteca/tesouro_de_davi/$n'),
+          'Tesouro de Davi · Tabernáculo',
+          reason: n,
+        );
       }
     });
   });
@@ -91,6 +147,7 @@ void main() {
         // O push abaixo abre João 10: sem o capítulo carregado aqui, o leitor
         // fica no indicador de carregamento e o pumpAndSettle não termina.
         await Conteudo.instancia.capitulo('joao', 10);
+        await Biblioteca.instancia.capitulos('tesouro_de_davi');
       });
 
       await tester.pumpWidget(
@@ -119,6 +176,15 @@ void main() {
       roteador.pop();
       await tester.pumpAndSettle();
       expect(titulos.last, 'Hoje · Tabernáculo');
+
+      // O livro da Biblioteca usa o nome dele, e o capítulo, o título dele.
+      await ir('/biblioteca', 'Biblioteca · Tabernáculo');
+      await ir('/biblioteca/tesouro_de_davi', 'Tesouro de Davi · Tabernáculo');
+      await ir(
+        '/biblioteca/tesouro_de_davi/23',
+        'Tesouro de Davi, Salmo 23 · Tabernáculo',
+      );
+      await ir('/hoje', 'Hoje · Tabernáculo');
     });
   });
 }
