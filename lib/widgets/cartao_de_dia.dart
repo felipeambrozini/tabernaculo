@@ -107,6 +107,7 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
             // vez de número, rótulo e "Dia lido" soltos; as faixas, que são
             // botões, continuam separadas.
             Semantics(
+              container: true,
               label: somenteLeitura
                   ? 'Dia $numero, $rotulo, ${lido ? 'lido' : 'não lido'}'
                   : null,
@@ -127,7 +128,10 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (titulo != null) ...[
+                    // `container`: o título é um nó só dele, não o cartão do dia
+                    // inteiro como cabeçalho.
                     Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         titulo!,
@@ -138,13 +142,18 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
                     ),
                     const SizedBox(height: TabernaculoEspacamento.sp2),
                   ],
-                  ExcludeSemantics(
-                    excluding: somenteLeitura,
-                    child: Text(
-                      rotulo,
-                      style: tema.bodyMedium?.copyWith(
-                        decoration: lido ? TextDecoration.lineThrough : null,
-                        color: lido ? cor.onSurfaceVariant : cor.onSurface,
+                  // Um nó por bloco de texto: os que sobram no nó do cartão são
+                  // lidos antes do título.
+                  Semantics(
+                    container: !somenteLeitura,
+                    child: ExcludeSemantics(
+                      excluding: somenteLeitura,
+                      child: Text(
+                        rotulo,
+                        style: tema.bodyMedium?.copyWith(
+                          decoration: lido ? TextDecoration.lineThrough : null,
+                          color: lido ? cor.onSurfaceVariant : cor.onSurface,
+                        ),
                       ),
                     ),
                   ),
@@ -153,10 +162,13 @@ class TabernaculoCartaoDeDia extends StatelessWidget {
                     // bodyMedium, não bodySmall: é texto de leitura, e
                     // bodySmall cresce só 30% da escala (teto de 1,3×) para
                     // quem aumenta a fonte do sistema.
-                    Text(
-                      descricao!,
-                      style: tema.bodyMedium?.copyWith(
-                        color: cor.onSurfaceVariant,
+                    Semantics(
+                      container: true,
+                      child: Text(
+                        descricao!,
+                        style: tema.bodyMedium?.copyWith(
+                          color: cor.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],

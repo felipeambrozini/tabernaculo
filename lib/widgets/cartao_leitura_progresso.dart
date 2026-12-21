@@ -60,13 +60,21 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
           const TabernaculoFilete(),
           const SizedBox(height: TabernaculoEspacamento.sp12),
           // Cabeçalho, como o título de TabernaculoCartao: o leitor de tela
-          // pula entre as seções da Hoje por eles.
+          // pula entre as seções da Hoje por eles. `container`: sem ele o
+          // título se fundia ao nó do cartão e o cartão todo virava o
+          // cabeçalho.
           Semantics(
+            container: true,
             header: true,
             child: Text('Leitura de hoje', style: tema.titleLarge),
           ),
           const SizedBox(height: TabernaculoEspacamento.sp8),
-          Text(dia.rotulo, style: tema.bodyLarge),
+          // Um nó por bloco de texto: os que sobram no nó do cartão são lidos
+          // antes do cabeçalho.
+          Semantics(
+            container: true,
+            child: Text(dia.rotulo, style: tema.bodyLarge),
+          ),
           const SizedBox(height: TabernaculoEspacamento.sp12),
           Wrap(
             spacing: TabernaculoEspacamento.sp8,
@@ -107,32 +115,37 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
             // rótulo + número + total coubessem lado a lado sempre.
             // Na espera, fora da semântica por inteiro: anunciar "de 366 dias"
             // sem o número que o acompanha não diria nada.
-            ExcludeSemantics(
-              excluding: verificandoConta,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: TabernaculoEspacamento.sp8,
-                runSpacing: TabernaculoEspacamento.sp4,
-                children: [
-                  Text('Progresso do ano', style: tema.labelMedium),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      _EmEspera(
-                        esperando: verificandoConta,
-                        child: Text(
-                          '${estado.diasLidosNoAno(ano)}',
-                          style: tema.titleMedium?.copyWith(color: cor.primary),
+            Semantics(
+              container: true,
+              child: ExcludeSemantics(
+                excluding: verificandoConta,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: TabernaculoEspacamento.sp8,
+                  runSpacing: TabernaculoEspacamento.sp4,
+                  children: [
+                    Text('Progresso do ano', style: tema.labelMedium),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        _EmEspera(
+                          esperando: verificandoConta,
+                          child: Text(
+                            '${estado.diasLidosNoAno(ano)}',
+                            style: tema.titleMedium?.copyWith(
+                              color: cor.primary,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: TabernaculoEspacamento.sp6),
-                      Text('de $total dias', style: tema.bodySmall),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: TabernaculoEspacamento.sp6),
+                        Text('de $total dias', style: tema.bodySmall),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: TabernaculoEspacamento.sp8),

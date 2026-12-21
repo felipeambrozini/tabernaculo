@@ -26,6 +26,7 @@ class TabernaculoSecaoDeTexto extends StatelessWidget {
           // consegue rolar linearmente por um documento com várias seções,
           // sem pular direto para a que motivou a visita.
           Semantics(
+            container: true,
             header: true,
             child: Text(titulo, style: tema.headlineSmall),
           ),

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,14 +85,22 @@ class TabernaculoCabecalhoDaHoje extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Semantics(
+                    container: true,
                     header: true,
+                    sortKey: const OrdinalSortKey(0),
                     child: Text(
                       nome != null ? '$saudacao, $nome' : saudacao,
                       style: tema.headlineMedium,
                     ),
                   ),
                   const SizedBox(height: TabernaculoEspacamento.sp4),
-                  Text(dataLonga(data), style: tema.bodySmall),
+                  // Nó próprio, como a saudação: no nó do pai ele seria lido
+                  // antes do cabeçalho.
+                  Semantics(
+                    container: true,
+                    sortKey: const OrdinalSortKey(1),
+                    child: Text(dataLonga(data), style: tema.bodySmall),
+                  ),
                 ],
               ),
             ),
