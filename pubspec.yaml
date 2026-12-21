@@ -33,7 +33,7 @@ dependencies:
   firebase_messaging: ^17.1.0
   # FID da instalação Firebase, usado como destinatário do push no lugar do
   # token FCM (o token segue aceito pela Function em documentos antigos).
-  firebase_app_installations: ^0.5.2
+  firebase_app_installations: ^0.5.3
   # Alarme local de reserva do lembrete no Android (horário + 5 min): se o
   # push não chegar, o próprio aparelho avisa com o mesmo conteúdo. Fora da
   # web — lá a exibição é do service worker.
