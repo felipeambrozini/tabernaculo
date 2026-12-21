@@ -37,7 +37,10 @@ class TabernaculoApoioEmCrise extends StatelessWidget {
               // DESIGN.md): o Cinzel, mais largo, quebra em duas ou três
               // linhas com fonte grande e empurra o botão do 188 para fora
               // da tela com o teclado aberto.
+              // `container`: sem ele o título se fundia ao aviso e o parágrafo
+              // do CVV era lido como parte do cabeçalho.
               Semantics(
+                container: true,
                 header: true,
                 child: Text('Você não está sozinho', style: tema.titleMedium),
               ),
@@ -66,12 +69,15 @@ class TabernaculoApoioEmCrise extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: TabernaculoEspacamento.sp12),
-              Text(
-                'Se você pensa em tirar a própria vida, converse agora com '
-                'alguém. O CVV atende de graça, a qualquer hora, pelo '
-                'telefone 188 ou pelo chat do site cvv.org.br. Em perigo '
-                'imediato, ligue 192.',
-                style: tema.bodyMedium?.copyWith(color: cor.onSurfaceVariant),
+              Semantics(
+                container: true,
+                child: Text(
+                  'Se você pensa em tirar a própria vida, converse agora com '
+                  'alguém. O CVV atende de graça, a qualquer hora, pelo '
+                  'telefone 188 ou pelo chat do site cvv.org.br. Em perigo '
+                  'imediato, ligue 192.',
+                  style: tema.bodyMedium?.copyWith(color: cor.onSurfaceVariant),
+                ),
               ),
             ],
           ),

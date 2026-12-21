@@ -118,6 +118,15 @@ void main() {
         semantica.dispose();
       });
 
+      testWidgets('apoio em crise: o título é um cabeçalho só dele', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await montar(tester, brilho, const TabernaculoApoioEmCrise());
+        conferir(tester, 'Você não está sozinho', 'O CVV atende de graça');
+        semantica.dispose();
+      });
+
       testWidgets('leitura de hoje: o título é um cabeçalho só dele', (
         tester,
       ) async {
