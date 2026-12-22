@@ -16,6 +16,7 @@ class DevocionalControlador extends ChangeNotifier {
     DateTime? dataInicial,
     Leitura? leituraInicial,
     LivroDoDevocional? livroInicial,
+    this.daBusca = false,
   }) : data = dataInicial ?? DateTime.now(),
        leitura = leituraInicial ?? Leitura.pelaHora(DateTime.now().hour),
        // Data sem livro é link antigo, nota ou botão de plano: todos falam de
@@ -27,6 +28,11 @@ class DevocionalControlador extends ChangeNotifier {
 
   DateTime data;
   Leitura leitura;
+
+  /// Aberta por cima da busca, e não na aba Devocional: a tela não está na
+  /// URL, então trocar de leitura ou de dia muda só ela. Um `go` mudaria a aba
+  /// de baixo, com esta tela ainda na frente, e pareceria que nada aconteceu.
+  final bool daBusca;
 
   /// O bloco aberto em Manhã e em Noite, quando *O Intérprete* está ligado:
   /// o último que a pessoa expandiu, ou o que veio na URL.
@@ -80,6 +86,7 @@ class DevocionalControlador extends ChangeNotifier {
         : abertos.firstOrNull;
     if (novo == livro) return;
     livro = novo;
+    if (daBusca) return;
     final roteador = GoRouter.maybeOf(context);
     if (roteador == null) return;
     Router.neglect(
@@ -118,6 +125,12 @@ class DevocionalControlador extends ChangeNotifier {
   /// aparece na URL de propósito, para o link continuar limpo.
   void irPara(BuildContext context, Leitura novaLeitura, DateTime novaData) {
     if (novaLeitura == leitura && _mesmoDia(novaData, data)) return;
+    if (daBusca) {
+      data = novaData;
+      leitura = novaLeitura;
+      notifyListeners();
+      return;
+    }
     GoRouter.of(
       context,
     ).go(caminhoDaLeitura(novaLeitura, novaData, livro: livro));

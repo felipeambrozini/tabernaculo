@@ -10,11 +10,11 @@ import 'filete.dart';
 class TabernaculoCartaoLeituraProgressoAviso extends StatelessWidget {
   const TabernaculoCartaoLeituraProgressoAviso({
     super.key,
-    required this.mensagem,
+    required this.child,
   });
 
-  /// "Carregando..." ou o motivo da falha.
-  final String mensagem;
+  /// "Carregando..." ou a falha, com o "Tentar de novo".
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class TabernaculoCartaoLeituraProgressoAviso extends StatelessWidget {
           const SizedBox(height: TabernaculoEspacamento.sp12),
           Text('Leitura de hoje', style: tema.titleLarge),
           const SizedBox(height: TabernaculoEspacamento.sp8),
-          Text(mensagem, style: tema.bodyMedium),
+          child,
         ],
       ),
     );

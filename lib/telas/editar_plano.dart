@@ -174,9 +174,9 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
                 onPressed: escolherLivros,
                 icon: const FaIcon(FontAwesomeIcons.book),
                 label: Text(
-                  '${livros.length} '
-                  '${livros.length == 1 ? 'livro' : 'livros'} '
-                  'escolhidos',
+                  livros.length == 1
+                      ? '1 livro escolhido'
+                      : '${livros.length} livros escolhidos',
                 ),
               ),
               if (livros.isNotEmpty) ...[

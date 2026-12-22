@@ -20,6 +20,18 @@ String dataLonga(DateTime data) {
   return data.year == DateTime.now().year ? base : '$base de ${data.year}';
 }
 
+/// O dia [dia]/[mes] no ano corrente, para o conteúdo que se repete todo ano e
+/// não guarda ano (os devocionais). 29 de fevereiro cai em 2024 quando o ano
+/// corrente não o tem: sem isso o DateTime o levaria calado para 1º de março.
+/// Nulo para um dia que não existe em ano nenhum.
+DateTime? diaNoAnoCorrente(int dia, int mes) {
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+  final data = DateTime(DateTime.now().year, mes, dia);
+  if (data.month == mes) return data;
+  final bissexto = DateTime(2024, mes, dia);
+  return bissexto.month == mes ? bissexto : null;
+}
+
 /// A data como parâmetro de URL (`dd-mm-aaaa`, o padrão brasileiro).
 String parametroDeData(DateTime data) =>
     '${data.day.toString().padLeft(2, '0')}-'

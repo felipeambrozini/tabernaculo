@@ -113,9 +113,9 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                     label: Text(
                       livros.isEmpty
                           ? 'Escolher livros'
-                          : '${livros.length} '
-                                '${livros.length == 1 ? 'livro' : 'livros'} '
-                                'escolhidos',
+                          : livros.length == 1
+                          ? '1 livro escolhido'
+                          : '${livros.length} livros escolhidos',
                     ),
                   ),
                   if (livros.isNotEmpty) ...[
@@ -176,7 +176,9 @@ class _TelaNovoPlanoState extends State<TelaNovoPlano> {
                             ),
                           if (previa.length > 5)
                             Text(
-                              '… e mais ${previa.length - 5} dias',
+                              previa.length == 6
+                                  ? '… e mais 1 dia'
+                                  : '… e mais ${previa.length - 5} dias',
                               style: tema.bodySmall?.copyWith(
                                 color: Theme.of(
                                   context,

@@ -49,58 +49,69 @@ class _AberturaDeLivroState extends State<TabernaculoAberturaDeLivro> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => setState(() => _aberta = !_aberta),
-                  child: Padding(
-                    padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: Image.asset(
-                            capaBibliaSpurgeon(context),
-                            height: alturaCapa(context, 104),
-                            fit: BoxFit.cover,
-                            // Decorativa: o título ao lado já nomeia a obra.
-                            excludeFromSemantics: true,
+                // Diz ao leitor de tela que o cartão abre e se está aberto: a
+                // seta ao lado do título só mostra isso a quem vê.
+                Semantics(
+                  container: true,
+                  button: true,
+                  expanded: _aberta,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => setState(() => _aberta = !_aberta),
+                    child: Padding(
+                      padding: const EdgeInsets.all(
+                        TabernaculoEspacamento.sp16,
+                      ),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: Image.asset(
+                              capaBibliaSpurgeon(context),
+                              height: alturaCapa(context, 104),
+                              fit: BoxFit.cover,
+                              // Decorativa: o título ao lado já nomeia a obra.
+                              excludeFromSemantics: true,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: TabernaculoEspacamento.sp14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tituloDaIntroducao(livroPorSlug(widget.slug)!),
-                                style: tema.titleLarge,
-                              ),
-                              const SizedBox(
-                                height: TabernaculoEspacamento.sp4,
-                              ),
-                              Text(
-                                'Bíblia de Estudo Charles Haddon Spurgeon',
-                                style: tema.labelMedium,
-                              ),
-                              const SizedBox(
-                                height: TabernaculoEspacamento.sp4,
-                              ),
-                              Text(
-                                avisoCurtoDaBibliaDeEstudo,
-                                style: tema.bodySmall?.copyWith(
-                                  color: cor.onSurfaceVariant,
+                          const SizedBox(width: TabernaculoEspacamento.sp14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tituloDaIntroducao(
+                                    livroPorSlug(widget.slug)!,
+                                  ),
+                                  style: tema.titleLarge,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(
+                                  height: TabernaculoEspacamento.sp4,
+                                ),
+                                Text(
+                                  'Bíblia de Estudo Charles Haddon Spurgeon',
+                                  style: tema.labelMedium,
+                                ),
+                                const SizedBox(
+                                  height: TabernaculoEspacamento.sp4,
+                                ),
+                                Text(
+                                  avisoCurtoDaBibliaDeEstudo,
+                                  style: tema.bodySmall?.copyWith(
+                                    color: cor.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        FaIcon(
-                          _aberta
-                              ? FontAwesomeIcons.chevronUp
-                              : FontAwesomeIcons.chevronDown,
-                          color: cor.primary,
-                        ),
-                      ],
+                          FaIcon(
+                            _aberta
+                                ? FontAwesomeIcons.chevronUp
+                                : FontAwesomeIcons.chevronDown,
+                            color: cor.primary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -215,7 +215,10 @@ vitoriana dele, tratando o leitor por "tu".
   cartão-imagem + texto com link); busca em duas abas
   (Bíblia e devocionais); a busca das marcações filtra referência e nota, não
   o corpo do versículo (deliberado). A aba de devocionais da busca tem
-  filtro por data (DD-MM) e por leitura (Manhã, Noite, Promessas).
+  filtro por data ("25/12", "25-12" ou "5/1") e por leitura (Manhã, Noite,
+  Promessas). O devocional aberto por um resultado oferece "Voltar para a
+  busca" no lugar de "Voltar para hoje", e trocar de leitura ou de data ali
+  muda só aquela tela.
 - A referência da epígrafe do devocional (na Hoje e no Devocional) é um alvo
   de toque: abre a Bíblia no capítulo citado, com os versículos destacados.
 - A Bíblia de Estudo Charles Haddon Spurgeon é uma obra imaginada: introduções
@@ -224,8 +227,9 @@ vitoriana dele, tratando o leitor por "tu".
   abertura de livro e em Sobre (`avisoCurtoDaBibliaDeEstudo` e
   `avisoDaBibliaDeEstudo` em `lib/funcoes/aviso.dart`), para ninguém tomar
   essas linhas por textos de Spurgeon.
-- Comentário de Spurgeon por versículo: a folha de ações do versículo na
-  Bíblia (Copiar, Compartilhar, Anotar, Favoritar) mostra o comentário daquele versículo,
+- Comentário no estilo de Spurgeon por versículo: a folha de ações do
+  versículo na Bíblia
+  (Copiar, Compartilhar, Anotar, Favoritar) mostra o comentário daquele versículo,
   nos 66 livros. Quem ligar "Comentário junto do texto" nos ajustes (desligado
   por padrão) o vê também direto no leitor, abaixo de cada versículo; o
   interruptor do painel admin tira a opção de todos.
@@ -400,6 +404,11 @@ vitoriana dele, tratando o leitor por "tu".
   ou Cmd+F abre a busca). Quando o plano concluído sai da Hoje junto com o
   botão que tinha o foco, o foco vai para a âncora da aba, e o próximo Tab
   recomeça pelo primeiro controle da tela.
+- Apagar o áudio baixado (um livro, uma categoria ou tudo) pede confirmação, e
+  o editor de nota não fecha com um toque fora dele.
+- Falha de carga traz "Tentar de novo" onde aconteceu, inclusive nos cartões da
+  Hoje. Os textos passam por `lerAsset` (`lib/dados/ler_asset.dart`), porque o
+  cache do Flutter guardaria a falha.
 - Avisos com ação ("Desfazer", "Tentar de novo") fecham sozinhos em 8 s, mas
   com leitor de tela ou acesso por botão (`accessibleNavigation`) ficam até a
   pessoa fechar no X, porque achar a ação pelo leitor leva mais tempo (WCAG

@@ -98,6 +98,7 @@ class TelaDevocional extends StatefulWidget {
     this.dataInicial,
     this.leituraInicial,
     this.livroInicial,
+    this.daBusca = false,
   });
 
   final DateTime? dataInicial;
@@ -105,6 +106,10 @@ class TelaDevocional extends StatefulWidget {
 
   /// O bloco que abre expandido (`?livro=` na URL).
   final LivroDoDevocional? livroInicial;
+
+  /// Aberta por um resultado da busca: em vez de "Voltar para hoje", a tela
+  /// oferece voltar aos resultados.
+  final bool daBusca;
 
   @override
   State<TelaDevocional> createState() => _TelaDevocionalState();
@@ -115,6 +120,7 @@ class _TelaDevocionalState extends State<TelaDevocional> {
     dataInicial: widget.dataInicial,
     leituraInicial: widget.leituraInicial,
     livroInicial: widget.livroInicial,
+    daBusca: widget.daBusca,
   );
 
   late final _blocos = {
@@ -148,6 +154,8 @@ class _TelaDevocionalState extends State<TelaDevocional> {
   @override
   void didUpdateWidget(TelaDevocional anterior) {
     super.didUpdateWidget(anterior);
+    // Aberta pela busca, quem manda é o controller: não há URL a seguir.
+    if (widget.daBusca) return;
     // O go_router chaveia a página de uma rota pelo caminho, sem os
     // parâmetros: ir de /manha a /manha?data=... atualiza o widget no lugar,
     // e o initState não roda de novo. Quem recolhe a data nova da URL é o
@@ -259,20 +267,27 @@ class _TelaDevocionalState extends State<TelaDevocional> {
                 TabernaculoEspacamento.sp32,
               ),
               children: [
-                if (!ehHoje)
+                if (widget.daBusca || !ehHoje)
                   Padding(
                     padding: const EdgeInsets.only(
                       bottom: TabernaculoEspacamento.sp12,
                     ),
                     child: Center(
                       child: TabernaculoBotaoTerciario.icon(
-                        onPressed: () =>
-                            _controller.irPara(context, leitura, hoje),
-                        icon: const FaIcon(
-                          FontAwesomeIcons.calendarCheck,
+                        onPressed: widget.daBusca
+                            ? () => Navigator.maybePop(context)
+                            : () => _controller.irPara(context, leitura, hoje),
+                        icon: FaIcon(
+                          widget.daBusca
+                              ? FontAwesomeIcons.magnifyingGlass
+                              : FontAwesomeIcons.calendarCheck,
                           size: 14,
                         ),
-                        label: const Text('Voltar para hoje'),
+                        label: Text(
+                          widget.daBusca
+                              ? 'Voltar para a busca'
+                              : 'Voltar para hoje',
+                        ),
                       ),
                     ),
                   ),

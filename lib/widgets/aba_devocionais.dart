@@ -42,7 +42,7 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
       if (_filtroDeLeitura != null && a.leitura != _filtroDeLeitura) {
         return false;
       }
-      if (_data.isNotEmpty && !a.data.contains(_data)) return false;
+      if (_data.isNotEmpty && !_casaComData(a.data, _data)) return false;
       return true;
     }).toList();
   }
@@ -116,7 +116,7 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
               },
               keyboardType: TextInputType.datetime,
               decoration: const InputDecoration(
-                labelText: 'Data (DD-MM)',
+                labelText: 'Data (dia/mês)',
                 // Centrado numa caixa de 48, como o da busca: o FaIcon solto
                 // ficava preso no canto de cima do campo.
                 prefixIcon: SizedBox(
@@ -208,7 +208,8 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
 
   Widget _item(BuildContext context, AchadoDevocional achado) {
     final leitura = Leitura.values.byName(achado.leitura);
-    final data = _dataDoDevocional(achado.data);
+    final (dia, mes) = _diaEMes(achado.data);
+    final data = diaNoAnoCorrente(dia, mes)!;
     return TabernaculoItemDeAchado(
       titulo: '${leitura.rotulo} · ${dataLonga(data)}',
       subtitulo: achado.titulo,
@@ -217,19 +218,33 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
       aoAbrir: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-              TelaDevocional(dataInicial: data, leituraInicial: leitura),
+          builder: (_) => TelaDevocional(
+            dataInicial: data,
+            leituraInicial: leitura,
+            daBusca: true,
+          ),
         ),
       ),
     );
   }
 }
 
-/// Uma data qualquer, só para navegar até o dia certo do devocional: os
-/// assets são anuais e a chave 'DD-MM' não guarda ano. 2024 é bissexto de
-/// propósito: sem isso, '29-02' normalizaria sozinho para 1º de março (ver
-/// `test/bissexto_test.dart`) e a busca levaria para o dia errado, calada.
-DateTime _dataDoDevocional(String chave) {
+/// A chave 'DD-MM' de um devocional em dia e mês.
+(int, int) _diaEMes(String chave) {
   final partes = chave.split('-');
-  return DateTime(2024, int.parse(partes[1]), int.parse(partes[0]));
+  return (int.parse(partes[0]), int.parse(partes[1]));
+}
+
+/// Se o devocional de [chave] ('DD-MM') é do dia [digitado]. Aceita barra,
+/// ponto ou hífen, com ou sem o zero à esquerda ("5/1", "05-01"), e um ano no
+/// fim, que não conta. Um número só vale para o dia ou para o mês; o mês pela
+/// metade ("25/") ainda não filtra.
+bool _casaComData(String chave, String digitado) {
+  final partes = digitado.split(RegExp(r'[-/.]'));
+  if (partes.length < 2) return chave.contains(digitado);
+  final (dia, mes) = _diaEMes(chave);
+  final diaPedido = int.tryParse(partes[0]);
+  final mesPedido = int.tryParse(partes[1]);
+  return (diaPedido == null || diaPedido == dia) &&
+      (mesPedido == null || mesPedido == 0 || mesPedido == mes);
 }

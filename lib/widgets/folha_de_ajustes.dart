@@ -152,9 +152,9 @@ Future<void> ajustesDeLeitura(BuildContext context, Estado estado) {
                           ),
                           title: const Text('Comentário junto do texto'),
                           subtitle: const Text(
-                            'Mostra o comentário de Spurgeon abaixo de cada '
-                            'versículo. Desligado, ele fica ao tocar no '
-                            'versículo.',
+                            'Mostra o comentário no estilo de Spurgeon abaixo '
+                            'de cada versículo. Desligado, ele fica ao tocar '
+                            'no versículo.',
                           ),
                           value: estado.comentarioNoTexto,
                           onChanged: (novo) =>
@@ -561,6 +561,13 @@ class _SecaoAudioOffline {
             'interprete': 'O Intérprete (732)',
             'promessas': 'Promessas de Deus (366)',
           };
+          const doQue = {
+            'biblia': 'da Bíblia',
+            'introducao': 'das introduções',
+            'manha_noite': 'de Manhã e Noite',
+            'interprete': 'de O Intérprete',
+            'promessas': 'de Promessas de Deus',
+          };
           const totais = {
             'biblia': 1189,
             'introducao': 66,
@@ -598,7 +605,11 @@ class _SecaoAudioOffline {
                               tooltip: 'Apagar',
                               onPressed: off.baixando
                                   ? null
-                                  : () => off.apagarCategoria(cat),
+                                  : () => apagarAudioComConfirmacao(
+                                      context,
+                                      titulo: 'Apagar o áudio ${doQue[cat]}?',
+                                      apagar: () => off.apagarCategoria(cat),
+                                    ),
                             )
                           : baixandoEste
                           ? TabernaculoBotaoSecundario(
@@ -659,7 +670,13 @@ class _SecaoAudioOffline {
                   return ListTile(
                     title: Text('Armazenamento: $mb MB'),
                     trailing: TabernaculoBotaoTerciario(
-                      onPressed: off.baixando ? null : () => off.apagarTudo(),
+                      onPressed: off.baixando
+                          ? null
+                          : () => apagarAudioComConfirmacao(
+                              context,
+                              titulo: 'Apagar todo o áudio baixado?',
+                              apagar: off.apagarTudo,
+                            ),
                       child: const Text('Apagar tudo'),
                     ),
                   );

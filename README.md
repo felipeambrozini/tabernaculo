@@ -174,7 +174,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
   cópia).
 - **Comentário de Spurgeon por versículo**: a mesma folha que abre ao tocar um
   versículo (Copiar, Compartilhar, Anotar, Favoritar) mostra também o
-  comentário de Charles Spurgeon para aquele versículo, nos 31.102 versículos
+  comentário no estilo de Spurgeon para aquele versículo (escrito com IA, e o
+  rótulo diz isso: "Comentário no estilo de Spurgeon"), nos 31.102 versículos
   dos 66 livros. Com "Comentário junto do texto" ligado, o comentário fica
   abaixo do versículo com o botão de ouvir antes dele, e a folha não repete
   nenhum dos dois nem encerra a leitura ao fechar. Sem a opção, comentário e
@@ -572,6 +573,9 @@ para um livro volta para a estante.
   traduzido e auditado por inteiro; a estante não mostra livro pela metade. O
   slug é em português, no padrão de `manha_e_noite.json`, e vale para o
   arquivo, a URL e a capa.
+- **Total de capítulos**: o cartão da estante usa `totalDeCapitulos` do
+  catálogo e não carrega o texto. Carregar o livro só para contar baixava a
+  estante inteira na web (`test/biblioteca_test.dart` confere os números).
 - **Compartilhar**: o cartão do livro, na estante e no sumário, oferece
   "Compartilhar livro", e o cabeçalho do capítulo oferece "Compartilhar
   capítulo". A mensagem convida a ler a obra ("Venha ler *\<livro\>* na

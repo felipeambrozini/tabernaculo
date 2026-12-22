@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../dados/biblioteca.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
 import '../estilo/espacamento.dart';
 import 'capa_de_obra.dart';
-import 'carrega_uma_vez.dart';
 import 'progresso_fino.dart';
 
 /// Cartão de um livro da biblioteca: capa, título, subtítulo e quanto já foi
@@ -77,29 +75,24 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
                       Text(obra.subtitulo, style: tema.bodySmall),
                       const SizedBox(height: TabernaculoEspacamento.sp12),
                     ],
-                    TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
-                      chave: obra.slug,
-                      carregar: () => Biblioteca.instancia.capitulos(obra.slug),
-                      construir: (context, snap) {
-                        final total = snap.data?.length ?? 0;
-                        if (total == 0) return const SizedBox.shrink();
-                        // O progresso só existe com conta: sem ela, o cartão
-                        // fica na contagem de capítulos.
-                        return ListenableBuilder(
-                          listenable: Nuvem.instancia,
-                          builder: (context, _) {
-                            final logado = Nuvem.instancia.logado;
-                            return _Progresso(
-                              lidos: logado ? lidos : 0,
-                              total: total,
-                              comecou:
-                                  logado &&
-                                  leitura.posicaoDe(obra.slug) != null,
-                            );
-                          },
-                        );
-                      },
-                    ),
+                    // O total vem do catálogo, e não do livro: carregar o texto
+                    // só para contar capítulos baixava a estante inteira na
+                    // web, uns 200 KB por cartão que passava na tela.
+                    if (obra.totalDeCapitulos > 0)
+                      // O progresso só existe com conta: sem ela, o cartão
+                      // fica na contagem de capítulos.
+                      ListenableBuilder(
+                        listenable: Nuvem.instancia,
+                        builder: (context, _) {
+                          final logado = Nuvem.instancia.logado;
+                          return _Progresso(
+                            lidos: logado ? lidos : 0,
+                            total: obra.totalDeCapitulos,
+                            comecou:
+                                logado && leitura.posicaoDe(obra.slug) != null,
+                          );
+                        },
+                      ),
                   ],
                 ),
               ),

@@ -574,6 +574,23 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                   const SizedBox(
                                     height: TabernaculoEspacamento.sp16,
                                   ),
+                                  // Quem acaba de ler segue daqui, sem subir a mão
+                                  // para a barra nem adivinhar o deslize.
+                                  if (!_ehUltimo) ...[
+                                    Center(
+                                      child: TabernaculoBotaoPrimario.icon(
+                                        onPressed: () => _passar(1),
+                                        icon: const FaIcon(
+                                          FontAwesomeIcons.chevronRight,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Próximo capítulo'),
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      height: TabernaculoEspacamento.sp8,
+                                    ),
+                                  ],
                                   // O progresso só existe com conta: sem ela, nem o
                                   // botão de lido nem o de terminar a leitura.
                                   ListenableBuilder(

@@ -24,20 +24,31 @@ String? estimativaEmMb(int? bytes, int arquivos) {
   return '~${mb.toStringAsFixed(1).replaceAll('.', ',')} MB';
 }
 
-/// Pede confirmação e apaga o áudio de [livro]. Baixar um livro pode levar
-/// minutos de rede, então um toque solto não apaga.
+/// Pede confirmação e apaga o áudio de [livro].
 Future<void> _apagarComConfirmacao(
   BuildContext context,
   LivroParaBaixar livro,
-) async {
-  final apagar = await confirmar(
+) => apagarAudioComConfirmacao(
+  context,
+  titulo: 'Apagar o áudio de ${livro.titulo}?',
+  apagar: () => AudioOffline.instancia.apagarLivro(livro),
+);
+
+/// Pede confirmação e roda [apagar]. Baixar o áudio pode levar minutos de
+/// rede, então um toque solto não apaga.
+Future<void> apagarAudioComConfirmacao(
+  BuildContext context, {
+  required String titulo,
+  required Future<void> Function() apagar,
+}) async {
+  final confirmou = await confirmar(
     context,
-    titulo: 'Apagar o áudio de ${livro.titulo}?',
+    titulo: titulo,
     conteudo:
         'O áudio sai do aparelho e volta a tocar só com internet. Dá para baixar de novo depois.',
     rotuloDaAcao: 'Apagar',
   );
-  if (apagar) await AudioOffline.instancia.apagarLivro(livro);
+  if (confirmou) await apagar();
 }
 
 /// Onde está o áudio de um livro: o que já baixou, se está baixando agora e

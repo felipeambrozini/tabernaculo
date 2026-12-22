@@ -111,7 +111,7 @@ List<Widget> _todos() => [
     child: Text('Uma frase de abertura.'),
   ),
   const TabernaculoComentarioNoCapitulo(texto: 'O amor de Deus é o começo.'),
-  const TabernaculoCartaoLeituraProgressoAviso(mensagem: 'Carregando...'),
+  const TabernaculoCartaoLeituraProgressoAviso(child: Text('Carregando...')),
   const TabernaculoBotaoDeEntrar(),
   const TabernaculoBotaoDeEntrar(rotulo: 'Entrar', discreto: true),
   TabernaculoFolhaDeEntrar(aoEscolher: (_) {}),

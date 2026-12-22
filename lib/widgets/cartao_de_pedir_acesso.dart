@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../dados/config_admin.dart';
 import '../dados/nuvem.dart';
+import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import 'botao.dart';
 import 'botao_de_entrar.dart';
@@ -58,7 +60,10 @@ class TabernaculoCartaoDePedirAcesso extends StatelessWidget {
             // aqui porque quem usa este cartão o constrói como const, e o pai
             // não o redesenha.
             ListenableBuilder(
-              listenable: Nuvem.instancia,
+              listenable: Listenable.merge([
+                Nuvem.instancia,
+                ConfigAdmin.instancia,
+              ]),
               builder: (context, _) => _acao(context, Nuvem.instancia),
             ),
           ],
@@ -76,8 +81,8 @@ class TabernaculoCartaoDePedirAcesso extends StatelessWidget {
           const SizedBox(height: TabernaculoEspacamento.sp12),
           Text(
             'O acesso é liberado pelo e-mail da sua conta, então entre '
-            'primeiro. Quem entra com a Apple precisa compartilhar o e-mail '
-            'real, não o oculto.',
+            'primeiro.${Recursos.loginApple ? ' Quem entra com a Apple precisa '
+                      'compartilhar o e-mail real, não o oculto.' : ''}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

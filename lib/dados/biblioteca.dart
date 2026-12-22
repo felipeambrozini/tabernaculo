@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show rootBundle;
-
+import 'ler_asset.dart';
 import 'modelos.dart';
 import 'registro.dart';
 
@@ -384,7 +383,7 @@ class Biblioteca {
     if (guardado != null) return guardado;
     if (_tentou[slug] == true) return null;
     try {
-      final cru = await rootBundle.loadString('assets/livros/$slug.json');
+      final cru = await lerAsset('assets/livros/$slug.json');
       final dados = json.decode(cru) as Map<String, dynamic>;
       return _livros[slug] = [
         for (final c in dados['capitulos'] as List)

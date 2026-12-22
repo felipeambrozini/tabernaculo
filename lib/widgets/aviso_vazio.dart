@@ -26,7 +26,10 @@ class TabernaculoAvisoVazio extends StatelessWidget {
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
     return Center(
-      child: Padding(
+      // Rolável: com fonte grande e o teclado aberto, o texto e a ação passam
+      // da altura que sobra.
+      child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -58,6 +61,35 @@ class TabernaculoAvisoVazio extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A falha de um cartão da Hoje: o motivo e o "Tentar de novo" ali mesmo, sem
+/// tomar a tela como o [TabernaculoAvisoDeErro].
+class TabernaculoFalhaNoCartao extends StatelessWidget {
+  const TabernaculoFalhaNoCartao({
+    super.key,
+    required this.mensagem,
+    required this.aoTentarDeNovo,
+  });
+
+  final String mensagem;
+  final VoidCallback aoTentarDeNovo;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(mensagem),
+      const SizedBox(height: TabernaculoEspacamento.sp10),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TabernaculoBotaoTerciario(
+          onPressed: aoTentarDeNovo,
+          child: const Text('Tentar de novo'),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Falha ao ler um asset.

@@ -52,16 +52,8 @@ class OrigemDoDestaque {
 
   /// O dia de um destaque de devocional, no ano corrente (a rota de hoje
   /// continua valendo) ou em 2024 para 29 de fevereiro.
-  static DateTime? dataDoDestaque(DestaqueDeLivro d) {
-    final mes = d.capitulo ~/ 100;
-    final dia = d.capitulo % 100;
-    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
-    final ano = DateTime.now().year;
-    final data = DateTime(ano, mes, dia);
-    if (data.month == mes) return data;
-    final bissexto = DateTime(2024, mes, dia);
-    return bissexto.month == mes ? bissexto : null;
-  }
+  static DateTime? dataDoDestaque(DestaqueDeLivro d) =>
+      diaNoAnoCorrente(d.capitulo % 100, d.capitulo ~/ 100);
 }
 
 /// O texto de trás de um destaque, carregado sob demanda como o versículo no

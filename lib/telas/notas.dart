@@ -354,7 +354,11 @@ String _dicaDeNota(OrigemDasNotas origem) => switch (origem) {
 /// `SharePlus.instance.share(ShareParams(files: [...]))`.
 Future<void> _exportar(BuildContext context, Estado estado) async {
   final mensageiro = ScaffoldMessenger.of(context);
-  await SharePlus.instance.share(ShareParams(text: estado.exportar()));
+  final resultado = await SharePlus.instance.share(
+    ShareParams(text: estado.exportar()),
+  );
+  // Fechou a folha sem escolher para onde mandar: não houve cópia.
+  if (resultado.status == ShareResultStatus.dismissed) return;
   mostrarAvisoNo(
     mensageiro,
     'Cópia enviada. Para guardar, salve no app de Notas; '

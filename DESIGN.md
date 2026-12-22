@@ -215,7 +215,9 @@ A única exceção é a **letra vermelha** (papel `tertiary`), que não é acent
 interface: só pinta, no leitor da Bíblia, as falas de Deus Pai, Jesus e Espírito
 Santo, como nas Bíblias impressas de letra vermelha. **Carmim** (#A01C1C) no
 claro, **Carmim Claro** (#F2998E) no escuro; passam de 4,5:1 em todo fundo de
-versículo, mesmo recuadas a 0.9 sobre o selecionado (o teste da WCAG guarda).
+versículo, mesmo recuadas: a 0.8 sobre a página e a 0.9 sobre o marcado ou o
+selecionado (o teste da WCAG guarda). Fora da faixa pedida por um link, o número
+do versículo troca o metal pelo tom de apoio.
 Nunca em botão, ícone ou título.
 
 ### Neutral

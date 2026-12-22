@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show FlutterError, compute;
-import 'package:flutter/services.dart' show rootBundle;
 
 import 'canon.dart';
+import 'ler_asset.dart';
 import 'modelos.dart';
 import 'registro.dart';
 
@@ -70,7 +70,7 @@ class Conteudo {
     if (cacheado != null) return cacheado;
     if (_tentouLivro[slug] == true) return null;
     try {
-      final cru = await rootBundle.loadString('assets/biblia/$slug.json');
+      final cru = await lerAsset('assets/biblia/$slug.json');
       final dados = json.decode(cru) as Map<String, dynamic>;
       _livros[slug] = dados;
       return dados;
@@ -93,6 +93,7 @@ class Conteudo {
     _tentouLivro.clear();
     _tentouComentario.clear();
     _tentouFalasDivinas.clear();
+    _introducoes.removeWhere((_, introducao) => introducao == null);
     if (_promessas == null) _tentouPromessas = false;
   }
 
@@ -172,7 +173,7 @@ class Conteudo {
     final cacheado = bissexto ? _planoBissexto : _planoComum;
     if (cacheado != null) return cacheado;
     final arquivo = bissexto ? 'cronograma_bissexto.json' : 'cronograma.json';
-    final cru = await rootBundle.loadString('assets/planos/$arquivo');
+    final cru = await lerAsset('assets/planos/$arquivo');
     final dias = [
       for (final d in json.decode(cru) as List)
         DiaDoPlano.doJson(d as Map<String, dynamic>),
@@ -224,9 +225,7 @@ class Conteudo {
   Future<Map<String, Map<String, dynamic>>> _carregarDevocionais() async {
     final cacheado = _devocionais;
     if (cacheado != null) return cacheado;
-    final cru = await rootBundle.loadString(
-      'assets/devocionais/manha_e_noite.json',
-    );
+    final cru = await lerAsset('assets/devocionais/manha_e_noite.json');
     final dados = (await _decodificarGrande(
       cru,
     )).map((chave, valor) => MapEntry(chave, valor as Map<String, dynamic>));
@@ -308,7 +307,7 @@ class Conteudo {
     Periodo periodo,
   ) async {
     final dados = _interprete ??= await _decodificarGrande(
-      await rootBundle.loadString('assets/devocionais/o_interprete.json'),
+      await lerAsset('assets/devocionais/o_interprete.json'),
     );
     final entrada =
         (dados[chaveDoDia(data)] as Map<String, dynamic>?)?[periodo.chave]
@@ -370,9 +369,7 @@ class Conteudo {
   Future<Map<String, Map<String, dynamic>>?> _carregarPromessas() async {
     if (_tentouPromessas) return _promessas;
     try {
-      final cru = await rootBundle.loadString(
-        'assets/devocionais/promessas_de_deus.json',
-      );
+      final cru = await lerAsset('assets/devocionais/promessas_de_deus.json');
       _promessas = (await _decodificarGrande(
         cru,
       )).map((chave, valor) => MapEntry(chave, valor as Map<String, dynamic>));
@@ -541,7 +538,7 @@ class Conteudo {
     if (_introducoes.containsKey(slug)) return _introducoes[slug];
     Introducao? introducao;
     try {
-      final cru = await rootBundle.loadString('assets/introducoes/$slug.json');
+      final cru = await lerAsset('assets/introducoes/$slug.json');
       introducao = Introducao.doJson(json.decode(cru) as Map<String, dynamic>);
     } on FlutterError {
       introducao = null;
@@ -563,9 +560,7 @@ class Conteudo {
     if (cacheado != null) return cacheado;
     if (_tentouFalasDivinas[slug] == true) return null;
     try {
-      final cru = await rootBundle.loadString(
-        'assets/falas_divinas/$slug.json',
-      );
+      final cru = await lerAsset('assets/falas_divinas/$slug.json');
       final dados = json.decode(cru) as Map<String, dynamic>;
       _falasDivinas[slug] = dados;
       return dados;
@@ -592,7 +587,7 @@ class Conteudo {
     if (cacheado != null) return cacheado;
     if (_tentouComentario[slug] == true) return null;
     try {
-      final cru = await rootBundle.loadString('assets/comentarios/$slug.json');
+      final cru = await lerAsset('assets/comentarios/$slug.json');
       final dados = await _decodificarGrande(cru);
       _comentarios[slug] = dados;
       return dados;

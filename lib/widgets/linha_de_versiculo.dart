@@ -54,14 +54,24 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
   ///
   /// onSurface a 0.75 e não onSurfaceVariant a 0.7: este dava cerca de 3,1:1
   /// no tema claro, abaixo do 4,5:1 que a WCAG AA pede para texto corrido, e
-  /// isto aqui é Escritura, não legenda. A fala divina recua menos (0.9): o
-  /// vermelho a 0.75 caía para 3,7:1 sobre o fundo de selecionado.
-  TextStyle? _estiloDoTrecho(BuildContext context, {required bool divino}) {
+  /// isto aqui é Escritura, não legenda. A fala divina recua menos: a 0.8 o
+  /// vermelho dá 4,8:1 sobre a página, e com o versículo marcado ou selecionado
+  /// ([comFundo]) fica em 0.9, porque a 0.8 cairia para 4,3:1.
+  TextStyle? _estiloDoTrecho(
+    BuildContext context, {
+    required bool divino,
+    required bool comFundo,
+  }) {
     final cor = Theme.of(context).colorScheme;
     final base = divino ? cor.tertiary : cor.onSurface;
+    final recuo = !divino
+        ? 0.75
+        : comFundo
+        ? 0.9
+        : 0.8;
     return Theme.of(context).textTheme.bodyLarge?.copyWith(
       height: 1.6,
-      color: noRecorte ? base : base.withValues(alpha: divino ? 0.9 : 0.75),
+      color: noRecorte ? base : base.withValues(alpha: recuo),
     );
   }
 
@@ -146,8 +156,15 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: '$numero ',
+                      // O número só leva o metal dentro da faixa pedida: numa
+                      // página toda em vermelho, o recuo do texto sozinho mal
+                      // mostrava qual versículo o link abriu.
                       style: tema.labelMedium
-                          ?.copyWith(color: cor.primary)
+                          ?.copyWith(
+                            color: noRecorte
+                                ? cor.primary
+                                : cor.onSurfaceVariant,
+                          )
                           .comPeso(FontWeight.w700),
                     ),
                     if (marcacao != null)
@@ -170,7 +187,11 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                     ))
                       TextSpan(
                         text: pedaco,
-                        style: _estiloDoTrecho(context, divino: divino),
+                        style: _estiloDoTrecho(
+                          context,
+                          divino: divino,
+                          comFundo: selecionado || marcacao != null,
+                        ),
                       ),
                   ],
                 ),
@@ -283,7 +304,10 @@ class _AcoesDoVersiculo {
       // Favoritar e anotar são pessoais: só com conta.
       if (Nuvem.instancia.logado) ...[
         _itemAnotar(contextoDaFolha),
-        _itemFavoritar(contextoDaFolha, cor),
+        // Com nota a marcação não sai por aqui (a nota manda, ver
+        // `alternarFavorito`): o item não teria efeito.
+        if (marcacao == null || marcacao!.nota.trim().isEmpty)
+          _itemFavoritar(contextoDaFolha, cor),
       ],
     ];
     return SafeArea(
@@ -347,7 +371,7 @@ class _AcoesDoVersiculo {
       children: [
         const SizedBox(height: TabernaculoEspacamento.sp16),
         Text(
-          'Comentário de Charles Spurgeon',
+          'Comentário no estilo de Spurgeon',
           style: Theme.of(context).textTheme.labelMedium
               ?.copyWith(color: cor.primary)
               .comPeso(FontWeight.w700),
@@ -379,9 +403,7 @@ class _AcoesDoVersiculo {
         estado.alternarFavorito(livro, capituloNumero, numero);
         Navigator.pop(folha);
         // Remover é a única ação da folha sem volta, e o mesmo toque que
-        // remove oferece o "Desfazer" (o padrão do deslize de capítulo). Com
-        // nota o alternarFavorito se recusa a remover (a nota manda, ver
-        // estado.dart), e nesse caso não há o que desfazer.
+        // remove oferece o "Desfazer" (o padrão do deslize de capítulo).
         if (eraFavorito && !estado.ehFavorito(livro, capituloNumero, numero)) {
           final mensageiro = ScaffoldMessenger.of(folha);
           mostrarAvisoNo(

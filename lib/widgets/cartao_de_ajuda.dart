@@ -15,6 +15,11 @@ import 'cartao.dart';
 /// ("Ver tudo"), junto com as fontes e a privacidade; o botão "Entendi" some
 /// com o cartão para sempre (ver `Estado.ajudaDispensada`).
 class TabernaculoCartaoDeAjuda extends StatelessWidget {
+  static const _oQueE =
+      'Aqui você lê a Bíblia, em tradução própria da King James 1611, e os '
+      'devocionais e livros de Charles Spurgeon. Há uma leitura para cada dia '
+      'do ano, e tudo é gratuito.';
+
   const TabernaculoCartaoDeAjuda({super.key, required this.estado});
 
   final Estado estado;
@@ -33,7 +38,9 @@ class TabernaculoCartaoDeAjuda extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final linha in linhasDeAjuda.take(3)) ...[
+          // Primeiro o que o app é, para quem chega por um link sem saber;
+          // depois só as duas linhas que valem para a primeira visita.
+          for (final linha in [_oQueE, ...linhasDeAjuda.take(2)]) ...[
             Text(linha, style: tema.bodyMedium),
             const SizedBox(height: TabernaculoEspacamento.sp6),
           ],

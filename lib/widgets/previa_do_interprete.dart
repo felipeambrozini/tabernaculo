@@ -5,6 +5,7 @@ import '../dados/conteudo.dart';
 import '../dados/modelos.dart';
 import '../estilo/espacamento.dart';
 import '../telas/devocional.dart';
+import 'aviso_vazio.dart';
 import 'botao.dart';
 import 'cartao.dart';
 import 'carrega_uma_vez.dart';
@@ -12,7 +13,7 @@ import 'previa_da_leitura.dart';
 
 /// O cartão de *O Intérprete* na aba Hoje: o título da leitura da hora, as
 /// passagens e o "Ler tudo", que abre a aba Devocional no bloco dele.
-class TabernaculoPreviaDoInterprete extends StatelessWidget {
+class TabernaculoPreviaDoInterprete extends StatefulWidget {
   const TabernaculoPreviaDoInterprete({
     super.key,
     required this.data,
@@ -23,6 +24,23 @@ class TabernaculoPreviaDoInterprete extends StatelessWidget {
 
   /// [Leitura.manha] ou [Leitura.noite].
   final Leitura leitura;
+
+  @override
+  State<TabernaculoPreviaDoInterprete> createState() =>
+      _PreviaDoInterpreteState();
+}
+
+class _PreviaDoInterpreteState extends State<TabernaculoPreviaDoInterprete> {
+  /// Muda a chave do carregamento para refazer o pedido que falhou.
+  int _tentativa = 0;
+
+  void _tentarDeNovo() {
+    Conteudo.instancia.esquecerFalhas();
+    setState(() => _tentativa++);
+  }
+
+  DateTime get data => widget.data;
+  Leitura get leitura => widget.leitura;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +54,7 @@ class TabernaculoPreviaDoInterprete extends StatelessWidget {
         size: 20,
       ),
       child: TabernaculoCarregaUmaVez<LeituraDoInterprete?>(
-        chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}',
+        chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}/$_tentativa',
         carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
         construir: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
@@ -44,7 +62,10 @@ class TabernaculoPreviaDoInterprete extends StatelessWidget {
           }
           final texto = snap.data;
           if (texto == null) {
-            return const Text('Não foi possível carregar esta leitura');
+            return TabernaculoFalhaNoCartao(
+              mensagem: 'Não foi possível carregar esta leitura',
+              aoTentarDeNovo: _tentarDeNovo,
+            );
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../estilo/espacamento.dart';
@@ -59,37 +60,49 @@ class _DialogoDeTextoState extends State<DialogoDeTexto> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final descricao = widget.descricao;
-    return AlertDialog(
-      title: Text(widget.titulo, style: tema.textTheme.headlineSmall),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const TabernaculoFilete(largura: 64),
-          const SizedBox(height: TabernaculoEspacamento.sp12),
-          if (descricao != null) ...[
-            Text(descricao, style: tema.textTheme.bodySmall),
+    return CallbackShortcuts(
+      // O Esc fecha só sem nada a perder: com texto digitado, quem sai é o
+      // Cancelar.
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (_controle.text == widget.textoInicial) Navigator.pop(context);
+        },
+      },
+      child: AlertDialog(
+        // Rolável, como em `confirmar`: com fonte grande e teclado aberto, o
+        // apoio e o campo não cabem juntos.
+        scrollable: true,
+        title: Text(widget.titulo, style: tema.textTheme.headlineSmall),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const TabernaculoFilete(largura: 64),
             const SizedBox(height: TabernaculoEspacamento.sp12),
+            if (descricao != null) ...[
+              Text(descricao, style: tema.textTheme.bodySmall),
+              const SizedBox(height: TabernaculoEspacamento.sp12),
+            ],
+            TextField(
+              controller: _controle,
+              autofocus: widget.autofocus,
+              maxLines: widget.linhasMax,
+              minLines: widget.linhasMin,
+              decoration: InputDecoration(labelText: widget.rotuloDoCampo),
+            ),
           ],
-          TextField(
-            controller: _controle,
-            autofocus: widget.autofocus,
-            maxLines: widget.linhasMax,
-            minLines: widget.linhasMin,
-            decoration: InputDecoration(labelText: widget.rotuloDoCampo),
+        ),
+        actions: [
+          TabernaculoBotaoTerciario(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          TabernaculoBotaoPrimario(
+            onPressed: () => Navigator.pop(context, _controle.text),
+            child: Text(widget.rotuloDaAcao),
           ),
         ],
       ),
-      actions: [
-        TabernaculoBotaoTerciario(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
-        ),
-        TabernaculoBotaoPrimario(
-          onPressed: () => Navigator.pop(context, _controle.text),
-          child: Text(widget.rotuloDaAcao),
-        ),
-      ],
     );
   }
 }
@@ -101,6 +114,9 @@ Future<String?> editarNota(
   required String notaAtual,
 }) => showDialog<String>(
   context: context,
+  // Um toque fora do diálogo jogava fora a nota digitada: sai só por Cancelar,
+  // Salvar ou pelo voltar do sistema.
+  barrierDismissible: false,
   builder: (_) => DialogoDeTexto(
     titulo: referencia,
     rotuloDoCampo: 'Sua anotação',

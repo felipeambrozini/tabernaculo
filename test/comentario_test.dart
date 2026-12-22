@@ -379,7 +379,7 @@ void main() {
           ),
           findsNothing,
         );
-        expect(find.text('Comentário de Charles Spurgeon'), findsNothing);
+        expect(find.text('Comentário no estilo de Spurgeon'), findsNothing);
         expect(find.textContaining(trechoDeJoao1v1), findsOneWidget);
       });
 
@@ -387,7 +387,7 @@ void main() {
           'texto', (tester) async {
         await abrirLeitor(tester, flag: false);
         await tocarVersiculo1(tester);
-        expect(find.text('Comentário de Charles Spurgeon'), findsOneWidget);
+        expect(find.text('Comentário no estilo de Spurgeon'), findsOneWidget);
         expect(find.text('Ouvir o comentário'), findsNothing);
         expect(find.textContaining(trechoDeJoao1v1), findsOneWidget);
       });
@@ -448,7 +448,9 @@ void main() {
 
         // Desligar a opção tira a pílula do capítulo, mas não pode tirar o
         // único controle da leitura: o indicador da barra permanece.
-        final estado = EscopoDoEstado.de(tester.element(find.byType(TelaBiblia)));
+        final estado = EscopoDoEstado.de(
+          tester.element(find.byType(TelaBiblia)),
+        );
         await estado.definirComentarioNoTexto(false);
         await tester.pump();
         expect(

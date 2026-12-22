@@ -108,8 +108,8 @@ List<(String, String)> _perguntas(bool chat) => [
     'Para ler, não. A Bíblia, os devocionais, a Biblioteca e a leitura do '
         'dia no cronograma abrem sem conta. Para guardar, sim: marcar os dias '
         'lidos, criar ou participar de um plano, guardar o progresso dos '
-        'livros, os favoritos e as notas exigem uma conta Google ou Apple, que '
-        'guarda tudo isso na nuvem.',
+        'livros, os favoritos e as notas exigem uma conta, que guarda tudo '
+        'isso na nuvem.',
   ),
   (
     'O aplicativo tem anúncio ou rastreia meu uso?',
@@ -120,7 +120,10 @@ List<(String, String)> _perguntas(bool chat) => [
   ),
   (
     'Em quais aparelhos o aplicativo funciona?',
-    'No Android e em qualquer navegador. O app é o mesmo nos dois.',
+    'Em qualquer navegador, no celular, no tablet ou no computador. Para '
+        'abrir direto da tela inicial, entre em Sobre pelo navegador e toque '
+        'em Instalar como app. O aplicativo para Android ainda está em teste, '
+        'com um grupo de convidados.',
   ),
   if (chat)
     (

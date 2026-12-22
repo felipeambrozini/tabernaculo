@@ -9,6 +9,7 @@ import '../estilo/espacamento.dart';
 import '../funcoes/abrir_na_biblia.dart';
 import '../funcoes/citacao.dart';
 import '../telas/devocional.dart';
+import 'aviso_vazio.dart';
 import 'botao.dart';
 import 'cartao.dart';
 import 'carrega_uma_vez.dart';
@@ -65,7 +66,7 @@ void abrirLeituraDoDevocional(
 /// [destaque] marca a leitura do período da hora (a "de agora"): é a que
 /// ganha o filete dourado embaixo do título, dizendo que uma leitura começa
 /// ali. As outras leituras do dia mantêm o mesmo cartão, só sem o filete.
-class TabernaculoPreviaDaLeitura extends StatelessWidget {
+class TabernaculoPreviaDaLeitura extends StatefulWidget {
   const TabernaculoPreviaDaLeitura({
     super.key,
     required this.data,
@@ -77,6 +78,21 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
   final Leitura leitura;
   final bool destaque;
 
+  @override
+  State<TabernaculoPreviaDaLeitura> createState() => _PreviaDaLeituraState();
+}
+
+class _PreviaDaLeituraState extends State<TabernaculoPreviaDaLeitura> {
+  /// Muda a chave do carregamento para refazer o pedido que falhou.
+  int _tentativa = 0;
+
+  void _tentarDeNovo() {
+    Conteudo.instancia.esquecerFalhas();
+    setState(() => _tentativa++);
+  }
+
+  DateTime get data => widget.data;
+  Leitura get leitura => widget.leitura;
   String get _titulo => leitura.tituloCompleto;
 
   Future<Devocional?> _futuro() {
@@ -87,14 +103,14 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
   }
 
   /// Cartão de uma linha só, para quando ainda não há texto para mostrar.
-  Widget _aviso(BuildContext context, String texto) => TabernaculoCartao(
+  Widget _aviso(BuildContext context, Widget conteudo) => TabernaculoCartao(
     titulo: _titulo,
     acessorio: FaIcon(
       leitura.icone,
       color: Theme.of(context).colorScheme.primary,
       size: 20,
     ),
-    child: Text(texto),
+    child: conteudo,
   );
 
   @override
@@ -102,7 +118,7 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     return TabernaculoCarregaUmaVez<Devocional?>(
-      chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}',
+      chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}/$_tentativa',
       carregar: _futuro,
       construir: (context, snap) {
         // A ordem importa: `snap.data` é nulo enquanto carrega, e só depois
@@ -110,11 +126,17 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
         // (366/366 verificados nos testes), erro de carga e entrada ausente
         // dizem a mesma coisa: conteúdo que devia estar ali não veio.
         if (snap.connectionState != ConnectionState.done) {
-          return _aviso(context, 'Carregando...');
+          return _aviso(context, const Text('Carregando...'));
         }
         final dev = snap.data;
         if (snap.hasError || dev == null) {
-          return _aviso(context, 'Não foi possível carregar esta leitura');
+          return _aviso(
+            context,
+            TabernaculoFalhaNoCartao(
+              mensagem: 'Não foi possível carregar esta leitura',
+              aoTentarDeNovo: _tentarDeNovo,
+            ),
+          );
         }
 
         final spans = spansDeCitacao(
@@ -144,7 +166,7 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
               // O filete sob o título é a gramática da leitura que começa
               // ali, a mesma da capa do devocional: a prévia de agora tem o
               // mesmo gesto de chamada da leitura em si.
-              if (destaque) ...[
+              if (widget.destaque) ...[
                 const TabernaculoFilete(),
                 const SizedBox(height: TabernaculoEspacamento.sp12),
               ],

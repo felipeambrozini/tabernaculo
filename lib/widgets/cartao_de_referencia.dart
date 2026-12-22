@@ -42,11 +42,13 @@ class TabernaculoCartaoDeReferencia extends StatelessWidget {
             children: [
               FaIcon(FontAwesomeIcons.arrowRight, size: 18, color: cor.primary),
               const SizedBox(width: TabernaculoEspacamento.sp10),
-              Text(
-                'Ir para $rotulo',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(color: cor.primary),
+              Expanded(
+                child: Text(
+                  'Ir para $rotulo',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: cor.primary),
+                ),
               ),
             ],
           ),
