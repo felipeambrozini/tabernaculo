@@ -77,14 +77,17 @@ service cloud.firestore {
     //                            entrar (ausente vale DESLIGADO: o provedor
     //                            Apple só existe depois da assinatura paga e
     //                            da configuração no Firebase)
+    //   recursosExtrasAtivo      bool — O Intérprete, a revista e os sermões
+    //                            (ausente vale DESLIGADO: só liga quando os
+    //                            áudios existirem)
     //   atualizadoEm             timestamp do servidor, gravado em toda escrita
     //
     // Leitura pública: o gating precisa funcionar sem login (quem não tem
     // acesso vê o convite do WhatsApp, não um erro). Escrita só do dono, pelo
     // e-mail da conta Google — sem ele, qualquer logado desligaria o app
-    // inteiro. Campo ausente vale ligado, exceto loginAppleAtivo (ver
-    // aplicarMapa), por isso a regra aceita documento parcial: o painel grava
-    // com merge, um campo por vez.
+    // inteiro. Campo ausente vale ligado, exceto loginAppleAtivo e
+    // recursosExtrasAtivo (ver aplicarMapa), por isso a regra aceita documento
+    // parcial: o painel grava com merge, um campo por vez.
     match /config/recursos {
       function formaValida() {
         let dados = request.resource.data;
@@ -93,7 +96,8 @@ service cloud.firestore {
           'planoPersonalizadoAtivo',
           'cronogramaAtivo', 'manhaAtivo', 'noiteAtivo', 'promessasAtivo',
           'ouvirTextosAtivo', 'bibliotecaAtiva',
-          'comentarioNoCapituloAtivo', 'loginAppleAtivo', 'atualizadoEm'
+          'comentarioNoCapituloAtivo', 'loginAppleAtivo',
+          'recursosExtrasAtivo', 'atualizadoEm'
         ]);
         let boolOk = (!('conversasAtivas' in dados) || dados.conversasAtivas is bool) &&
             (!('planoPersonalizadoAtivo' in dados) || dados.planoPersonalizadoAtivo is bool) &&
@@ -105,7 +109,8 @@ service cloud.firestore {
             (!('bibliotecaAtiva' in dados) || dados.bibliotecaAtiva is bool) &&
             (!('comentarioNoCapituloAtivo' in dados) ||
                 dados.comentarioNoCapituloAtivo is bool) &&
-            (!('loginAppleAtivo' in dados) || dados.loginAppleAtivo is bool);
+            (!('loginAppleAtivo' in dados) || dados.loginAppleAtivo is bool) &&
+            (!('recursosExtrasAtivo' in dados) || dados.recursosExtrasAtivo is bool);
         let emailsOk = (!('emailsComConversas' in dados) ||
             (dados.emailsComConversas is list && dados.emailsComConversas.size() < 5000)) &&
             (!('emailsComPlanos' in dados) ||

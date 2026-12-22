@@ -12,6 +12,8 @@ class TabernaculoSecaoExpansivel extends StatelessWidget {
     required this.titulo,
     required this.children,
     this.abertaPorPadrao = false,
+    this.controlador,
+    this.aoMudar,
   });
 
   final FaIconData icone;
@@ -22,6 +24,10 @@ class TabernaculoSecaoExpansivel extends StatelessWidget {
   /// já expandida — as outras três são texto de crédito, sem ação, e ficam
   /// fechadas como o resto do padrão.
   final bool abertaPorPadrao;
+
+  /// Para abrir ou recolher a seção de fora (os blocos do Devocional).
+  final ExpansibleController? controlador;
+  final ValueChanged<bool>? aoMudar;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +41,18 @@ class TabernaculoSecaoExpansivel extends StatelessWidget {
         // Mesmo tamanho dos ícones de Ajuda/Conta e privacidade nesta tela
         // (FaIcon sem `size:` explícito) — um `size: 18` menor aqui destoava
         // do resto da tela.
-        leading: FaIcon(icone, color: cor.primary),
+        // Largura fixa: cada desenho tem a sua, e os títulos de seções vizinhas
+        // começavam em colunas diferentes.
+        leading: SizedBox(
+          width: 28,
+          child: Center(
+            widthFactor: 1,
+            child: FaIcon(icone, color: cor.primary),
+          ),
+        ),
         initiallyExpanded: abertaPorPadrao,
+        controller: controlador,
+        onExpansionChanged: aoMudar,
         // Cabeçalho semântico: sem isto, quem navega por leitor de tela só
         // consegue rolar linearmente, sem pular de seção em seção.
         title: Semantics(

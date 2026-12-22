@@ -135,10 +135,17 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   um interruptor novo em `config/recursos`. Na aba Hoje, *O Intérprete* ganha um
   cartão próprio, entre o de *Manhã e Noite* e o de Promessas, com o título da
   leitura da hora (as leituras dele têm título) e o "Ler tudo"; com o livro
-  desligado, o cartão não aparece. Áudio, busca e lembretes ficam para depois. A
-  conversão acontece na revisão do Opus e precisa do `o_interprete_en.json`:
-  depois do `--montar`, só ele ainda diz qual parágrafo é versículo (marcador) e
-  qual é comentário. Por isso ele só é apagado depois da conversão.
+  desligado, o cartão não aparece. Busca, lembretes, favoritos e notas ficam
+  para depois.
+- *O Intérprete* está no app desde 22/12/2026, atrás de `recursosExtrasAtivo`
+  ("Recursos extras" no painel). O interruptor é um só para *O Intérprete*, *A
+  Espada e a Trolha* e os dois púlpitos (decisão do usuário): fica desligado
+  até os áudios existirem, e a conta do dono vê tudo antes disso. Quando a
+  revista e os sermões entrarem, use `Recursos.recursosExtras`, sem criar
+  outro. O asset sai de `o_interprete_converter.py`, a partir do
+  `o_interprete_en.json` e de `o_interprete_pt/`: corrija o texto lá e
+  converta de novo. O áudio é um MP3 por leitura, com versículos e
+  comentários, gerado por `audio_gen/gerar_interprete.py`.
 - *O Intérprete* fica fora do lançamento de 1º de janeiro de 2027 (decisão do
   usuário em 18/12/2026). O lançamento leva os livros até *Cristo no Antigo
   Testamento*, e o mês de dezembro vai para terminar e revisar esse livro e

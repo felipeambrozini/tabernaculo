@@ -99,7 +99,12 @@ void _abrirLeituraDoLembrete(String chave) {
     return;
   }
   _router.go(
-    DevocionalControlador.caminhoDaLeituraPeloParametro(leitura, null),
+    // O livro vai direto, sem [DevocionalControlador.caminhoDaLeitura]: na
+    // abertura a frio a configuração ainda não chegou, e ele o tiraria da URL.
+    leitura.periodo == null
+        ? '/devocional/${leitura.name}'
+        : '/devocional/${leitura.name}'
+              '?livro=${LivroDoDevocional.manhaENoite.parametro}',
   );
 }
 
@@ -527,6 +532,9 @@ final _router = GoRouter(
                           child: TelaDevocional(
                             leituraInicial: l,
                             dataInicial: _dataDaRota(state),
+                            livroInicial: LivroDoDevocional.doParametro(
+                              state.uri.queryParameters['livro'],
+                            ),
                           ),
                         ),
                       ),

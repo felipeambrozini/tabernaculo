@@ -61,7 +61,8 @@ String chaveDoComentario(String livro, int capitulo, int versiculo) =>
 /// ordem DD-MM — o mesmo formato que `audio_gen` grava os mp3 (ver
 /// gerar_manha_noite.py / gerar_promessas.py). Um formato feito à mão aqui
 /// (ex: "$mes/$dia" sem zero à esquerda) já causou o botão de ouvir nunca
-/// achar o arquivo.
+/// achar o arquivo. *O Intérprete* usa "interprete_manha" e
+/// "interprete_noite" (gerar_interprete.py).
 String chaveDeDevocional(String leitura, int dia, int mes) =>
     'devocional:$leitura:'
     '${dia.toString().padLeft(2, '0')}-${mes.toString().padLeft(2, '0')}';
@@ -102,6 +103,11 @@ String? caminhoRelativoParaChave(String chave) {
     final data = resto.substring(idx + 1).replaceAll('/', '-');
     if (leitura == 'promessas') {
       return 'devocionais/promessas_de_deus/$data.mp3';
+    }
+    const prefixoDoInterprete = 'interprete_';
+    if (leitura.startsWith(prefixoDoInterprete)) {
+      final periodo = leitura.substring(prefixoDoInterprete.length);
+      return 'devocionais/o_interprete/$periodo/$data.mp3';
     }
     return 'devocionais/manha_e_noite/$leitura/$data.mp3';
   }

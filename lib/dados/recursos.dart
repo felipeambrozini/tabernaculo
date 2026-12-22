@@ -9,7 +9,8 @@ import 'nuvem.dart';
 /// e o painel admin (`/admin`, só web e só o dono) os edita sem reimplantar.
 /// Sem o documento (primeiro deploy, sem rede, teste), vale o padrão de cada
 /// campo: ligado, exceto `loginApple`, que começa desligado até o provedor
-/// Apple existir no Firebase.
+/// Apple existir no Firebase, e `recursosExtras`, desligado até os áudios
+/// existirem.
 class Recursos {
   Recursos._();
 
@@ -83,6 +84,18 @@ class Recursos {
 
   /// Override para teste, mesmo padrão de [conversasForcado].
   static bool? loginAppleForcado;
+
+  /// Os textos novos que ainda esperam o áudio: *O Intérprete* na aba
+  /// Devocional e, quando entrarem no app, a revista *A Espada e a Trolha* e os
+  /// sermões dos dois púlpitos. Um interruptor só, desligado por padrão: ele é
+  /// ligado quando os mp3 estiverem publicados. A conta do dono vê os extras
+  /// mesmo com ele desligado, para conferir antes de abrir a todos.
+  static bool get recursosExtras =>
+      recursosExtrasForcado ??
+      (ConfigAdmin.instancia.recursosExtrasAtivo || ehAdmin);
+
+  /// Override para teste, mesmo padrão de [conversasForcado].
+  static bool? recursosExtrasForcado;
 
   /// Cronograma anual (aba "Cronograma" dentro do Plano).
   static bool get cronograma =>

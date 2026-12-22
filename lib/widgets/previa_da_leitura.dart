@@ -16,6 +16,47 @@ import 'com_fade_ao_fim.dart';
 import 'filete.dart';
 import 'moldura.dart';
 
+/// "Ler tudo" leva à aba Devocional, na leitura e no dia da prévia, em vez
+/// de empilhar uma segunda tela de devocional por cima da Hoje: a barra de
+/// baixo passa a marcar a aba certa e a URL diz a leitura, com o bloco de
+/// [livro] já aberto. Sem go_router (o cartão testado sozinho), o push direto
+/// de antes.
+void abrirLeituraDoDevocional(
+  BuildContext context,
+  Leitura leitura,
+  DateTime data, {
+  required LivroDoDevocional livro,
+}) {
+  final roteador = GoRouter.maybeOf(context);
+  if (roteador != null) {
+    final shell = StatefulNavigationShell.maybeOf(context)?.widget;
+    roteador.go(
+      DevocionalControlador.caminhoDaLeitura(leitura, data, livro: livro),
+    );
+    // O `go` troca de aba sem passar pela barra de baixo: o foco ficaria no
+    // "Ler tudo", agora escondido na Hoje (ver `focarAba`).
+    final aba =
+        shell?.route.branches.indexWhere(
+          (ramo) => ramo.routes.any(
+            (rota) => rota is GoRoute && rota.path == '/devocional',
+          ),
+        ) ??
+        -1;
+    if (shell != null && aba >= 0) focarAba(shell, aba);
+    return;
+  }
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TelaDevocional(
+        dataInicial: data,
+        leituraInicial: leitura,
+        livroInicial: livro,
+      ),
+    ),
+  );
+}
+
 /// Prévia de uma das três leituras do dia, com atalho para a tela inteira.
 ///
 /// Serve às três porque só o que muda é de onde o texto vem e se há título e
@@ -43,36 +84,6 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
     return periodo == null
         ? Conteudo.instancia.promessa(data)
         : Conteudo.instancia.devocional(data, periodo);
-  }
-
-  /// "Ler tudo" leva à aba Devocional, na leitura e no dia da prévia, em vez
-  /// de empilhar uma segunda tela de devocional por cima da Hoje: a barra de
-  /// baixo passa a marcar a aba certa e a URL diz a leitura. Sem go_router (o
-  /// cartão testado sozinho), o push direto de antes.
-  void _abrir(BuildContext context) {
-    final roteador = GoRouter.maybeOf(context);
-    if (roteador != null) {
-      final shell = StatefulNavigationShell.maybeOf(context)?.widget;
-      roteador.go(DevocionalControlador.caminhoDaLeitura(leitura, data));
-      // O `go` troca de aba sem passar pela barra de baixo: o foco ficaria no
-      // "Ler tudo", agora escondido na Hoje (ver `focarAba`).
-      final aba =
-          shell?.route.branches.indexWhere(
-            (ramo) => ramo.routes.any(
-              (rota) => rota is GoRoute && rota.path == '/devocional',
-            ),
-          ) ??
-          -1;
-      if (shell != null && aba >= 0) focarAba(shell, aba);
-      return;
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            TelaDevocional(dataInicial: data, leituraInicial: leitura),
-      ),
-    );
   }
 
   /// Cartão de uma linha só, para quando ainda não há texto para mostrar.
@@ -164,7 +175,12 @@ class TabernaculoPreviaDaLeitura extends StatelessWidget {
                 // DESIGN.md); esta prévia usava OutlinedButton e a mesma
                 // ação tinha dois controles na mesma tela.
                 child: TabernaculoBotaoTerciario.icon(
-                  onPressed: () => _abrir(context),
+                  onPressed: () => abrirLeituraDoDevocional(
+                    context,
+                    leitura,
+                    data,
+                    livro: LivroDoDevocional.manhaENoite,
+                  ),
                   icon: const FaIcon(FontAwesomeIcons.arrowRight, size: 16),
                   label: const Text('Ler tudo'),
                 ),

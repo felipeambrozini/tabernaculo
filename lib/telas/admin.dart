@@ -258,6 +258,17 @@ class _TelaAdminState extends State<TelaAdmin> {
             aoMudar: (novo) =>
                 _alternar('loginAppleAtivo', 'Login com Apple', novo),
           ),
+        if (config.carregado)
+          TabernaculoInterruptor(
+            titulo: 'Recursos extras',
+            subtitulo:
+                'O Intérprete no Devocional e na Hoje e, quando entrarem no '
+                'app, a revista e os sermões. Desligado, só a sua conta vê.',
+            valor: config.recursosExtrasAtivo,
+            salvando: _salvando.contains('recursosExtrasAtivo'),
+            aoMudar: (novo) =>
+                _alternar('recursosExtrasAtivo', 'Recursos extras', novo),
+          ),
         const SizedBox(height: TabernaculoEspacamento.sp24),
         const TabernaculoFilete(largura: 64),
         const SizedBox(height: TabernaculoEspacamento.sp16),

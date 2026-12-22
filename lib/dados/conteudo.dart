@@ -298,6 +298,54 @@ class Conteudo {
     );
   }
 
+  Map<String, dynamic>? _interprete;
+
+  /// A leitura de *O Intérprete* de uma data e período, com o texto de cada
+  /// versículo já buscado na tradução interna. O bloco com `e` traz o texto que
+  /// o livro imprime noutra forma, e esse vale no lugar do da Bíblia.
+  Future<LeituraDoInterprete?> interprete(
+    DateTime data,
+    Periodo periodo,
+  ) async {
+    final dados = _interprete ??= await _decodificarGrande(
+      await rootBundle.loadString('assets/devocionais/o_interprete.json'),
+    );
+    final entrada =
+        (dados[chaveDoDia(data)] as Map<String, dynamic>?)?[periodo.chave]
+            as Map<String, dynamic>?;
+    if (entrada == null) return null;
+    final blocos = <BlocoDoInterprete>[];
+    for (final cru in entrada['blocos'] as List) {
+      final bloco = cru as Map<String, dynamic>;
+      final comentario = bloco['c'] as String?;
+      if (comentario != null) {
+        blocos.add(BlocoDoInterprete(texto: comentario, ehComentario: true));
+        continue;
+      }
+      final proprio = bloco['e'] as String?;
+      final referencia = bloco['v'] as String?;
+      if (referencia == null) {
+        blocos.add(BlocoDoInterprete(texto: proprio ?? ''));
+        continue;
+      }
+      final [slug, lugar] = referencia.split(' ');
+      final [capitulo, numero] = [
+        for (final parte in lugar.split(':')) int.parse(parte),
+      ];
+      blocos.add(
+        BlocoDoInterprete(
+          texto: proprio ?? await versiculo(slug, capitulo, numero),
+          versiculo: (slug, capitulo, numero),
+        ),
+      );
+    }
+    return LeituraDoInterprete(
+      titulo: entrada['titulo'] as String,
+      referencia: entrada['referencia'] as String,
+      blocos: blocos,
+    );
+  }
+
   /// Promessas de Deus. Ainda sem texto: o arquivo pode não existir, e nesse caso a
   /// tela mostra o aviso em vez de estourar.
   ///

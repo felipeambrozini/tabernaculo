@@ -15,6 +15,11 @@ Flutter (Android, iOS e web a partir do mesmo código).
   - **Promessas de Deus** (*Faith's Checkbook*), uma promessa bíblica por dia,
     com título, referência e comentário.
   - Calendário para ver o devocional de qualquer data, passada ou futura.
+  - ***O Intérprete*** (*The Interpreter*), a leitura bíblica em família de
+    Spurgeon: 366 dias, manhã e noite, com o comentário dele entre os
+    versículos. Divide Manhã e Noite em dois blocos que se abrem e se
+    recolhem, e tem um cartão próprio na aba Hoje. Fica atrás do interruptor
+    `recursosExtrasAtivo`, que só abre para todos com os áudios publicados.
 - **Biblioteca** de livros de Spurgeon, lidos por capítulo, com continuar de
   onde
   parou, progresso por livro, favoritos e notas por parágrafo (ver "A
@@ -347,6 +352,9 @@ compartilhar qualquer uma direto. Dentro das abas:
   `/devocional/promessas`), com `?data=dd-mm-aaaa` para outro dia (o antigo
   `aaaa-mm-dd` continua abrindo o dia certo). Os caminhos de antes da 1.28
   (`/manha`, `/noite`, `/promessas`) redirecionam para os novos, com a data.
+  Com *O Intérprete* ligado, `?livro=interprete` ou `?livro=manha-e-noite`
+  diz qual bloco abre expandido; data sem livro abre *Manhã e Noite*, e sem
+  nenhum dos dois os blocos ficam recolhidos.
 - `/biblioteca/<slug>` abre o sumário de um livro e `/biblioteca/<slug>/<n>` o
   capítulo. São esses os links que os botões de compartilhar da Biblioteca
   enviam: o do cartão do livro leva ao sumário, o do cabeçalho do capítulo leva
@@ -494,6 +502,7 @@ e não são versionadas aqui.
 | King James 1611 | 66 livros, 1189 capítulos, **31.102 versículos, bate exatamente com o canon** |
 | Manhã e Noite | 366 dias, todos com manhã e noite (732 entradas) |
 | Promessas de Deus | 366 de 366 traduzidos |
+| *O Intérprete* | 366 dias, manhã e noite (732 leituras), revisados; falta o áudio |
 | Cronograma anual | 365 dias (366 em ano bissexto), 455 faixas, os 1.189 capítulos |
 | Biblioteca | 45 livros de Spurgeon traduzidos e revisados, na ordem de publicação em inglês: *Um Catecismo Puritano*, *A Confissão de Fé Batista de 1689*, *O Santo e o Seu Salvador*, *Pedras Lisas Tiradas de Antigos Riachos*, *Respigas entre os Feixes*, *Nosso Próprio Hinário*, *Conversas de João Lavrador*, *Tesouro de Davi* (só o texto de Spurgeon, 149 salmos; o Salmo 119 está no *Alfabeto de Ouro*), *Penas para Flechas*, *Lições aos Meus Alunos*, *Tipos e Emblemas*, *Comentando e Comentários*, *O Tabernáculo Metropolitano*, *As Gloriosas Realizações de Cristo*, *A Bíblia e o Jornal*, *O Consolador dos Aflitos*, *Pregadores Excêntricos*, *A Hora Livre*, *Retratos de João Lavrador*, *Conversas com Lavradores*, *Flores de um Jardim Puritano*, *Esboços de Sermões*, *Somente pela Graça*, *Alfabeto de Ouro*, *Segundo a Promessa*, *Os Saleiros*, *Ao Redor do Portão Estreito*, *Sermões em Velas*, *Memórias de Stambourne*, *O Maior Combate do Mundo*, *Mensagens à Multidão*, *O Fio do Labirinto*, *O Evangelho do Reino*, *A Arte de Ilustrar*, *O Ganhador de Almas*, *Até que Ele Venha*, *Conselhos aos Obreiros Cristãos*, *Flechas Farpadas*, *Autobiografia*, *Pescadores de Crianças*, *Cristo no Antigo Testamento*, *Um Ministério Completo*, *Apenas uma Reunião de Oração*, *Quadros do Peregrino* e *As Orações de C. H. Spurgeon* |
 | 66 introduções | Completas, revisadas em fatos e linguagem; a frase final de cada uma conferida no original |
@@ -858,11 +867,15 @@ motivo novo.
   `manhaAtivo`, `noiteAtivo`, `promessasAtivo`, `bibliotecaAtiva`,
   `comentarioNoCapituloAtivo` e `conversasAtivas`, mais `loginAppleAtivo`
   (desligado por padrão: a opção Apple na folha de entrar só aparece depois da
-  assinatura paga do Apple Developer e da configuração no Firebase). Os valores
+  assinatura paga do Apple Developer e da configuração no Firebase) e
+  `recursosExtrasAtivo` (`recursosExtras`, também desligado por padrão: *O
+  Intérprete* e, quando entrarem no app, a revista e os sermões; só é ligado
+  com os áudios publicados, e a conta do dono vê tudo antes disso). Os valores
   moram no Firestore
   (`config/recursos`, ver `lib/dados/config_admin.dart`) e o painel `/admin`
   (só web e só a conta do dono, com entrada na folha de ajustes) os edita na
-  hora; sem o documento, cada campo vale o padrão ligado, exceto o Apple.
+  hora; sem o documento, cada campo vale o padrão ligado, exceto o Apple e os
+  recursos extras.
   `conversas` exige o
   convite da conta aberta: um documento `convidados/{email}` (id = e-mail em
   minúsculas), porque o chat chama a API paga do Gemini e abrir

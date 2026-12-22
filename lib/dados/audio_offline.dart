@@ -101,6 +101,7 @@ class AudioOffline extends ChangeNotifier {
     'biblia': 0,
     'introducao': 0,
     'manha_noite': 0,
+    'interprete': 0,
     'promessas': 0,
   };
   int _tamanhoTotalBytes = 0;
@@ -192,13 +193,15 @@ class AudioOffline extends ChangeNotifier {
       case 'introducao':
         return [for (final l in canon) chaveDaIntroducao(l.slug)];
       case 'manha_noite':
+      case 'interprete':
+        final prefixo = categoria == 'interprete' ? 'interprete_' : '';
         // Todas as datas do ano, 366 dias (ano bissexto) x manhã/noite.
         final chaves = <String>[];
         for (var m = 1; m <= 12; m++) {
           final dias = DateTime(2024, m + 1, 0).day;
           for (var d = 1; d <= dias; d++) {
-            chaves.add(chaveDeDevocional('manha', d, m));
-            chaves.add(chaveDeDevocional('noite', d, m));
+            chaves.add(chaveDeDevocional('${prefixo}manha', d, m));
+            chaves.add(chaveDeDevocional('${prefixo}noite', d, m));
           }
         }
         return chaves;
@@ -342,6 +345,9 @@ class AudioOffline extends ChangeNotifier {
     if (relativo.startsWith('devocionais/promessas_de_deus/')) {
       return 'promessas';
     }
+    if (relativo.startsWith('devocionais/o_interprete/')) {
+      return 'interprete';
+    }
     if (relativo.startsWith('devocionais/manha_e_noite/')) {
       return 'manha_noite';
     }
@@ -376,6 +382,7 @@ class AudioOffline extends ChangeNotifier {
       'biblia' => 'biblia',
       'introducao' => 'introducoes',
       'manha_noite' => 'devocionais/manha_e_noite',
+      'interprete' => 'devocionais/o_interprete',
       'promessas' => 'devocionais/promessas_de_deus',
       _ => null,
     };
@@ -435,6 +442,7 @@ class AudioOffline extends ChangeNotifier {
       'biblia': 0,
       'introducao': 0,
       'manha_noite': 0,
+      'interprete': 0,
       'promessas': 0,
     };
     final porLivro = <String, int>{};

@@ -380,6 +380,12 @@ await caso('dono grava loginAppleAtivo em config/recursos',
 await caso('recusa loginAppleAtivo que não é bool',
   assertFails(setDoc(recursos(dono),
     {loginAppleAtivo: 'sim', atualizadoEm: serverTimestamp()})));
+await caso('dono grava recursosExtrasAtivo em config/recursos',
+  assertSucceeds(setDoc(recursos(dono),
+    {recursosExtrasAtivo: true, atualizadoEm: serverTimestamp()}, {merge: true})));
+await caso('recusa recursosExtrasAtivo que não é bool',
+  assertFails(setDoc(recursos(dono),
+    {recursosExtrasAtivo: 'sim', atualizadoEm: serverTimestamp()})));
 await caso('recusa campo desconhecido em config/recursos, mesmo vindo do dono',
   assertFails(setDoc(recursos(dono), {campoInventado: 1, atualizadoEm: serverTimestamp()})));
 await caso('outro e-mail não grava config/recursos',

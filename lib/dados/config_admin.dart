@@ -13,7 +13,7 @@ import 'registro.dart';
 /// cada recurso. Sem ele (primeiro deploy, sem rede, teste) vale o padrão de
 /// cada campo: ligado, exceto `loginAppleAtivo`, que começa desligado porque
 /// o provedor Apple só existe depois da assinatura paga e da configuração no
-/// Firebase.
+/// Firebase, e `recursosExtrasAtivo`, desligado até os áudios existirem.
 ///
 /// Os convidados do chat ficam fora dele, um documento por e-mail em
 /// `convidados/{email}`: o documento de configuração é público, e a lista
@@ -42,6 +42,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool _bibliotecaAtiva = true;
   bool _comentarioNoCapituloAtivo = true;
   bool _loginAppleAtivo = false;
+  bool _recursosExtrasAtivo = false;
 
   /// Se algum snapshot (ou mapa de teste) já foi aplicado. Antes disso os
   /// getters valem os padrões acima, e `Recursos.conversas` não libera ninguém.
@@ -64,6 +65,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool get bibliotecaAtiva => _bibliotecaAtiva;
   bool get comentarioNoCapituloAtivo => _comentarioNoCapituloAtivo;
   bool get loginAppleAtivo => _loginAppleAtivo;
+  bool get recursosExtrasAtivo => _recursosExtrasAtivo;
   bool get carregado => _carregado;
 
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _assinatura;
@@ -146,8 +148,9 @@ class ConfigAdmin extends ChangeNotifier {
 
   /// Aplica um mapa do Firestore (ou null, documento ainda inexistente) aos
   /// campos. Campo ausente ou fora do tipo mantém o padrão do campo (ligado,
-  /// exceto `loginAppleAtivo`, que começa desligado) — um documento velho
-  /// nunca desliga um recurso novo por acidente.
+  /// exceto `loginAppleAtivo` e `recursosExtrasAtivo`, que começam
+  /// desligados) — um documento velho nunca desliga um recurso novo por
+  /// acidente, nem abre os extras antes da hora.
   @visibleForTesting
   void aplicarMapa(Map<String, dynamic>? mapa) {
     if (mapa == null) {
@@ -171,6 +174,7 @@ class ConfigAdmin extends ChangeNotifier {
     _bibliotecaAtiva = ligado('bibliotecaAtiva');
     _comentarioNoCapituloAtivo = ligado('comentarioNoCapituloAtivo');
     _loginAppleAtivo = ligado('loginAppleAtivo', padrao: false);
+    _recursosExtrasAtivo = ligado('recursosExtrasAtivo', padrao: false);
     _carregado = true;
     notifyListeners();
   }
@@ -209,6 +213,7 @@ class ConfigAdmin extends ChangeNotifier {
     bool? bibliotecaAtiva,
     bool? comentarioNoCapituloAtivo,
     bool? loginAppleAtivo,
+    bool? recursosExtrasAtivo,
     bool carregado = true,
   }) {
     if (conversasAtivas != null) _conversasAtivas = conversasAtivas;
@@ -226,6 +231,9 @@ class ConfigAdmin extends ChangeNotifier {
       _comentarioNoCapituloAtivo = comentarioNoCapituloAtivo;
     }
     if (loginAppleAtivo != null) _loginAppleAtivo = loginAppleAtivo;
+    if (recursosExtrasAtivo != null) {
+      _recursosExtrasAtivo = recursosExtrasAtivo;
+    }
     _carregado = carregado;
     notifyListeners();
   }
@@ -245,6 +253,7 @@ class ConfigAdmin extends ChangeNotifier {
     _bibliotecaAtiva = true;
     _comentarioNoCapituloAtivo = true;
     _loginAppleAtivo = false;
+    _recursosExtrasAtivo = false;
     _carregado = false;
     notifyListeners();
   }
@@ -269,6 +278,7 @@ class ConfigAdmin extends ChangeNotifier {
       'bibliotecaAtiva',
       'comentarioNoCapituloAtivo',
       'loginAppleAtivo',
+      'recursosExtrasAtivo',
     };
     if (!conhecidos.contains(campo)) {
       throw ArgumentError('Campo desconhecido: $campo');

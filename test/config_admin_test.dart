@@ -94,6 +94,17 @@ void main() {
       ConfigAdmin.instancia.aplicarMapa({'loginAppleAtivo': 'sim'});
       expect(ConfigAdmin.instancia.loginAppleAtivo, isFalse);
     });
+
+    test('recursosExtrasAtivo também: ausente fica desligado', () {
+      ConfigAdmin.instancia.aplicarMapa({'manhaAtivo': true});
+      expect(ConfigAdmin.instancia.recursosExtrasAtivo, isFalse);
+
+      ConfigAdmin.instancia.aplicarMapa({'recursosExtrasAtivo': true});
+      expect(ConfigAdmin.instancia.recursosExtrasAtivo, isTrue);
+
+      ConfigAdmin.instancia.aplicarMapa({'recursosExtrasAtivo': 'sim'});
+      expect(ConfigAdmin.instancia.recursosExtrasAtivo, isFalse);
+    });
   });
 
   test('definir recusa campo desconhecido sem tocar no Firestore', () {

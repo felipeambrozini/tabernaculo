@@ -541,20 +541,31 @@ class _SecaoAudioOffline {
         ),
       const SizedBox(height: TabernaculoEspacamento.sp8),
       ListenableBuilder(
-        listenable: AudioOffline.instancia,
+        listenable: Listenable.merge([
+          AudioOffline.instancia,
+          ConfigAdmin.instancia,
+        ]),
         builder: (context, _) {
           final off = AudioOffline.instancia;
-          const ordem = ['biblia', 'introducao', 'manha_noite', 'promessas'];
+          final ordem = [
+            'biblia',
+            'introducao',
+            'manha_noite',
+            if (Recursos.recursosExtras) 'interprete',
+            'promessas',
+          ];
           const rotulos = {
             'biblia': 'Bíblia (1.189 capítulos)',
             'introducao': 'Introduções (66 livros)',
             'manha_noite': 'Manhã e Noite (732)',
+            'interprete': 'O Intérprete (732)',
             'promessas': 'Promessas de Deus (366)',
           };
           const totais = {
             'biblia': 1189,
             'introducao': 66,
             'manha_noite': 732,
+            'interprete': 732,
             'promessas': 366,
           };
           // Contagem, tamanho total e a amostra de MB já vêm prontos do

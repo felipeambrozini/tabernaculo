@@ -119,6 +119,14 @@ vitoriana dele, tratando o leitor por "tu".
   convite (os planos próprios não têm lista: basta ter conta).
   Ferramenta de operação, não parte da leitura diária — por isso é a única
   exceção à regra de "um app só em todas as plataformas".
+- *O Intérprete*: a leitura bíblica em família de Spurgeon, 366 dias, manhã e
+  noite, com o comentário dele entre os versículos. Com os extras ligados
+  (interruptor `recursosExtrasAtivo`, desligado até os áudios existirem; a conta
+  do dono vê antes), Manhã e Noite passam a ter dois blocos recolhíveis, *Manhã
+  e Noite* e *O Intérprete*, e a aba Hoje ganha o cartão dele. O comentário vai
+  em itálico com o fio à esquerda, o versículo em romano com o número. Tem
+  Compartilhar com link próprio; favoritos, notas, busca e lembrete ficam para
+  depois.
 - Leitura em voz alta (MP3 pré-gerados, voz que remete ao tom de Charles
   Spurgeon): narra capítulos da Bíblia, os dois devocionais, Promessas de
   Deus, as introduções e os capítulos dos livros da Biblioteca (publicados
@@ -223,7 +231,8 @@ vitoriana dele, tratando o leitor por "tu".
   interruptor do painel admin tira a opção de todos.
 - Texto selecionável e copiável na Introdução; no Devocional e no capítulo
   da Biblioteca, só fora da web (na web o clique que tira uma seleção abriria
-  a folha de ações do parágrafo). Onde há seleção, o menu dela (o clique
+  a folha de ações do parágrafo; *O Intérprete* não tem folha e é
+  selecionável também lá). Onde há seleção, o menu dela (o clique
   forte que já abre a seleção) ganha um botão de Compartilhar para o trecho
   escolhido, que sai com a origem (a leitura e a data, a obra e o capítulo,
   a introdução do livro) e o link que a reabre. O texto da Bíblia não é
@@ -338,7 +347,8 @@ vitoriana dele, tratando o leitor por "tu".
 - Conteúdo todo carregado e verificado (README): King James 1611 com 31.102
   versículos, batendo exatamente com o canon; Manhã e Noite com 366 dias
   completos;
-  Promessas de Deus 366/366; cronograma 365/366 dias; 66 introduções completas;
+  Promessas de Deus 366/366; *O Intérprete* 366/366 (sem áudio ainda);
+  cronograma 365/366 dias; 66 introduções completas;
   comentários de Spurgeon nos 31.102 versículos (`assets/comentarios/`).
 - Suíte de testes em `test/` cobre canon, bissexto, tema (contrastes WCAG),
   fontes, lembretes e comportamento de plataforma.
