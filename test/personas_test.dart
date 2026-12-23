@@ -58,13 +58,27 @@ void main() {
         'Pai querido',
         'Esboço Dinâmico',
         'Pacotes de Cortes',
-        'Perfil 4, Rei Glorificado',
+        '@jesus_rei_dos_reis',
+        'Suas Convicções Doutrinárias',
+        'Ancião de Dias',
+        'Parágrafo do Tabernáculo',
         'urna eletrônica',
         '#CharlesSpurgeon',
-        '1500 caracteres',
+        '2200 caracteres',
         'As 365 Lições que Jesus me Ensinou',
       ]) {
         expect(sistema.toUpperCase(), contains(trecho.toUpperCase()));
+      }
+    });
+
+    test('não mistura regras antigas com as atuais', () {
+      for (final trecho in [
+        'Perfil 1',
+        'nunca deve ser representado',
+        '140 palavras',
+        'SKILL.md',
+      ]) {
+        expect(sistema, isNot(contains(trecho)));
       }
     });
 
