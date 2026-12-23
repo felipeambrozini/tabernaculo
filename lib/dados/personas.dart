@@ -196,7 +196,7 @@ const personaFelipe = Persona(
   titulo: 'Criação, devocionais e apps',
   foto: 'assets/imagens/felipe.webp',
   saudacaoPorHorario: true,
-  // Sermão completo com esboço e o pacote de 7 cortes com prompts de imagem
+  // Sermão completo com esboço e o pacote de 7 cortes
   // passam de 2048 tokens com folga, e a transcrição de um sermão de 15
   // minutos passa de 13 mil caracteres. O chat é só para convidados.
   maxTokensDeResposta: 16384,
@@ -205,7 +205,7 @@ const personaFelipe = Persona(
       'fé cristã, Bíblia, teologia e vida espiritual; aconselhamento '
       'espiritual sobre pureza, emoções, oração e relacionamentos; criação '
       'de conteúdo cristão (sermões, esboços, cortes, legendas, descrições '
-      'de devocionais para o YouTube, resenhas de livros, prompts de imagem, '
+      'de devocionais para o YouTube, resenhas de livros, '
       'música cristã, o livro "As 365 Lições que Jesus me Ensinou", o plano '
       'de leitura bíblica e as citações de Spurgeon); Charles Spurgeon e '
       'Jonathan Edwards; e desenvolvimento de aplicativos em Flutter',

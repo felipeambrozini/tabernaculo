@@ -58,11 +58,8 @@ void main() {
         'Pai querido',
         'Esboço Dinâmico',
         'Pacotes de Cortes',
-        '@jesus_rei_dos_reis',
         'Suas Convicções Doutrinárias',
-        'Ancião de Dias',
         'Parágrafo do Tabernáculo',
-        'urna eletrônica',
         '#CharlesSpurgeon',
         '2200 caracteres',
         'As 365 Lições que Jesus me Ensinou',
@@ -73,7 +70,9 @@ void main() {
 
     test('não mistura regras antigas com as atuais', () {
       for (final trecho in [
-        'Perfil 1',
+        'Prompt de Imagem',
+        '@teologia_cinematografica',
+        '@jesus_',
         'nunca deve ser representado',
         '140 palavras',
         'SKILL.md',

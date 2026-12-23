@@ -141,8 +141,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
   de português e doutrina vêm das skills `spurgeon-comentarios` e
   `spurgeon-introducao` (`lib/dados/instrucoes_do_spurgeon.dart`). A persona
   do Felipe segue as instruções unificadas do projeto (sermões, esboços,
-  pacote de 7 cortes, descrições de devocionais para o YouTube, resenhas e
-  prompts de imagem para o Gemini), em `lib/dados/instrucoes_do_felipe.dart`;
+  pacote de 7 cortes, descrições de devocionais para o YouTube e resenhas), em `lib/dados/instrucoes_do_felipe.dart`;
   por isso a pergunta dele aceita até 20 mil caracteres (uma transcrição de
   sermão) e a resposta até 16 mil tokens, contra 2 mil e 2048 do Spurgeon.
   As duas recebem no sistema a lista dos livros da Biblioteca e o texto exato
