@@ -172,6 +172,7 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
             // Biblioteca: favoritar, anotar, copiar e compartilhar a leitura.
             TabernaculoParagrafoDeLivro(
               texto: texto,
+              comEstrofes: true,
               destaque: destaque,
               outrasAcoes: 'anotar, copiar ou compartilhar',
               outrasAcoesSemConta: 'copiar ou compartilhar',

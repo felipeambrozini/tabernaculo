@@ -543,6 +543,10 @@ do metal nos estados certos.
   é uma epígrafe solta sob o título, ao lado da capa — citação em itálico na cor
   de destaque, seguida da referência (`titleSmall`, também na cor de destaque);
   tocar na referência abre o capítulo com os versículos citados marcados.
+- **A Estrofe do Devocional:** o hino citado no comentário sai do texto corrido:
+  bloco próprio, centralizado, um verso por linha, no mesmo estilo do corpo e
+  com `sp12` antes e depois. Só no devocional; nos livros a quebra de linha tem
+  outros usos.
 - **A Faixa de Progresso (`TabernaculoProgressoFino`):** trilho do tema com o fio
   do metal por cima, cantos quase retos de 3px e 6px de altura. Um só desenho
   para o progresso do ano, dos planos, dos participantes de um plano

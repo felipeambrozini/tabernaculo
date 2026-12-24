@@ -187,7 +187,7 @@ class _PreviaDaLeituraState extends State<TabernaculoPreviaDaLeitura> {
               // texto: a prévia desvanece a última linha quando o texto
               // realmente não cabe.
               TabernaculoComFadeAoFim(
-                texto: dev.texto,
+                texto: dev.textoCorrido,
                 estilo: tema.bodyMedium?.copyWith(height: 1.6),
               ),
               const SizedBox(height: TabernaculoEspacamento.sp10),

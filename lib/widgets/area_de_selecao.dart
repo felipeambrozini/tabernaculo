@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show SelectedContent;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -40,6 +41,14 @@ class _AreaDeSelecaoComCompartilharState
   // aqui pelo onSelectionChanged, e o menu lê o valor mais recente ao montar.
   String? _selecionado;
 
+  final _blocos = _SelecaoPorBlocos();
+
+  @override
+  void dispose() {
+    _blocos.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SelectionArea(
@@ -71,8 +80,24 @@ class _AreaDeSelecaoComCompartilharState
           buttonItems: botoes,
         );
       },
-      child: widget.child,
+      child: SelectionContainer(delegate: _blocos, child: widget.child),
     );
+  }
+}
+
+/// Separa com uma linha em branco os blocos de uma seleção que passa de um
+/// parágrafo a outro. O Flutter junta os trechos sem nada no meio, e o copiado
+/// saía "Aba, Pai.Assim podemos ir".
+class _SelecaoPorBlocos extends StaticSelectionContainerDelegate {
+  @override
+  SelectedContent? getSelectedContent() {
+    final trechos = [
+      for (final bloco in selectables)
+        if (bloco.getSelectedContent() case final trecho?)
+          if (trecho.plainText.isNotEmpty) trecho.plainText,
+    ];
+    if (trechos.isEmpty) return null;
+    return SelectedContent(plainText: trechos.join('\n\n'));
   }
 }
 
@@ -85,9 +110,5 @@ String textoDoTrecho({
   String? link,
 }) {
   if (referencia == null && link == null) return trecho;
-  return [
-    '"$trecho"',
-    ?referencia,
-    ?link,
-  ].join('\n');
+  return ['"$trecho"', ?referencia, ?link].join('\n');
 }

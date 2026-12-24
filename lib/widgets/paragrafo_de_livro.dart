@@ -17,6 +17,7 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
     required this.destaque,
     required this.aoTocar,
     this.estilo,
+    this.comEstrofes = false,
     this.outrasAcoes = 'anotar ou copiar',
     this.outrasAcoesSemConta = 'copiar',
   });
@@ -27,6 +28,11 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
 
   /// Estilo do texto; o padrão é o corpo de leitura do tema.
   final TextStyle? estilo;
+
+  /// Desenha as estrofes do [texto] (ver `Devocional.texto`) centralizadas, em
+  /// bloco próprio. Só nos devocionais: nos livros a quebra de linha tem outros
+  /// usos, como a assinatura de uma carta.
+  final bool comEstrofes;
 
   /// O que a folha do toque oferece além do favorito, para a dica do leitor
   /// de tela ("anotar ou copiar"; o Devocional acrescenta compartilhar).
@@ -57,7 +63,14 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
         ? 'Toque para remover dos favoritos, $outrasAcoes'
         : 'Toque para favoritar, $outrasAcoes';
 
-    final itens = itensDeLista(texto).join('\n');
+    final blocos = [
+      for (final bloco in comEstrofes ? texto.split('\n\n') : [texto])
+        if (comEstrofes && bloco.contains('\n'))
+          (texto: bloco, estrofe: true)
+        else
+          (texto: itensDeLista(bloco).join('\n'), estrofe: false),
+    ];
+    final itens = blocos.map((bloco) => bloco.texto).join('\n\n');
 
     return Padding(
       padding: const EdgeInsets.only(bottom: TabernaculoEspacamento.sp12),
@@ -115,16 +128,28 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // A lista que vem corrida no parágrafo ganha uma
-                            // linha por item. Um Text só, com quebras de linha:
-                            // o parágrafo segue um único alvo de toque e um
+                            // linha por item, e a estrofe, um bloco próprio.
+                            // O parágrafo segue um único alvo de toque e um
                             // único nó de texto para o leitor de tela, com o
                             // mesmo índice de favorito.
-                            Text(
-                              itens,
-                              style:
-                                  estilo ??
-                                  tema.bodyLarge?.copyWith(height: 1.7),
-                            ),
+                            for (final (i, bloco) in blocos.indexed) ...[
+                              if (i > 0)
+                                const SizedBox(
+                                  height: TabernaculoEspacamento.sp12,
+                                ),
+                              SizedBox(
+                                width: bloco.estrofe ? double.infinity : null,
+                                child: Text(
+                                  bloco.texto,
+                                  textAlign: bloco.estrofe
+                                      ? TextAlign.center
+                                      : null,
+                                  style:
+                                      estilo ??
+                                      tema.bodyLarge?.copyWith(height: 1.7),
+                                ),
+                              ),
+                            ],
                             if (nota.isNotEmpty) ...[
                               const SizedBox(
                                 height: TabernaculoEspacamento.sp8,

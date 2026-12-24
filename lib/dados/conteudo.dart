@@ -505,8 +505,11 @@ class Conteudo {
     final itens = <({AchadoDevocional achado, String titulo, String texto})>[];
 
     void incluir(String leitura, String data, Map<String, dynamic> entrada) {
-      final titulo = entrada['titulo'] as String? ?? '';
-      final texto = entrada['devocional'] as String? ?? '';
+      final devocional = Devocional.doJson(entrada);
+      final titulo = devocional.titulo;
+      // Sem as quebras das estrofes: a frase buscada pode ir de um verso ao
+      // outro.
+      final texto = devocional.textoCorrido;
       itens.add((
         achado: AchadoDevocional(
           leitura: leitura,

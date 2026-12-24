@@ -9,6 +9,7 @@ import 'package:devocional/dados/personas.dart';
 import 'package:devocional/dados/planos.dart';
 import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/dados/voz.dart';
+import 'package:devocional/estilo/espacamento.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/aviso.dart';
 import 'package:devocional/telas/biblia.dart';
@@ -69,6 +70,7 @@ void main() {
 
   _grupoDoCapituloDeLivro();
   _grupoDoParagrafoComLista();
+  _grupoDaEstrofe();
   _grupoDaAssinaturaNoFimDoCapitulo();
 
   group('cartão da obra com compartilhar', () {
@@ -1515,6 +1517,83 @@ void _grupoDoCapituloDeLivro() {
       for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
           in _diretrizes.entries) {
         testWidgets('no tema $nomeDoTema, atende $nomeDaDiretriz', (
+          tester,
+        ) async {
+          final semantica = tester.ensureSemantics();
+          await montar(tester, brilho);
+          await _conferir(tester, diretriz);
+          semantica.dispose();
+        });
+      }
+    }
+  });
+}
+
+/// O hino que Spurgeon cita no devocional vem em estrofe centralizada, dentro
+/// do mesmo alvo de toque e do mesmo nó de texto do comentário.
+void _grupoDaEstrofe() {
+  group('estrofe no devocional', () {
+    const estrofe =
+        'Assim podemos ir de força em força\ne crescer diariamente na graça,';
+    const texto = 'Aba, Pai.\n\n$estrofe\n\nLeitor, ora.';
+
+    Future<void> montar(
+      WidgetTester tester,
+      Brightness brilho, {
+      bool comEstrofes = true,
+    }) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Scaffold(
+            body: TabernaculoParagrafoDeLivro(
+              texto: texto,
+              comEstrofes: comEstrofes,
+              destaque: null,
+              aoTocar: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('centraliza só a estrofe, num alvo de toque só', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester, Brightness.light);
+      expect(
+        tester.widget<Text>(find.text(estrofe)).textAlign,
+        TextAlign.center,
+      );
+      expect(
+        tester.getCenter(find.text(estrofe)).dx,
+        moreOrLessEquals(
+          tester.getCenter(find.byType(InkWell)).dx,
+          epsilon: TabernaculoEspacamento.sp10,
+        ),
+      );
+      expect(tester.widget<Text>(find.text('Aba, Pai.')).textAlign, isNull);
+      expect(find.byType(InkWell), findsOneWidget);
+      expect(find.bySemanticsLabel(texto), findsOneWidget);
+      semantica.dispose();
+    });
+
+    testWidgets('nos livros a quebra de linha segue no parágrafo', (
+      tester,
+    ) async {
+      await montar(tester, Brightness.light, comEstrofes: false);
+      expect(find.text(texto), findsOneWidget);
+    });
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        testWidgets('no tema $nomeDoTema atende $nomeDaDiretriz', (
           tester,
         ) async {
           final semantica = tester.ensureSemantics();

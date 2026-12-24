@@ -68,7 +68,7 @@ Future<String> textoDoDestaque(DestaqueDeLivro destaque) async {
       'noite' => await Conteudo.instancia.devocional(data, Periodo.noite),
       _ => await Conteudo.instancia.promessa(data),
     };
-    return dev?.texto ?? '';
+    return dev?.textoCorrido ?? '';
   }
   final capitulos = await Biblioteca.instancia.capitulos(destaque.slug);
   if (capitulos == null ||

@@ -15,7 +15,14 @@ class Devocional {
   );
 
   final String referencia;
+
+  /// O comentário do dia. Uma linha em branco separa os blocos, e o bloco com
+  /// quebra de linha simples é uma estrofe: o hino que Spurgeon cita, um verso
+  /// por linha.
   final String texto;
+
+  /// O [texto] sem as quebras das estrofes, para a prévia, a busca e as notas.
+  String get textoCorrido => texto.replaceAll(RegExp(r'\s+'), ' ');
 
   /// Promessas de Deus dá um título a cada dia; Manhã e Noite não.
   final String titulo;

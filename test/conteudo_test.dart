@@ -257,6 +257,29 @@ void main() {
       expect(achados, hasLength(1));
     });
 
+    test('acha a frase que vai de um verso ao outro da estrofe', () async {
+      final achados = await Conteudo.instancia.buscarDevocionais(
+        'de força em força e crescer diariamente',
+      );
+      expect(achados, hasLength(1));
+      expect(achados.single.data, '23-12');
+      expect(achados.single.texto, isNot(contains('\n')));
+    });
+
+    test('a estrofe vem em bloco próprio, um verso por linha', () async {
+      final dev = await Conteudo.instancia.devocional(
+        DateTime(2026, 12, 23),
+        Periodo.manha,
+      );
+      expect(
+        dev!.texto.split('\n\n').last,
+        'Assim podemos ir de força em força\n'
+        'e crescer diariamente na graça,\n'
+        'até que, erguidos finalmente à Tua imagem,\n'
+        'Te vejamos face a face.',
+      );
+    });
+
     test('termo sem nenhum achado devolve lista vazia', () async {
       final achados = await Conteudo.instancia.buscarDevocionais(
         'xilofone inexistente',
