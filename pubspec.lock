@@ -237,10 +237,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_app_installations
-      sha256: fa6d0471a388f9b16cc6af143cb42b712d08966d4a15e72c48d5dde2193f0a05
+      sha256: "16f3c71e1e20f02817eee421df87d229cd43ec63d16c1ac790d2817f5e7785ec"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.2"
+    version: "0.5.3"
   firebase_app_installations_platform_interface:
     dependency: transitive
     description:
