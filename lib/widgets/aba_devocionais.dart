@@ -6,6 +6,7 @@ import '../estilo/espacamento.dart';
 import '../funcoes/datas.dart';
 import '../telas/devocional.dart';
 import 'aviso_vazio.dart';
+import 'contagem_de_achados.dart';
 import 'item_de_achado.dart';
 
 class TabernaculoAbaDevocionais extends StatefulWidget {
@@ -80,28 +81,10 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
         SliverPadding(
           padding: espaco,
           sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      '${lista.length} ${lista.length == 1 ? 'resultado' : 'resultados'}',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: TabernaculoEspacamento.sp10),
-                if (widget.buscando)
-                  const SizedBox(
-                    width: 13,
-                    height: 13,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      semanticsLabel: 'Carregando',
-                    ),
-                  ),
-              ],
+            child: TabernaculoContagemDeAchados(
+              quantos: lista.length,
+              buscando: widget.buscando,
+              comTeto: false,
             ),
           ),
         ),

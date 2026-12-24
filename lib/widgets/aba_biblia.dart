@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../dados/canon.dart';
-import '../dados/conteudo.dart';
 import '../dados/modelos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/abrir_na_biblia.dart';
 import 'aviso_vazio.dart';
 import 'cartao_de_referencia.dart';
+import 'contagem_de_achados.dart';
 import 'item_de_achado.dart';
 
 class TabernaculoAbaBiblia extends StatelessWidget {
@@ -61,33 +61,9 @@ class TabernaculoAbaBiblia extends StatelessWidget {
             TabernaculoEspacamento.sp16,
             TabernaculoEspacamento.sp8,
           ),
-          child: Row(
-            children: [
-              // A busca para no teto e a lista fica cortada. Dizer só "300
-              // resultados" faria parecer que são exatamente 300 na Bíblia
-              // inteira, quando na verdade a contagem parou ali.
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    achados.length >= Conteudo.limiteDeBusca
-                        ? 'Primeiros ${Conteudo.limiteDeBusca} resultados; há mais'
-                        : '${achados.length} ${achados.length == 1 ? 'resultado' : 'resultados'}',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-              ),
-              const SizedBox(width: TabernaculoEspacamento.sp10),
-              if (buscando)
-                const SizedBox(
-                  width: 13,
-                  height: 13,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: 'Carregando',
-                  ),
-                ),
-            ],
+          child: TabernaculoContagemDeAchados(
+            quantos: achados.length,
+            buscando: buscando,
           ),
         ),
         Expanded(

@@ -40,6 +40,7 @@ class TabernaculoCapituloAberto extends StatefulWidget {
     required this.capitulos,
     required this.indice,
     this.consulta = false,
+    this.paragrafo,
     this.voltarPara,
   });
 
@@ -49,9 +50,13 @@ class TabernaculoCapituloAberto extends StatefulWidget {
   final List<CapituloDoLivro> capitulos;
   final int indice;
 
-  /// O capítulo aberto como consulta, pelo link de uma resposta do chat (ver
+  /// O capítulo aberto como consulta, pela rota `/consultar` (ver
   /// `LeitorDeLivroControlador.consulta`).
   final bool consulta;
+
+  /// O parágrafo a mostrar ao abrir, a partir de 1; nulo abre no começo. Um
+  /// número fora do capítulo (link velho ou digitado) não rola nada.
+  final int? paragrafo;
 
   /// Para onde o voltar leva quando a tela chegou sozinha na pilha (F5 do link
   /// de consulta): o sumário do livro. Empilhada por cima da conversa, o
@@ -64,6 +69,10 @@ class TabernaculoCapituloAberto extends StatefulWidget {
 
 class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   late final LeitorDeLivroControlador _controlador;
+
+  /// O parágrafo pedido em [TabernaculoCapituloAberto.paragrafo].
+  final _chaveDoParagrafo = GlobalKey();
+  final _focoDoParagrafo = FocusNode();
 
   CapituloDoLivro get _capitulo => widget.capitulos[widget.indice];
 
@@ -90,13 +99,21 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
       consulta: widget.consulta,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _controlador.iniciar();
+      if (!mounted) return;
+      _controlador.iniciar();
+      final pedido = _chaveDoParagrafo.currentContext;
+      if (pedido == null) return;
+      Scrollable.ensureVisible(pedido);
+      // O foco vai junto: no teclado, o Tab seguiria do topo do capítulo e a
+      // página voltaria para lá.
+      _focoDoParagrafo.requestFocus();
     });
   }
 
   @override
   void dispose() {
     _controlador.dispose();
+    _focoDoParagrafo.dispose();
     _pararAVozDoCapitulo();
     super.dispose();
   }
@@ -550,6 +567,12 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                               in _capitulo.paragrafos.indexed)
                                             if (!comoImagem || n != assinatura)
                                               TabernaculoParagrafoDeLivro(
+                                                key: n + 1 == widget.paragrafo
+                                                    ? _chaveDoParagrafo
+                                                    : null,
+                                                foco: n + 1 == widget.paragrafo
+                                                    ? _focoDoParagrafo
+                                                    : null,
                                                 texto: paragrafo,
                                                 destaque: logado
                                                     ? destaques[n]

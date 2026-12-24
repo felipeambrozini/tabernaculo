@@ -53,6 +53,7 @@ import 'telas/faq.dart';
 import 'telas/historico.dart';
 import 'telas/hoje.dart';
 import 'telas/leitor_de_livro.dart';
+import 'telas/linha_do_tempo.dart';
 import 'telas/livro.dart';
 import 'telas/meu_plano.dart';
 import 'telas/notas.dart';
@@ -474,9 +475,10 @@ final _router = GoRouter(
         );
       },
     ),
-    // O capítulo da Biblioteca aberto pelo link de uma resposta do chat, por
-    // cima do shell como `/ler`: o voltar devolve à conversa, e no F5 cai no
-    // sumário. `consulta` desliga a gravação de posição e a marcação
+    // O capítulo da Biblioteca aberto por cima do shell, como `/ler`: pelo
+    // link de uma resposta do chat, pelo fim de um capítulo da Bíblia, pela
+    // busca (que leva a um `?paragrafo=`) e pela linha do tempo. O voltar
+    // devolve a quem abriu, e no F5 cai no sumário. `consulta` desliga a gravação de posição e a marcação
     // automática de leitura; abrir por aqui não conta como livro iniciado.
     GoRoute(
       path: '/consultar/:slug/:capitulo',
@@ -488,6 +490,7 @@ final _router = GoRouter(
         slug: state.pathParameters['slug']!,
         capitulo: int.tryParse(state.pathParameters['capitulo'] ?? '') ?? 0,
         consulta: true,
+        paragrafo: int.tryParse(state.uri.queryParameters['paragrafo'] ?? ''),
       ),
     ),
     StatefulShellRoute.indexedStack(
@@ -563,6 +566,14 @@ final _router = GoRouter(
                           origem: OrigemDoPlano.biblioteca,
                         ),
                       ),
+                    ),
+                    // Antes do `:slug`, que a tomaria por um livro.
+                    GoRoute(
+                      path: 'linha-do-tempo',
+                      builder: (context, state) =>
+                          const TabernaculoAncoraDeFoco(
+                            child: TelaLinhaDoTempo(),
+                          ),
                     ),
                     GoRoute(
                       path: ':slug',

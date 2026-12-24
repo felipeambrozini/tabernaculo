@@ -21,7 +21,7 @@ class LeitorDeLivroControlador {
   /// Índice do capítulo, a partir de 0.
   final int capitulo;
 
-  /// O capítulo aberto como consulta, pelo link de uma resposta do chat: não
+  /// O capítulo aberto como consulta (a rota `/consultar`): não
   /// grava posição, não volta à fração salva e não marca o capítulo como lido
   /// ao chegar ao fim. O livro continua com o progresso que já tinha.
   final bool consulta;

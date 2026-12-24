@@ -14,15 +14,19 @@ class TelaLeitorDeLivro extends StatefulWidget {
     required this.slug,
     required this.capitulo,
     this.consulta = false,
+    this.paragrafo,
   });
 
   final String slug;
   final int capitulo;
 
-  /// Aberto como consulta, pelo link de uma resposta do chat: não grava
+  /// Aberto como consulta, por cima de outra tela (chat, Bíblia, busca): não grava
   /// posição, não restaura a fração salva e não marca leitura (ver
   /// `LeitorDeLivroControlador.consulta`).
   final bool consulta;
+
+  /// O parágrafo a mostrar ao abrir, a partir de 1 (o achado da busca).
+  final int? paragrafo;
 
   @override
   State<TelaLeitorDeLivro> createState() => _TelaLeitorDeLivroState();
@@ -96,6 +100,7 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
           capitulos: capitulos,
           indice: indice,
           consulta: widget.consulta,
+          paragrafo: widget.paragrafo,
           // Só o link de consulta chega sozinho na pilha (F5); nele, o voltar
           // sem tela embaixo leva ao sumário do livro.
           voltarPara: widget.consulta ? '/biblioteca/${widget.slug}' : null,

@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../dados/busca_na_biblioteca.dart';
 import '../dados/canon.dart';
 import '../dados/conteudo.dart';
 import '../dados/modelos.dart';
 import '../funcoes/aviso.dart';
 
-/// Estado e ações da tela de busca: o termo digitado, os achados da Bíblia
-/// (por stream) e dos devocionais, e o debounce que dispara a busca sozinha.
+/// Estado e ações da tela de busca: o termo digitado, os achados da Bíblia e da
+/// Biblioteca (por stream) e dos devocionais, e o debounce que dispara a busca sozinha.
 /// A tela só monta a UI e escuta este controller — toda decisão mora aqui.
 class BuscaControlador extends ChangeNotifier {
   final controle = TextEditingController();
@@ -28,6 +29,19 @@ class BuscaControlador extends ChangeNotifier {
   bool buscandoDevocionais = false;
   bool erroDevocionais = false;
 
+  final achadosDaBiblioteca = <AchadoDeLivro>[];
+  bool buscandoNaBiblioteca = false;
+  bool erroDaBiblioteca = false;
+  StreamSubscription<List<AchadoDeLivro>>? _assinaturaDaBiblioteca;
+
+  /// Se a aba Biblioteca está à vista. Os livros só são lidos com ela aberta
+  /// (ver [mostrarBiblioteca]).
+  bool _bibliotecaAVista = false;
+
+  /// O termo que a busca nos livros já atendeu ou está atendendo: voltar para
+  /// a aba não recomeça a mesma busca.
+  String _termoNaBiblioteca = '';
+
   /// Marca que [dispose] já rodou, para os callbacks assíncronos (stream e
   /// Future) pararem de mutar estado e notificar — o ChangeNotifier não tem
   /// um `mounted` como o State, então este é o substituto.
@@ -38,6 +52,7 @@ class BuscaControlador extends ChangeNotifier {
     _descartado = true;
     debounce?.cancel();
     assinatura?.cancel();
+    _assinaturaDaBiblioteca?.cancel();
     controle.dispose();
     super.dispose();
   }
@@ -75,6 +90,10 @@ class BuscaControlador extends ChangeNotifier {
     buscandoDevocionais = true;
     erro = false;
     erroDevocionais = false;
+    // A espera vale desde já, mesmo com a aba fechada: ao abri-la, a primeira
+    // coisa à vista é a busca começando, e não um "Nada encontrado".
+    _limparBiblioteca();
+    buscandoNaBiblioteca = true;
     termoBuscado = termo;
     referencia = faixaDeVersiculoDaReferencia(termo);
     notifyListeners();
@@ -101,6 +120,48 @@ class BuscaControlador extends ChangeNotifier {
         );
 
     buscarDevocionais(termo);
+    if (_bibliotecaAVista) _buscarNaBiblioteca();
+  }
+
+  /// A aba Biblioteca apareceu: busca nos livros o termo da tela, se ainda não
+  /// foi buscado.
+  void mostrarBiblioteca() {
+    _bibliotecaAVista = true;
+    _buscarNaBiblioteca();
+  }
+
+  /// A aba saiu de vista: a busca começada segue, as próximas esperam a volta.
+  void esconderBiblioteca() => _bibliotecaAVista = false;
+
+  void _buscarNaBiblioteca() {
+    if (termoBuscado.isEmpty || termoBuscado == _termoNaBiblioteca) return;
+    _termoNaBiblioteca = termoBuscado;
+    _assinaturaDaBiblioteca = buscarNaBiblioteca(termoBuscado).listen(
+      (lote) {
+        if (_descartado || lote.isEmpty) return;
+        achadosDaBiblioteca.addAll(lote);
+        notifyListeners();
+      },
+      onDone: () {
+        if (_descartado) return;
+        buscandoNaBiblioteca = false;
+        notifyListeners();
+      },
+      onError: (Object _) {
+        if (_descartado) return;
+        erroDaBiblioteca = true;
+        buscandoNaBiblioteca = false;
+        notifyListeners();
+      },
+    );
+  }
+
+  void _limparBiblioteca() {
+    _assinaturaDaBiblioteca?.cancel();
+    achadosDaBiblioteca.clear();
+    buscandoNaBiblioteca = false;
+    erroDaBiblioteca = false;
+    _termoNaBiblioteca = '';
   }
 
   Future<void> buscarDevocionais(String termo) async {
@@ -128,6 +189,7 @@ class BuscaControlador extends ChangeNotifier {
     buscandoDevocionais = false;
     erro = false;
     erroDevocionais = false;
+    _limparBiblioteca();
     termoBuscado = '';
     referencia = null;
     notifyListeners();

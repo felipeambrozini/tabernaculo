@@ -212,13 +212,13 @@ vitoriana dele, tratando o leitor por "tu".
 
 - Bíblia King James 1611 completa.
 - Favoritos, notas, copiar e compartilhar por versículo (compartilhar gera
-  cartão-imagem + texto com link); busca em duas abas
-  (Bíblia e devocionais); a busca das marcações filtra referência e nota, não
-  o corpo do versículo (deliberado). A aba de devocionais da busca tem
-  filtro por data ("25/12", "25-12" ou "5/1") e por leitura (Manhã, Noite,
-  Promessas). O devocional aberto por um resultado oferece "Voltar para a
-  busca" no lugar de "Voltar para hoje", e trocar de leitura ou de data ali
-  muda só aquela tela.
+  cartão-imagem + texto com link); busca em três abas
+  (Bíblia, devocionais e o texto dos livros da Biblioteca); a busca das
+  marcações filtra referência e nota, não o corpo do versículo (deliberado). A
+  aba de devocionais da busca tem filtro por data ("25/12", "25-12" ou "5/1") e
+  por leitura (Manhã, Noite, Promessas). O devocional aberto por um resultado
+  oferece "Voltar para a busca" no lugar de "Voltar para hoje", e trocar de
+  leitura ou de data ali muda só aquela tela.
 - A referência da epígrafe do devocional (na Hoje e no Devocional) é um alvo
   de toque: abre a Bíblia no capítulo citado, com os versículos destacados.
 - A Bíblia de Estudo Charles Haddon Spurgeon é uma obra imaginada: introduções
@@ -260,7 +260,8 @@ vitoriana dele, tratando o leitor por "tu".
   "Meus planos". A estante oferece leitura por capítulo, continuar de onde
   parou, progresso por livro e favoritos com nota por parágrafo. "Terminar a
   leitura" fica no último capítulo e no sumário do livro. O capítulo aberto
-  por uma menção no chat entra em modo consulta: não restaura nem grava
+  por uma menção no chat, pelo fim do capítulo da Bíblia, pela busca ou pela
+  linha do tempo entra em modo consulta: não restaura nem grava
   posição, não marca leitura e não conclui o livro. Os versículos
   citados saem da King James do app, nunca de tradução nova. É uma aba da barra
   de
@@ -274,6 +275,10 @@ vitoriana dele, tratando o leitor por "tu".
   Biblioteca depois de abrir outra aba. A busca no topo da estante filtra a
   lista pelo título enquanto se digita (sem acento e sem caixa), dentro do
   tema escolhido, e também é limpa ao voltar para a aba.
+- O fim de cada capítulo da Bíblia traz "Spurgeon sobre", a lista dos textos
+  da Biblioteca que tratam dele; capítulo sem texto não mostra nada. No topo da
+  estante, a linha do tempo da vida de Spurgeon leva aos capítulos da
+  *Autobiografia*. Os três caminhos somem com a Biblioteca desligada.
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
   720px; gesto de deslizar troca capítulo no celular, setas na web.
 - Lembrete híbrido, Android e web (4 horários: Manhã, Noite, Promessas e Leitura

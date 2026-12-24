@@ -4,8 +4,8 @@ import '../estilo/espacamento.dart';
 import '../telas/busca.dart';
 
 /// Um resultado da busca: de onde é ([titulo], e o [subtitulo] quando há),
-/// e o trecho com o [termo] destacado. Serve às duas abas da busca, Bíblia e
-/// Devocionais, que só diferem no título e em para onde o toque leva.
+/// e o trecho com o [termo] destacado. Serve às três abas da busca, Bíblia,
+/// Devocionais e Biblioteca, que só diferem no título e em para onde o toque leva.
 class TabernaculoItemDeAchado extends StatelessWidget {
   const TabernaculoItemDeAchado({
     super.key,
@@ -19,7 +19,7 @@ class TabernaculoItemDeAchado extends StatelessWidget {
   /// "João 3:16" ou "Manhã · 17 de novembro".
   final String titulo;
 
-  /// O título do devocional, em itálico abaixo; nulo ou vazio some.
+  /// O título do devocional ou do capítulo do livro, em itálico abaixo; nulo ou vazio some.
   final String? subtitulo;
   final String texto;
   final String termo;

@@ -14,8 +14,8 @@ import '../funcoes/compartilhar_biblioteca.dart';
 import '../widgets/widgets.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com o filtro por tema na barra de cima e a busca no topo da lista, e os
-/// planos de leitura próprios.
+/// com o filtro por tema na barra de cima, a busca no topo da lista e a entrada
+/// da linha do tempo, e os planos de leitura próprios.
 class TelaBiblioteca extends StatefulWidget {
   const TelaBiblioteca({super.key});
 
@@ -73,8 +73,10 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
           obra,
     ];
     final semResultados = obras.isEmpty && termo.isNotEmpty;
-    // Com um tema escolhido, a primeira linha da lista diz qual é.
-    final cabeca = tema == null ? 0 : 1;
+    // A primeira linha da lista diz o tema escolhido; na estante inteira, sem
+    // busca, é a entrada da linha do tempo.
+    final comLinhaDoTempo = tema == null && termo.isEmpty;
+    final cabeca = tema != null || comLinhaDoTempo ? 1 : 0;
 
     return ListenableBuilder(
       listenable: ConfigAdmin.instancia,
@@ -147,6 +149,13 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                                 height: TabernaculoEspacamento.sp12,
                               ),
                               itemBuilder: (context, indice) {
+                                if (comLinhaDoTempo && indice == 0) {
+                                  return TabernaculoCartaoDaLinhaDoTempo(
+                                    aoAbrir: () => context.push(
+                                      '/biblioteca/linha-do-tempo',
+                                    ),
+                                  );
+                                }
                                 if (tema != null && indice == 0) {
                                   return TabernaculoTemaEscolhido(
                                     tema: tema,

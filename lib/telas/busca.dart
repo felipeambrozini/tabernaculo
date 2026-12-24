@@ -3,18 +3,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controladores/busca_controlador.dart';
 import '../dados/conteudo.dart';
+import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../estilo/tema.dart';
 import '../widgets/widgets.dart';
 
-/// Busca no texto da Bíblia e nos devocionais de Spurgeon, em duas abas.
+/// Busca no texto da Bíblia, dos devocionais e dos livros de Spurgeon, uma aba
+/// para cada.
 ///
 /// Os achados da Bíblia chegam por stream e aparecem conforme os livros são
 /// lidos, então a tela mostra Gênesis enquanto o resto ainda carrega, em vez
 /// de travar até o fim. Os devocionais são só 366+366 registros já cacheados
 /// por completo depois da primeira leitura (`Conteudo.buscarDevocionais`,
 /// bem mais barato que varrer a Bíblia), então essa aba não precisa de
-/// stream nem de teto de resultados.
+/// stream nem de teto de resultados. Os livros somam 25 MB: chegam por stream,
+/// um lote por livro, e só com a aba Biblioteca aberta.
 enum AbaDaBusca { biblia, devocionais }
 
 /// Se o campo da busca nasce com foco. Fora da web, sempre. Na web, só com
@@ -63,15 +66,20 @@ class _TelaBuscaState extends State<TelaBusca> {
       listenable: _controller,
       builder: (context, _) {
         return DefaultTabController(
-          length: 2,
+          length: Recursos.biblioteca ? 3 : 2,
           initialIndex: widget.abaInicial == AbaDaBusca.devocionais ? 1 : 0,
           child: Scaffold(
             appBar: TabernaculoAppBar(
               title: const Text('Buscar'),
+              // Rolável: com três abas, "Devocionais" não cabe na sua parte
+              // de um celular estreito, e a aba fixa corta o rótulo.
               bottom: TabBar(
-                tabs: const [
-                  Tab(text: 'Bíblia'),
-                  Tab(text: 'Devocionais'),
+                isScrollable: true,
+                tabAlignment: TabAlignment.center,
+                tabs: [
+                  const Tab(text: 'Bíblia'),
+                  const Tab(text: 'Devocionais'),
+                  if (Recursos.biblioteca) const Tab(text: 'Biblioteca'),
                 ],
               ),
             ),
@@ -113,6 +121,16 @@ class _TelaBuscaState extends State<TelaBusca> {
                           erro: _controller.erroDevocionais,
                           aoTentarDeNovo: () => _controller.buscar(context),
                         ),
+                        if (Recursos.biblioteca)
+                          TabernaculoAbaDaBiblioteca(
+                            termoBuscado: _controller.termoBuscado,
+                            achados: _controller.achadosDaBiblioteca,
+                            buscando: _controller.buscandoNaBiblioteca,
+                            erro: _controller.erroDaBiblioteca,
+                            aoTentarDeNovo: () => _controller.buscar(context),
+                            aoAparecer: _controller.mostrarBiblioteca,
+                            aoSair: _controller.esconderBiblioteca,
+                          ),
                       ],
                     ),
                   ),

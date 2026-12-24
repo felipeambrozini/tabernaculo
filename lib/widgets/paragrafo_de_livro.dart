@@ -16,6 +16,7 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
     required this.texto,
     required this.destaque,
     required this.aoTocar,
+    this.foco,
     this.estilo,
     this.comEstrofes = false,
     this.outrasAcoes = 'anotar ou copiar',
@@ -25,6 +26,9 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
   final String texto;
   final DestaqueDeLivro? destaque;
   final VoidCallback aoTocar;
+
+  /// Para quem abre o capítulo num parágrafo pôr o foco nele.
+  final FocusNode? foco;
 
   /// Estilo do texto; o padrão é o corpo de leitura do tema.
   final TextStyle? estilo;
@@ -99,6 +103,7 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
                 hint: dica,
                 sortKey: const OrdinalSortKey(1),
                 child: InkWell(
+                  focusNode: foco,
                   onTap: aoTocar,
                   // Ink e não Container: o fundo do grifo é opaco e, pintado
                   // por cima do InkWell, escondia o splash e o foco do teclado.

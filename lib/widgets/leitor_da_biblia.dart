@@ -11,9 +11,11 @@ import 'botao_de_voz.dart';
 import 'comentarios_do_capitulo.dart';
 import 'filete.dart';
 import 'linha_de_versiculo.dart';
+import 'textos_da_biblioteca.dart';
 
 /// A lista rolável de um capítulo: o cabeçalho (abertura do livro, título e
-/// voz) e, abaixo dele, um [TabernaculoLinhaDeVersiculo] por versículo.
+/// voz), um [TabernaculoLinhaDeVersiculo] por versículo e, no fim, os textos de
+/// Spurgeon sobre o capítulo e o botão do próximo.
 class TabernaculoLeitorDaBiblia extends StatelessWidget {
   const TabernaculoLeitorDaBiblia({
     super.key,
@@ -132,29 +134,35 @@ class TabernaculoLeitorDaBiblia extends StatelessWidget {
         if (i > capitulo.versiculos.length) {
           final proximo = this.proximo;
           final aoAvancar = this.aoAvancar;
-          if (proximo == null || aoAvancar == null) {
-            return const SizedBox.shrink();
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp24),
-            child: Center(
-              child: TabernaculoBotaoSecundario(
-                onPressed: aoAvancar,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Próximo: $proximo',
-                        textAlign: TextAlign.center,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TabernaculoTextosDaBiblioteca(capitulo: capitulo),
+              if (proximo != null && aoAvancar != null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: TabernaculoEspacamento.sp24,
+                  ),
+                  child: Center(
+                    child: TabernaculoBotaoSecundario(
+                      onPressed: aoAvancar,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'Próximo: $proximo',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          const SizedBox(width: TabernaculoEspacamento.sp8),
+                          const FaIcon(FontAwesomeIcons.arrowRight, size: 16),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: TabernaculoEspacamento.sp8),
-                    const FaIcon(FontAwesomeIcons.arrowRight, size: 16),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+            ],
           );
         }
 
