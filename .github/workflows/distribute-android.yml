@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           cache: true
@@ -120,7 +120,7 @@ jobs:
       # versionCode (arm64 = +2000), e o App Distribution mostrava 4028 para o
       # build 2028 do pubspec. Assim o versionCode é exatamente o build number.
       - name: Distribute to Firebase App Distribution
-        uses: w9jds/firebase-action@13470c253db8ececabfa3f5529a04ca3a8886373 # v15
+        uses: w9jds/firebase-action@1e119a521bc08f3473e7c7b882df84924449f283 # v15
         with:
           args: appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk --app 1:169480227109:android:43c8eedac3663d093c72cc --groups testadores --release-notes-file release-notes.txt
         env:
