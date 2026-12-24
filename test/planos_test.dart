@@ -1636,6 +1636,414 @@ void _testesDoPlanoDeJesus() {
     });
   });
 
+  group('excluir plano', () {
+    /// Um botão que chama a ação com o estado dado, para exercitá-la sem a tela.
+    Widget harness(
+      Estado estado,
+      String planoId,
+      List<bool> resultados, {
+      required bool compartilhado,
+      Future<void> Function(String id)? excluirNaNuvem,
+      Future<void> Function(String id)? sairNaNuvem,
+    }) => MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => resultados.add(
+              await excluirPlano(
+                context,
+                estado,
+                planoId,
+                compartilhado: compartilhado,
+                excluirNaNuvem: excluirNaNuvem,
+                sairNaNuvem: sairNaNuvem,
+              ),
+            ),
+            child: const Text('rodar'),
+          ),
+        ),
+      ),
+    );
+
+    /// Um plano compartilhado de quem criou, com [outros] pessoas a mais no
+    /// documento além do criador.
+    Future<PlanoDoUsuario> planoCompartilhado(
+      Estado estado, {
+      int outros = 0,
+    }) async {
+      final plano = PlanoDoUsuario.doJsonDaNuvem(
+        {
+          'titulo': 'Gênesis em 5 dias',
+          'livros': ['genesis'],
+          'dias': 5,
+          'criadoPor': 'eu',
+          'participantes': {
+            'eu': <String, dynamic>{},
+            for (var i = 0; i < outros; i++) 'pessoa$i': <String, dynamic>{},
+          },
+        },
+        id: 'plano-compartilhado-$outros',
+        criadoEm: DateTime(2027, 2, 1),
+      );
+      await estado.aplicarPlanoDaNuvem(plano, lidos: const {});
+      return plano;
+    }
+
+    testWidgets(
+      'plano compartilhado com outros participantes mostra a escolha',
+      (tester) async {
+        final estado = Estado(await SharedPreferences.getInstance());
+        final plano = await planoCompartilhado(estado, outros: 1);
+        final resultados = <bool>[];
+
+        await tester.pumpWidget(
+          harness(estado, plano.id, resultados, compartilhado: true),
+        );
+        await tester.tap(find.text('rodar'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Excluir plano?'), findsOneWidget);
+        expect(find.textContaining('outros participantes'), findsOneWidget);
+        expect(find.text('Cancelar'), findsOneWidget);
+        expect(find.text('Sair do plano'), findsOneWidget);
+        expect(find.text('Excluir para todos'), findsOneWidget);
+        expect(find.text('Excluir'), findsNothing);
+
+        await tester.tap(find.text('Cancelar'));
+        await tester.pumpAndSettle();
+        expect(estado.planoDoUsuario(plano.id), isNotNull);
+      },
+    );
+
+    testWidgets('cancelar a escolha mantém o plano sem chamar a nuvem', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await planoCompartilhado(estado, outros: 1);
+      final resultados = <bool>[];
+      final chamadas = <String>[];
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          plano.id,
+          resultados,
+          compartilhado: true,
+          excluirNaNuvem: (id) async => chamadas.add('excluir:$id'),
+          sairNaNuvem: (id) async => chamadas.add('sair:$id'),
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [false]);
+      expect(chamadas, isEmpty);
+      expect(estado.planoDoUsuario(plano.id), isNotNull);
+      expect(find.text('Excluir plano?'), findsNothing);
+    });
+
+    testWidgets('Sair do plano chama sairNaNuvem e remove o plano local', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await planoCompartilhado(estado, outros: 1);
+      final resultados = <bool>[];
+      final chamadasExcluir = <String>[];
+      final chamadasSair = <String>[];
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          plano.id,
+          resultados,
+          compartilhado: true,
+          excluirNaNuvem: (id) async => chamadasExcluir.add(id),
+          sairNaNuvem: (id) async => chamadasSair.add(id),
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sair do plano'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [true]);
+      expect(chamadasSair, [plano.id]);
+      expect(chamadasExcluir, isEmpty);
+      expect(estado.planoDoUsuario(plano.id), isNull);
+    });
+
+    testWidgets('Excluir para todos chama excluirNaNuvem e remove o plano', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await planoCompartilhado(estado, outros: 1);
+      final resultados = <bool>[];
+      final chamadasExcluir = <String>[];
+      final chamadasSair = <String>[];
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          plano.id,
+          resultados,
+          compartilhado: true,
+          excluirNaNuvem: (id) async => chamadasExcluir.add(id),
+          sairNaNuvem: (id) async => chamadasSair.add(id),
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excluir para todos'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [true]);
+      expect(chamadasExcluir, [plano.id]);
+      expect(chamadasSair, isEmpty);
+      expect(estado.planoDoUsuario(plano.id), isNull);
+    });
+
+    testWidgets('falha ao sair mantém o plano e mostra o erro', (tester) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await planoCompartilhado(estado, outros: 1);
+      final resultados = <bool>[];
+      var chamouExcluir = false;
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          plano.id,
+          resultados,
+          compartilhado: true,
+          excluirNaNuvem: (_) async => chamouExcluir = true,
+          sairNaNuvem: (_) async {
+            throw const PlanosNaNuvemExcecao('Sem rede');
+          },
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sair do plano'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [false]);
+      expect(chamouExcluir, isFalse);
+      expect(find.text('Sem rede'), findsOneWidget);
+      expect(estado.planoDoUsuario(plano.id), isNotNull);
+
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('falha ao excluir para todos mantém o plano e mostra o erro', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await planoCompartilhado(estado, outros: 1);
+      final resultados = <bool>[];
+      var chamouSair = false;
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          plano.id,
+          resultados,
+          compartilhado: true,
+          excluirNaNuvem: (_) async {
+            throw const PlanosNaNuvemExcecao('Sem rede');
+          },
+          sairNaNuvem: (_) async => chamouSair = true,
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excluir para todos'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [false]);
+      expect(chamouSair, isFalse);
+      expect(find.text('Sem rede'), findsOneWidget);
+      expect(estado.planoDoUsuario(plano.id), isNotNull);
+
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets(
+      'plano compartilhado sem outros participantes usa a confirmação única',
+      (tester) async {
+        final estado = Estado(await SharedPreferences.getInstance());
+        final plano = await planoCompartilhado(estado);
+        expect(plano.outrosParticipantes, 0);
+        final resultados = <bool>[];
+        final chamadasExcluir = <String>[];
+        final chamadasSair = <String>[];
+
+        await tester.pumpWidget(
+          harness(
+            estado,
+            plano.id,
+            resultados,
+            compartilhado: true,
+            excluirNaNuvem: (id) async => chamadasExcluir.add(id),
+            sairNaNuvem: (id) async => chamadasSair.add(id),
+          ),
+        );
+        await tester.tap(find.text('rodar'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Excluir plano?'), findsOneWidget);
+        expect(
+          find.text(
+            'O plano será apagado para todos os participantes, junto com o '
+            'progresso de cada um. Essa ação não pode ser desfeita.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Excluir'), findsOneWidget);
+        expect(find.text('Sair do plano'), findsNothing);
+        expect(find.text('Excluir para todos'), findsNothing);
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+        await tester.pumpAndSettle();
+
+        expect(resultados, [true]);
+        expect(chamadasExcluir, [plano.id]);
+        expect(chamadasSair, isEmpty);
+        expect(estado.planoDoUsuario(plano.id), isNull);
+      },
+    );
+
+    testWidgets(
+      'cancelar a confirmação única do compartilhado mantém o plano',
+      (tester) async {
+        final estado = Estado(await SharedPreferences.getInstance());
+        final plano = await planoCompartilhado(estado);
+        final resultados = <bool>[];
+        final chamadas = <String>[];
+
+        await tester.pumpWidget(
+          harness(
+            estado,
+            plano.id,
+            resultados,
+            compartilhado: true,
+            excluirNaNuvem: (id) async => chamadas.add('excluir:$id'),
+            sairNaNuvem: (id) async => chamadas.add('sair:$id'),
+          ),
+        );
+        await tester.tap(find.text('rodar'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cancelar'));
+        await tester.pumpAndSettle();
+
+        expect(resultados, [false]);
+        expect(chamadas, isEmpty);
+        expect(estado.planoDoUsuario(plano.id), isNotNull);
+      },
+    );
+
+    testWidgets('plano local usa a confirmação antiga e não chama a nuvem', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await estado.criarPlano(
+        titulo: 'Gênesis em 5 dias',
+        livros: ['genesis'],
+        dias: 5,
+      );
+      final resultados = <bool>[];
+      var chamouNuvem = false;
+
+      Future<void> hookQueFalha(String id) async {
+        chamouNuvem = true;
+        throw StateError('plano local não deveria chamar a nuvem');
+      }
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          plano.id,
+          resultados,
+          compartilhado: false,
+          excluirNaNuvem: hookQueFalha,
+          sairNaNuvem: hookQueFalha,
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Excluir plano?'), findsOneWidget);
+      expect(
+        find.text(
+          'O plano e o progresso dele serão apagados. Essa ação não pode ser '
+          'desfeita.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Excluir'), findsOneWidget);
+      expect(find.text('Sair do plano'), findsNothing);
+      expect(find.text('Excluir para todos'), findsNothing);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [true]);
+      expect(chamouNuvem, isFalse);
+      expect(estado.planoDoUsuario(plano.id), isNull);
+    });
+
+    testWidgets('cancelar a confirmação do plano local mantém o plano', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = await estado.criarPlano(
+        titulo: 'Gênesis em 5 dias',
+        livros: ['genesis'],
+        dias: 5,
+      );
+      final resultados = <bool>[];
+
+      await tester.pumpWidget(
+        harness(estado, plano.id, resultados, compartilhado: false),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [false]);
+      expect(estado.planoDoUsuario(plano.id), isNotNull);
+    });
+
+    testWidgets('A Vida de Jesus não abre confirmação nem exclui', (
+      tester,
+    ) async {
+      final estado = Estado(await SharedPreferences.getInstance());
+      final resultados = <bool>[];
+      final chamadas = <String>[];
+
+      await tester.pumpWidget(
+        harness(
+          estado,
+          idDoPlanoDeJesus,
+          resultados,
+          compartilhado: false,
+          excluirNaNuvem: (id) async => chamadas.add('excluir:$id'),
+          sairNaNuvem: (id) async => chamadas.add('sair:$id'),
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+
+      expect(resultados, [false]);
+      expect(find.text('Excluir plano?'), findsNothing);
+      expect(chamadas, isEmpty);
+      expect(estado.planoDoUsuario(idDoPlanoDeJesus), isNotNull);
+    });
+  });
+
   group('plano fixo de Jesus', () {
     test('tem 30 dias, é fixo e o dia 1 abre em João 1:1-18', () {
       expect(planoDeJesus.fixo, isTrue);

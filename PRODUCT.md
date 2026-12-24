@@ -165,7 +165,9 @@ vitoriana dele, tratando o leitor por "tu".
   com progresso de cada participante (exige conta Google ou Apple). O seletor
   tem atalhos para o Antigo e o Novo Testamento inteiros, e com 2+ livros dá
   para escolher a ordem de leitura. Quem criou pode excluir o plano para todos;
-  quem só participa pode sair, afetando só o próprio progresso. Ao criar o
+  quando já há outros participantes, também pode escolher sair só ele e deixar
+  o plano para os outros; quem só participa pode sair, afetando só o próprio
+  progresso. Ao criar o
   plano, uma caixa de marcar (desmarcada por padrão) inclui junto os devocionais
   (Manhã, Noite, Promessas de Deus) cujo versículo citado cai no capítulo do
   dia, antes ou depois dele, à escolha de quem cria; a prévia do plano já mostra

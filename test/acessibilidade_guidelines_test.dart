@@ -12,6 +12,7 @@ import 'package:devocional/dados/voz.dart';
 import 'package:devocional/estilo/espacamento.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/aviso.dart';
+import 'package:devocional/funcoes/planos_acoes.dart';
 import 'package:devocional/telas/biblia.dart';
 import 'package:devocional/telas/biblioteca.dart';
 import 'package:devocional/telas/conversas.dart';
@@ -1449,6 +1450,63 @@ void main() {
       expect(find.text('Ver o plano'), findsNothing);
       expect(find.text('Depois'), findsNothing);
     });
+
+    for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
+      for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
+          in _diretrizes.entries) {
+        testWidgets('no tema $nomeDoTema, atende $nomeDaDiretriz', (
+          tester,
+        ) async {
+          final semantica = tester.ensureSemantics();
+          await montar(tester, brilho);
+          await _conferir(tester, diretriz);
+          semantica.dispose();
+        });
+      }
+    }
+  });
+
+  group('diálogo de escolha ao excluir plano compartilhado', () {
+    Future<void> montar(WidgetTester tester, Brightness brilho) async {
+      _telaDeCelular(tester);
+      final estado = Estado(await SharedPreferences.getInstance());
+      final plano = PlanoDoUsuario.doJsonDaNuvem(
+        {
+          'titulo': 'Gênesis em 5 dias',
+          'livros': ['genesis'],
+          'dias': 5,
+          'criadoPor': 'eu',
+          'participantes': {'eu': {}, 'outra': {}},
+        },
+        id: 'plano-compartilhado',
+        criadoEm: DateTime(2026, 1, 1),
+      );
+      await estado.aplicarPlanoDaNuvem(plano, lidos: const {});
+      await tester.pumpWidget(
+        _app(
+          brilho,
+          estado,
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => excluirPlano(
+                  context,
+                  estado,
+                  plano.id,
+                  compartilhado: true,
+                  excluirNaNuvem: (_) async {},
+                  sairNaNuvem: (_) async {},
+                ),
+                child: const Text('rodar'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('rodar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Excluir plano?'), findsOneWidget);
+    }
 
     for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {
       for (final MapEntry(key: nomeDaDiretriz, value: diretriz)
