@@ -65,74 +65,83 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: Text(plano.titulo, style: tema.titleLarge)),
-                  // O selo de grupo só aparece quando mais alguém, além de
-                  // quem criou, entrou no plano: compartilhar o link sozinho
-                  // não põe ninguém no plano.
-                  if (plano.compartilhado && plano.outrosParticipantes > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: TabernaculoEspacamento.sp8,
-                        top: TabernaculoEspacamento.sp2,
-                      ),
-                      child: Tooltip(
-                        message: 'Plano com outros participantes',
-                        child: FaIcon(
-                          FontAwesomeIcons.userGroup,
-                          size: 18,
-                          color: cor.primary,
+              // Sem os botões de ação (o plano fixo), a linha do título
+              // encolheria e o texto seguinte subiria: o mínimo de 48 dp
+              // (a altura do IconButton nas demais) mantém o mesmo vão.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: TabernaculoEspacamento.sp48,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(plano.titulo, style: tema.titleLarge)),
+                    // O selo de grupo só aparece quando mais alguém, além de
+                    // quem criou, entrou no plano: compartilhar o link sozinho
+                    // não põe ninguém no plano.
+                    if (plano.compartilhado && plano.outrosParticipantes > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: TabernaculoEspacamento.sp8,
+                          top: TabernaculoEspacamento.sp2,
+                        ),
+                        child: Tooltip(
+                          message: 'Plano com outros participantes',
+                          child: FaIcon(
+                            FontAwesomeIcons.userGroup,
+                            size: 18,
+                            color: cor.primary,
+                          ),
                         ),
                       ),
-                    ),
-                  // Planos fixos (A Vida de Jesus) não têm ação: ninguém os
-                  // criou, então não há o que compartilhar, editar ou
-                  // excluir. Nos demais, compartilhar vem antes da lixeira
-                  // (ou da porta de saída, para quem só participa). Sem caixa
-                  // encolhedora: o alvo de toque fica nos 48dp padrão do
-                  // IconButton.
-                  if (!plano.fixo) ...[
-                    if (souCriador)
-                      IconButton(
-                        tooltip: 'Compartilhar plano',
-                        icon: FaIcon(
-                          FontAwesomeIcons.shareNodes,
-                          size: 20,
-                          color: cor.primary,
-                        ),
-                        onPressed: () =>
-                            compartilharPlano(context, estado, plano),
-                      ),
-                    if (souCriador) ...[
-                      if (plano.podeExcluir)
+                    // Planos fixos (A Vida de Jesus) não têm ação: ninguém os
+                    // criou, então não há o que compartilhar, editar ou
+                    // excluir. Nos demais, compartilhar vem antes da lixeira
+                    // (ou da porta de saída, para quem só participa). Sem caixa
+                    // encolhedora: o alvo de toque fica nos 48dp padrão do
+                    // IconButton.
+                    if (!plano.fixo) ...[
+                      if (souCriador)
                         IconButton(
-                          tooltip: 'Excluir plano',
+                          tooltip: 'Compartilhar plano',
                           icon: FaIcon(
-                            FontAwesomeIcons.trash,
+                            FontAwesomeIcons.shareNodes,
                             size: 20,
                             color: cor.primary,
                           ),
-                          onPressed: () => excluirPlano(
-                            context,
-                            estado,
-                            plano.id,
-                            compartilhado: plano.compartilhado,
+                          onPressed: () =>
+                              compartilharPlano(context, estado, plano),
+                        ),
+                      if (souCriador) ...[
+                        if (plano.podeExcluir)
+                          IconButton(
+                            tooltip: 'Excluir plano',
+                            icon: FaIcon(
+                              FontAwesomeIcons.trash,
+                              size: 20,
+                              color: cor.primary,
+                            ),
+                            onPressed: () => excluirPlano(
+                              context,
+                              estado,
+                              plano.id,
+                              compartilhado: plano.compartilhado,
+                            ),
                           ),
+                      ] else
+                        IconButton(
+                          tooltip: 'Sair do plano',
+                          icon: FaIcon(
+                            FontAwesomeIcons.rightFromBracket,
+                            size: 20,
+                            color: cor.primary,
+                          ),
+                          onPressed: () =>
+                              sairDoPlano(context, estado, plano.id),
                         ),
-                    ] else
-                      IconButton(
-                        tooltip: 'Sair do plano',
-                        icon: FaIcon(
-                          FontAwesomeIcons.rightFromBracket,
-                          size: 20,
-                          color: cor.primary,
-                        ),
-                        onPressed: () => sairDoPlano(context, estado, plano.id),
-                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
               const SizedBox(height: TabernaculoEspacamento.sp2),
               Text(
