@@ -12,9 +12,10 @@ import '../dados/planos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/compartilhar_biblioteca.dart';
 import '../widgets/widgets.dart';
+import 'busca.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com o filtro por tema na barra de cima, a busca no topo da lista e a entrada
+/// com a busca no texto e o filtro por tema na barra de cima, a busca no topo da lista e a entrada
 /// da linha do tempo, e os planos de leitura próprios.
 class TelaBiblioteca extends StatefulWidget {
   const TelaBiblioteca({super.key});
@@ -84,13 +85,30 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
         length: 2,
         child: Scaffold(
           appBar: TabernaculoAppBar(
-            title: const Text('Biblioteca'),
+            // Com conta são quatro ações, e num celular estreito o título não
+            // cabe inteiro: encolhe, como o do Devocional.
+            title: const FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text('Biblioteca'),
+            ),
             actions: [
-              if (Recursos.biblioteca)
+              if (Recursos.biblioteca) ...[
+                // Procura no texto dos livros; o campo da estante, no título.
+                TabernaculoBotaoDeBusca(
+                  aoBuscar: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const TelaBusca(abaInicial: AbaDaBusca.biblioteca),
+                    ),
+                  ),
+                ),
                 TabernaculoBotaoDeTema(
                   tema: tema,
                   aoEscolher: (t) => setState(() => _tema = t),
                 ),
+              ],
               const TabernaculoBotaoDeNotas(origem: OrigemDasNotas.biblioteca),
               TabernaculoBotaoDeAjustes(estado: estado),
             ],

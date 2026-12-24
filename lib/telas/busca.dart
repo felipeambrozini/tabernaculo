@@ -18,7 +18,9 @@ import '../widgets/widgets.dart';
 /// bem mais barato que varrer a Bíblia), então essa aba não precisa de
 /// stream nem de teto de resultados. Os livros somam 25 MB: chegam por stream,
 /// um lote por livro, e só com a aba Biblioteca aberta.
-enum AbaDaBusca { biblia, devocionais }
+///
+/// Os valores seguem a ordem das abas na tela.
+enum AbaDaBusca { biblia, devocionais, biblioteca }
 
 /// Se o campo da busca nasce com foco. Fora da web, sempre. Na web, só com
 /// teclado ou mouse ([FocusHighlightMode.traditional]: o atalho, o Tab até o
@@ -65,9 +67,10 @@ class _TelaBuscaState extends State<TelaBusca> {
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
+        final abas = Recursos.biblioteca ? 3 : 2;
         return DefaultTabController(
-          length: Recursos.biblioteca ? 3 : 2,
-          initialIndex: widget.abaInicial == AbaDaBusca.devocionais ? 1 : 0,
+          length: abas,
+          initialIndex: widget.abaInicial.index.clamp(0, abas - 1),
           child: Scaffold(
             appBar: TabernaculoAppBar(
               title: const Text('Buscar'),

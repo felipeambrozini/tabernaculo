@@ -227,7 +227,9 @@ Flutter (Android, iOS e web a partir do mesmo código).
   de novo" devolve o plano concluído a Meus Planos sem nenhum dia lido. Na
   espera da conta, as telas mostram "Verificando sua conta".
 - **Busca** no texto da Bíblia, dos devocionais e dos livros da Biblioteca, em
-  três abas. O resultado de um livro abre o capítulo no parágrafo achado.
+  três abas. A lupa na barra da Bíblia, do Devocional e da Biblioteca abre a
+  busca na aba correspondente, e o resultado de um livro abre o capítulo no
+  parágrafo achado.
 - **Spurgeon sobre o capítulo**: no fim de cada capítulo da Bíblia, os textos
   da Biblioteca que tratam dele (*Tesouro de Davi* nos Salmos, *O Evangelho do
   Reino* em Mateus, os esboços e os sermões pelo texto-base).

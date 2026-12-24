@@ -495,7 +495,8 @@ do metal nos estados certos.
 - **Título da barra do Devocional:** a data ("Hoje, 21 de novembro") divide a
   barra com quatro ações e também encolhe só o bastante para caber numa linha,
   como os rótulos da navegação. A data completa se repete no título do cartão,
-  que não encolhe.
+  que não encolhe. O título "Biblioteca" segue a mesma regra, porque a barra
+  também tem quatro ações com a conta aberta.
 
 ### Signature Components
 

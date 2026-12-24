@@ -110,15 +110,16 @@ void main() {
 
     final puritanos = obrasDoTema(TemaDaBiblioteca.puritanos);
 
-    testWidgets('o filtro vem antes de Notas e Ajustes na barra', (
+    testWidgets('na barra, a lupa vem antes do filtro, e ele antes de Notas', (
       tester,
     ) async {
       await montar(tester, Brightness.light);
       final acoes = tester.widget<TabernaculoAppBar>(
         find.byType(TabernaculoAppBar),
       );
-      expect(acoes.actions!.first, isA<TabernaculoBotaoDeTema>());
-      expect(acoes.actions![1], isA<TabernaculoBotaoDeNotas>());
+      expect(acoes.actions!.first, isA<TabernaculoBotaoDeBusca>());
+      expect(acoes.actions![1], isA<TabernaculoBotaoDeTema>());
+      expect(acoes.actions![2], isA<TabernaculoBotaoDeNotas>());
     });
 
     testWidgets('escolher um tema mostra só os livros dele, e Ver todos '

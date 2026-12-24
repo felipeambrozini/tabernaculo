@@ -5,6 +5,7 @@ import 'package:devocional/dados/conteudo.dart';
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/estilo/tema.dart';
+import 'package:devocional/telas/biblioteca.dart';
 import 'package:devocional/telas/busca.dart';
 import 'package:devocional/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -138,6 +139,36 @@ void main() {
     });
   });
 
+  for (final brilho in Brightness.values) {
+    testWidgets('a lupa da estante abre a busca na aba dos livros ($brilho)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final semantica = tester.ensureSemantics();
+      final estado = Estado(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        EscopoDoEstado(
+          estado: estado,
+          child: MaterialApp(
+            theme: construirTema(brilho: brilho),
+            home: const TelaBiblioteca(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tester.tap(find.byType(TabernaculoBotaoDeBusca));
+      await tester.pumpAndSettle();
+      expect(find.byType(TelaBusca), findsOneWidget);
+      expect(find.text('Busque nos livros'), findsOneWidget);
+      semantica.dispose();
+    });
+  }
+
   testWidgets('com a Biblioteca desligada, a busca fica com duas abas', (
     tester,
   ) async {
@@ -146,7 +177,9 @@ void main() {
     await tester.pumpWidget(
       EscopoDoEstado(
         estado: estado,
-        child: const MaterialApp(home: TelaBusca()),
+        child: const MaterialApp(
+          home: TelaBusca(abaInicial: AbaDaBusca.biblioteca),
+        ),
       ),
     );
     expect(find.byType(Tab), findsNWidgets(2));

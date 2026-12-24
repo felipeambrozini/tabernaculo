@@ -10,7 +10,7 @@ import 'folha_de_ajustes.dart';
 /// Botões compartilhados entre telas: cada mudança neles (ícone, cor, texto)
 /// acontece uma vez aqui, não em cada tela que precisa de um.
 
-/// Abre a busca. Usado nas telas de leitura (Bíblia e devocional): a mesma
+/// Abre a busca. Usado na Bíblia, no Devocional e na Biblioteca: a mesma
 /// lupa, com o mesmo tooltip, sem cada AppBar declarar o próprio IconButton.
 class TabernaculoBotaoDeBusca extends StatelessWidget {
   const TabernaculoBotaoDeBusca({super.key, required this.aoBuscar});
