@@ -44,6 +44,7 @@ const temaDaObra = <String, TemaDaBiblioteca>{
   'um_ministerio_completo': TemaDaBiblioteca.pregacao,
   'conselhos_aos_obreiros_cristaos': TemaDaBiblioteca.pregacao,
   'flechas_farpadas': TemaDaBiblioteca.pregacao,
+  'nos_nos_esforcamos': TemaDaBiblioteca.pregacao,
   // Vida cristã.
   'o_santo_e_o_seu_salvador': TemaDaBiblioteca.vidaCrista,
   'respigas_entre_os_feixes': TemaDaBiblioteca.vidaCrista,
@@ -54,6 +55,7 @@ const temaDaObra = <String, TemaDaBiblioteca>{
   'a_hora_livre': TemaDaBiblioteca.vidaCrista,
   'os_saleiros': TemaDaBiblioteca.vidaCrista,
   'oracoes_de_spurgeon': TemaDaBiblioteca.vidaCrista,
+  'o_pastor_em_oracao': TemaDaBiblioteca.vidaCrista,
   // Salvação.
   'somente_pela_graca': TemaDaBiblioteca.salvacao,
   'ao_redor_do_portao_estreito': TemaDaBiblioteca.salvacao,
@@ -61,6 +63,7 @@ const temaDaObra = <String, TemaDaBiblioteca>{
   'segundo_a_promessa': TemaDaBiblioteca.salvacao,
   // Biografia e história.
   'autobiografia': TemaDaBiblioteca.biografia,
+  'cartas_de_spurgeon': TemaDaBiblioteca.biografia,
   'o_tabernaculo_metropolitano_sua_historia_e_obra': TemaDaBiblioteca.biografia,
   'pregadores_excentricos': TemaDaBiblioteca.biografia,
   'memorias_de_stambourne': TemaDaBiblioteca.biografia,

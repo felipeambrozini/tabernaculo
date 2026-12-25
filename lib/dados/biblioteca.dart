@@ -248,6 +248,13 @@ const obrasDaBiblioteca = [
     totalDeCapitulos: 28,
   ),
   ObraDaBiblioteca(
+    slug: 'o_pastor_em_oracao',
+    titulo: 'O Pastor em Oração',
+    subtitulo: 'Vinte e seis orações públicas, de 1877 a 1887',
+    capa: 'assets/imagens/capa_o_pastor_em_oracao.webp',
+    totalDeCapitulos: 33,
+  ),
+  ObraDaBiblioteca(
     slug: 'a_arte_de_ilustrar',
     titulo: 'A Arte de Ilustrar',
     subtitulo: 'Cinco conferências sobre a arte de ilustrar',
@@ -281,6 +288,13 @@ const obrasDaBiblioteca = [
     subtitulo: 'Ilustrações e histórias dos sermões, em ordem alfabética',
     capa: 'assets/imagens/capa_flechas_farpadas.webp',
     totalDeCapitulos: 23,
+  ),
+  ObraDaBiblioteca(
+    slug: 'nos_nos_esforcamos',
+    titulo: 'Nós nos Esforçamos',
+    subtitulo: 'Palavras aos jovens que servem a Cristo',
+    capa: 'assets/imagens/capa_nos_nos_esforcamos.webp',
+    totalDeCapitulos: 19,
   ),
   ObraDaBiblioteca(
     slug: 'autobiografia',
@@ -329,6 +343,13 @@ const obrasDaBiblioteca = [
     titulo: 'As Orações de C. H. Spurgeon',
     subtitulo: 'Vinte e seis orações públicas e um sermão sobre a oração',
     capa: 'assets/imagens/capa_oracoes_de_spurgeon.webp',
+    totalDeCapitulos: 28,
+  ),
+  ObraDaBiblioteca(
+    slug: 'cartas_de_spurgeon',
+    titulo: 'Cartas de Spurgeon',
+    subtitulo: 'Cartas à família e aos amigos, de 1850 a 1892',
+    capa: 'assets/imagens/capa_cartas_de_spurgeon.webp',
     totalDeCapitulos: 28,
   ),
 ];

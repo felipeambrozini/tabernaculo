@@ -129,6 +129,9 @@ void main() {
           'os_saleiros': 1,
           'quadros_do_peregrino': 21,
           'oracoes_de_spurgeon': 28,
+          'cartas_de_spurgeon': 28,
+          'o_pastor_em_oracao': 33,
+          'nos_nos_esforcamos': 19,
         };
         final proibidos = RegExp('[—–‘’“”]');
         for (final obra in obrasDaBiblioteca) {
