@@ -1302,6 +1302,16 @@ que está funcionando.
 
 ### Web
 
+- **Sessão web presa no Firebase JS SDK 13.1.0** (24/12/2026):
+  `dependency_overrides` em `pubspec.yaml` fixa `firebase_core_web` em 4.1.0
+  (SDK 13.1.0, `@firebase/auth` 1.13.8), e o service worker importa a mesma
+  versão. Do 13.3.0 ao 13.5.1 o Auth desiste do IndexedDB depois de 2,5 s e
+  emite "sem sessão" mesmo com o login salvo
+  (`firebase/firebase-js-sdk#10837`), então no Chrome Android o IndexedDB
+  lento derrubava a conta ao atualizar a página e o app apagava o
+  `ultima_sessao_uid`; no navegador do Windows, o IndexedDB respondia rápido e
+  não aparecia. Tirar o override e subir o service worker junto quando o
+  SDK corrigir o prazo.
 - **Cada aba com a própria URL** (09/08/2026) via `go_router` com
   `StatefulShellRoute.indexedStack`. O Firebase Hosting devolve o index.html
   para qualquer caminho sob `/tabernaculo/` (rewrite em `firebase.json`), então

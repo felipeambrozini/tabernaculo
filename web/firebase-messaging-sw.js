@@ -26,15 +26,16 @@
 const BUILD_ID = '__BUILD_ID__';
 //
 // A versão do SDK JS precisa acompanhar a que o firebase_core_web carrega na
-// página (`supportedFirebaseJsSdkVersion`): a página registra por FID
+// página (`supportedFirebaseJsSdkVersion`; hoje 13.1.0 pelo override em
+// pubspec.yaml): a página registra por FID
 // (`register()`, SDK 12.14+), e um SW mais antigo, ao renovar a inscrição no
 // `pushsubscriptionchange`, volta ao modelo por token e desfaz o registro.
 try {
   importScripts(
-    'https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js'
+    'https://www.gstatic.com/firebasejs/13.1.0/firebase-app-compat.js'
   );
   importScripts(
-    'https://www.gstatic.com/firebasejs/13.3.0/firebase-messaging-compat.js'
+    'https://www.gstatic.com/firebasejs/13.1.0/firebase-messaging-compat.js'
   );
 
   firebase.initializeApp({
