@@ -64,6 +64,7 @@ class Estado extends ChangeNotifier {
   static const _kPlanosLidos = 'planos_lidos';
   static const _kPlanosConcluidos = 'planos_concluidos';
   static const _kPlanosRecomecados = 'planos_recomecados';
+  static const _kPlanosApagados = 'planos_apagados';
   static const _kSemanaEntregue = 'semana_entregue';
   static const _kCarismaEntregue = 'carisma_entregue';
 
@@ -185,6 +186,16 @@ class Estado extends ChangeNotifier {
   /// milissegundos). Marca interna, não aparece: existe para o recomeço
   /// vencer a união dos dias lidos em [fundirPlanos].
   Map<String, int> _planosRecomecados = {};
+
+  /// Lápides dos planos excluídos, ou de que a pessoa saiu (id →
+  /// milissegundos). Sobem com a conta: sem elas, a união de [fundirPlanos]
+  /// traria o plano de volta de qualquer cópia que ainda o tivesse.
+  Map<String, int> _planosApagados = {};
+
+  /// Quando a nuvem confirmou a participação em cada plano compartilhado (id
+  /// → milissegundos). Só em memória: a confirmação e a fusão correm juntas
+  /// na abertura, e uma saída anterior à volta pelo link não pode vencê-la.
+  final Map<String, int> _participacoes = {};
 
   /// Histórico das conversas do chat, com a fusão e as lápides de exclusão.
   ///
@@ -330,6 +341,7 @@ class Estado extends ChangeNotifier {
     }
     _planosConcluidos = _lerMapaDeMs(_kPlanosConcluidos);
     _planosRecomecados = _lerMapaDeMs(_kPlanosRecomecados);
+    _planosApagados = _lerMapaDeMs(_kPlanosApagados);
     // O plano da Semana nasceu com sete dias e o Sábado e o Domingo juntos;
     // quem já tinha a versão antiga recebe a nova aqui, sem perder o que leu.
     final atualizouSemana = _atualizarPlanosDaSemana();
@@ -993,17 +1005,29 @@ class Estado extends ChangeNotifier {
     return _planos[i];
   }
 
+  /// Exclui o plano e o progresso dele, e deixa a lápide que leva a exclusão
+  /// aos outros aparelhos da conta (ver [fundirPlanos]).
   Future<void> removerPlano(String id) async {
-    final antes = _planos.length;
-    _planos.removeWhere((p) => p.id == id);
-    if (_planos.length == antes) return;
-    _planosLidos.remove(id);
-    _planosConcluidos.remove(id);
-    _planosRecomecados.remove(id);
+    if (!_tirarPlano(id)) return;
+    _planosApagados[id] = _agoraEmMs();
+    _participacoes.remove(id);
     notifyListeners();
+    // A lápide antes de tudo: se o app fechar no meio, o plano não volta.
+    await _gravarPlanosApagados();
     await _gravarPlanos();
     await _gravarPlanosLidos();
     await _gravarConclusoes();
+  }
+
+  /// Tira da memória o plano e tudo o que é dele. Devolve se ele existia.
+  bool _tirarPlano(String id) {
+    final antes = _planos.length;
+    _planos.removeWhere((p) => p.id == id);
+    if (_planos.length == antes) return false;
+    _planosLidos.remove(id);
+    _planosConcluidos.remove(id);
+    _planosRecomecados.remove(id);
+    return true;
   }
 
   /// Há só uma "A Semana que Mudou o Mundo" e um "Carisma", mesmo que
@@ -1090,10 +1114,26 @@ class Estado extends ChangeNotifier {
   /// usuário já marcou lá. Usado pela sincronia ao entrar na conta e pela
   /// tela do plano aberto por link. Substitui pela cópia da nuvem em caso de
   /// duplicata: o documento é a verdade do plano compartilhado.
+  ///
+  /// [participaEm] é o instante em que o servidor confirmou que a conta
+  /// participa do plano. Só uma confirmação mais nova que a lápide traz de
+  /// volta um plano excluído (a pessoa saiu e entrou de novo pelo link); sem
+  /// ela (cache, documento atrasado), o plano excluído continua fora.
   Future<void> aplicarPlanoDaNuvem(
     PlanoDoUsuario plano, {
     required Set<int> lidos,
+    DateTime? participaEm,
   }) async {
+    final confirmada = participaEm?.millisecondsSinceEpoch;
+    final apagado = _planosApagados[plano.id];
+    if (apagado != null) {
+      if (confirmada == null || confirmada <= apagado) return;
+      _planosApagados.remove(plano.id);
+    }
+    // Uma leitura antiga que chega tarde não desfaz a confirmação mais nova.
+    if (confirmada != null && confirmada > (_participacoes[plano.id] ?? 0)) {
+      _participacoes[plano.id] = confirmada;
+    }
     // Documento gravado pela versão de sete dias do plano da Semana: o
     // espelho local recebe a versão nova, e o sétimo dia antigo conta como o
     // Sábado e o Domingo.
@@ -1116,6 +1156,7 @@ class Estado extends ChangeNotifier {
         );
     final conclusoesMudaram = _ajustarConclusoes() || duplicataRemovida;
     notifyListeners();
+    if (apagado != null) await _gravarPlanosApagados();
     await _gravarPlanos();
     await _gravarPlanosLidos();
     if (conclusoesMudaram) await _gravarConclusoes();
@@ -1145,6 +1186,10 @@ class Estado extends ChangeNotifier {
           id: dias.toList()..sort(),
       }),
     );
+  }
+
+  Future<void> _gravarPlanosApagados() async {
+    await _prefs.setString(_kPlanosApagados, json.encode(_planosApagados));
   }
 
   /// Grava a data de conclusão e a marca de recomeço dos planos.
@@ -1269,6 +1314,7 @@ class Estado extends ChangeNotifier {
     // compartilhado: os outros participantes não precisam dessas datas.
     'planos_concluidos': {..._planosConcluidos},
     'planos_recomecados': {..._planosRecomecados},
+    if (_planosApagados.isNotEmpty) 'planos_apagados': {..._planosApagados},
   });
 
   /// Funde planos remotos com os locais, por id e por dias lidos; os planos
@@ -1280,23 +1326,41 @@ class Estado extends ChangeNotifier {
   /// dos dois lados é o que fica, salvo depois de um "Fazer de novo"
   /// ([recomecarPlano]), quando a marca de recomeço mais nova decide os dias
   /// e a data de conclusão daquele plano. Entre duas datas de conclusão, fica
-  /// a mais antiga. Remoção não sincroniza (mesma limitação da
-  /// cópia de favoritos em `importar()`): apagar num aparelho e o plano
-  /// continua no outro até ser apagado lá também — o caminho para lápides é
-  /// análogo ao do chat, mas ainda não é necessário para o bug de criação.
+  /// a mais antiga.
+  ///
+  /// A exclusão vence a união: a lápide de um lado (`planos_apagados`) tira o
+  /// plano do outro, com os dias dele, mesmo que tenha sido editado depois. O
+  /// id nunca é reaproveitado, então só a volta a um plano compartilhado, que
+  /// a nuvem confirma, desfaz uma lápide (ver [aplicarPlanoDaNuvem]).
   Future<void> fundirPlanos(String remota) async {
     try {
       final mapa = json.decode(remota) as Map<String, dynamic>;
       final planosRemotos = mapa['planos'] as List? ?? const [];
-      final lidosRemotos =
-          mapa['planos_lidos'] as Map<String, dynamic>? ?? const {};
-
-      final concluidosRemotos = _mapaDeMs(mapa['planos_concluidos']);
-      final recomecadosRemotos = _mapaDeMs(mapa['planos_recomecados']);
       final concluidosAntes = {..._planosConcluidos};
       final recomecadosAntes = {..._planosRecomecados};
 
       var mudou = false;
+      for (final MapEntry(key: id, value: em) in _mapaDeMs(
+        mapa['planos_apagados'],
+      ).entries) {
+        final participaEm = _participacoes[id];
+        if (participaEm != null && participaEm > em) continue;
+        final local = _planosApagados[id];
+        if (local != null && local >= em) continue;
+        _planosApagados[id] = em;
+        _tirarPlano(id);
+        mudou = true;
+      }
+
+      // O que a conta ainda guarda de um plano excluído não entra.
+      bool apagado(String id, Object? _) => _planosApagados.containsKey(id);
+      final lidosRemotos = {...?(mapa['planos_lidos'] as Map<String, dynamic>?)}
+        ..removeWhere(apagado);
+      final concluidosRemotos = _mapaDeMs(mapa['planos_concluidos'])
+        ..removeWhere(apagado);
+      final recomecadosRemotos = _mapaDeMs(mapa['planos_recomecados'])
+        ..removeWhere(apagado);
+
       final idsLocais = {for (final p in _planos) p.id};
       // Planos que este aparelho remontou (livros ou dias) depois da cópia
       // remota: os dias lidos de lá foram marcados sobre a montagem antiga e
@@ -1311,7 +1375,7 @@ class Estado extends ChangeNotifier {
         } catch (_) {
           continue;
         }
-        if (plano.id.isEmpty) continue;
+        if (plano.id.isEmpty || apagado(plano.id, null)) continue;
         if (idsLocais.contains(plano.id)) {
           // Mesmo id já existe: `compartilhado` e `criadoPor` só andam para
           // frente (uma vez true, ou uma vez atribuído, nunca voltam), então
@@ -1458,6 +1522,7 @@ class Estado extends ChangeNotifier {
 
       if (!mudou && !conclusoesMudaram) return;
       notifyListeners();
+      await _gravarPlanosApagados();
       await _gravarPlanos();
       await _gravarPlanosLidos();
       await _gravarConclusoes();
@@ -1491,6 +1556,8 @@ class Estado extends ChangeNotifier {
     _planosLidos = {};
     _planosConcluidos = {};
     _planosRecomecados = {};
+    _planosApagados = {};
+    _participacoes.clear();
     _lembretesAtivos = false;
     _minutosLembreteManha = minutosPadraoManha;
     _minutosLembretePromessas = minutosPadraoPromessas;
@@ -1519,6 +1586,7 @@ class Estado extends ChangeNotifier {
       _kPlanosLidos,
       _kPlanosConcluidos,
       _kPlanosRecomecados,
+      _kPlanosApagados,
       _kLembretesAtivos,
       _kMinutosLembreteManha,
       _kMinutosLembretePromessas,

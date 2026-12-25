@@ -503,6 +503,15 @@ await caso('planos_recomecados com 5000 chaves é recusado',
 await caso('planos_concluidos abaixo do teto é aceito',
   assertSucceeds(mesclar(alice, 'alice', {planos: {...planosDoUsuario(),
     planos_concluidos: mapaCom(4999)}})));
+await caso('planos aceita planos_apagados',
+  assertSucceeds(mesclar(alice, 'alice', {planos: {...planosDoUsuario(),
+    planos_apagados: {p1: 1764000000000}}})));
+await caso('planos_apagados como lista é recusado',
+  assertFails(mesclar(alice, 'alice', {planos: {...planosDoUsuario(),
+    planos_apagados: ['p1']}})));
+await caso('planos_apagados com 5000 chaves é recusado',
+  assertFails(mesclar(alice, 'alice', {planos: {...planosDoUsuario(),
+    planos_apagados: mapaCom(5000)}})));
 await caso('não grava os planos do bob',
   assertFails(mesclar(alice, 'bob', {planos: planosDoUsuario()})));
 await caso('grava a própria leitura de livros',

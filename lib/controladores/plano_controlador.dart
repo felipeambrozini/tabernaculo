@@ -132,6 +132,12 @@ class PlanoControlador extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Quando o servidor confirmou, nesta abertura, que a conta participa do
+  /// plano; null se só o cache respondeu. É o que traz de volta um plano de
+  /// que a pessoa tinha saído (ver [Estado.aplicarPlanoDaNuvem]).
+  @visibleForTesting
+  DateTime? participaEm;
+
   Future<void> iniciar() async {
     if (!compartilhado || !Nuvem.instancia.logado) {
       // Plano local, ou sem conta: não há documento para ler (no segundo caso
@@ -183,15 +189,18 @@ class PlanoControlador extends ChangeNotifier {
   }
 
   Future<_LeituraDoPlano> _lerDocumento() async {
+    final inicio = DateTime.now();
     try {
       final documento = await FirebaseFirestore.instance
           .collection('planos')
           .doc(planoId)
           .get();
+      final participa = _participa(documento.data());
+      if (participa && !documento.metadata.isFromCache) participaEm = inicio;
       return _LeituraDoPlano(
         documento: documento,
         existe: documento.exists,
-        participa: _participa(documento.data()),
+        participa: participa,
       );
     } on FirebaseException catch (falha) {
       return _LeituraDoPlano(codigoDoErro: falha.code);
@@ -208,6 +217,7 @@ class PlanoControlador extends ChangeNotifier {
   Future<void> _entrarEAssinar() async {
     try {
       await PlanosNaNuvem.instancia.entrar(planoId);
+      participaEm = DateTime.now();
       _assinar();
     } on PlanosNaNuvemExcecao catch (entrada) {
       _mostrarErro(entrada.mensagem);
@@ -248,7 +258,14 @@ class PlanoControlador extends ChangeNotifier {
               return;
             }
             try {
-              _aplicarAoEspelho(doc);
+              if (!_aplicarAoEspelho(doc)) {
+                // O plano foi excluído daqui e só o cache respondeu: tentar
+                // de novo pergunta ao servidor.
+                _mostrarErro(
+                  'Não foi possível abrir o plano. Verifique a conexão.',
+                );
+                return;
+              }
             } catch (falha, pilha) {
               // Documento com campo de tipo inesperado: sem isto a exceção
               // morre no stream e a tela fica carregando para sempre.
@@ -271,15 +288,16 @@ class PlanoControlador extends ChangeNotifier {
   }
 
   /// Espelha no [Estado] o que chegou da nuvem: o plano em si e os dias
-  /// lidos, para a lista de Meus Planos não depender da rede.
-  void _aplicarAoEspelho(DocumentSnapshot<Map<String, dynamic>> doc) =>
+  /// lidos, para a lista de Meus Planos não depender da rede. Devolve se o
+  /// plano está no espelho depois disso.
+  bool _aplicarAoEspelho(DocumentSnapshot<Map<String, dynamic>> doc) =>
       espelhar(doc.data());
 
   /// O corpo de [_aplicarAoEspelho], com os dados do documento. Público só
   /// para os testes, que não têm um `DocumentSnapshot`.
   @visibleForTesting
-  void espelhar(Map<String, dynamic>? dados) {
-    if (dados == null || !_mesmaSessao) return;
+  bool espelhar(Map<String, dynamic>? dados) {
+    if (dados == null || !_mesmaSessao) return false;
     final criadoEm = dados['criadoEm'] is Timestamp
         ? (dados['criadoEm'] as Timestamp).toDate()
         : DateTime.now();
@@ -288,10 +306,20 @@ class PlanoControlador extends ChangeNotifier {
       id: planoId,
       criadoEm: criadoEm,
     );
+    unawaited(
+      estado.aplicarPlanoDaNuvem(
+        planoDaNuvem,
+        lidos: lidosDe(dados),
+        // Documento atrasado, já sem esta conta, não desfaz a saída.
+        participaEm: _participa(dados) ? participaEm : null,
+      ),
+    );
+    // Depois de aplicar (a memória muda antes da primeira espera): quem entra
+    // pelo link já tem o plano no primeiro documento.
     final atualizado = estado.planoDoUsuario(planoId);
     if (atualizado != null) plano = atualizado;
-    unawaited(estado.aplicarPlanoDaNuvem(planoDaNuvem, lidos: lidosDe(dados)));
     unawaited(_alinharRevisao(dados));
+    return atualizado != null;
   }
 
   /// O criador mudou livros ou dias: zera a própria entrada e avisa, se

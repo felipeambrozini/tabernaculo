@@ -125,6 +125,8 @@ class PlanosNaNuvem {
       await Nuvem.instancia.conferirDono(estado, uid);
       // A conferência espera a rede? A conta pode ter mudado nela.
       if (!_mesmaSessao(uid)) return;
+      // De antes da leitura: um plano excluído enquanto ela corre não volta.
+      final inicioDaLeitura = DateTime.now();
       final resultados = await FirebaseFirestore.instance
           .collection(_colecao)
           .where('participantes.$uid', isNotEqualTo: null)
@@ -153,6 +155,9 @@ class PlanosNaNuvem {
           return estado.aplicarPlanoDaNuvem(
             PlanoDoUsuario.doJsonDaNuvem(dados, id: doc.id, criadoEm: criadoEm),
             lidos: lidos,
+            participaEm: resultados.metadata.isFromCache
+                ? null
+                : inicioDaLeitura,
           );
         },
       );

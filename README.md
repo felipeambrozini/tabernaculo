@@ -851,6 +851,13 @@ motivo novo.
   própria participação, para quem só entrou no plano de outra pessoa. Os dois
   ficam disponíveis pela lixeira no cartão de "Meus Planos" e pelo menu
   dentro do plano.
+- **Plano excluído voltava** (25/12/2026): `Estado.fundirPlanos` só somava os
+  planos dos dois lados, então a exclusão se perdia: outro aparelho que ainda
+  tinha o plano o devolvia à conta, e fechar o app antes de a exclusão subir
+  também o trazia de volta. Agora excluir ou sair de um plano grava uma lápide
+  (`planos_apagados`, id → instante) que sobe com a conta e vence a união. Só
+  uma participação confirmada pelo servidor depois da lápide traz o plano de
+  volta: é o caso de quem sai e entra de novo pelo link.
 - **Novo plano e o detalhe de um plano viraram rotas de verdade sob `/plano`**
   (04/09/2026): antes eram `Navigator.push(MaterialPageRoute(...))` avulso a
   partir de dentro da aba Plano. O botão físico de voltar do Android já

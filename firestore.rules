@@ -16,7 +16,8 @@ rules_version = '2';
 //   lembretes   mapa — horários do lembrete, serializado à parte
 //   planos      mapa — planos do usuário (sem precisar compartilhar), com
 //               {planos: list, planos_lidos: map} e, opcionais,
-//               planos_concluidos: map e planos_recomecados: map
+//               planos_concluidos: map, planos_recomecados: map e
+//               planos_apagados: map
 //   livros      mapa — leitura dos livros da biblioteca, com {versao: int,
 //               livros: map, destaques: list}
 //   atualizadoEm timestamp do servidor, gravado em toda escrita
@@ -215,14 +216,15 @@ service cloud.firestore {
       }
 
       // `planos_concluidos` (data de conclusão) e `planos_recomecados` (marca
-      // interna do "Fazer de novo", que vence a união dos dias na fusão): id
-      // → milissegundos, opcionais porque cópias de versões antigas não os
-      // têm. Ver `fundirPlanos` em lib/dados/estado.dart.
+      // interna do "Fazer de novo", que vence a união dos dias na fusão) e
+      // `planos_apagados` (lápides de exclusão, para o plano não voltar de
+      // outro aparelho): id → milissegundos, opcionais porque cópias de
+      // versões antigas não os têm. Ver `fundirPlanos` em lib/dados/estado.dart.
       function planosValidos() {
         let p = request.resource.data.planos;
         return p is map &&
             p.keys().hasOnly(['planos', 'planos_lidos', 'planos_concluidos',
-                'planos_recomecados']) &&
+                'planos_recomecados', 'planos_apagados']) &&
             p.planos is list && p.planos.size() < 5000 &&
             p.planos_lidos is map && p.planos_lidos.size() < 5000 &&
             (!('planos_concluidos' in p) ||
@@ -230,7 +232,10 @@ service cloud.firestore {
                     p.planos_concluidos.size() < 5000)) &&
             (!('planos_recomecados' in p) ||
                 (p.planos_recomecados is map &&
-                    p.planos_recomecados.size() < 5000));
+                    p.planos_recomecados.size() < 5000)) &&
+            (!('planos_apagados' in p) ||
+                (p.planos_apagados is map &&
+                    p.planos_apagados.size() < 5000));
       }
 
       // Leitura dos livros da biblioteca (ver lib/dados/leitura_de_livros.dart):
