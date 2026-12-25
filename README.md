@@ -14,10 +14,11 @@ Flutter (Android, iOS e web a partir do mesmo código).
     pelo horário do próprio aparelho.
   - **Promessas de Deus** (*Faith's Checkbook*), uma promessa bíblica por dia,
     com título, referência e comentário.
-  - Nas três, os hinos que Spurgeon cita vêm em estrofe centralizada, um verso
-    por linha, como no original. No JSON, uma linha em branco (`\n\n`) separa a
-    estrofe e `\n` separa os versos; a prévia, a busca e as notas leem o texto
-    corrido.
+  - Nas três, e nos comentários de *O Intérprete*, os hinos e poemas que
+    Spurgeon cita vêm em estrofe centralizada, um verso por linha, como no
+    original; o verso solto segue no parágrafo. No JSON, uma linha em branco
+    (`\n\n`) separa a estrofe e `\n` separa os versos; a prévia, a busca e as
+    notas leem o texto corrido.
   - Calendário para ver o devocional de qualquer data, passada ou futura.
   - ***O Intérprete*** (*The Interpreter*), a leitura bíblica em família de
     Spurgeon: 366 dias, manhã e noite, com o comentário dele entre os

@@ -85,6 +85,26 @@ void main() {
         expect(hazael.texto, endsWith('o mal que farás aos filhos de Israel.'));
       },
     );
+
+    test('a poesia citada no comentário vem em estrofe', () async {
+      final leitura = await Conteudo.instancia.interprete(
+        DateTime(2026, 9, 1),
+        Periodo.noite,
+      );
+      expect(
+        leitura!.blocos.map((b) => b.texto),
+        contains(
+          endsWith(
+            '\n\n"Fora, desespero; o meu gracioso Senhor me ouve!\n'
+            'Ainda que ventos e ondas assaltem a minha quilha,\n'
+            'ele a preserva; ele a governa,\n'
+            'mesmo quando o barco mais parece balançar.\n'
+            'As tempestades são o triunfo da sua arte;\n'
+            'bem pode ele fechar os olhos, mas não o coração."',
+          ),
+        ),
+      );
+    });
   });
 
   group('recursos extras', () {
@@ -319,11 +339,17 @@ void main() {
   });
 
   group('acessibilidade', () {
+    const estrofe =
+        '"Mais bênçãos do que podemos dar\nsejam, Senhor, para sempre tuas."';
     const leitura = LeituraDoInterprete(
       titulo: 'No princípio',
       referencia: 'Gênesis 1:1; João 1:1',
       blocos: [
         BlocoDoInterprete(texto: 'Uma introdução.', ehComentario: true),
+        BlocoDoInterprete(
+          texto: 'Bem o disse Watts:\n\n$estrofe\n\nAssim seja.',
+          ehComentario: true,
+        ),
         BlocoDoInterprete(
           texto: 'No princípio, Deus criou os céus e a terra.',
           versiculo: ('genesis', 1, 1),
@@ -383,6 +409,18 @@ void main() {
         expect(find.text('Compartilhar'), findsOneWidget);
         expect(
           find.bySemanticsLabel(RegExp('Comentário de Spurgeon')),
+          findsNWidgets(2),
+        );
+        // O verso citado sai centralizado, sem deixar o nó do comentário.
+        expect(
+          tester.widget<Text>(find.text(estrofe)).textAlign,
+          TextAlign.center,
+        );
+        expect(tester.widget<Text>(find.text('Assim seja.')).textAlign, isNull);
+        expect(
+          find.bySemanticsLabel(
+            RegExp('Comentário de Spurgeon.*Watts.*tuas.*Assim', dotAll: true),
+          ),
           findsOneWidget,
         );
         // O versículo é um nó só dele: fundido ao cartão, saía longe do

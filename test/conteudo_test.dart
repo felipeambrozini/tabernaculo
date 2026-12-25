@@ -280,6 +280,20 @@ void main() {
       );
     });
 
+    test('o hino que o original imprime sem aspas também é estrofe', () async {
+      final dev = await Conteudo.instancia.devocional(
+        DateTime(2026, 12, 25),
+        Periodo.noite,
+      );
+      expect(
+        dev!.texto.split('\n\n').last,
+        'Alegremente encerro este dia festivo,\n'
+        'segurando o corno sagrado do altar;\n'
+        'os meus deslizes e faltas são lavados,\n'
+        'o Cordeiro suportou todos os meus excessos.',
+      );
+    });
+
     test('termo sem nenhum achado devolve lista vazia', () async {
       final achados = await Conteudo.instancia.buscarDevocionais(
         'xilofone inexistente',

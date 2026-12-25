@@ -167,12 +167,23 @@ class TabernaculoCartaoDoInterprete extends StatelessWidget {
                     padding: const EdgeInsets.only(
                       left: TabernaculoEspacamento.sp12,
                     ),
-                    child: Text(
-                      bloco.texto,
-                      style: tema.bodyMedium?.copyWith(
-                        height: 1.6,
-                        fontStyle: FontStyle.italic,
-                      ),
+                    // O verso citado vem em estrofe, como no `Devocional.texto`.
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: TabernaculoEspacamento.sp12,
+                      children: [
+                        for (final trecho in bloco.texto.split('\n\n'))
+                          Text(
+                            trecho,
+                            textAlign: trecho.contains('\n')
+                                ? TextAlign.center
+                                : null,
+                            style: tema.bodyMedium?.copyWith(
+                              height: 1.6,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 )
