@@ -283,7 +283,9 @@ vitoriana dele, tratando o leitor por "tu".
   estante, a linha do tempo da vida de Spurgeon leva aos capítulos da
   *Autobiografia*. Os três caminhos somem com a Biblioteca desligada.
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
-  720px; gesto de deslizar troca capítulo no celular, setas na web.
+  720px; na barra inferior, deslizar o dedo para a direita passa para a próxima
+  aba e para a esquerda volta para a anterior, sem dar a volta nas pontas;
+  gesto de deslizar troca capítulo no celular, setas na web.
 - Lembrete híbrido, Android e web (4 horários: Manhã, Noite, Promessas e Leitura
   do Dia): push de Cloud Function agendada, mais reserva local no Android;
   só a referência do dia no corpo ("em Gênesis 1:2"), versículo recusado de

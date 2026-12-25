@@ -137,6 +137,23 @@ class TabernaculoMoldura extends StatelessWidget {
     return WidgetStatePropertyAll(estilo.copyWith(fontSize: ajustado));
   }
 
+  /// Troca de aba arrastando o dedo na horizontal sobre a barra de baixo: para
+  /// a direita vai para a próxima, para a esquerda volta para a anterior. As
+  /// pontas não dão a volta (Hoje não tem anterior; Conversas não tem próxima).
+  /// O toque nos destinos continua funcionando: quando o dedo sai do lugar, o
+  /// arrasto vence o toque; parado, o toque vence o arrasto.
+  void _aoArrastarNaBarra(DragEndDetails detalhe) {
+    // Abaixo do limiar, ou num gesto mais vertical que horizontal, não troca:
+    // é o mesmo critério do arrasto de capítulo no leitor.
+    final horizontal = detalhe.primaryVelocity ?? 0;
+    final vertical = detalhe.velocity.pixelsPerSecond.dy;
+    if (horizontal.abs() < 250) return;
+    if (vertical.abs() * 2.5 > horizontal.abs()) return;
+    final destino = navigationShell.currentIndex + (horizontal > 0 ? 1 : -1);
+    if (destino < 0 || destino >= destinos.length) return;
+    _irParaAba(destino);
+  }
+
   void _irParaAba(int i) {
     // A leitura para ao sair da Bíblia: o shell mantém as abas vivas em
     // Offstage, e o botão de parar sai da tela junto com o leitor. A mesma
@@ -190,21 +207,28 @@ class TabernaculoMoldura extends StatelessWidget {
       // leitura não disputa viewport com ninguém.
       return Scaffold(
         body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex.clamp(
-            0,
-            destinos.length - 1,
+        bottomNavigationBar: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // O gesto é um atalho; o leitor de tela alcança cada aba pelo botão
+          // dela na barra, e anunciar um arrasto que ele não faz seria ruído.
+          excludeFromSemantics: true,
+          onHorizontalDragEnd: _aoArrastarNaBarra,
+          child: NavigationBar(
+            selectedIndex: navigationShell.currentIndex.clamp(
+              0,
+              destinos.length - 1,
+            ),
+            onDestinationSelected: _irParaAba,
+            labelTextStyle: _rotuloQueCabeNaBarra(context),
+            destinations: [
+              for (final d in destinos)
+                NavigationDestination(
+                  icon: FaIcon(d.icone),
+                  selectedIcon: FaIcon(d.iconeAtivo),
+                  label: d.rotulo,
+                ),
+            ],
           ),
-          onDestinationSelected: _irParaAba,
-          labelTextStyle: _rotuloQueCabeNaBarra(context),
-          destinations: [
-            for (final d in destinos)
-              NavigationDestination(
-                icon: FaIcon(d.icone),
-                selectedIcon: FaIcon(d.iconeAtivo),
-                label: d.rotulo,
-              ),
-          ],
         ),
       );
     }

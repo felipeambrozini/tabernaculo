@@ -309,7 +309,10 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - Layout responsivo: barra de navegação embaixo no celular, trilho lateral em
   janela larga (a partir de 720px), coluna de leitura com largura confortável
   e centralizada no desktop.
-- Navegação por gesto e por teclado: deslizar troca de capítulo no celular; na
+- Navegação por gesto e por teclado: na barra de baixo, deslizar o dedo para a
+  direita passa para a próxima aba e para a esquerda volta para a anterior, sem
+  dar a volta nas pontas (Hoje não tem anterior; Conversas não tem próxima);
+  deslizar troca de capítulo no celular; na
   web as setas passam de capítulo e `Ctrl+F` (`Cmd+F` no Mac) abre a busca
   com o cursor no campo, que também nasce com foco quando a busca é aberta
   pelo teclado ou pelo mouse (no toque fica sem, para o teclado do celular
