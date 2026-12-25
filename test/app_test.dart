@@ -303,7 +303,12 @@ void main() {
     // O cronograma e a leitura do dia só existem com conta.
     Nuvem.instancia.logadoForcado = true;
     await aquecerAssets(tester);
-    await tester.pumpWidget(AppTabernaculo(estado: await estadoLimpo()));
+    // Consentimento dado e boas-vindas vistas: os dois diálogos abririam por
+    // cima da tela, e as rolagens abaixo não chegariam à lista.
+    final estado = await estadoLimpo();
+    await estado.registrarConsentimentoDaNuvem();
+    await estado.marcarBoasVindasVistas();
+    await tester.pumpWidget(AppTabernaculo(estado: estado));
     await tester.pumpAndSettle();
 
     // Sobre não é mais aba: o rail tem cinco destinos (Conversas fica nos
