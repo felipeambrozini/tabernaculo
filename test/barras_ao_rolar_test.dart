@@ -1,9 +1,14 @@
 import 'dart:async' show unawaited;
 
+import 'package:devocional/dados/audio_offline.dart';
+import 'package:devocional/dados/biblioteca.dart';
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/estilo/tema.dart';
+import 'package:devocional/dados/voz.dart';
 import 'package:devocional/telas/devocional.dart';
+import 'package:devocional/telas/leitor_de_livro.dart';
+import 'package:devocional/telas/livro.dart';
 import 'package:devocional/widgets/widgets.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -523,6 +528,96 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     _esperarBarrasVisiveis(tester);
+  });
+
+  for (final (nome, tela) in <(String, Widget)>[
+    ('o sumário do livro', const TelaDoLivro(slug: 'somente_pela_graca')),
+    (
+      'o capítulo do livro',
+      const TelaLeitorDeLivro(slug: 'somente_pela_graca', capitulo: 1),
+    ),
+  ]) {
+    testWidgets('$nome esconde as barras ao rolar', (tester) async {
+      Voz.baseUrlForTest = '';
+      AudioOffline.temOfflineParaTeste = (_) => false;
+      addTearDown(() {
+        Voz.baseUrlForTest = null;
+        AudioOffline.temOfflineParaTeste = null;
+      });
+      await tester.runAsync(
+        () => Biblioteca.instancia.capitulos('somente_pela_graca'),
+      );
+      SharedPreferences.setMockInitialValues({});
+      final estado = Estado(await SharedPreferences.getInstance());
+      await _montar(
+        tester,
+        inicial: '/biblioteca',
+        tamanho: const Size(400, 600),
+        biblioteca: EscopoDoEstado(estado: estado, child: tela),
+      );
+      final rolagem = find
+          .byType(Scrollable)
+          .hitTestable()
+          .evaluate()
+          .map((e) => (e as StatefulElement).state as ScrollableState)
+          .firstWhere((s) => s.position.axis == Axis.vertical);
+
+      await tester.dragFrom(const Offset(200, 400), const Offset(0, -250));
+      await tester.pumpAndSettle();
+      expect(rolagem.position.pixels, greaterThan(0));
+      _esperarBarrasEscondidas(tester);
+      expect(
+        TabernaculoBarrasAoRolar.folgaEscondida(rolagem.context),
+        closeTo(136, 1),
+        reason: 'AppBar de 56 mais a barra de baixo de 80',
+      );
+
+      await tester.dragFrom(const Offset(200, 300), const Offset(0, 100));
+      await tester.pumpAndSettle();
+      _esperarBarrasVisiveis(tester);
+      expect(TabernaculoBarrasAoRolar.folgaEscondida(rolagem.context), 0);
+    });
+  }
+
+  testWidgets('o fim vale mesmo se o corpo encolhe antes de soltar o dedo', (
+    tester,
+  ) async {
+    final altura = ValueNotifier<double>(500);
+    addTearDown(altura.dispose);
+    final rolagem = ScrollController();
+    addTearDown(rolagem.dispose);
+    var chegadas = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topCenter,
+          child: ValueListenableBuilder<double>(
+            valueListenable: altura,
+            child: TabernaculoVigiaDoFim(
+              chave: 0,
+              rolagem: rolagem,
+              aoChegarAoFim: () => chegadas++,
+              child: SingleChildScrollView(
+                controller: rolagem,
+                child: const SizedBox(height: 900, width: 300),
+              ),
+            ),
+            builder: (context, h, child) => SizedBox(height: h, child: child),
+          ),
+        ),
+      ),
+    );
+
+    final dedo = await tester.startGesture(const Offset(400, 450));
+    await dedo.moveBy(const Offset(0, -40));
+    await dedo.moveBy(const Offset(0, -600));
+    await tester.pump();
+    altura.value = 364;
+    await tester.pump();
+    expect(rolagem.position.extentAfter, greaterThan(1));
+    await dedo.up();
+    await tester.pumpAndSettle();
+    expect(chegadas, 1);
   });
 
   testWidgets('chegar ao fim do conteúdo mostra as barras', (tester) async {

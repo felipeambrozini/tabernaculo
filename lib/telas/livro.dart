@@ -35,6 +35,7 @@ class _TelaDoLivroState extends State<TelaDoLivro> {
 
     return Scaffold(
       appBar: TabernaculoAppBar(
+        esconderAoRolar: true,
         title: Text(
           obra?.titulo ?? 'Biblioteca',
           overflow: TextOverflow.ellipsis,
@@ -44,37 +45,39 @@ class _TelaDoLivroState extends State<TelaDoLivro> {
           TabernaculoBotaoDeAjustes(estado: estado),
         ],
       ),
-      body: obra == null
-          ? const TabernaculoAvisoVazio(
-              icone: FontAwesomeIcons.book,
-              titulo: 'Livro não encontrado',
-              detalhe: 'Este livro não está na biblioteca',
-            )
-          : TabernaculoLarguraDeLeitura(
-              child: TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
-                chave: '${widget.slug}/$_tentativa',
-                carregar: () => Biblioteca.instancia.capitulos(widget.slug),
-                construir: (context, snap) {
-                  if (snap.connectionState != ConnectionState.done) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        semanticsLabel: 'Carregando',
-                      ),
+      body: TabernaculoBarrasAoRolar(
+        child: obra == null
+            ? const TabernaculoAvisoVazio(
+                icone: FontAwesomeIcons.book,
+                titulo: 'Livro não encontrado',
+                detalhe: 'Este livro não está na biblioteca',
+              )
+            : TabernaculoLarguraDeLeitura(
+                child: TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
+                  chave: '${widget.slug}/$_tentativa',
+                  carregar: () => Biblioteca.instancia.capitulos(widget.slug),
+                  construir: (context, snap) {
+                    if (snap.connectionState != ConnectionState.done) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          semanticsLabel: 'Carregando',
+                        ),
+                      );
+                    }
+                    final capitulos = snap.data;
+                    if (capitulos == null || capitulos.isEmpty) {
+                      return TabernaculoAvisoDeErro(
+                        aoTentarDeNovo: _tentarDeNovo,
+                      );
+                    }
+                    return TabernaculoSumarioDoLivro(
+                      obra: obra,
+                      capitulos: capitulos,
                     );
-                  }
-                  final capitulos = snap.data;
-                  if (capitulos == null || capitulos.isEmpty) {
-                    return TabernaculoAvisoDeErro(
-                      aoTentarDeNovo: _tentarDeNovo,
-                    );
-                  }
-                  return TabernaculoSumarioDoLivro(
-                    obra: obra,
-                    capitulos: capitulos,
-                  );
-                },
+                  },
+                ),
               ),
-            ),
+      ),
     );
   }
 }

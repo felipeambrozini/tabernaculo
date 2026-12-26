@@ -497,15 +497,16 @@ do metal nos estados certos.
   como os rótulos da navegação. A data completa se repete no título do cartão,
   que não encolhe. O título "Biblioteca" segue a mesma regra, porque a barra
   também tem quatro ações com a conta aberta.
-- **Barras ao rolar:** nas abas Bíblia, Devocional e Biblioteca, a barra de cima
+- **Barras ao rolar:** nas abas Bíblia, Devocional e Biblioteca, e no sumário e
+  nos capítulos de cada livro, a barra de cima
   e a barra de baixo somem juntas ao rolar o conteúdo para o fim (200 ms,
   easeOutCubic) e voltam ao rolar para cima ou ao chegar ao fim; o corpo ganha a
   altura que elas ocupavam, sem invadir a faixa da status bar nem o recorte de
   baixo do sistema. Em tela larga o trilho lateral fica e só a barra de cima
   some. Com as animações desligadas do sistema a troca é imediata; escondidas,
   as barras saem do foco, do toque e do leitor de tela, e Tab as traz de volta.
-  Elas não somem com leitor de tela no celular nem, na Bíblia, enquanto a barra
-  de cima mostra os controles de voz.
+  Elas não somem com leitor de tela no celular nem, na Bíblia e nos capítulos,
+  enquanto a barra de cima mostra os controles de voz.
 
 ### Signature Components
 

@@ -109,6 +109,17 @@ class TabernaculoBarrasAoRolar extends StatefulWidget {
   /// com os controles de voz na AppBar).
   final bool Function()? podeEsconder;
 
+  /// Quanto a rolagem em [rolagem] ganhou de altura com as barras escondidas,
+  /// para quem guarda a posição como fração da rolagem.
+  static double folgaEscondida(BuildContext? rolagem) {
+    final estado = rolagem
+        ?.findAncestorStateOfType<_TabernaculoBarrasAoRolarState>();
+    if (estado == null) return 0;
+    final escopo = EscopoDasBarras.talvezDe(estado.context);
+    if (escopo == null) return 0;
+    return estado._folga * (1 - escopo.visivel.value.clamp(0.0, 1.0));
+  }
+
   @override
   State<TabernaculoBarrasAoRolar> createState() =>
       _TabernaculoBarrasAoRolarState();

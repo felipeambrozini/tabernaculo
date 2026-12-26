@@ -70,6 +70,7 @@ class _VigiaDoFimState extends State<TabernaculoVigiaDoFim>
     if (antigo.chave != widget.chave) {
       _avisou = false;
       _usuarioRolou = false;
+      _noFim = false;
       _espera?.cancel();
       _conferirSeCabeNaTela();
     }
@@ -120,6 +121,11 @@ class _VigiaDoFimState extends State<TabernaculoVigiaDoFim>
     widget.aoChegarAoFim();
   }
 
+  /// Se o último passo da rolagem parou no fim. Chegar lá traz as barras de
+  /// volta (ver barras_ao_rolar.dart), o corpo encolhe com o dedo ainda na
+  /// tela e, ao soltar, já sobra texto embaixo.
+  bool _noFim = false;
+
   bool _aoRolar(ScrollNotification aviso) {
     // Só a rolagem do capítulo, não uma lista de dentro dele.
     if (aviso.depth != 0 || _avisou) return false;
@@ -131,10 +137,13 @@ class _VigiaDoFimState extends State<TabernaculoVigiaDoFim>
     if (MediaQuery.accessibleNavigationOf(context)) _usuarioRolou = true;
     // No fim da rolagem, não a cada passo: a lista da Bíblia é preguiçosa e só
     // sabe a altura de verdade quando o fim já foi montado.
+    if (aviso is ScrollUpdateNotification && (aviso.scrollDelta ?? 0) != 0) {
+      _noFim = aviso.metrics.extentAfter <= 1;
+    }
     if (aviso is ScrollEndNotification &&
         _usuarioRolou &&
         aviso.metrics.maxScrollExtent > 0 &&
-        aviso.metrics.extentAfter <= 1) {
+        (_noFim || aviso.metrics.extentAfter <= 1)) {
       _avisar();
     }
     return false;

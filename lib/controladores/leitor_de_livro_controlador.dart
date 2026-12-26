@@ -66,14 +66,20 @@ class LeitorDeLivroControlador {
   }
 
   /// Guarda quanto do capítulo já foi rolado. Chamar quando a rolagem para.
-  void guardarPosicao() {
+  /// [folga] é a altura que o texto ganhou com as barras escondidas: a fração
+  /// vale sempre em relação às barras à vista, que é como o capítulo reabre.
+  void guardarPosicao({double folga = 0}) {
     if (_encerrado || consulta || !Nuvem.instancia.logado) return;
-    estado.leituraDeLivros.registrarPosicao(slug, capitulo, _fracaoAtual);
+    estado.leituraDeLivros.registrarPosicao(
+      slug,
+      capitulo,
+      _fracaoAtual(folga),
+    );
   }
 
-  double get _fracaoAtual {
+  double _fracaoAtual(double folga) {
     if (!rolagem.hasClients) return 0;
-    final fim = rolagem.position.maxScrollExtent;
+    final fim = rolagem.position.maxScrollExtent + folga;
     return fim <= 0 ? 0 : rolagem.offset / fim;
   }
 
