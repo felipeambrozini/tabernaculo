@@ -62,14 +62,47 @@ class _TelaBibliaState extends State<TelaBiblia> {
   /// Muda a chave do carregamento para refazer o pedido que falhou.
   int _tentativa = 0;
 
+  /// O capítulo que estava à vista na última notificação do controller, para
+  /// reconhecer a troca de capítulo (que não muda a rota) e mostrar as barras.
+  late String _capituloNaTela = '${_controller.livro}/${_controller.capitulo}';
+
   void _tentarDeNovo() {
     Conteudo.instancia.esquecerFalhas();
     setState(() => _tentativa++);
   }
 
+  /// Os controles de voz da AppBar: o do capítulo à vista e o do comentário.
+  TabernaculoIndicadorDeVozNaBarra get _vozDoCapitulo =>
+      TabernaculoIndicadorDeVozNaBarra(
+        chave: chaveDeCapitulo(_controller.livro, _controller.capitulo),
+      );
+
+  static const _vozDoComentario = TabernaculoIndicadorDeVozNaBarra(
+    casaComChave: _ehComentario,
+    alvo: 'do comentário',
+  );
+
+  static bool _ehComentario(String chave) => chave.startsWith('comentario:');
+
+  bool get _vozNaBarra => _vozDoCapitulo.noAr || _vozDoComentario.noAr;
+
+  /// Quem começa a ouvir com as barras escondidas precisa dos controles.
+  void _aoMudarVoz() {
+    if (_vozNaBarra) EscopoDasBarras.talvezDe(context)?.mostrar();
+  }
+
+  void _aoMudarNoController() {
+    final atual = '${_controller.livro}/${_controller.capitulo}';
+    if (atual == _capituloNaTela) return;
+    _capituloNaTela = atual;
+    EscopoDasBarras.talvezDe(context)?.mostrar();
+  }
+
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_aoMudarNoController);
+    Voz.instancia.addListener(_aoMudarVoz);
     _assinaturaConclusoes = Voz.instancia.conclusoes.listen((chave) {
       if (!mounted) return;
       _controller.aoConcluirAudio(context, chave);
@@ -79,6 +112,8 @@ class _TelaBibliaState extends State<TelaBiblia> {
   @override
   void dispose() {
     _assinaturaConclusoes?.cancel();
+    _controller.removeListener(_aoMudarNoController);
+    Voz.instancia.removeListener(_aoMudarVoz);
     _controller.dispose();
     super.dispose();
   }
@@ -138,6 +173,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
               child: Scaffold(
                 appBar: TabernaculoAppBar(
                   voltarPara: widget.voltarPara,
+                  esconderAoRolar: true,
                   title: Tooltip(
                     message: 'Escolher livro e capítulo',
                     child: TabernaculoBotaoTerciario(
@@ -167,18 +203,13 @@ class _TelaBibliaState extends State<TelaBiblia> {
                     ),
                   ),
                   actions: [
-                    TabernaculoIndicadorDeVozNaBarra(
-                      chave: chaveDeCapitulo(livro, capitulo),
-                    ),
+                    _vozDoCapitulo,
                     // O player do comentário fica acima do texto de cada
                     // versículo e sai da tela ao rolar; mudar a opção ou o
                     // recurso no /admin também o tira da página. O indicador
                     // fica montado sempre: quando nada toca, ele se recolhe;
                     // quando um comentário toca, mantém os controles à vista.
-                    TabernaculoIndicadorDeVozNaBarra(
-                      casaComChave: (chave) => chave.startsWith('comentario:'),
-                      alvo: 'do comentário',
-                    ),
+                    _vozDoComentario,
                     TabernaculoBotaoDeBusca(
                       aoBuscar: () => _controller.abrirBusca(context),
                     ),
@@ -188,33 +219,37 @@ class _TelaBibliaState extends State<TelaBiblia> {
                     TabernaculoBotaoDeAjustes(estado: estado),
                   ],
                 ),
-                body: Focus(
-                  autofocus: true,
-                  child: TabernaculoLarguraDeLeitura(
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: TabernaculoCarregaUmaVez<Capitulo>(
-                            chave: '$livro/$capitulo/$_tentativa',
-                            carregar: () =>
-                                Conteudo.instancia.capitulo(livro, capitulo),
-                            construir: (context, snap) =>
-                                _corpoDoCapitulo(context, estado, snap),
+                body: TabernaculoBarrasAoRolar(
+                  podeEsconder: () => !_vozNaBarra,
+                  child: Focus(
+                    autofocus: true,
+                    child: TabernaculoLarguraDeLeitura(
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: TabernaculoCarregaUmaVez<Capitulo>(
+                              chave: '$livro/$capitulo/$_tentativa',
+                              carregar: () =>
+                                  Conteudo.instancia.capitulo(livro, capitulo),
+                              construir: (context, snap) =>
+                                  _corpoDoCapitulo(context, estado, snap),
+                            ),
                           ),
-                        ),
-                        if (_controller.semGestoDeToque && estado.setasDoRodape)
-                          TabernaculoBarraDeCapitulo(
-                            podeVoltar:
-                                !(livro == canon.first.slug && capitulo == 1),
-                            podeAvancar:
-                                !(livro == canon.last.slug &&
-                                    capitulo == canon.last.capitulos),
-                            aoVoltar: () =>
-                                _controller.passarCapitulo(context, -1),
-                            aoAvancar: () =>
-                                _controller.passarCapitulo(context, 1),
-                          ),
-                      ],
+                          if (_controller.semGestoDeToque &&
+                              estado.setasDoRodape)
+                            TabernaculoBarraDeCapitulo(
+                              podeVoltar:
+                                  !(livro == canon.first.slug && capitulo == 1),
+                              podeAvancar:
+                                  !(livro == canon.last.slug &&
+                                      capitulo == canon.last.capitulos),
+                              aoVoltar: () =>
+                                  _controller.passarCapitulo(context, -1),
+                              aoAvancar: () =>
+                                  _controller.passarCapitulo(context, 1),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

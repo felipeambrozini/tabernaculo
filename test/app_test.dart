@@ -2013,6 +2013,45 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a Bíblia não esconde as barras com a voz no ar', (tester) async {
+    final leitor = _LeitorFalsoDoApp();
+    Voz.instancia.injetarLeitor = leitor;
+    addTearDown(() async {
+      await Voz.instancia.parar();
+      Voz.instancia.injetarLeitor = null;
+    });
+    await aquecerAssets(tester);
+    var escondidas = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EscopoDoEstado(
+          estado: await estadoLimpo(),
+          child: EscopoDasBarras(
+            visivel: kAlwaysCompleteAnimation,
+            mostrar: () {},
+            esconder: () => escondidas++,
+            child: const TelaBiblia(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final lista = find.byType(Scrollable).first;
+
+    final leitura = Voz.instancia.alternar('capitulo:genesis.1');
+    await tester.pumpAndSettle();
+    await tester.drag(lista, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(escondidas, 0);
+
+    await Voz.instancia.parar();
+    await tester.pumpAndSettle();
+    await leitura;
+    await tester.drag(lista, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(escondidas, greaterThan(0));
+  });
+
   testWidgets('o leitor aberto por link rola até o versículo pedido', (
     tester,
   ) async {

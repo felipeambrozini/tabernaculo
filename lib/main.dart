@@ -360,7 +360,7 @@ final _router = GoRouter(
     }
     return null;
   },
-  observers: [_observadorDaVoz, ObservadorDoAviso()],
+  observers: [_observadorDaVoz, ObservadorDoAviso(), _observadorDasBarras],
   errorBuilder: (context, state) {
     // Rota desconhecida (link velho, digitado ou com caminho corrompido):
     // voltar para a primeira aba em vez da tela de erro padrão do go_router.
@@ -925,3 +925,8 @@ class _ObservadorDaVoz extends NavigatorObserver {
 }
 
 final _observadorDaVoz = _ObservadorDaVoz();
+
+/// Faz a moldura mostrar as barras quando uma tela inteira entra ou sai da
+/// pilha, inclusive nos `push` e `pop` feitos direto no Navigator da aba (ver
+/// [ObservadorDasBarras]).
+final _observadorDasBarras = ObservadorDasBarras();

@@ -289,6 +289,14 @@ vitoriana dele, tratando o leitor por "tu".
   720px; na barra inferior, deslizar o dedo para a direita passa para a próxima
   aba e para a esquerda volta para a anterior, sem dar a volta nas pontas;
   gesto de deslizar troca capítulo no celular, setas na web.
+- Barras ao rolar (26/12/2026): nas abas Bíblia, Devocional e Biblioteca, a
+  barra de cima e a barra de baixo somem juntas ao rolar o conteúdo para o fim
+  e voltam ao rolar para cima, ao chegar ao fim do conteúdo ou ao trocar de
+  tela; o corpo ganha a altura que elas ocupavam. Em tela larga o trilho fica e
+  só a barra de cima some. Hoje, Plano, Conversas e as rotas abertas por cima das
+  abas (leitura, busca e o devocional aberto por um resultado dela) mantêm as
+  barras à vista. Também ficam com leitor de tela no celular e, na Bíblia,
+  enquanto há leitura em voz alta nos controles da barra de cima.
 - Lembrete híbrido, Android e web (4 horários: Manhã, Noite, Promessas e Leitura
   do Dia): push de Cloud Function agendada, mais reserva local no Android;
   só a referência do dia no corpo ("em Gênesis 1:2"), versículo recusado de

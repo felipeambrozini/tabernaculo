@@ -85,6 +85,7 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
         length: 2,
         child: Scaffold(
           appBar: TabernaculoAppBar(
+            esconderAoRolar: true,
             // Com conta são quatro ações, e num celular estreito o título não
             // cabe inteiro: encolhe, como o do Devocional.
             title: const FittedBox(
@@ -121,110 +122,114 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                   )
                 : null,
           ),
-          body: !Recursos.biblioteca
-              ? const TabernaculoAvisoVazio(
-                  icone: FontAwesomeIcons.bookBookmark,
-                  titulo: 'Biblioteca desativada',
-                  detalhe: 'A Biblioteca está desativada temporariamente',
-                )
-              : TabBarView(
-                  children: [
-                    TabernaculoLarguraDeLeitura(
-                      child: Column(
-                        children: [
-                          // A busca fica logo acima da estante, junto do tema
-                          // da barra: a lista se refaz a cada letra digitada.
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              TabernaculoEspacamento.sp16,
-                              TabernaculoEspacamento.sp12,
-                              TabernaculoEspacamento.sp16,
-                              TabernaculoEspacamento.sp4,
-                            ),
-                            child: TabernaculoBusca(
-                              controller: _busca,
-                              hintText: 'Buscar livro',
-                              onChanged: (_) => setState(() {}),
-                              aoLimpar: () {
-                                _busca.clear();
-                                setState(() {});
-                              },
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView.separated(
+          body: TabernaculoBarrasAoRolar(
+            child: !Recursos.biblioteca
+                ? const TabernaculoAvisoVazio(
+                    icone: FontAwesomeIcons.bookBookmark,
+                    titulo: 'Biblioteca desativada',
+                    detalhe: 'A Biblioteca está desativada temporariamente',
+                  )
+                : TabBarView(
+                    children: [
+                      TabernaculoLarguraDeLeitura(
+                        child: Column(
+                          children: [
+                            // A busca fica logo acima da estante, junto do
+                            // tema da barra: a lista se refaz a cada letra
+                            // digitada.
+                            Padding(
                               padding: const EdgeInsets.fromLTRB(
                                 TabernaculoEspacamento.sp16,
-                                TabernaculoEspacamento.sp8,
+                                TabernaculoEspacamento.sp12,
                                 TabernaculoEspacamento.sp16,
-                                TabernaculoEspacamento.sp32,
+                                TabernaculoEspacamento.sp4,
                               ),
-                              itemCount:
-                                  obras.length +
-                                  cabeca +
-                                  (semResultados ? 1 : 0),
-                              separatorBuilder: (_, _) => const SizedBox(
-                                height: TabernaculoEspacamento.sp12,
+                              child: TabernaculoBusca(
+                                controller: _busca,
+                                hintText: 'Buscar livro',
+                                onChanged: (_) => setState(() {}),
+                                aoLimpar: () {
+                                  _busca.clear();
+                                  setState(() {});
+                                },
                               ),
-                              itemBuilder: (context, indice) {
-                                if (comLinhaDoTempo && indice == 0) {
-                                  return TabernaculoCartaoDaLinhaDoTempo(
-                                    aoAbrir: () => context.push(
-                                      '/biblioteca/linha-do-tempo',
-                                    ),
-                                  );
-                                }
-                                if (tema != null && indice == 0) {
-                                  return TabernaculoTemaEscolhido(
-                                    tema: tema,
-                                    // O total do tema, não o que sobrou da
-                                    // busca: a linha é uma região viva, e a
-                                    // contagem filtrada a faria reanunciar a
-                                    // cada tecla digitada.
-                                    quantos: doTema.length,
-                                    aoVerTodos: () =>
-                                        setState(() => _tema = null),
-                                  );
-                                }
-                                if (semResultados && indice == cabeca) {
-                                  // A busca que zera a estante precisa ser
-                                  // ouvida por quem digita, mas o rótulo é
-                                  // fixo: com o termo dentro dele, a região
-                                  // viva repetiria a frase a cada letra.
-                                  return Semantics(
-                                    liveRegion: true,
-                                    label: 'Nenhum livro encontrado',
-                                    excludeSemantics: true,
-                                    child: Text(
-                                      tema == null
-                                          ? 'Nenhum livro com "$termo"'
-                                          : 'Nenhum livro com "$termo" em '
-                                                '${tema.nome}',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodyMedium,
-                                    ),
-                                  );
-                                }
-                                final obra = obras[indice - cabeca];
-                                return TabernaculoCartaoDaObra(
-                                  obra: obra,
-                                  aoAbrir: () =>
-                                      context.push('/biblioteca/${obra.slug}'),
-                                  aoCompartilhar: () =>
-                                      compartilharBiblioteca(obra),
-                                );
-                              },
                             ),
-                          ),
-                        ],
+                            Expanded(
+                              child: ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  TabernaculoEspacamento.sp16,
+                                  TabernaculoEspacamento.sp8,
+                                  TabernaculoEspacamento.sp16,
+                                  TabernaculoEspacamento.sp32,
+                                ),
+                                itemCount:
+                                    obras.length +
+                                    cabeca +
+                                    (semResultados ? 1 : 0),
+                                separatorBuilder: (_, _) => const SizedBox(
+                                  height: TabernaculoEspacamento.sp12,
+                                ),
+                                itemBuilder: (context, indice) {
+                                  if (comLinhaDoTempo && indice == 0) {
+                                    return TabernaculoCartaoDaLinhaDoTempo(
+                                      aoAbrir: () => context.push(
+                                        '/biblioteca/linha-do-tempo',
+                                      ),
+                                    );
+                                  }
+                                  if (tema != null && indice == 0) {
+                                    return TabernaculoTemaEscolhido(
+                                      tema: tema,
+                                      // O total do tema, não o que sobrou da
+                                      // busca: a linha é uma região viva, e a
+                                      // contagem filtrada a faria reanunciar a
+                                      // cada tecla digitada.
+                                      quantos: doTema.length,
+                                      aoVerTodos: () =>
+                                          setState(() => _tema = null),
+                                    );
+                                  }
+                                  if (semResultados && indice == cabeca) {
+                                    // A busca que zera a estante precisa ser
+                                    // ouvida por quem digita, mas o rótulo é
+                                    // fixo: com o termo dentro dele, a região
+                                    // viva repetiria a frase a cada letra.
+                                    return Semantics(
+                                      liveRegion: true,
+                                      label: 'Nenhum livro encontrado',
+                                      excludeSemantics: true,
+                                      child: Text(
+                                        tema == null
+                                            ? 'Nenhum livro com "$termo"'
+                                            : 'Nenhum livro com "$termo" em '
+                                                  '${tema.nome}',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium,
+                                      ),
+                                    );
+                                  }
+                                  final obra = obras[indice - cabeca];
+                                  return TabernaculoCartaoDaObra(
+                                    obra: obra,
+                                    aoAbrir: () => context.push(
+                                      '/biblioteca/${obra.slug}',
+                                    ),
+                                    aoCompartilhar: () =>
+                                        compartilharBiblioteca(obra),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const TabernaculoAbaDosMeusPlanos(
-                      origem: OrigemDoPlano.biblioteca,
-                    ),
-                  ],
-                ),
+                      const TabernaculoAbaDosMeusPlanos(
+                        origem: OrigemDoPlano.biblioteca,
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

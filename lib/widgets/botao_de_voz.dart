@@ -597,6 +597,15 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
 
   String get _alvo => alvo == null ? '' : ' $alvo';
 
+  /// Se há leitura desta tela no ar, e portanto controles a mostrar.
+  bool get noAr {
+    final voz = Voz.instancia;
+    final emCurso = voz.tocandoChave;
+    return emCurso != null &&
+        (voz.tocando || voz.carregando || voz.pausado) &&
+        (casaComChave?.call(emCurso) ?? emCurso == chave);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
@@ -604,12 +613,7 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
       listenable: Voz.instancia,
       builder: (context, _) {
         final voz = Voz.instancia;
-        final emCurso = voz.tocandoChave;
-        if (emCurso == null) return const SizedBox.shrink();
-        final aqui =
-            (voz.tocando || voz.carregando || voz.pausado) &&
-            (casaComChave?.call(emCurso) ?? emCurso == chave);
-        if (!aqui) return const SizedBox.shrink();
+        if (!noAr) return const SizedBox.shrink();
         // Preparando, o indicador mostra o preparo em curso: quem espera
         // ainda pode cancelar. O carregando continua ligado durante a
         // leitura (só se desliga no fim do play), por isso o preparo é

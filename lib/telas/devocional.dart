@@ -193,9 +193,38 @@ class _TelaDevocionalState extends State<TelaDevocional> {
         final data = _controller.data;
         final leitura = _controller.leitura;
 
+        // Aberta por um resultado da busca, a tela é uma rota por cima das
+        // abas, e não a aba Devocional: as barras ficam fixas, como nas outras
+        // rotas empurradas (a leitura de um versículo, a própria busca).
+        final escondeAoRolar = !widget.daBusca;
+
         if (!leituraAtiva(leitura)) {
+          final corpo = TabernaculoLarguraDeLeitura(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                TabernaculoEspacamento.sp16,
+                TabernaculoEspacamento.sp8,
+                TabernaculoEspacamento.sp16,
+                TabernaculoEspacamento.sp32,
+              ),
+              children: [
+                TabernaculoAlternadorDeLeitura(
+                  atual: leitura,
+                  ao: (l) => _controller.irPara(context, l, data),
+                ),
+                const SizedBox(height: TabernaculoEspacamento.sp16),
+                TabernaculoAvisoVazio(
+                  icone: leitura.icone,
+                  titulo: leitura.tituloCompleto,
+                  detalhe:
+                      'Esta leitura está desativada temporariamente. As outras continuam no alternador acima.',
+                ),
+              ],
+            ),
+          );
           return Scaffold(
             appBar: TabernaculoAppBar(
+              esconderAoRolar: escondeAoRolar,
               title: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
@@ -210,34 +239,86 @@ class _TelaDevocionalState extends State<TelaDevocional> {
                 TabernaculoBotaoDeAjustes(estado: estado),
               ],
             ),
-            body: TabernaculoLarguraDeLeitura(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  TabernaculoEspacamento.sp16,
-                  TabernaculoEspacamento.sp8,
-                  TabernaculoEspacamento.sp16,
-                  TabernaculoEspacamento.sp32,
-                ),
-                children: [
-                  TabernaculoAlternadorDeLeitura(
-                    atual: leitura,
-                    ao: (l) => _controller.irPara(context, l, data),
-                  ),
-                  const SizedBox(height: TabernaculoEspacamento.sp16),
-                  TabernaculoAvisoVazio(
-                    icone: leitura.icone,
-                    titulo: leitura.tituloCompleto,
-                    detalhe:
-                        'Esta leitura está desativada temporariamente. As outras continuam no alternador acima.',
-                  ),
-                ],
-              ),
-            ),
+            body: escondeAoRolar
+                ? TabernaculoBarrasAoRolar(child: corpo)
+                : corpo,
           );
         }
 
+        final corpo = TabernaculoLarguraDeLeitura(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              TabernaculoEspacamento.sp16,
+              TabernaculoEspacamento.sp8,
+              TabernaculoEspacamento.sp16,
+              TabernaculoEspacamento.sp32,
+            ),
+            children: [
+              if (widget.daBusca || !ehHoje)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: TabernaculoEspacamento.sp12,
+                  ),
+                  child: Center(
+                    child: TabernaculoBotaoTerciario.icon(
+                      onPressed: widget.daBusca
+                          ? () => Navigator.maybePop(context)
+                          : () => _controller.irPara(context, leitura, hoje),
+                      icon: FaIcon(
+                        widget.daBusca
+                            ? FontAwesomeIcons.magnifyingGlass
+                            : FontAwesomeIcons.calendarCheck,
+                        size: 14,
+                      ),
+                      label: Text(
+                        widget.daBusca
+                            ? 'Voltar para a busca'
+                            : 'Voltar para hoje',
+                      ),
+                    ),
+                  ),
+                ),
+              TabernaculoAlternadorDeLeitura(
+                atual: leitura,
+                ao: (l) => _controller.irPara(context, l, data),
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp16),
+              if (temBlocos(leitura))
+                // Uma coluna só, e não dois filhos da lista: rolar um bloco
+                // longo não pode desmontar o outro.
+                Column(
+                  children: [
+                    for (final livro in LivroDoDevocional.values)
+                      TabernaculoSecaoExpansivel(
+                        icone: livro.icone,
+                        titulo: livro.titulo,
+                        controlador: _blocos[livro],
+                        aoMudar: (_) => _controller.aoMudarBloco(
+                          context,
+                          livro,
+                          abertos: [
+                            for (final MapEntry(:key, :value)
+                                in _blocos.entries)
+                              if (value.isExpanded) key,
+                          ],
+                        ),
+                        children: [
+                          switch (livro) {
+                            LivroDoDevocional.manhaENoite => _devocional(),
+                            LivroDoDevocional.interprete => _interprete(),
+                          },
+                        ],
+                      ),
+                  ],
+                )
+              else
+                _devocional(),
+            ],
+          ),
+        );
         return Scaffold(
           appBar: TabernaculoAppBar(
+            esconderAoRolar: escondeAoRolar,
             title: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
@@ -258,77 +339,7 @@ class _TelaDevocionalState extends State<TelaDevocional> {
               TabernaculoBotaoDeAjustes(estado: estado),
             ],
           ),
-          body: TabernaculoLarguraDeLeitura(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                TabernaculoEspacamento.sp16,
-                TabernaculoEspacamento.sp8,
-                TabernaculoEspacamento.sp16,
-                TabernaculoEspacamento.sp32,
-              ),
-              children: [
-                if (widget.daBusca || !ehHoje)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: TabernaculoEspacamento.sp12,
-                    ),
-                    child: Center(
-                      child: TabernaculoBotaoTerciario.icon(
-                        onPressed: widget.daBusca
-                            ? () => Navigator.maybePop(context)
-                            : () => _controller.irPara(context, leitura, hoje),
-                        icon: FaIcon(
-                          widget.daBusca
-                              ? FontAwesomeIcons.magnifyingGlass
-                              : FontAwesomeIcons.calendarCheck,
-                          size: 14,
-                        ),
-                        label: Text(
-                          widget.daBusca
-                              ? 'Voltar para a busca'
-                              : 'Voltar para hoje',
-                        ),
-                      ),
-                    ),
-                  ),
-                TabernaculoAlternadorDeLeitura(
-                  atual: leitura,
-                  ao: (l) => _controller.irPara(context, l, data),
-                ),
-                const SizedBox(height: TabernaculoEspacamento.sp16),
-                if (temBlocos(leitura))
-                  // Uma coluna só, e não dois filhos da lista: rolar um bloco
-                  // longo não pode desmontar o outro.
-                  Column(
-                    children: [
-                      for (final livro in LivroDoDevocional.values)
-                        TabernaculoSecaoExpansivel(
-                          icone: livro.icone,
-                          titulo: livro.titulo,
-                          controlador: _blocos[livro],
-                          aoMudar: (_) => _controller.aoMudarBloco(
-                            context,
-                            livro,
-                            abertos: [
-                              for (final MapEntry(:key, :value)
-                                  in _blocos.entries)
-                                if (value.isExpanded) key,
-                            ],
-                          ),
-                          children: [
-                            switch (livro) {
-                              LivroDoDevocional.manhaENoite => _devocional(),
-                              LivroDoDevocional.interprete => _interprete(),
-                            },
-                          ],
-                        ),
-                    ],
-                  )
-                else
-                  _devocional(),
-              ],
-            ),
-          ),
+          body: escondeAoRolar ? TabernaculoBarrasAoRolar(child: corpo) : corpo,
         );
       },
     );

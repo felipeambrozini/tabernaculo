@@ -22,6 +22,7 @@ export 'baixar_livro.dart';
 export 'balcao_de_mensagem.dart';
 export 'barra_da_selecao.dart';
 export 'barra_de_capitulo.dart';
+export 'barras_ao_rolar.dart';
 export 'boas_vindas.dart';
 export 'boas_vindas_dialogo.dart';
 export 'botao.dart';
