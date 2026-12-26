@@ -512,16 +512,15 @@ do metal nos estados certos.
   variantes, clara e escura) abre o cartão de introdução do livro
   (`abertura_de_livro.dart`) em cantos quase retos (3px). O devocional tem capa
   própria — Manhã e Noite, Promessas de Deus ou O Intérprete —, à esquerda do
-  título, com cantos de 4px, e as obras da Biblioteca (40 capas) usam a mesma
-  moldura (`capa_de_obra.dart`). Os renders formam três famílias, todas com a
-  mesma gravura de Spurgeon no púlpito, a marca da casa: a Bíblia de Estudo em
-  couro liso com moldura clássica de colunas e cortinados, o título em dourado e
-  Spurgeon num arco (a clara e a escura têm o mesmo desenho); os devocionais em
-  meia-encadernação de couro, com um painel de paisagem emoldurado, o título
-  sobre o céu e Spurgeon num oval (sol e lua em Manhã e Noite, arco-íris em
-  Promessas); os livros em couro granulado com nervuras, fio dourado, emblema da
-  obra e Spurgeon num arco. O título tem pelo menos 4,5:1 de contraste com o
-  couro. As capas são a peça de ilustração do sistema; as outras imagens do app
+  título, com cantos de 4px, e as obras da Biblioteca usam a mesma
+  moldura (`capa_de_obra.dart`). Todas são renders da mesma família: livro em
+  pé, de couro na cor da obra, lombada com o título e a espada cruzada com a
+  colher de pedreiro, moldura de fio dourado, uma pintura do tema da obra
+  ocupando a capa, o título em dourado no alto e, embaixo, Spurgeon num
+  medalhão oval, a assinatura e o nome. A Bíblia de Estudo tem a versão clara e
+  a escura do mesmo desenho; *A Espada e a Colher de Pedreiro* é a exceção, com
+  uma gravura sobre creme, como a revista. As capas são a peça de
+  ilustração do sistema; as outras imagens do app
   são os retratos de Spurgeon e do Felipe (no anel do metal, nas conversas e no
   botão de voz), a assinatura de Spurgeon e os ícones dos canais em Sobre. Nada
   de ilustração decorativa.

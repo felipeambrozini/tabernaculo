@@ -111,6 +111,8 @@ def recortar_pelo_fundo(imagem: Image.Image) -> Image.Image:
 
 def converter(origem: Path, slug: str) -> Path:
     imagem = Image.open(origem)
+    if imagem.mode == "P" and "transparency" in imagem.info:
+        imagem = imagem.convert("RGBA")
     transparente = imagem.mode == "RGBA" and imagem.getchannel("A").getextrema()[0] < 255
     rgba = imagem if transparente else recortar_pelo_fundo(imagem)
     rgba = rgba.crop(rgba.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())

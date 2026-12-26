@@ -656,8 +656,8 @@ para um livro volta para a estante.
 - **Asset**: `assets/livros/<slug>.json`, `{slug, capitulos: [{titulo,
   paragrafos: []}]}`. Carregado sob demanda, um livro por vez.
 - **Capa**: `assets/imagens/capa_<slug>.webp`, 450x600, na família das capas
-  de livro descrita em `DESIGN.md` (couro granulado, emblema da obra, Spurgeon
-  no púlpito). Sem o arquivo, aparece uma capa tipográfica.
+  de livro descrita em `DESIGN.md` (couro na cor da obra, pintura do tema,
+  Spurgeon num medalhão). Sem o arquivo, aparece uma capa tipográfica.
   `python tools/capa_para_webp.py <imagem> <slug>` tira o fundo claro do render
   e grava o WebP. Livro da mesma cor do fundo (capa creme sobre creme) precisa
   vir em PNG com fundo transparente: o script usa o alfa que já vem e não
