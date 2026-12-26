@@ -20,6 +20,10 @@ rules_version = '2';
 //               planos_apagados: map
 //   livros      mapa — leitura dos livros da biblioteca, com {versao: int,
 //               livros: map, destaques: list}
+//   consentimento mapa — a prova do aceite da LGPD, gravada uma vez só,
+//               com {em: timestamp do servidor, versao: string,
+//               finalidade: string}; depois de gravada não muda nem sai
+//               (só some com o documento, no Apagar conta)
 //   atualizadoEm timestamp do servidor, gravado em toda escrita
 // O documento pode nascer só com copia ou só com conversas (cada sincronia
 // escreve os próprios campos com merge), por isso os campos opcionais são
@@ -250,18 +254,50 @@ service cloud.firestore {
             l.destaques is list && l.destaques.size() < 5000;
       }
 
+      // O registro de consentimento já gravado fica como está: nem troca,
+      // nem sai do documento. É a prova do aceite; um cliente torto não
+      // pode reescrever a data nem apagar o registro e gravar outro depois.
+      // Só o Apagar conta o remove, apagando o documento inteiro.
+      function consentimentoPreservado() {
+        return resource == null || !('consentimento' in resource.data) ||
+            ('consentimento' in request.resource.data &&
+                request.resource.data.consentimento ==
+                    resource.data.consentimento);
+      }
+
+      // Registro novo: forma fechada e `em` igual à hora do servidor
+      // (request.time), para a data da prova não vir do relógio do cliente.
+      function consentimentoNovoValido() {
+        let c = request.resource.data.consentimento;
+        return c is map &&
+            c.keys().hasOnly(['em', 'versao', 'finalidade']) &&
+            c.keys().hasAll(['em', 'versao', 'finalidade']) &&
+            c.em is timestamp && c.em == request.time &&
+            c.versao is string && c.versao.size() > 0 &&
+            c.versao.size() <= 40 &&
+            c.finalidade is string && c.finalidade.size() > 0 &&
+            c.finalidade.size() <= 200;
+      }
+
       // Forma e tipo do documento, para um cliente torto não gravar lixo no
       // próprio documento nem inflar o projeto com campos fora do contrato.
       function valido() {
         let dados = request.resource.data;
-        let soOsCampos = dados.keys().hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'atualizadoEm']);
+        let soOsCampos = dados.keys().hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'consentimento', 'atualizadoEm']);
         let copiaOk = !('copia' in dados) || copiaValida();
         let conversasOk = !('conversas' in dados) || conversasValidas();
         let lembretesOk = !('lembretes' in dados) || lembretesValidos();
         let planosOk = !('planos' in dados) || planosValidos();
         let livrosOk = !('livros' in dados) || livrosValidos();
+        // Sem registro, nada a validar; com o registro de sempre, basta ele
+        // estar preservado; registro que aparece agora passa pela forma e
+        // pela hora do servidor.
+        let consentimentoOk = consentimentoPreservado() &&
+            (!('consentimento' in dados) ||
+                (resource != null && 'consentimento' in resource.data) ||
+                consentimentoNovoValido());
         return soOsCampos && copiaOk && conversasOk && lembretesOk && planosOk && livrosOk &&
-            dados.atualizadoEm is timestamp;
+            consentimentoOk && dados.atualizadoEm is timestamp;
       }
 
       // create e update separados: o update também não pode trocar campos
@@ -270,7 +306,7 @@ service cloud.firestore {
       allow create: if dono() && valido();
       allow update: if dono() && valido() &&
           request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'atualizadoEm']);
+              .hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'consentimento', 'atualizadoEm']);
       allow delete: if dono();
       allow read: if dono();
     }

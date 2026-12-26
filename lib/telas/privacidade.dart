@@ -205,9 +205,15 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                           ' à sua fé e, por isso, são dados pessoais sensíveis pela '
                           'Lei Geral de Proteção de Dados (LGPD). Eles só vão para a '
                           'nuvem com o seu consentimento, pedido em destaque antes do'
-                          ' primeiro login neste aparelho (LGPD, art. 11, I). Você '
-                          'pode retirar o consentimento quando quiser, apagando a '
-                          'cópia da nuvem como descrito em Apagar seus dados.',
+                          ' primeiro login neste aparelho (LGPD, art. 11, I). Ao '
+                          'concordar, o aplicativo grava na sua conta a data e a '
+                          'hora do aceite, a versão dos textos aceitos e a '
+                          'finalidade aceita: sincronizar esses dados entre os '
+                          'aparelhos da conta. Esse registro comprova o '
+                          'consentimento e fica guardado enquanto a conta '
+                          'existir. Você pode retirar o consentimento quando '
+                          'quiser, apagando a cópia da nuvem como descrito em '
+                          'Apagar seus dados.',
                     ),
                     TabernaculoSecaoDeTexto(
                       key: _planos,

@@ -1142,7 +1142,12 @@ motivo novo.
   nem desce: nem o documento `usuarios/{uid}` (`Nuvem`) nem os planos da
   coleção `planos` (`PlanosNaNuvem`, em `lib/dados/planos_nuvem.dart`). Ao
   consentir, `Nuvem.aoConsentir()` liga as sincronias e faz os planos começarem
-  a descer.
+  a descer. O aceite também fica provado no documento da conta, no campo
+  `consentimento` (`em` com a hora do servidor, `versao` dos textos aceitos e
+  `finalidade`), gravado uma vez só ao ligar as sincronias, inclusive para
+  quem já tinha consentido antes de o registro existir; as regras não deixam
+  trocar nem apagar esse campo, que só some no Apagar conta. O sim local
+  (`Estado.consentimentoDaNuvem`) fica só para o diálogo não voltar.
 - **O chat manda só as últimas 20 falas** à Gemini (`lib/dados/ia.dart`), com a
   primeira sempre do usuário. Resposta que bate o teto de 2.048 tokens sai com
   um aviso de corte no fim; bloqueio de segurança dá uma mensagem própria

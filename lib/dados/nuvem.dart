@@ -727,6 +727,43 @@ Future<void> fundirLembretesDaConta(Estado estado, String remota) async {
   );
 }
 
+/// Versão dos textos aceitos no consentimento da nuvem: a data da última
+/// mudança no diálogo de consentimento, na política de privacidade ou nos
+/// termos. Ao mudar qualquer um dos três de um jeito que peça aceite novo,
+/// atualize esta data junto: é ela que fica gravada no registro de quem
+/// consentir depois, e é por ela que se sabe quem aceitou qual texto.
+const versaoDoConsentimentoDaNuvem = '2026-12-19';
+
+/// A finalidade aceita no diálogo de consentimento, como ela fica gravada
+/// no registro: sincronizar os dados sensíveis entre os aparelhos da conta,
+/// e nada além disso (ver `TabernaculoConsentimentoDaNuvem`).
+const finalidadeDoConsentimentoDaNuvem =
+    'sincronizar favoritos, anotações, progresso e conversas entre os '
+    'aparelhos da conta';
+
+/// O registro de consentimento a gravar no documento `usuarios/{uid}`, ou
+/// null se ele já tem um: o registro é a prova do aceite (data e hora do
+/// servidor, versão dos textos e finalidade), então o primeiro fica e
+/// nenhum login seguinte o sobrescreve. Quem consentiu antes de o registro
+/// existir ganha o dele na próxima sincronia, com a data dessa sincronia,
+/// que é a primeira data que dá para provar.
+///
+/// O sim local (`Estado.consentimentoDaNuvem`) continua existindo só para o
+/// diálogo não voltar a cada abertura; quem prova o aceite é este registro.
+@visibleForTesting
+Map<String, Object?>? registroDeConsentimentoSeAusente(
+  Map<String, dynamic>? documento,
+) {
+  if (documento != null && documento.containsKey('consentimento')) {
+    return null;
+  }
+  return {
+    'em': FieldValue.serverTimestamp(),
+    'versao': versaoDoConsentimentoDaNuvem,
+    'finalidade': finalidadeDoConsentimentoDaNuvem,
+  };
+}
+
 /// Conta (Google ou Apple) e cópia na nuvem. Um valor só para o app inteiro, como
 /// `Lembretes.instancia` em `lib/dados/lembretes.dart` — e pela mesma razão:
 /// os botões de Entrar e Sair (Hoje e plano compartilhado) não têm como
@@ -775,6 +812,21 @@ class Nuvem extends ChangeNotifier {
   /// O Estado passado a [iniciar], para religar as sincronias quando o
   /// apagar da conta é desfeito.
   Estado? _estado;
+
+  /// O uid cujo registro de consentimento já foi conferido neste processo
+  /// (gravado agora ou já existente no documento): conferir de novo a cada
+  /// retomada seria uma leitura do Firestore por volta ao app. Falhar a
+  /// gravação não marca nada, e a próxima sincronia tenta de novo.
+  String? _uidDoConsentimentoConferido;
+
+  /// O registro de consentimento em andamento, para duas chamadas seguidas
+  /// (ligar as sincronias e retomar o app) não abrirem duas transações.
+  Future<void>? _registroDoConsentimento;
+
+  /// Sobe a cada [_pararSincronias]: uma transação de consentimento que
+  /// começou antes do Sair ou do Apagar conta confere isto ao rodar de
+  /// novo e desiste, em vez de recriar o documento recém-apagado.
+  int _geracaoDasSincronias = 0;
   StreamSubscription<User?>? _assinatura;
   bool _pronta = false;
 
@@ -1140,6 +1192,7 @@ class Nuvem extends ChangeNotifier {
   }
 
   void _pararSincronias() {
+    _geracaoDasSincronias++;
     _sincronia?.parar();
     _sincronia = null;
     _sincroniaDeConversas?.parar();
@@ -1169,6 +1222,66 @@ class Nuvem extends ChangeNotifier {
     for (final sincronia in sincronias) {
       unawaited(sincronia.comecar());
     }
+    // Consentir antes do login, consentir com a sessão aberta e já ter
+    // consentido antes de o registro existir passam todos por aqui: as
+    // sincronias só ligam com conta aberta e consentimento neste aparelho.
+    _registrarConsentimento(estado, uid);
+  }
+
+  /// Grava o registro de consentimento no documento da conta, uma vez só
+  /// (ver [registroDeConsentimentoSeAusente]). A transação lê e escreve
+  /// junto: dois aparelhos ligando a sincronia ao mesmo tempo não gravam
+  /// dois registros nem um por cima do outro, e o que já existe fica.
+  ///
+  /// Falhar aqui (sem rede, regra recusou) não derruba nada nem trava a
+  /// sincronia: o dado continua subindo pelo consentimento já dado, o erro
+  /// vai ao registro e a próxima ligação ou retomada tenta de novo.
+  void _registrarConsentimento(Estado estado, String uid) {
+    if (_uidDoConsentimentoConferido == uid ||
+        _registroDoConsentimento != null) {
+      return;
+    }
+    final geracao = _geracaoDasSincronias;
+    late final Future<void> registro;
+    registro = () async {
+      try {
+        // A mesma conferência de dono das sincronias, antes de escrever no
+        // documento da conta: dados de outra conta saem do aparelho antes.
+        await conferirDono(estado, uid);
+        if (geracao != _geracaoDasSincronias ||
+            FirebaseAuth.instance.currentUser?.uid != uid) {
+          return;
+        }
+        final documento = FirebaseFirestore.instance
+            .collection(_colecao)
+            .doc(uid);
+        await FirebaseFirestore.instance.runTransaction((transacao) async {
+          // A transação roda de novo se o documento mudar no meio: se nesse
+          // tempo a conta saiu ou foi apagada, desistir em vez de recriar
+          // o documento.
+          if (geracao != _geracaoDasSincronias) return;
+          final atual = await transacao.get(documento);
+          final novo = registroDeConsentimentoSeAusente(atual.data());
+          if (novo == null) return;
+          transacao.set(
+            documento,
+            {
+              'consentimento': novo,
+              'atualizadoEm': FieldValue.serverTimestamp(),
+            },
+            SetOptions(mergeFields: ['consentimento', 'atualizadoEm']),
+          );
+        });
+        _uidDoConsentimentoConferido = uid;
+      } catch (erro, pilha) {
+        Registro.erro('Nuvem.consentimento', erro, pilha);
+      } finally {
+        if (identical(_registroDoConsentimento, registro)) {
+          _registroDoConsentimento = null;
+        }
+      }
+    }();
+    _registroDoConsentimento = registro;
   }
 
   /// O uid da conferência de dono em [_conferenciaDoDono], que as cinco
@@ -1248,6 +1361,8 @@ class Nuvem extends ChangeNotifier {
     _inicioDoFirebase = null;
     iniciarFirebaseForcado = null;
     _estado = null;
+    _uidDoConsentimentoConferido = null;
+    _registroDoConsentimento = null;
     _esquecerConferencia();
     _ultimaConferencia = Future.value();
   }
@@ -1372,6 +1487,16 @@ class Nuvem extends ChangeNotifier {
   /// nada durante o [sair] nem sem sincronias rodando; erros só vão ao registro.
   Future<void> reenviarPendentes() async {
     if (_saindo) return;
+    // O registro de consentimento que falhou sem rede tenta de novo na
+    // retomada, junto dos envios pendentes.
+    final estado = _estado;
+    final usuario = _pronta ? FirebaseAuth.instance.currentUser : null;
+    if (estado != null &&
+        usuario != null &&
+        estado.consentimentoDaNuvem &&
+        _sincronia != null) {
+      _registrarConsentimento(estado, usuario.uid);
+    }
     final sincronias = [
       _sincronia,
       _sincroniaDeConversas,

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue;
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/lembretes.dart';
 import 'package:devocional/dados/modelos.dart';
@@ -559,6 +560,38 @@ void main() {
 
     test('reenviarPendentes sem sincronias rodando não faz nada', () async {
       await Nuvem.instancia.reenviarPendentes();
+    });
+  });
+
+  group('registro de consentimento', () {
+    test('conta ainda sem documento ganha o registro', () {
+      final registro = registroDeConsentimentoSeAusente(null);
+
+      expect(registro, isNotNull);
+      expect(registro!.keys, containsAll(['em', 'versao', 'finalidade']));
+      expect(registro['em'], isA<FieldValue>());
+      expect(registro['versao'], versaoDoConsentimentoDaNuvem);
+      expect(registro['finalidade'], finalidadeDoConsentimentoDaNuvem);
+    });
+
+    test('documento sem o registro ganha o registro', () {
+      final registro = registroDeConsentimentoSeAusente({
+        'copia': {'versao': 1},
+      });
+
+      expect(registro, isNotNull);
+      expect(registro!['versao'], versaoDoConsentimentoDaNuvem);
+    });
+
+    test('registro já gravado não é sobrescrito', () {
+      final registro = registroDeConsentimentoSeAusente({
+        'consentimento': {
+          'versao': '2020-01-01',
+          'finalidade': 'a de antes',
+        },
+      });
+
+      expect(registro, isNull);
     });
   });
 

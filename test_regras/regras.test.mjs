@@ -551,6 +551,49 @@ await caso('outro usuário não grava no documento alheio',
   assertFails(setDoc(doc(bob.firestore(), 'usuarios', 'alice'),
     {conversas: {}, atualizadoEm: serverTimestamp()})));
 
+// --- Firestore: usuarios/{uid}.consentimento --------------------------- //
+// A prova do aceite da LGPD: grava uma vez, com a hora do servidor, e
+// depois não troca nem sai do documento (só some no Apagar conta).
+const davi = env.authenticatedContext('davi', google);
+const documentoDoDavi = () => doc(davi.firestore(), 'usuarios', 'davi');
+const consentimentoValido = () => ({
+  em: serverTimestamp(),
+  versao: '2026-12-19',
+  finalidade: 'sincronizar favoritos, anotações, progresso e conversas ' +
+    'entre os aparelhos da conta',
+});
+
+await caso('grava o registro de consentimento no próprio documento',
+  assertSucceeds(mesclar(davi, 'davi',
+    {consentimento: consentimentoValido()})));
+await caso('sincronia seguinte, sem mexer no registro, continua passando',
+  assertSucceeds(mesclar(davi, 'davi', {copia: copiaValida()})));
+await caso('não troca o registro de consentimento já gravado',
+  assertFails(mesclar(davi, 'davi', {consentimento: {
+    ...consentimentoValido(), versao: '2030-01-01',
+  }})));
+await caso('não apaga o registro de consentimento',
+  assertFails(updateDoc(documentoDoDavi(),
+    {consentimento: deleteField(), atualizadoEm: serverTimestamp()})));
+await caso('não reescreve o documento inteiro sem o registro',
+  assertFails(setDoc(documentoDoDavi(),
+    {copia: copiaValida(), atualizadoEm: serverTimestamp()})));
+await caso('registro com data do relógio do cliente é recusado',
+  assertFails(mesclar(bob, 'bob', {consentimento: {
+    ...consentimentoValido(), em: new Date('2020-01-01T00:00:00Z'),
+  }})));
+await caso('registro com chave extra é recusado',
+  assertFails(mesclar(bob, 'bob', {consentimento: {
+    ...consentimentoValido(), extra: 1,
+  }})));
+await caso('registro sem finalidade é recusado',
+  assertFails(mesclar(bob, 'bob', {consentimento: {
+    em: serverTimestamp(), versao: '2026-12-19',
+  }})));
+await caso('não grava o registro de consentimento alheio',
+  assertFails(mesclar(bob, 'davi',
+    {consentimento: consentimentoValido()})));
+
 // --- Firestore: lembretes (sem login, de propósito) -------------------- //
 const token = 'tok' + 'x'.repeat(140);
 const lembrete = {

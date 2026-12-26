@@ -88,7 +88,11 @@ lembrete apaga o documento.
     Apple (`sign_in_provider in ['google.com', 'apple.com']`). Toda escrita
     passa ainda por validação de esquema: só os campos do contrato (`copia`,
     `conversas`, `lembretes`,
-    `planos`, `livros`, `atualizadoEm`), com tipos e tetos de tamanho.
+    `planos`, `livros`, `consentimento`, `atualizadoEm`), com tipos e tetos de
+    tamanho. O `consentimento` é a prova do aceite da LGPD (hora do servidor,
+    versão dos textos e finalidade), gravado uma vez só: as regras exigem a
+    hora do servidor na gravação e não deixam trocar nem apagar o campo, que
+    só some com o documento no Apagar conta.
   - `planos/{planoId}` (planos compartilhados): exige um dos provedores do
     app. Qualquer participante lê o documento inteiro, inclusive o **nome e os
     dias lidos dos outros participantes**, que é o que mostra o progresso de

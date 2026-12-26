@@ -95,7 +95,10 @@ vitoriana dele, tratando o leitor por "tu".
   quem já tinha sessão aberta o recebe ao abrir o app (recusar sai da conta).
   Sem consentimento neste aparelho nenhuma sincronia começa, a dos planos
   (próprios e compartilhados) inclusive: nada sobe nem desce. Consentir liga
-  as sincronias na hora, e os planos da conta descem nesse momento.
+  as sincronias na hora, e os planos da conta descem nesse momento. O aceite
+  fica registrado na conta (data e hora do servidor, versão dos textos e
+  finalidade), uma vez só, como prova do consentimento; a política de
+  privacidade conta esse registro na seção Base legal e consentimento.
 - Conversas com IA (Gemini, plano pago por uso; só para maiores de 18 anos,
   como exigem os termos da Gemini): duas personas, Charles Spurgeon e Felipe
   Ambrozini, com histórico salvo por conversa, numa aba própria em todas as
