@@ -1263,14 +1263,10 @@ class Nuvem extends ChangeNotifier {
           final atual = await transacao.get(documento);
           final novo = registroDeConsentimentoSeAusente(atual.data());
           if (novo == null) return;
-          transacao.set(
-            documento,
-            {
-              'consentimento': novo,
-              'atualizadoEm': FieldValue.serverTimestamp(),
-            },
-            SetOptions(mergeFields: ['consentimento', 'atualizadoEm']),
-          );
+          transacao.set(documento, {
+            'consentimento': novo,
+            'atualizadoEm': FieldValue.serverTimestamp(),
+          }, SetOptions(mergeFields: ['consentimento', 'atualizadoEm']));
         });
         _uidDoConsentimentoConferido = uid;
       } catch (erro, pilha) {

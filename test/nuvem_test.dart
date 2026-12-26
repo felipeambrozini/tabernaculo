@@ -83,8 +83,11 @@ void main() {
       await assentar();
 
       expect(envios, 1);
-      expect(json.decode(enviado!)['ultima_leitura'],
-          {'livro': 'joao', 'capitulo': 3, 'em': isA<int>()});
+      expect(json.decode(enviado!)['ultima_leitura'], {
+        'livro': 'joao',
+        'capitulo': 3,
+        'em': isA<int>(),
+      });
 
       sincronia.parar();
       SharedPreferences.setMockInitialValues({});
@@ -585,10 +588,7 @@ void main() {
 
     test('registro já gravado não é sobrescrito', () {
       final registro = registroDeConsentimentoSeAusente({
-        'consentimento': {
-          'versao': '2020-01-01',
-          'finalidade': 'a de antes',
-        },
+        'consentimento': {'versao': '2020-01-01', 'finalidade': 'a de antes'},
       });
 
       expect(registro, isNull);
@@ -637,25 +637,27 @@ void main() {
       expect(conta, [true]);
     });
 
-    test('conta que trocou durante a atestação não renova o token alheio',
-        () async {
-      final appCheck = <bool>[];
-      final conta = <bool>[];
-      Nuvem.instancia.obterTokenAppCheck = (forcar) async {
-        appCheck.add(forcar);
-        Nuvem.instancia.uidAtualDaConta = () => 'conta-b';
-        return null;
-      };
-      Nuvem.instancia.obterTokenDaConta = (forcar) async {
-        conta.add(forcar);
-        return null;
-      };
+    test(
+      'conta que trocou durante a atestação não renova o token alheio',
+      () async {
+        final appCheck = <bool>[];
+        final conta = <bool>[];
+        Nuvem.instancia.obterTokenAppCheck = (forcar) async {
+          appCheck.add(forcar);
+          Nuvem.instancia.uidAtualDaConta = () => 'conta-b';
+          return null;
+        };
+        Nuvem.instancia.obterTokenDaConta = (forcar) async {
+          conta.add(forcar);
+          return null;
+        };
 
-      await Nuvem.instancia.revalidarAcessoAoFirestore('conta-a');
+        await Nuvem.instancia.revalidarAcessoAoFirestore('conta-a');
 
-      expect(appCheck, [true]);
-      expect(conta, isEmpty);
-    });
+        expect(appCheck, [true]);
+        expect(conta, isEmpty);
+      },
+    );
 
     test('falha ao renovar o token da conta não derruba a repetição', () async {
       Nuvem.instancia.obterTokenDaConta = (forcar) =>

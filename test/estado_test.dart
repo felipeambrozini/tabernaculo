@@ -275,10 +275,11 @@ void main() {
       final origem = await Estado.abrir();
       await origem.registrarLeitura('joao', 3);
       final copia = origem.exportar();
-      expect(
-        json.decode(copia)['ultima_leitura'],
-        {'livro': 'joao', 'capitulo': 3, 'em': isA<int>()},
-      );
+      expect(json.decode(copia)['ultima_leitura'], {
+        'livro': 'joao',
+        'capitulo': 3,
+        'em': isA<int>(),
+      });
 
       SharedPreferences.setMockInitialValues({});
       final destino = await Estado.abrir();
@@ -292,20 +293,23 @@ void main() {
       expect(copia.containsKey('ultima_leitura'), isFalse);
     });
 
-    test('na fusao vale a leitura mais recente, nao a do aparelho que abriu', () async {
-      SharedPreferences.setMockInitialValues({
-        'ultima_leitura': 'genesis/1',
-        'ultima_leitura_em': 1000,
-      });
-      final estado = await Estado.abrir();
-      await estado.importar(_copiaComLeitura('joao', 3, 2000));
-      expect(estado.ultimaLeitura, ('joao', 3));
+    test(
+      'na fusao vale a leitura mais recente, nao a do aparelho que abriu',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'ultima_leitura': 'genesis/1',
+          'ultima_leitura_em': 1000,
+        });
+        final estado = await Estado.abrir();
+        await estado.importar(_copiaComLeitura('joao', 3, 2000));
+        expect(estado.ultimaLeitura, ('joao', 3));
 
-      // Uma copia velha, de outro aparelho, nao volta atras.
-      await estado.importar(_copiaComLeitura('romanos', 8, 500));
-      expect(estado.ultimaLeitura, ('joao', 3));
-      expect((await reabrir()).ultimaLeitura, ('joao', 3));
-    });
+        // Uma copia velha, de outro aparelho, nao volta atras.
+        await estado.importar(_copiaComLeitura('romanos', 8, 500));
+        expect(estado.ultimaLeitura, ('joao', 3));
+        expect((await reabrir()).ultimaLeitura, ('joao', 3));
+      },
+    );
 
     test('copia sem leitura e copia antiga nao apagam a atual', () async {
       final estado = await Estado.abrir();
