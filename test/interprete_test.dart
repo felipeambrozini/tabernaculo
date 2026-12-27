@@ -483,6 +483,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // O cabeçalho diz o período, como o cartão do Manhã e Noite.
+        expect(find.text('O Intérprete da manhã'), findsOneWidget);
         expect(find.text('Ler tudo'), findsOneWidget);
         expect(find.text('Compartilhar'), findsOneWidget);
         expect(

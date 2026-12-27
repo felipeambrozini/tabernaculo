@@ -13,7 +13,10 @@ import 'movimento.dart';
 import 'previa_da_leitura.dart';
 
 /// O cartão de *O Intérprete* na aba Hoje: o título da leitura da hora, as
-/// passagens e o "Ler tudo", que abre a aba Devocional no bloco dele.
+/// passagens e o "Ler tudo", que abre a aba Devocional no bloco dele. O
+/// cabeçalho diz o período como o do Manhã e Noite ("O Intérprete da
+/// manhã", com o sol; "da noite", com a lua), para se saber que há uma
+/// leitura de cada período.
 class TabernaculoPreviaDoInterprete extends StatefulWidget {
   const TabernaculoPreviaDoInterprete({
     super.key,
@@ -49,12 +52,10 @@ class _PreviaDoInterpreteState extends State<TabernaculoPreviaDoInterprete> {
     final tema = Theme.of(context).textTheme;
     return TabernaculoHoverMetal(
       child: TabernaculoCartao(
-        titulo: LivroDoDevocional.interprete.titulo,
-        acessorio: FaIcon(
-          LivroDoDevocional.interprete.icone,
-          color: cor.primary,
-          size: 20,
-        ),
+        titulo:
+            '${LivroDoDevocional.interprete.titulo} '
+            '${leitura == Leitura.manha ? 'da manhã' : 'da noite'}',
+        acessorio: FaIcon(leitura.icone, color: cor.primary, size: 20),
         child: TabernaculoCarregaUmaVez<LeituraDoInterprete?>(
           chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}/$_tentativa',
           carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
