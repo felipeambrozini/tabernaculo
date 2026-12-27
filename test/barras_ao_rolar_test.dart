@@ -679,23 +679,33 @@ void main() {
     await _arrastar(tester, -300);
     _esperarBarrasEscondidas(tester);
 
-    for (var i = 0; i < 10 && posicao.extentAfter > 1; i++) {
+    // Para quando as barras voltam: com elas à vista sobra a folga como
+    // extentAfter, e arrastar de novo já no fim esconderia outra vez.
+    for (var i = 0; i < 10; i++) {
       await _arrastar(tester, -600);
+      if (_quantoVisivel(tester) == 1) break;
     }
-    expect(posicao.extentAfter, lessThanOrEqualTo(1));
+    expect(posicao.extentAfter, greaterThan(1));
     _esperarBarrasVisiveis(tester);
   });
 
   testWidgets('um gesto só até o fim deixa as barras à vista', (tester) async {
-    await _montar(tester, itens: 20);
+    await _montar(tester, itens: 40);
     final posicao = tester
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position;
 
-    await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
-    await tester.pumpAndSettle();
-    expect(posicao.extentAfter, lessThanOrEqualTo(1));
+    // Cenário do aparelho: rolar com as barras escondidas até o fim faz as
+    // barras voltarem, e o corpo encolhendo deixa a folga delas como
+    // extentAfter. É desse estado que o gesto seguinte parte.
+    await _arrastar(tester, -300);
+    _esperarBarrasEscondidas(tester);
+    for (var i = 0; i < 10; i++) {
+      await _arrastar(tester, -600);
+      if (_quantoVisivel(tester) == 1) break;
+    }
     _esperarBarrasVisiveis(tester);
+    expect(posicao.extentAfter, greaterThan(1));
 
     // Um gesto novo já no fim esconde de novo, e elas não voltam sozinhas
     // enquanto a pessoa segue no fim.
@@ -704,12 +714,13 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     _esperarBarrasEscondidas(tester);
 
-    // Sair do fim e chegar de novo mostra as barras, como sempre.
+    // Sair do fim e chegar de novo mostra as barras, como sempre. O laço
+    // para quando elas voltam: arrastar de novo já no fim esconderia.
     await _arrastar(tester, 300);
-    for (var i = 0; i < 10 && posicao.extentAfter > 1; i++) {
+    for (var i = 0; i < 10; i++) {
       await _arrastar(tester, -600);
+      if (_quantoVisivel(tester) == 1) break;
     }
-    expect(posicao.extentAfter, lessThanOrEqualTo(1));
     _esperarBarrasVisiveis(tester);
   });
 

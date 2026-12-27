@@ -320,11 +320,14 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
       // Já no fim não há delta para esconder as barras: o gesto novo para
       // o fim (direção reverse, dedo para cima) é o sinal. O gesto que
       // chegou ao fim não conta, porque a direção dele nasceu no meio da
-      // página; só o que começa com o fim já à vista esconde.
+      // página; só o que começa com o fim já à vista esconde. O fim aqui é
+      // o de [_chegouAoFim], não `extentAfter` cru: quando as barras voltam
+      // ao chegar ao fim, o corpo encolhe e sobra a folga delas para rolar,
+      // então o gesto seguinte começa com `extentAfter` igual à folga.
       if (aviso.direction == ScrollDirection.reverse &&
           aVista &&
           metricas.maxScrollExtent > 0 &&
-          metricas.extentAfter <= 1 &&
+          _chegouAoFim(metricas, visivel) &&
           !_leitorDeTela() &&
           (widget.podeEsconder?.call() ?? true)) {
         _escondidasNoFim = true;
@@ -341,11 +344,29 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
       _rolagemPorTeclado = false;
       return false;
     }
+    // Física que não gera direção do usuário no fim (o arrasto bate no
+    // limite e só avisa o excesso): o overscroll de arrasto para o fim,
+    // já no fim e com as barras à vista, é o mesmo gesto novo. O de
+    // inércia (sem arrasto) é o gesto que chegou ao fim, e não esconde.
+    if (aviso is OverscrollNotification) {
+      if (aviso.overscroll > 0 &&
+          aviso.dragDetails != null &&
+          aVista &&
+          metricas.maxScrollExtent > 0 &&
+          _chegouAoFim(metricas, visivel) &&
+          !_leitorDeTela() &&
+          (widget.podeEsconder?.call() ?? true)) {
+        _escondidasNoFim = true;
+        escopo.esconder();
+      }
+      return false;
+    }
     if (aviso is! ScrollUpdateNotification) return false;
     if (metricas.maxScrollExtent <= 0) return false;
     // Saiu do fim: a trava do gesto no fim cai e chegar ao fim de novo
     // volta a mostrar as barras.
-    if (_escondidasNoFim && metricas.extentAfter > _respiroNoFim) {
+    if (_escondidasNoFim &&
+        metricas.extentAfter - _folga * visivel > _respiroNoFim) {
       _escondidasNoFim = false;
     }
     // Chegou ao fim: as barras voltam, mesmo que o último gesto tenha sido
@@ -401,7 +422,8 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     // Escondidas pelo gesto já no fim, o corpo crescer não as traz de
     // volta: é a própria saída delas que muda a métrica. Só sair do fim,
     // chegar ao topo ou o conteúdo passar a caber inteiro mostra de novo.
-    if (_escondidasNoFim && metricas.extentAfter > _respiroNoFim) {
+    if (_escondidasNoFim &&
+        metricas.extentAfter - _folga * visivel > _respiroNoFim) {
       _escondidasNoFim = false;
     }
     if (metricas.maxScrollExtent <= 0 ||
