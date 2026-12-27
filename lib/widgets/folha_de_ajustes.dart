@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../dados/audio_offline.dart';
+import '../dados/aparelho.dart';
 import '../dados/config_admin.dart';
 import '../dados/estado.dart';
 import '../dados/instalacao.dart';
@@ -13,6 +14,7 @@ import '../dados/lembretes.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
 import '../dados/recursos.dart';
+import '../dados/textos_offline.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/lembretes_acoes.dart';
 import '../estilo/espacamento.dart';
@@ -21,6 +23,7 @@ import 'botao.dart';
 import 'filete.dart';
 import 'item_de_instalar.dart';
 import 'progresso_fino.dart';
+import 'textos_offline.dart';
 
 /// Ajustes de leitura: tamanho do texto e claro ou escuro, a dica dos botões
 /// de conversa, lembretes - e Sobre, que deixou de ser aba e voltou
@@ -162,7 +165,7 @@ Future<void> ajustesDeLeitura(BuildContext context, Estado estado) {
                         )
                       : const SizedBox.shrink(),
                 ),
-                // Setas de virar capítulo são assunto da web: no celular o
+                // Setas de virar capítulo são assunto da web: no app o
                 // rodapé nem existe. Leitura é o assunto do bloco de cima,
                 // por isso as setas fecham este primeiro grupo.
                 if (kIsWeb) ..._SecaoDasSetas(estado: estado).montar(context),
@@ -219,6 +222,8 @@ Future<void> ajustesDeLeitura(BuildContext context, Estado estado) {
                         ? _SecaoAudioOfflineExpansivel()
                         : const SizedBox.shrink(),
                   ),
+                // Só na web: no app instalado todos os textos já vêm dentro.
+                TabernaculoTextosOffline(textos: TextosOffline.instancia),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     TabernaculoEspacamento.sp20,
@@ -712,12 +717,12 @@ class _SecaoAudioOffline {
 }
 
 /// A seção "Navegação" da folha de ajustes: esconde (ou traz de volta) os
-/// chevrons de capítulo do rodapé do leitor. Só existe na web — no celular a
-/// barra nem é construída (`_semGestoDeToque`, em `biblia.dart`).
+/// chevrons de capítulo do rodapé do leitor. Só existe na web: no app a barra
+/// nem é construída.
 ///
-/// Ao esconder, avisa dos atalhos que ficam: as setas do teclado passam de
-/// capítulo e Enter/espaço apertam o botão em foco — ninguém pode perder o
-/// jeito de virar página por desligar um botão.
+/// Ao esconder, avisa do que fica: o deslize no celular; no computador, as
+/// setas do teclado passam de capítulo e Enter/espaço apertam o botão em
+/// foco. Ninguém pode perder o jeito de virar página por desligar um botão.
 class _SecaoDasSetas {
   const _SecaoDasSetas({required this.estado});
 
@@ -736,10 +741,18 @@ class _SecaoDasSetas {
         child: Text('Navegação', style: tema.headlineSmall),
       ),
       SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: TabernaculoEspacamento.sp20,
+        ),
         title: const Text('Setas para virar o capítulo'),
-        subtitle: const Text(
-          'Os botões ‹ › no rodapé da Bíblia e dos livros. Sem elas, o teclado vira '
-          'o capítulo: setas esquerda e direita, Enter ou espaço.',
+        subtitle: Text(
+          aparelhoDeToque
+              ? 'Os botões ‹ › no rodapé da Bíblia e dos livros. Sem elas, '
+                    'deslize o dedo para o lado para virar o capítulo. Com '
+                    'leitor de tela, deixe ligadas.'
+              : 'Os botões ‹ › no rodapé da Bíblia e dos livros. Sem elas, o '
+                    'teclado vira o capítulo: setas esquerda e direita, Enter '
+                    'ou espaço.',
         ),
         value: estado.setasDoRodape,
         onChanged: (novo) async {
@@ -747,8 +760,11 @@ class _SecaoDasSetas {
           if (!novo && context.mounted) {
             mostrarAviso(
               context,
-              'Setas escondidas. Para virar o capítulo sem elas: setas do '
-              'teclado, Enter ou espaço.',
+              aparelhoDeToque
+                  ? 'Setas escondidas. Para virar o capítulo, deslize o dedo '
+                        'para o lado.'
+                  : 'Setas escondidas. Para virar o capítulo sem elas: setas '
+                        'do teclado, Enter ou espaço.',
             );
           }
         },

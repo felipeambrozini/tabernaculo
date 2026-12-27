@@ -46,7 +46,7 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
   // Getter, não `late final`: o IndexedStack da moldura mantém esta tela viva
   // indefinidamente (ver main.dart), e um valor fixado na primeira leitura
   // travaria "hoje" no dia em que a tela foi aberta, inclusive na virada do
-  // ano. Mesmo raciocínio de `_semGestoDeToque` em `lib/telas/biblia.dart`.
+  // ano.
   DateTime get _hoje => widget.hoje ?? DateTime.now();
   int get _ano => widget.ano ?? _hoje.year;
 

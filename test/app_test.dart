@@ -722,7 +722,9 @@ void main() {
       // folha aberta aqui sobrevive ao pumpWidget do próximo teste,
       // cobrindo a tela dele.
       Future<void> fecharFolha() async {
-        await tester.tapAt(const Offset(20, 20));
+        // Longe da borda esquerda: ali fica o trilho das abas, que a barreira
+        // não cobre.
+        await tester.tapAt(const Offset(400, 20));
         await tester.pumpAndSettle();
         expect(find.text('Tamanho do texto'), findsNothing);
       }

@@ -8,6 +8,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../controladores/biblia_controlador.dart';
 import '../controladores/notas_controlador.dart';
+import '../dados/aparelho.dart';
 import '../dados/canon.dart';
 import '../dados/conteudo.dart';
 import '../dados/dia_da_leitura.dart';
@@ -235,8 +236,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
                                   _corpoDoCapitulo(context, estado, snap),
                             ),
                           ),
-                          if (_controller.semGestoDeToque &&
-                              estado.setasDoRodape)
+                          if (kIsWeb && estado.setasDoRodape)
                             TabernaculoBarraDeCapitulo(
                               podeVoltar:
                                   !(livro == canon.first.slug && capitulo == 1),
@@ -311,9 +311,11 @@ class _TelaBibliaState extends State<TelaBiblia> {
     // Arrastar na horizontal passa de capítulo. Vale na web também: arrasto
     // com o botão do mouse apertado dispara o mesmo reconhecedor. Só que
     // ninguém descobre isso sem um dedo na tela, e é por isso que os chevrons
-    // continuam lá embaixo em quem não tem toque. Ver [BibliaControlador.semGestoDeToque].
+    // continuam lá embaixo no computador. Ver [Estado.setasDoRodape].
     final leitor = Semantics(
-      // Leitor de tela não faz o arrasto: o mesmo passo vira ação semântica.
+      // Leitor de tela não faz o arrasto: o mesmo passo vira ação semântica. Só
+      // no app: o Flutter não leva essas ações ao navegador, e ali ficam as
+      // setas do rodapé, o "Próximo" no fim do texto e a escolha de capítulo.
       container: true,
       customSemanticsActions: {
         const CustomSemanticsAction(label: 'Próximo capítulo'): () =>
@@ -364,7 +366,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
                 leitor,
                 // A alça é um indício de que dá para deslizar, não um
                 // controle: quem desliza usa a tela inteira como alvo de toque.
-                if (!kIsWeb)
+                if (aparelhoDeToque)
                   TabernaculoAlcaDeDeslize(
                     primeiraVez: !estado.swipeTooltipDispensado,
                   ),

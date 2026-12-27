@@ -68,14 +68,18 @@ class TelaFAQ extends StatelessWidget {
 }
 
 /// O que abre sem internet muda com a plataforma: no Android o texto vem nos
-/// assets do app; na web o service worker guarda o que já foi lido. O áudio
-/// toca offline o que foi baixado, inclusive na web (ver `AudioOffline`).
+/// assets do app; na web ele fica guardado no navegador (ver `TextosOffline`).
+/// O áudio toca offline o que foi baixado, inclusive na web (ver
+/// `AudioOffline`).
 const _semInternet =
     'No Android, a Bíblia, os devocionais e os livros da Biblioteca vêm '
-    'dentro do aplicativo e abrem sem internet. No site, o que você já leu '
-    'fica guardado no navegador e volta a abrir sem internet. A leitura em '
-    'voz alta toca sem internet o que você baixar: a Bíblia, as introduções '
-    'e os devocionais nos Ajustes, e cada livro da Biblioteca na página dele.';
+    'dentro do aplicativo e abrem sem internet. No site, a Bíblia, as '
+    'introduções e os devocionais ficam guardados no navegador logo depois da '
+    'primeira visita. '
+    'Os comentários e os livros você baixa nos Ajustes, em Textos offline. A '
+    'leitura em voz alta toca sem internet o que você baixar: a Bíblia, as '
+    'introduções e os devocionais nos Ajustes, e cada livro da Biblioteca na '
+    'página dele.';
 
 /// [chat] é [Recursos.conversas]: só quem tem acesso à função vê as
 /// perguntas que falam dela.

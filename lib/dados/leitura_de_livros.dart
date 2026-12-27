@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'biblioteca.dart';
 import 'carimbo.dart';
 import 'modelos.dart';
+import 'protecao_das_notas.dart';
 import 'registro.dart';
 
 /// Os devocionais (Manhã, Noite, Promessas) guardam favorito e nota no mesmo
@@ -270,6 +271,7 @@ class LeituraDeLivros {
     final existente = _destaques[novo.chave];
     if (existente == null) {
       _destaques[novo.chave] = novo;
+      protegerNotasNoNavegador();
     } else if (existente.nota.trim().isEmpty) {
       _destaques.remove(novo.chave);
     } else {
@@ -297,6 +299,7 @@ class LeituraDeLivros {
       _limitarNota(nota.trim()),
       _agora(),
     );
+    if (nota.trim().isNotEmpty) protegerNotasNoNavegador();
     await _gravarDestaques();
   }
 

@@ -174,9 +174,13 @@ const ARQUIVO_COM_HASH = /\.[0-9a-f]{8,}\.(?:js|json|bin|wasm|ttf|otf|frag|png|w
 /// o resto usa `canvaskit/`. Pré-cachear a variante errada desperdiça vários
 /// MB; se a detecção errar, o cache de runtime completa na primeira visita
 /// controlada pelo service worker.
+///
+/// Pelo user agent, e não pelo `navigator.vendor` que o loader do Flutter usa:
+/// num worker o `vendor` não existe, e o Chrome ficava com a variante errada,
+/// sem abrir offline até a segunda visita. No iPhone o Chrome é "CriOS/" e usa
+/// o motor do Safari.
 function varianteDoCanvasKit() {
-  const blink =
-    navigator.vendor === 'Google Inc.' || navigator.userAgent.includes('Edg/');
+  const blink = navigator.userAgent.includes('Chrome/');
   return blink ? 'canvaskit/chromium/' : 'canvaskit/';
 }
 

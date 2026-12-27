@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../controladores/leitor_de_livro_controlador.dart';
 import '../controladores/notas_controlador.dart';
+import '../dados/aparelho.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
@@ -389,12 +390,12 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     final tema = Theme.of(context).textTheme;
     final destaques = leitura.destaquesDe(_slug, widget.indice);
     final lido = leitura.foiLido(_slug, widget.indice);
-    // Só no toque o texto vira selecionável: na web a seleção por arrasto
-    // disputaria a arena com o gesto de capítulo (e "Copiar" fica na folha do
-    // parágrafo). A área de seleção envolve o detector de arrasto, e não o
+    // Só em celular e tablet o texto vira selecionável (ver
+    // [textoSelecionavelNoToque]); no computador, "Copiar" fica na folha do
+    // parágrafo. A área de seleção envolve o detector de arrasto, e não o
     // contrário: o reconhecedor mais fundo da árvore ganha a disputa, como na
     // Bíblia.
-    Widget comSelecao(Widget filho) => kIsWeb
+    Widget comSelecao(Widget filho) => !textoSelecionavelNoToque
         ? filho
         : TabernaculoAreaDeSelecaoComCompartilhar(
             referencia: '${widget.obra.titulo}, ${_capitulo.titulo}',
@@ -446,7 +447,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                     comSelecao(
                       Semantics(
                         // Leitor de tela não faz o arrasto: o mesmo passo vira
-                        // ação semântica.
+                        // ação semântica (só no app; ver `TelaBiblia`).
                         container: true,
                         label:
                             'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
@@ -699,7 +700,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                       ),
                     ),
                     // A alça é um indício de que dá para deslizar, não um controle.
-                    if (!kIsWeb)
+                    if (aparelhoDeToque)
                       TabernaculoAlcaDeDeslize(
                         primeiraVez: !estado.swipeTooltipDispensado,
                       ),
@@ -708,8 +709,8 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
               ),
             ),
           ),
-          // Como na Bíblia: no celular o deslize já troca de capítulo, e a barra
-          // só existe na web, se a opção das setas estiver ligada nos ajustes.
+          // Como na Bíblia: a barra só existe na web, se a opção das setas
+          // estiver ligada (no celular ela nasce desligada).
           bottomNavigationBar: kIsWeb && estado.setasDoRodape
               ? TabernaculoBarraDeCapitulo(
                   podeVoltar: widget.indice > 0,

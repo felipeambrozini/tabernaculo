@@ -209,7 +209,7 @@ vitoriana dele, tratando o leitor por "tu".
   e dados (apaga também a cópia do aparelho).
 - Compartilhar gera cartão-imagem (fundo couro, filete dourado) com o texto
   junto: versículo na Bíblia; no Devocional, a citação assinada com a leitura
-  e a data; na web cai para texto.
+  e a data; o navegador que recusa imagem recebe só o texto.
 - Só em pt_BR; conteúdo vem de JSON locais em `assets/`, carregado sob demanda.
 
 ## Capabilities and Constraints
@@ -237,13 +237,14 @@ vitoriana dele, tratando o leitor por "tu".
   nos 66 livros. Quem ligar "Comentário junto do texto" nos ajustes (desligado
   por padrão) o vê também direto no leitor, abaixo de cada versículo; o
   interruptor do painel admin tira a opção de todos.
-- Texto selecionável e copiável na Introdução; no Devocional e no capítulo
-  da Biblioteca, só fora da web (na web o clique que tira uma seleção abriria
-  a folha de ações do parágrafo; *O Intérprete* não tem folha e é
-  selecionável também lá). Onde há seleção, o menu dela (o clique
-  forte que já abre a seleção) ganha um botão de Compartilhar para o trecho
-  escolhido, que sai com a origem (a leitura e a data, a obra e o capítulo,
-  a introdução do livro) e o link que a reabre. O texto da Bíblia não é
+- Texto selecionável e copiável na Introdução; no Devocional e no capítulo da
+  Biblioteca, só em celular e tablet, no app ou no navegador (no computador o
+  clique que tira uma seleção abriria a folha de ações do parágrafo; *O
+  Intérprete* não tem folha e é selecionável também lá). Onde há seleção, o
+  menu dela (o clique forte que já abre a seleção) ganha um botão de
+  Compartilhar para o trecho escolhido, que sai com a origem (a leitura e a
+  data, a obra e o capítulo, a introdução do livro) e o link que a reabre. O
+  texto da Bíblia não é
   selecionável: o toque longo seleciona
   versículos, e Compartilhar vem pelo toque no versículo (a mesma folha de
   Copiar, Anotar, Favoritar). No Devocional (Manhã, Noite e Promessas de
@@ -287,7 +288,7 @@ vitoriana dele, tratando o leitor por "tu".
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
   720px; na barra inferior, deslizar o dedo para a direita passa para a próxima
   aba e para a esquerda volta para a anterior, sem dar a volta nas pontas;
-  gesto de deslizar troca capítulo no celular, setas na web.
+  gesto de deslizar troca capítulo no celular, setas no computador.
 - Barras ao rolar (26/12/2026): nas abas Bíblia, Devocional e Biblioteca, e
   no sumário e nos capítulos de cada livro, a
   barra de cima e a barra de baixo somem juntas ao rolar o conteúdo para o fim
@@ -304,12 +305,14 @@ vitoriana dele, tratando o leitor por "tu".
   propósito — ver README.md. Respeita os interruptores do painel.
 - PWA offline (19/11/2026): o site instalável também abre sem rede. Um service
   worker único (`web/firebase-messaging-sw.js`) pré-cacheia o shell (HTML,
-  bootstrap, `main.dart` com hash, fontes, CanvasKit, ícones, capas) e guarda o
-  conteúdo (capítulos, devocionais, comentários) conforme é lido, com
-  stale-while-revalidate; navegação e `flutter_bootstrap.js` tentam a rede por
-  2 s e caem no shell em cache, para a abertura depois de um deploy já rodar
-  o build novo. Nomes de arquivo com hash de conteúdo tornam o cache imutável e
-  seguro entre deploys (ver README.md, `--web-content-hash`).
+  bootstrap, `main.dart` com hash, fontes, CanvasKit, ícones, capas). A Bíblia,
+  as introduções e os devocionais baixam sozinhos depois da primeira abertura;
+  comentários e livros da Biblioteca, conforme são lidos ou de uma vez pelo
+  botão de "Textos offline" nos Ajustes (27/12/2026). Navegação e
+  `flutter_bootstrap.js` tentam a rede por 2 s e caem no shell em cache, para
+  a abertura depois de um deploy já rodar o build novo. Nomes de arquivo com
+  hash de conteúdo tornam o cache imutável e seguro entre deploys (ver
+  README.md, `--web-content-hash`).
 - Portão de 18 anos no chat: a primeira visita pede uma declaração explícita
   ("Tenho 18 anos ou mais") e guarda a resposta neste aparelho
   (`Estado.maiorDeIdade`); sem ela, nem histórico nem campo de mensagem
@@ -443,6 +446,7 @@ vitoriana dele, tratando o leitor por "tu".
   (`SemanticsBinding.instance.ensureSemantics()` em `lib/main.dart`), sem
   depender do botão escondido "Enable accessibility". A saudação, "Leitura de
   hoje", o título do devocional e os títulos de cartão são cabeçalhos.
-- Os chevrons de capítulo no rodapé do leitor existem só na web e podem ser
-  escondidos na folha de ajustes; ao esconder, o app avisa que setas do
-  teclado, Enter ou espaço continuam virando o capítulo.
+- Os chevrons de capítulo no rodapé do leitor existem só na web: nascem
+  ligados no computador e desligados no navegador do celular, onde o deslize e
+  a alça valem como no app. A folha de ajustes muda isso; ao esconder, o app
+  avisa o que continua virando o capítulo.

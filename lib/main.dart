@@ -32,6 +32,7 @@ import 'dados/planos.dart';
 import 'dados/planos_nuvem.dart';
 import 'dados/recursos.dart';
 import 'dados/registro.dart';
+import 'dados/textos_offline.dart';
 import 'dados/url_da_pagina.dart';
 import 'dados/voz.dart';
 import 'estilo/tema.dart';
@@ -181,6 +182,14 @@ Future<void> _iniciar() async {
   }
 
   runApp(AppTabernaculo(estado: estado));
+
+  // Só na web faz algo: no app instalado os textos já vêm dentro.
+  unawaited(
+    TextosOffline.instancia.iniciar(
+      querTudo: estado.todosOsTextosOffline,
+      aoMudarQuerTudo: estado.definirTodosOsTextosOffline,
+    ),
+  );
 
   final chave = chaveDeAbertura;
   if (chave != null) {

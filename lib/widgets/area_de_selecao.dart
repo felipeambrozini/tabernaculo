@@ -2,7 +2,14 @@ import 'package:flutter/rendering.dart' show SelectedContent;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../dados/aparelho.dart';
 import '../dados/canon.dart';
+
+/// Se o texto com folha de ações no toque também é selecionável: em celular e
+/// tablet, no app e no navegador. O toque longo seleciona e o curto abre a
+/// folha. No computador não: arrastar com o mouse disputaria com o gesto de
+/// capítulo, e o clique que tira a seleção também abriria a folha.
+bool get textoSelecionavelNoToque => aparelhoDeToque;
 
 /// Um [SelectionArea] com "Compartilhar" a mais no menu de seleção. O texto
 /// vira selecionável e copiável de fábrica (o próprio SelectionArea resolve

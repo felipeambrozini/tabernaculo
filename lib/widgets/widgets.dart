@@ -103,5 +103,6 @@ export 'sem_conversas.dart';
 export 'sumario_do_livro.dart';
 export 'tema_escolhido.dart';
 export 'textos_da_biblioteca.dart';
+export 'textos_offline.dart';
 export 'verificando_conta.dart';
 export 'vigia_do_fim.dart';

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -99,10 +98,10 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
     return TabernaculoCartao(
       padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
       // A mesma regra do capítulo da Biblioteca, que também abre a folha de
-      // ações no toque do parágrafo: fora da web o texto é selecionável (toque
-      // longo seleciona, com Compartilhar no menu; toque curto abre a folha);
-      // na web não, porque o clique que tira uma seleção também abria a
-      // folha. "Copiar" está na folha nos dois casos.
+      // ações no toque do parágrafo: em celular e tablet o texto é selecionável
+      // (toque longo seleciona, com Compartilhar no menu; toque curto abre a
+      // folha), no computador não (ver [textoSelecionavelNoToque]). "Copiar"
+      // está na folha nos dois casos.
       child: _comSelecao(
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +185,7 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
     );
   }
 
-  Widget _comSelecao(Widget filho) => kIsWeb
+  Widget _comSelecao(Widget filho) => !textoSelecionavelNoToque
       ? filho
       : TabernaculoAreaDeSelecaoComCompartilhar(
           referencia: '$nomeDaLeitura, ${dataLonga(data)}',

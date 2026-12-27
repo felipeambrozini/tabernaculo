@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/painting.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -17,8 +17,8 @@ import '../estilo/cores.dart';
 /// no Instagram, onde texto puro morre sem rosto.
 ///
 /// Sem dependência nova: `share_plus` (arquivos) e `path_provider` (temp)
-/// já são do app. Na web cai para texto puro, que é o que o share da web
-/// suporta de verdade.
+/// já são do app. Na web o PNG vai da memória, sem arquivo temporário, e o
+/// navegador que não aceita arquivo recebe o texto puro.
 
 const _largura = 1080.0;
 const _margem = 96.0;
@@ -134,30 +134,55 @@ Future<void> compartilharCartao({
   required String referencia,
   String? link,
   String? textoParaAcompanhar,
+  @visibleForTesting bool web = kIsWeb,
 }) async {
   final acompanhamento =
       textoParaAcompanhar ??
       '$texto\n$referencia${link == null ? '' : '\n$link'}';
-  if (kIsWeb) {
-    await SharePlus.instance.share(ShareParams(text: acompanhamento));
-    return;
-  }
   try {
     final bytes = await gerarImagemDoCartao(
       texto: texto,
       referencia: referencia,
       rodape: link,
     );
-    final dir = await getTemporaryDirectory();
-    final arquivo = File(
-      '${dir.path}/tabernaculo-${DateTime.now().millisecondsSinceEpoch}.png',
-    );
-    await arquivo.writeAsBytes(bytes, flush: true);
-    await SharePlus.instance.share(
-      ShareParams(files: [XFile(arquivo.path)], text: acompanhamento),
-    );
+    if (web) {
+      if (await _compartilharNaWeb(bytes, acompanhamento)) return;
+    } else {
+      final dir = await getTemporaryDirectory();
+      final arquivo = File(
+        '${dir.path}/tabernaculo-${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await arquivo.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(arquivo.path)], text: acompanhamento),
+      );
+      return;
+    }
   } catch (erro, pilha) {
     Registro.erro('compartilharCartao.imagem', erro, pilha);
-    await SharePlus.instance.share(ShareParams(text: acompanhamento));
+  }
+  await SharePlus.instance.share(ShareParams(text: acompanhamento));
+}
+
+/// Manda o PNG pelo navegador. Falso quando ele recusa arquivo (Firefox no
+/// computador, por exemplo): é esperado, então não vai para o registro de
+/// erros, e quem chama manda só o texto. Sem o download automático do
+/// `share_plus`, que baixaria a imagem em vez de compartilhar.
+Future<bool> _compartilharNaWeb(Uint8List png, String acompanhamento) async {
+  try {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(png, mimeType: 'image/png', name: 'tabernaculo.png'),
+        ],
+        fileNameOverrides: const ['tabernaculo.png'],
+        text: acompanhamento,
+        downloadFallbackEnabled: false,
+      ),
+    );
+    return true;
+  } catch (erro) {
+    Registro.traco('compartilharCartao', 'navegador sem imagem: $erro');
+    return false;
   }
 }

@@ -327,10 +327,10 @@ Flutter (Android, iOS e web a partir do mesmo código).
   `lib/dados/canon.dart`; Hebreus conta como Paulina); a busca procura dentro
   do grupo escolhido, e a escolha é limpa ao voltar para a Bíblia depois de
   abrir outra aba. Os
-  chevrons ‹ › do rodapé do leitor são exclusivos da web e podem ser escondidos
-  na folha de
-  ajustes (seção "Navegação") — ao esconder, o app avisa que setas, Enter ou
-  espaço continuam virando o capítulo.
+  chevrons ‹ › do rodapé do leitor são exclusivos da web: nascem ligados no
+  computador e desligados no navegador do celular, e a folha de ajustes (seção
+  "Navegação") muda isso. Ao esconder, o app avisa o que fica: o deslize no
+  celular; setas, Enter ou espaço no computador.
 
 ## Telas
 
@@ -621,9 +621,9 @@ para um livro volta para a estante.
 - **Trocar de capítulo**: o mesmo comportamento da Bíblia. No celular, arrastar
   na horizontal (com "Desfazer" e a alça de deslize na borda); no teclado, as
   setas esquerda e direita; na web, a barra de setas no rodapé quando a opção
-  "Setas para virar o capítulo" dos ajustes está ligada. Na web o texto não é
-  selecionável (a seleção por arrasto brigaria com o gesto), e "Copiar" fica na
-  folha do parágrafo.
+  "Setas para virar o capítulo" dos ajustes está ligada. No computador o texto
+  não é selecionável (a seleção por arrasto brigaria com o gesto), e "Copiar"
+  fica na folha do parágrafo.
 - **Listas dentro do parágrafo**: a lista que vem corrida num parágrafo (`1.`,
   `(1)`, `I.`, `a)` e afins) aparece com um item por linha, nos livros e nos
   devocionais (`lib/funcoes/itens_de_lista.dart`, chamada por
@@ -758,13 +758,14 @@ motivo novo.
   removida junto das permissões de localização.
 - **29 de fevereiro** não precisa de tratamento especial: `DateTime` do Dart já
   o impede em ano comum (provado em `test/bissexto_test.dart`).
-- **Os chevrons de capítulo só existem onde não há gesto de toque**: no celular
-  deslizar já passa a página; na web a barra fica. Nessa decisão a web entra
-  pelo pior caso (desktop sem toque), sem tentar detectar tela de toque
-  (`BibliaControlador.semGestoDeToque`). Não é a única ramificação por
-  plataforma: o app testa `kIsWeb`/`defaultTargetPlatform` em vários pontos
-  (lembretes, painel admin, seleção de texto, alça de deslize, App Check,
-  login).
+- **Os chevrons de capítulo nascem ligados só onde não há gesto de toque**: no
+  celular, no app ou no navegador, deslizar já passa a página e a alça na borda
+  indica o gesto (`aparelhoDeToque`, `lib/dados/aparelho.dart`, 27/12/2026). No
+  navegador do celular a opção continua nos ajustes, para quem usa leitor de
+  tela, que não faz o deslize (`Estado.setasDoRodape`). Não é a única
+  ramificação por plataforma: o app testa `kIsWeb`/`defaultTargetPlatform` em
+  vários pontos (lembretes, painel admin, seleção de texto, alça de deslize,
+  App Check, login).
 - **O alternador das três leituras usa chips, não `SegmentedButton`** — o
   `SegmentedButton` iguala a largura dos segmentos à do maior, e três vezes
   "Promessas de Deus" nunca cabe num celular.
@@ -810,8 +811,9 @@ motivo novo.
 - **Compartilhar gera cartão-imagem** (`lib/funcoes/cartao_imagem.dart`): o
   versículo (na Bíblia) ou a citação (no Devocional, assinada com a leitura e
   a data) sai como PNG na identidade do app, com "TABERNÁCULO" no alto e o
-  texto de sempre junto (e o link que reabre a leitura); na web,
-  cai para texto puro, que é o que o share da web suporta. Copiar continua só
+  texto de sempre junto (e o link que reabre a leitura). Na web o PNG vai da
+  memória (27/12/2026), e o navegador que recusa arquivo, como o Firefox no
+  computador, recebe só o texto. Copiar continua só
   texto (`_textoDoVersiculo` em `lib/widgets/linha_de_versiculo.dart`). Em
   teste,
   `Clipboard.getData` trava para sempre;
@@ -976,24 +978,24 @@ motivo novo.
   usada no corpo aberto do cartão de introdução do livro
   (`lib/widgets/abertura_de_livro.dart`, na Bíblia e no Devocional) e no
   capítulo da Biblioteca e no cartão de leitura do Devocional, nesses dois só
-  fora da web (`lib/widgets/capitulo_aberto.dart`,
+  em celular e tablet, no app ou no navegador (`textoSelecionavelNoToque`,
+  27/12/2026; `lib/widgets/capitulo_aberto.dart`,
   `lib/widgets/cartao_de_leitura.dart`): ali o toque no parágrafo abre a folha
-  de ações, e na web o clique que tira uma seleção também a abriria. O texto
-  vira selecionável e copiável
-  de fábrica, e o mesmo clique forte que abre a seleção nativa ganha um botão
-  a mais para compartilhar o trecho escolhido (via `share_plus`). Como a
-  seleção pode não bater com um parágrafo inteiro, o trecho vai com a origem
-  da tela e o link que a reabre (`textoDoTrecho`, 10/12/2026): "Introdução
-  de João" e o capítulo 1, o nome da leitura e a data no Devocional, a obra
-  e o capítulo na Biblioteca. `SelectableRegionState` não expõe o texto
-  selecionado
-  publicamente; o widget captura pelo `onSelectionChanged` do `SelectionArea`
-  e lê o valor mais recente ao montar o menu. **O texto dos versículos no
-  leitor da Bíblia não é selecionável**: ali o toque longo seleciona versículos
-  (abaixo), e a seleção de palavras brigaria com ele. Compartilhar um
-  versículo vive na folha de ações (Copiar, Compartilhar, Anotar, Favoritar, a mesma
-  ordem das folhas do Devocional e da Biblioteca),
-  aberta pelo toque na linha, e na barra da seleção.
+  de ações, e no computador o clique que tira uma seleção também a abriria. O
+  texto vira selecionável e copiável de fábrica, e o mesmo clique forte que
+  abre a seleção nativa ganha um botão a mais para compartilhar o trecho
+  escolhido (via `share_plus`). Como a seleção pode não bater com um parágrafo
+  inteiro, o trecho vai com a origem da tela e o link que a reabre
+  (`textoDoTrecho`, 10/12/2026): "Introdução de João" e o capítulo 1, o nome da
+  leitura e a data no Devocional, a obra e o capítulo na Biblioteca.
+  `SelectableRegionState` não expõe o texto selecionado publicamente; o widget
+  captura pelo `onSelectionChanged` do `SelectionArea` e lê o valor mais
+  recente ao montar o menu. **O texto dos versículos no leitor da Bíblia não é
+  selecionável**: ali o toque longo seleciona versículos (abaixo), e a seleção
+  de palavras brigaria com ele. Compartilhar um versículo vive na folha de
+  ações (Copiar, Compartilhar, Anotar, Favoritar, a mesma ordem das folhas do
+  Devocional e da Biblioteca), aberta pelo toque na linha, e na barra da
+  seleção.
 - **Selecionar vários versículos do capítulo**
   (`BibliaControlador.selecionados`,
   `TabernaculoBarraDaSelecao` em `lib/widgets/barra_da_selecao.dart`): toque
@@ -1401,7 +1403,13 @@ que está funcionando.
 - **Aviso de perda de notas na web**: faixa fixa no topo de `TelaNotas`, só
   quando `kIsWeb`, chamando a mesma `_exportar` do menu (sem `Dismissible` de
   propósito: o risco do `localStorage` ser limpo não desaparece porque a
-  pessoa fechou o aviso).
+  pessoa fechou o aviso). Ao gravar a primeira nota ou favorito desde a
+  abertura, o app também pede ao navegador que não apague os dados sozinho
+  (`navigator.storage.persist()`, `lib/dados/protecao_das_notas.dart`,
+  27/12/2026). Como anotar pede conta, isso protege o que foi gravado sem rede
+  e ainda não subiu, e a própria sessão. O Chrome e o Safari decidem sem
+  perguntar; o Firefox pergunta à pessoa. É um pedido, e o navegador pode
+  recusar: o aviso continua.
 - **Tela Sobre completa**: `lib/telas/sobre.dart`, com dois links (YouTube e
   Instagram) abertos com `launchUrl` do `url_launcher`.
 - **As telas `biblia.dart`, `devocional.dart` e `busca.dart` se importam em
@@ -1590,8 +1598,8 @@ que está funcionando.
   `precache_manifest.json`, e o `install` do worker pré-cacheia o shell (HTML,
   bootstrap, `main.dart.<hash>.js`, fontes, CanvasKit da variante do motor,
   ícones, capas) com `cache: 'reload'`, para não guardar a cópia velha de um
-  nome sem hash. O conteúdo (capítulos, devocionais, comentários) entra no cache
-  conforme é lido, em stale-while-revalidate; navegação é rede-primeiro com
+  nome sem hash. O conteúdo entra no mesmo cache de dois jeitos: conforme é
+  lido e por `TextosOffline` (ver o item abaixo); navegação é rede-primeiro com
   teto de 2 s e cai no `index.html` em cache. O `flutter_bootstrap.js`, que
   não tem hash e aponta o `main.dart.<hash>.js`, também é rede-primeiro (sem o
   cache HTTP): servido do cache, a primeira abertura depois de um deploy
@@ -1602,6 +1610,18 @@ que está funcionando.
   desregistra um que tenha ficado de visitas antigas. Ver `firebase.json`
   para os cabeçalhos: shell sem cache, arquivo com hash imutável por um ano e
   `canvaskit/**` por uma hora.
+- **Textos guardados sem precisar abrir antes, na web** (27/12/2026):
+  `TextosOffline` (`lib/dados/textos_offline.dart`) lê o
+  `precache_manifest.json` e põe no cache `devocional-offline` o que falta.
+  Cinco segundos depois da abertura, com o service worker já instalado, baixa
+  sozinho a Bíblia, as falas divinas, as introduções, os devocionais e o
+  cronograma (cerca de 3 MB de rede). Comentários e livros da Biblioteca
+  (cerca de 15 MB de rede, 40 MB guardados) só pelo botão Baixar de "Textos
+  offline" nos Ajustes (`TabernaculoTextosOffline`,
+  `lib/widgets/textos_offline.dart`). A escolha fica no navegador
+  (`Estado.todosOsTextosOffline`) e vale para as versões seguintes: o
+  `activate` do worker apaga o arquivo que mudou, e a abertura seguinte baixa o
+  novo. Fora da web nada roda, porque os textos já vêm nos assets do app.
 - **Portão de 18 anos no chat** (19/11/2026): `TabernaculoPortaoDeIdade`
   (`lib/widgets/portao_de_idade.dart`) é a primeira coisa de `TelaChat`; sem
   `Estado.maiorDeIdade == true` não há histórico nem campo de mensagem. A

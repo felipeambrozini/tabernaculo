@@ -24,8 +24,8 @@ class TabernaculoAlcaDeDeslize extends StatelessWidget {
       top: 0,
       bottom: 0,
       width: 24,
-      // Só indício visual: leitor de tela troca de capítulo pelas ações
-      // semânticas do leitor, e anunciar um deslize que ele não faz é ruído.
+      // Só indício visual: leitor de tela troca de capítulo por outros caminhos
+      // (ver `TelaBiblia`), e anunciar um deslize que ele não faz é ruído.
       child: ExcludeSemantics(
         child: Tooltip(
           message: 'Deslize para trocar capítulo',

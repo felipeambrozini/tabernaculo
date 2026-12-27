@@ -1,0 +1,152 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import 'armazem_de_textos.dart';
+import 'registro.dart';
+
+/// Guarda no navegador os textos do app, para a web ler sem internet como o
+/// app instalado.
+///
+/// A Bíblia, as introduções, os devocionais e o cronograma (cerca de 3 MB de
+/// rede) baixam sozinhos depois da abertura. Os comentários e os livros da
+/// Biblioteca, bem maiores, só quando a pessoa pede. O que falta é conferido a
+/// cada abertura: uma versão nova do app troca os arquivos que mudaram, e eles
+/// voltam a baixar.
+class TextosOffline extends ChangeNotifier {
+  TextosOffline(this._armazem);
+
+  static final instancia = TextosOffline(criarArmazemDeTextos());
+
+  /// Espera antes de baixar, para não disputar a rede com a primeira tela.
+  static const _folgaDaAbertura = Duration(seconds: 5);
+
+  static const _pastasDeSempre = [
+    'biblia',
+    'falas_divinas',
+    'introducoes',
+    'devocionais',
+    'planos',
+  ];
+  static const _pastasAPedido = ['comentarios', 'livros'];
+
+  final ArmazemDeTextos _armazem;
+
+  Map<String, int> _deSempre = const {};
+  Map<String, int> _aPedido = const {};
+  final Set<String> _guardados = {};
+  Future<void> Function(bool)? _aoMudarQuerTudo;
+  bool _querTudo = false;
+  bool _rodando = false;
+  bool _falhou = false;
+
+  /// Se há textos a guardar: só na web, com o service worker instalado.
+  bool get suportado => _aPedido.isNotEmpty;
+
+  bool get baseGuardada => _guardados.containsAll(_deSempre.keys);
+  bool get tudoGuardado => _guardados.containsAll(_aPedido.keys);
+  bool get temAPedido => _aPedido.keys.any(_guardados.contains);
+
+  /// Se os comentários e livros estão baixando agora.
+  bool get baixando => _rodando && _querTudo;
+
+  /// O último pedido da pessoa parou por falta de rede ou de espaço.
+  bool get falhou => _falhou && _querTudo;
+
+  double get progresso =>
+      _aPedido.keys.where(_guardados.contains).length / _aPedido.length;
+
+  /// Quanto os comentários e livros que faltam ocupam depois de guardados.
+  int get bytesQueFaltam => _aPedido.entries
+      .where((texto) => !_guardados.contains(texto.key))
+      .fold(0, (soma, texto) => soma + texto.value);
+
+  /// [querTudo] é a escolha guardada da pessoa, e [aoMudarQuerTudo] a grava.
+  Future<void> iniciar({
+    required bool querTudo,
+    required Future<void> Function(bool) aoMudarQuerTudo,
+    Duration folga = _folgaDaAbertura,
+  }) async {
+    _querTudo = querTudo;
+    _aoMudarQuerTudo = aoMudarQuerTudo;
+    await Future<void>.delayed(folga);
+    try {
+      final build = await _armazem.listarDoBuild();
+      _deSempre = _dasPastas(build, _pastasDeSempre);
+      _aPedido = _dasPastas(build, _pastasAPedido);
+      _guardados.addAll(
+        await _armazem.guardados([..._deSempre.keys, ..._aPedido.keys]),
+      );
+    } catch (erro) {
+      // Sem rede não há o que baixar; a próxima abertura confere de novo.
+      Registro.traco('TextosOffline', 'sem a lista do build: $erro');
+      return;
+    }
+    notifyListeners();
+    await _baixarOQueFalta();
+  }
+
+  static Map<String, int> _dasPastas(
+    Map<String, int> build,
+    List<String> pastas,
+  ) => {
+    for (final MapEntry(key: endereco, value: bytes) in build.entries)
+      if (pastas.any((p) => endereco.startsWith('assets/assets/$p/')))
+        endereco: bytes,
+  };
+
+  /// Baixa também os comentários e os livros, agora e a cada versão nova.
+  Future<void> baixarTudo() async {
+    await _definirQuerTudo(true);
+    // Sem esperar: no Firefox é uma pergunta à pessoa.
+    unawaited(_armazem.pedirParaGuardar());
+    await _baixarOQueFalta();
+  }
+
+  /// Para no próximo arquivo. O que já baixou fica.
+  Future<void> parar() => _definirQuerTudo(false);
+
+  /// Tira do navegador os comentários e os livros. O que a pessoa abrir depois
+  /// volta a ser guardado, como sempre.
+  Future<void> apagar() async {
+    await _definirQuerTudo(false);
+    await _armazem.apagar(_aPedido.keys);
+    _guardados.removeAll(_aPedido.keys);
+    notifyListeners();
+  }
+
+  Future<void> _definirQuerTudo(bool novo) async {
+    _querTudo = novo;
+    _falhou = false;
+    notifyListeners();
+    await _aoMudarQuerTudo?.call(novo);
+  }
+
+  /// Um de cada vez, relendo [_querTudo] a cada arquivo: quem pede os livros
+  /// com a Bíblia ainda baixando entra na mesma fila, e [parar] vale na hora.
+  Future<void> _baixarOQueFalta() async {
+    if (_rodando) return;
+    _rodando = true;
+    _falhou = false;
+    notifyListeners();
+    try {
+      while (true) {
+        final endereco = _proximo();
+        if (endereco == null) break;
+        await _armazem.baixar(endereco);
+        _guardados.add(endereco);
+        notifyListeners();
+      }
+    } catch (erro) {
+      _falhou = true;
+      Registro.traco('TextosOffline', 'parou: $erro');
+    }
+    _rodando = false;
+    notifyListeners();
+  }
+
+  String? _proximo() => [
+    ..._deSempre.keys,
+    if (_querTudo) ..._aPedido.keys,
+  ].where((endereco) => !_guardados.contains(endereco)).firstOrNull;
+}

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'aparelho.dart';
 import 'canon.dart';
 import 'carimbo.dart';
 import 'conversas.dart';
@@ -12,6 +13,7 @@ import 'leitura_de_livros.dart';
 import 'modelos.dart';
 import 'planos.dart';
 import 'progresso_dos_dias.dart';
+import 'protecao_das_notas.dart';
 import 'registro.dart';
 
 /// Estado persistido do app: progresso de leitura, favoritos, notas e preferências.
@@ -50,6 +52,7 @@ class Estado extends ChangeNotifier {
   static const _kConviteDeLembreteDispensado = 'convite_de_lembrete_dispensado';
   static const _kSwipeTooltipDispensado = 'swipe_tooltip_dispensado';
   static const _kSetasDoRodape = 'setas_do_rodape';
+  static const _kTodosOsTextosOffline = 'todos_os_textos_offline';
   static const _kLetraVermelha = 'letra_vermelha';
   static const _kComentarioNoTexto = 'comentario_no_texto';
   static const _kLembretesAtivos = 'lembretes_ativos';
@@ -151,12 +154,14 @@ class Estado extends ChangeNotifier {
   /// Se o tooltip de primeiro uso do deslize para trocar capítulo já foi dispensado.
   bool _swipeTooltipDispensado = false;
 
-  /// Se os chevrons de capítulo aparecem no rodapé do leitor. Padrão true:
-  /// na web são o caminho que quem só tem mouse descobre sem ler manual —
-  /// e, desde que os atalhos de teclado chegaram, é escolha: quem prefere
-  /// virar página por setas, Enter ou espaço esconde os botões na folha de
-  /// ajustes. Existe só para a web; no celular o rodapé nem existe.
+  /// Se os chevrons de capítulo aparecem no rodapé do leitor, só na web. No
+  /// computador o padrão é true: são o caminho que quem só tem mouse descobre
+  /// sem ler manual, e quem prefere o teclado os esconde na folha de ajustes.
+  /// No navegador do celular o padrão é false, porque deslizar já passa a
+  /// página, como no app; a opção continua lá para quem usa leitor de tela,
+  /// que não faz o deslize.
   bool _setasDoRodape = true;
+  bool _todosOsTextosOffline = false;
 
   /// Se as falas de Deus Pai, de Jesus e do Espírito Santo aparecem em
   /// vermelho na Bíblia. Padrão true, como nas edições de letra vermelha.
@@ -294,7 +299,8 @@ class Estado extends ChangeNotifier {
 
     _swipeTooltipDispensado = _prefs.getBool(_kSwipeTooltipDispensado) ?? false;
 
-    _setasDoRodape = _prefs.getBool(_kSetasDoRodape) ?? true;
+    _setasDoRodape = _prefs.getBool(_kSetasDoRodape) ?? !aparelhoDeToque;
+    _todosOsTextosOffline = _prefs.getBool(_kTodosOsTextosOffline) ?? false;
 
     _letraVermelha = _prefs.getBool(_kLetraVermelha) ?? true;
 
@@ -508,6 +514,18 @@ class Estado extends ChangeNotifier {
     _setasDoRodape = novo;
     notifyListeners();
     await _prefs.setBool(_kSetasDoRodape, novo);
+  }
+
+  // --- textos offline (web) ------------------------------------------------- //
+
+  /// Se a pessoa pediu os comentários e os livros guardados neste navegador
+  /// (ver `TextosOffline`, que obedece e avisa quando muda).
+  bool get todosOsTextosOffline => _todosOsTextosOffline;
+
+  Future<void> definirTodosOsTextosOffline(bool novo) async {
+    if (novo == _todosOsTextosOffline) return;
+    _todosOsTextosOffline = novo;
+    await _prefs.setBool(_kTodosOsTextosOffline, novo);
   }
 
   // --- letra vermelha ------------------------------------------------------ //
@@ -768,6 +786,7 @@ class Estado extends ChangeNotifier {
     final existente = _marcacoes[marcacao.chave];
     if (existente == null) {
       _marcacoes[marcacao.chave] = marcacao;
+      protegerNotasNoNavegador();
     } else if (existente.nota.trim().isEmpty) {
       _marcacoes.remove(marcacao.chave);
     } else {
@@ -797,6 +816,7 @@ class Estado extends ChangeNotifier {
       _marcacoes[base.chave] = existente.comNota('', em: _agoraEmMs());
     } else {
       _marcacoes[base.chave] = base.comNota(nota.trim(), em: _agoraEmMs());
+      protegerNotasNoNavegador();
     }
     _sujarMarcacoes();
     notifyListeners();

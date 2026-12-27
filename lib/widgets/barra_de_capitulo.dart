@@ -3,9 +3,9 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../estilo/espacamento.dart';
 
-/// Só é montado onde não há gesto de toque; ver `BibliaControlador.semGestoDeToque`.
-/// No celular deslizar já faz isso, e a barra custava uma
-/// faixa do fim de toda tela, logo acima da barra de navegação.
+/// Só é montado na web, com [Estado.setasDoRodape] ligado. No celular deslizar
+/// já faz isso, e a barra custava uma faixa do fim de toda tela, logo acima da
+/// barra de navegação.
 class TabernaculoBarraDeCapitulo extends StatelessWidget {
   const TabernaculoBarraDeCapitulo({
     super.key,

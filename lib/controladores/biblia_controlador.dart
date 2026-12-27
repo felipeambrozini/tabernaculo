@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/audio_offline.dart';
@@ -64,20 +63,6 @@ class BibliaControlador extends ChangeNotifier {
     selecionados.clear();
     notifyListeners();
   }
-
-  /// Se vale a pena gastar uma faixa do rodapé com os chevrons de capítulo.
-  ///
-  /// No celular não vale: deslizar já passa a página, e a barra ficava logo
-  /// acima da barra de navegação repetindo o que o dedo faz. Na web vale,
-  /// porque ali quem usa só o mouse não tem gesto: arrastar com o botão
-  /// apertado funciona, mas ninguém descobre isso, e as setas do teclado também
-  /// não se anunciam. Mesmo lá é escolha: quem navega pelo teclado esconde os
-  /// botões na folha de ajustes ([Estado.setasDoRodape]).
-  ///
-  /// É a única ramificação por plataforma do app, e existe porque a forma de
-  /// apontar muda de verdade entre elas. A web pode estar num desktop sem
-  /// toque, então entra pelo pior caso.
-  bool get semGestoDeToque => kIsWeb;
 
   /// Decide a leitura inicial da aba (ou registra o destino explícito) sempre
   /// que as dependências do widget mudam. `ativa` vem do `TickerMode` do

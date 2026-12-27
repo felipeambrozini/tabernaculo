@@ -109,14 +109,16 @@ class _ArmazemNoNavegador implements ArmazemDeAudio {
   }
 
   @override
-  Future<void> pedirParaGuardar() async {
-    try {
-      // Sem isto o navegador pode apagar o cache quando falta espaço, e o
-      // Safari apaga o que o site guardou depois de dias sem visita (o PWA
-      // instalado na tela inicial fica de fora dessa regra).
-      await web.window.navigator.storage.persist().toDart;
-    } catch (_) {
-      // Navegador que não oferece: segue sem a garantia.
-    }
+  Future<void> pedirParaGuardar() => pedirAoNavegadorParaGuardar();
+}
+
+/// Pede ao navegador que não apague o que o site guardou. Sem isto ele pode
+/// limpar o cache quando falta espaço, e o Safari apaga depois de dias sem
+/// visita (o PWA instalado na tela inicial fica de fora dessa regra).
+Future<void> pedirAoNavegadorParaGuardar() async {
+  try {
+    await web.window.navigator.storage.persist().toDart;
+  } catch (_) {
+    // Navegador que não oferece: segue sem a garantia.
   }
 }

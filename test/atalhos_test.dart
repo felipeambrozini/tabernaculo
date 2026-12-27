@@ -1,3 +1,4 @@
+import 'package:devocional/dados/aparelho.dart';
 import 'package:devocional/dados/conteudo.dart';
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/modelos.dart';
@@ -58,11 +59,10 @@ void main() {
 
   group('chevrons de capítulo no rodapé', () {
     // No celular deslizar já passa a página, e a barra custava uma faixa do fim
-    // de toda tela logo acima da barra de navegação. Na web ela fica:
-    // arrastar com o mouse funciona, mas ninguém descobre sem um dedo na
-    // tela, e as setas do teclado também não se anunciam. Só aparecem lá
-    // (`_semGestoDeToque` é `kIsWeb`); o teste abaixo cobre o Android, único
-    // lugar onde dão para simular a ausência.
+    // de toda tela logo acima da barra de navegação. Ela só existe na web
+    // (`kIsWeb`), e no computador nasce ligada: arrastar com o mouse funciona,
+    // mas ninguém descobre sem um dedo na tela. O teste abaixo cobre o app,
+    // único lugar onde dá para simular a ausência.
     Future<void> abrirLeitor(WidgetTester tester) async {
       await aquecer(tester);
       await tester.pumpWidget(
@@ -148,15 +148,42 @@ void main() {
     expect(find.text('Setas para virar o capítulo'), findsNothing);
   });
 
-  test('a preferência das setas nasce ligada e persiste desligada', () async {
-    final estado = Estado(await SharedPreferences.getInstance());
-    expect(estado.setasDoRodape, isTrue);
+  for (final (plataforma, ligadas) in [
+    (TargetPlatform.windows, true),
+    (TargetPlatform.macOS, true),
+    (TargetPlatform.android, false),
+    (TargetPlatform.iOS, false),
+  ]) {
+    test('as setas nascem ${ligadas ? 'ligadas' : 'desligadas'} no '
+        '${plataforma.name}, e a escolha da pessoa vale', () async {
+      debugDefaultTargetPlatformOverride = plataforma;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final estado = Estado(await SharedPreferences.getInstance());
+      expect(estado.setasDoRodape, ligadas);
 
-    await estado.definirSetasDoRodape(false);
+      await estado.definirSetasDoRodape(!ligadas);
 
-    final reaberto = Estado(await SharedPreferences.getInstance());
-    expect(reaberto.setasDoRodape, isFalse);
-  });
+      final reaberto = Estado(await SharedPreferences.getInstance());
+      expect(reaberto.setasDoRodape, !ligadas);
+    });
+  }
+
+  testWidgets('a alça de deslize aparece só em aparelho de toque', (
+    tester,
+  ) async {
+    await aquecer(tester);
+    await tester.pumpWidget(
+      EscopoDoEstado(
+        estado: Estado(await SharedPreferences.getInstance()),
+        child: const MaterialApp(home: TelaBiblia()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(TabernaculoAlcaDeDeslize),
+      aparelhoDeToque ? findsOneWidget : findsNothing,
+    );
+  }, variant: TargetPlatformVariant.all());
 
   // Cmd+F é o mesmo atalho no Mac.
   for (final modificador in [
