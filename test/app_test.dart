@@ -1441,6 +1441,12 @@ void main() {
     expect(find.text('2 versículos'), findsOneWidget);
     expect(find.text('Favoritar'), findsNothing);
 
+    // Arrastar a barra não vira o capítulo, que levaria a seleção junto.
+    await tester.fling(find.text('2 versículos'), const Offset(-300, 0), 800);
+    await tester.pumpAndSettle();
+    expect(find.text('2 versículos'), findsOneWidget);
+    expect(find.text('Gênesis 1'), findsWidgets);
+
     await tester.tap(find.byTooltip('Cancelar seleção'));
     await tester.pumpAndSettle();
     expect(find.text('2 versículos'), findsNothing);

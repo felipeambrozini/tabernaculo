@@ -336,6 +336,15 @@ GoRouter _roteador({
                                   child: _TelaDeTeste('Detalhe'),
                                 ),
                           ),
+                          GoRoute(
+                            path: ':slug/:capitulo',
+                            builder: (context, state) => TelaLeitorDeLivro(
+                              slug: state.pathParameters['slug']!,
+                              capitulo: int.parse(
+                                state.pathParameters['capitulo']!,
+                              ),
+                            ),
+                          ),
                         ]
                       : const [],
                 ),
@@ -357,6 +366,7 @@ Future<GoRouter> _montar(
   int? itensBiblioteca,
   double? alturaFixa,
   Widget? biblioteca,
+  Estado? estado,
 }) async {
   tester.view.physicalSize = tamanho;
   tester.view.devicePixelRatio = 1.0;
@@ -378,17 +388,18 @@ Future<GoRouter> _montar(
     alturaFixa: alturaFixa,
     biblioteca: biblioteca,
   );
+  final app = MaterialApp.router(
+    theme: construirTema(brilho: brilho),
+    routerConfig: roteador,
+    builder: desligarAnimacoes
+        ? (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          )
+        : null,
+  );
   await tester.pumpWidget(
-    MaterialApp.router(
-      theme: construirTema(brilho: brilho),
-      routerConfig: roteador,
-      builder: desligarAnimacoes
-          ? (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: true),
-              child: child!,
-            )
-          : null,
-    ),
+    estado == null ? app : EscopoDoEstado(estado: estado, child: app),
   );
   await tester.pumpAndSettle();
   return roteador;
@@ -578,6 +589,38 @@ void main() {
       expect(TabernaculoBarrasAoRolar.folgaEscondida(rolagem.context), 0);
     });
   }
+
+  testWidgets('deslizar para outro capítulo do livro traz as barras de volta', (
+    tester,
+  ) async {
+    Voz.baseUrlForTest = '';
+    AudioOffline.temOfflineParaTeste = (_) => false;
+    addTearDown(() {
+      Voz.baseUrlForTest = null;
+      AudioOffline.temOfflineParaTeste = null;
+    });
+    await tester.runAsync(
+      () => Biblioteca.instancia.capitulos('somente_pela_graca'),
+    );
+    SharedPreferences.setMockInitialValues({});
+    final roteador = await _montar(
+      tester,
+      inicial: '/biblioteca/somente_pela_graca/1',
+      tamanho: const Size(400, 600),
+      estado: Estado(await SharedPreferences.getInstance()),
+    );
+    await tester.dragFrom(const Offset(200, 400), const Offset(0, -250));
+    await tester.pumpAndSettle();
+    _esperarBarrasEscondidas(tester);
+
+    await tester.flingFrom(const Offset(350, 300), const Offset(-300, 0), 800);
+    await tester.pumpAndSettle();
+    expect(roteador.state.uri.path, '/biblioteca/somente_pela_graca/2');
+    _esperarBarrasVisiveis(tester);
+    // Deixa o aviso fechar sozinho, senão o timer dele fica pendente.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('o fim vale mesmo se o corpo encolhe antes de soltar o dedo', (
     tester,

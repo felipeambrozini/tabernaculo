@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:devocional/dados/biblioteca.dart';
 import 'package:devocional/dados/canon.dart';
 import 'package:devocional/dados/modelos.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,6 +115,45 @@ void main() {
           isNotEmpty,
           reason: 'frase comprovada exige quoteSource com a obra',
         );
+      });
+
+      test('o link da frase aponta para um capítulo que existe na estante', () {
+        // `quoteWork` e `quoteChapter` andam juntos; o cartão só vira link se a
+        // obra estiver em `obrasDaBiblioteca`, então um slug errado deixaria o
+        // cartão mudo sem nenhum aviso.
+        expect(
+          introducao.obraDaFrase == null,
+          introducao.capituloDaFrase == null,
+          reason: 'quoteWork e quoteChapter andam juntos',
+        );
+        expect(
+          introducao.leituraDaFrase == null,
+          introducao.diaDaFrase == null,
+          reason: 'quoteReading e quoteDay andam juntos',
+        );
+        if (introducao.leituraDaFrase != null) {
+          expect(
+            TipoDeDevocional.values.map((t) => t.rota),
+            contains(introducao.leituraDaFrase),
+          );
+          expect(introducao.obraDaFrase, isNull, reason: 'o destino é um só');
+          expect(
+            RegExp(r'^\d{2}-\d{2}$').hasMatch(introducao.diaDaFrase!),
+            isTrue,
+          );
+          return;
+        }
+        final slugDaObra = introducao.obraDaFrase;
+        if (slugDaObra == null) return;
+        final obra = obraPorSlug(slugDaObra);
+        expect(obra, isNotNull, reason: '$slugDaObra não está na estante');
+        expect(introducao.capituloDaFrase, greaterThanOrEqualTo(1));
+        if (obra!.totalDeCapitulos > 0) {
+          expect(
+            introducao.capituloDaFrase,
+            lessThanOrEqualTo(obra.totalDeCapitulos),
+          );
+        }
       });
     });
   }

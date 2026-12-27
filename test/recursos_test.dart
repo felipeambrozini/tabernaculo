@@ -7,25 +7,47 @@ void main() {
   group('Recursos.conversas', () {
     tearDown(() {
       Recursos.conversasForcado = null;
+      Nuvem.instancia.logadoForcado = null;
+      Nuvem.instancia.emailForcado = null;
       ConfigAdmin.instancia.redefinirParaTeste();
     });
 
     test('conversasForcado tem prioridade sobre o convite', () {
       Recursos.conversasForcado = true;
       expect(Recursos.conversas, isTrue);
+      expect(Recursos.conversasSemLimite, isTrue);
     });
 
-    test('o convite da conta abre, e o interruptor geral fecha', () {
-      ConfigAdmin.instancia.definirParaTeste(souConvidado: true);
+    test('toda conta abre com limite, e o interruptor geral fecha', () {
+      Nuvem.instancia.logadoForcado = true;
+      ConfigAdmin.instancia.definirParaTeste();
+      expect(Recursos.conversasSemLimite, isFalse);
       expect(Recursos.conversas, isTrue);
 
       ConfigAdmin.instancia.definirParaTeste(conversasAtivas: false);
       expect(Recursos.conversas, isFalse);
     });
 
-    test('configuração carregada sem convite fica fechada', () {
+    test('o convite e a conta do dono tiram o limite', () {
+      ConfigAdmin.instancia.definirParaTeste(souConvidado: true);
+      expect(Recursos.conversasSemLimite, isTrue);
+
+      ConfigAdmin.instancia.definirParaTeste(souConvidado: false);
+      expect(Recursos.conversasSemLimite, isFalse);
+      Nuvem.instancia.emailForcado = Recursos.emailDoAdmin;
+      expect(Recursos.conversasSemLimite, isTrue);
+    });
+
+    test('espera saber do convite antes de abrir', () {
+      Nuvem.instancia.logadoForcado = true;
+      ConfigAdmin.instancia.definirParaTeste(conviteConferido: false);
+      expect(Recursos.conversas, isFalse);
+    });
+
+    test('configuração carregada sem conta fica fechada, mas no ar', () {
       ConfigAdmin.instancia.definirParaTeste();
       expect(Recursos.conversas, isFalse);
+      expect(Recursos.conversasNoAr, isTrue);
     });
 
     test('sem login e sem override, fica fechado', () {
