@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Entre para marcar a leitura'), findsOneWidget);
-    expect(find.widgetWithText(SnackBarAction, 'Entrar'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Entrar'), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
     expect(estado.diasLidosNoAno(2026), 0);
     await tester.pump(const Duration(seconds: 9));
@@ -250,7 +250,7 @@ void main() {
     // O Firebase não existe no teste: o login falha com aviso, e aqui a conta
     // chega como se ele tivesse completado.
     Nuvem.instancia.logadoForcado = true;
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Entrar'));
+    await tester.tap(find.widgetWithText(TextButton, 'Entrar'));
     await tester.pumpAndSettle();
     // A folha com Google e Apple: o toque no provedor é que tenta o login.
     await tester.tap(find.text('Entrar com Google'));

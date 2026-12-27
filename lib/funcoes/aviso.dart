@@ -185,7 +185,9 @@ void _mostrarNo(
             ),
         ],
       ),
-      duration: duracao,
+      // Quem fica (leitor de tela) não tem prazo: sem SnackBarAction, o
+      // timer do messenger fecharia o aviso na duração mesmo assim.
+      duration: fica ? const Duration(days: 365) : duracao,
     ),
     snackBarAnimationStyle: mensageiro.mounted
         ? estiloDoMovimento(mensageiro.context)

@@ -1159,7 +1159,7 @@ void main() {
     expect(estado.conversasDe('spurgeon'), hasLength(1));
 
     // O Desfazer devolve a conversa apagada, como no favorito.
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Desfazer'));
+    await tester.tap(find.widgetWithText(TextButton, 'Desfazer'));
     await tester.pumpAndSettle();
     expect(find.text('Uma'), findsOneWidget);
     expect(estado.conversasDe('spurgeon'), hasLength(2));
@@ -1221,7 +1221,7 @@ void main() {
     expect(estado.conversasDe('spurgeon'), isEmpty);
 
     // O Desfazer devolve as duas, na ordem.
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Desfazer'));
+    await tester.tap(find.widgetWithText(TextButton, 'Desfazer'));
     await tester.pumpAndSettle();
     expect(find.text('Uma'), findsOneWidget);
     expect(find.text('Outra'), findsOneWidget);
