@@ -26,8 +26,8 @@ class MarcaDasBarras extends StatelessWidget {
 }
 
 /// Acesso ao controle das barras da moldura de navegação (a AppBar da tela e a
-/// barra de abas de baixo): elas somem ao rolar o conteúdo para o fim e voltam
-/// ao rolar para cima ou ao chegar ao fim.
+/// barra de abas de baixo): elas somem ao rolar o conteúdo para o fim e só
+/// voltam ao chegar ao topo ou ao fim da página.
 ///
 /// Quem vive fora da moldura (uma rota `/ler`, por exemplo) não encontra o
 /// escopo; a barra e a escuta da rolagem seguem o comportamento de sempre.
@@ -91,7 +91,8 @@ class ObservadorDasBarras extends NavigatorObserver with ChangeNotifier {
 /// Escuta a rolagem vertical do conteúdo [child] e esconde ou mostra as
 /// barras do [EscopoDasBarras] conforme o gesto.
 ///
-/// Rolar para o fim esconde; rolar para cima ou chegar ao fim mostra. Dedo,
+/// Rolar para o fim esconde; só chegar ao topo ou ao fim mostra de novo,
+/// arrastar para cima no meio da página não. Dedo,
 /// roleta do mouse e teclado contam como rolagem da pessoa; saltos feitos pelo
 /// próprio app (`jumpTo`, como o capítulo novo da Bíblia) não mexem nas barras.
 /// Com leitor de tela no celular (`accessibleNavigation`) elas não somem, e
@@ -319,7 +320,8 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     // para baixo. Olhar o status, e não só o valor, importa quando o mesmo
     // gesto esconde e já chega ao fim antes do primeiro quadro: o valor ainda
     // é 1, mas a animação já está indo embora.
-    if (!aVista && _chegouAoFim(metricas, visivel)) {
+    if (!aVista &&
+        (metricas.extentBefore <= 1 || _chegouAoFim(metricas, visivel))) {
       escopo.mostrar();
       return false;
     }
@@ -328,9 +330,8 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     final daPessoa =
         _direcaoDoUsuario != ScrollDirection.idle || _rolagemPorTeclado;
     if (!daPessoa) return false;
-    if (delta < 0) {
-      escopo.mostrar();
-    } else if (aVista &&
+    if (delta > 0 &&
+        aVista &&
         !_leitorDeTela() &&
         (widget.podeEsconder?.call() ?? true) &&
         metricas.extentAfter > _folgaParaEsconder(metricas) + _respiroNoFim) {
@@ -353,12 +354,18 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     if (escopo == null || !_ativa) return false;
     if (aviso.metrics.axis != Axis.vertical) return false;
     final rolagem = aviso.context;
-    if (rolagem != _rolagemAtiva) return false;
+    // Capítulo novo troca a rolagem e nasce no topo: sem esta exceção, as
+    // barras ficariam escondidas numa página que já está no começo.
+    if (rolagem != _rolagemAtiva && aviso.metrics.extentBefore > 1) {
+      return false;
+    }
     final metricas = aviso.metrics;
     _medir(rolagem, metricas, escopo);
     if (escopo.visivel.status == AnimationStatus.completed) return false;
     final visivel = escopo.visivel.value;
-    if (metricas.maxScrollExtent <= 0 || _chegouAoFim(metricas, visivel)) {
+    if (metricas.maxScrollExtent <= 0 ||
+        metricas.extentBefore <= 1 ||
+        _chegouAoFim(metricas, visivel)) {
       escopo.mostrar();
     }
     return false;

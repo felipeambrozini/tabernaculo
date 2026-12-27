@@ -468,19 +468,23 @@ Future<void> _rolarRoda(WidgetTester tester, double dy) async {
 }
 
 void main() {
-  testWidgets(
-    'rolar para o fim esconde as duas barras e rolar para cima mostra',
-    (tester) async {
-      await _montar(tester);
-      _esperarBarrasVisiveis(tester);
+  testWidgets('rolar para o fim esconde e só o topo ou o fim mostra de novo', (
+    tester,
+  ) async {
+    await _montar(tester);
+    _esperarBarrasVisiveis(tester);
 
-      await _arrastar(tester, -300);
-      _esperarBarrasEscondidas(tester);
+    await _arrastar(tester, -300);
+    _esperarBarrasEscondidas(tester);
 
-      await _arrastar(tester, 200);
-      _esperarBarrasVisiveis(tester);
-    },
-  );
+    // Arrastar para cima no meio da página não traz de volta.
+    await _arrastar(tester, 200);
+    _esperarBarrasEscondidas(tester);
+
+    // Chegar ao topo traz.
+    await _arrastar(tester, 500);
+    _esperarBarrasVisiveis(tester);
+  });
 
   testWidgets('a roleta do mouse também esconde e mostra as barras', (
     tester,
@@ -492,6 +496,9 @@ void main() {
     _esperarBarrasEscondidas(tester);
 
     await _rolarRoda(tester, -200);
+    _esperarBarrasEscondidas(tester);
+
+    await _rolarRoda(tester, -500);
     _esperarBarrasVisiveis(tester);
   });
 
@@ -583,7 +590,7 @@ void main() {
         reason: 'AppBar de 56 mais a barra de baixo de 80',
       );
 
-      await tester.dragFrom(const Offset(200, 300), const Offset(0, 100));
+      await tester.dragFrom(const Offset(200, 300), const Offset(0, 400));
       await tester.pumpAndSettle();
       _esperarBarrasVisiveis(tester);
       expect(TabernaculoBarrasAoRolar.folgaEscondida(rolagem.context), 0);
@@ -880,7 +887,7 @@ void main() {
     expect(trilho.left, 0);
     expect(trilho.bottom, closeTo(900, 0.5));
 
-    await _arrastar(tester, 200);
+    await _arrastar(tester, 500);
     expect(tester.getRect(find.byType(AppBar)).top, closeTo(0, 0.5));
   });
 

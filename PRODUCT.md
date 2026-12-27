@@ -308,7 +308,7 @@ vitoriana dele, tratando o leitor por "tu".
 - Barras ao rolar (26/12/2026): nas abas Bíblia, Devocional e Biblioteca, e
   no sumário e nos capítulos de cada livro, a
   barra de cima e a barra de baixo somem juntas ao rolar o conteúdo para o fim
-  e voltam ao rolar para cima, ao chegar ao fim do conteúdo ou ao trocar de
+  e voltam ao chegar ao topo ou ao fim do conteúdo ou ao trocar de
   tela; o corpo ganha a altura que elas ocupavam. Em tela larga o trilho fica e
   só a barra de cima some. Hoje, Plano, Conversas e as rotas abertas por cima das
   abas (leitura, busca e o devocional aberto por um resultado dela) mantêm as

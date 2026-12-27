@@ -77,7 +77,7 @@ FocusNode? _ancoraDaAba(StatefulNavigationShell shell, int indice) {
 /// `_indice` local só criaria duas fontes de verdade para a mesma coisa. O
 /// estado que mora aqui é só a visibilidade das barras: ao rolar a Bíblia, o
 /// Devocional ou a Biblioteca para o fim, a AppBar da tela e a barra de baixo
-/// somem; voltam ao rolar para cima, ao chegar ao fim ou ao trocar de tela. Em
+/// somem; voltam ao chegar ao topo ou ao fim ou ao trocar de tela. Em
 /// tela larga o trilho fica, e só a AppBar some.
 class TabernaculoMoldura extends StatefulWidget {
   const TabernaculoMoldura({

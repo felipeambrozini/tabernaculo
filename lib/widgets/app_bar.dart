@@ -31,7 +31,7 @@ class TabernaculoAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// barra de baixo, um beco sem saída.
   final String? voltarPara;
 
-  /// Some ao rolar o conteúdo para o fim e volta ao rolar para cima ou ao
+  /// Some ao rolar o conteúdo para o fim e volta ao chegar ao topo ou ao
   /// chegar ao fim, quando a tela está dentro de uma moldura com
   /// [EscopoDasBarras] (as abas Bíblia, Devocional e Biblioteca). Fora da
   /// moldura (rota `/ler`, por exemplo), a barra fica sempre à vista.

@@ -162,18 +162,30 @@ void _mostrarNo(
   mensageiro.hideCurrentSnackBar();
   final aviso = mensageiro.showSnackBar(
     SnackBar(
-      content: Text(texto),
-      duration: duracao,
-      showCloseIcon: fica,
-      action: rotuloDeAcao == null
-          ? null
-          : SnackBarAction(
-              label: rotuloDeAcao,
+      // Texto e ação na mesma linha, na altura de um aviso sem ação: o
+      // layout padrão do Material empilha a ação embaixo do texto quando há
+      // X de fechar, e o cartão fica com o dobro da altura.
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      content: Row(
+        children: [
+          Expanded(child: Text(texto)),
+          if (rotuloDeAcao != null)
+            TextButton(
               onPressed: () {
                 aoAgir?.call();
                 mensageiro.hideCurrentSnackBar();
               },
+              child: Text(rotuloDeAcao),
             ),
+          if (fica)
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: 'Fechar',
+              onPressed: mensageiro.hideCurrentSnackBar,
+            ),
+        ],
+      ),
+      duration: duracao,
     ),
     snackBarAnimationStyle: mensageiro.mounted
         ? estiloDoMovimento(mensageiro.context)
