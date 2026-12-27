@@ -166,10 +166,11 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            find.text(
-              '8 de 266 dias lidos · 1 de 38 semanas lidas',
-              skipOffstage: false,
-            ),
+            find.text('8 de 266 dias lidos', skipOffstage: false),
+            findsOneWidget,
+          );
+          expect(
+            find.text('1 de 38 semanas lidas', skipOffstage: false),
             findsOneWidget,
           );
           final semanas = tester
