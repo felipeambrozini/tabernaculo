@@ -85,11 +85,19 @@ class Recursos {
   /// Override para teste, mesmo padrão de [conversasForcado].
   static bool? loginAppleForcado;
 
-  /// Os textos novos que ainda esperam o áudio: *O Intérprete* na aba
-  /// Devocional e, quando entrarem no app, a revista *A Espada e a Trolha* e os
-  /// sermões dos dois púlpitos. Um interruptor só, desligado por padrão: ele é
-  /// ligado quando os mp3 estiverem publicados. A conta do dono vê os extras
-  /// mesmo com ele desligado, para conferir antes de abrir a todos.
+  /// *O Intérprete*: os blocos em Manhã e Noite, o cartão da Hoje, os dois
+  /// lembretes e o áudio offline dele.
+  static bool get interprete =>
+      interpreteForcado ?? ConfigAdmin.instancia.interpreteAtivo;
+
+  /// Override para teste, mesmo padrão de [conversasForcado].
+  static bool? interpreteForcado;
+
+  /// Os textos novos que ainda vão entrar no app: a revista *A Espada e a
+  /// Colher de Pedreiro* e os sermões dos dois púlpitos. Um interruptor só,
+  /// desligado por padrão: ele é ligado quando os mp3 estiverem publicados. A
+  /// conta do dono vê os extras mesmo com ele desligado, para conferir antes de
+  /// abrir a todos.
   static bool get recursosExtras =>
       recursosExtrasForcado ??
       (ConfigAdmin.instancia.recursosExtrasAtivo || ehAdmin);

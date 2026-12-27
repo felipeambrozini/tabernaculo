@@ -107,7 +107,7 @@ async function exibirLembrete(dados) {
     icon: icone,
     // Tag por slot, não fixa: uma reentrega do mesmo lembrete (o FCM garante
     // "pelo menos uma vez", duplicata acontece) substitui a anterior em vez
-    // de empilhar, mas os 4 slots do dia continuam independentes — a manhã
+    // de empilhar, mas os slots do dia continuam independentes — a manhã
     // dispara dois avisos de propósito (devocional + promessas), e uma tag
     // única faria o segundo apagar o primeiro antes do usuário ver.
     tag: dados.chave || 'lembrete-devocional',

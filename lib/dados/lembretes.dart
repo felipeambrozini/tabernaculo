@@ -71,11 +71,15 @@ const _idAlarmeManha = 1101;
 const _idAlarmePromessas = 1501;
 const _idAlarmeLeitura = 1701;
 const _idAlarmeNoite = 2101;
+const _idAlarmeInterpreteManha = 1301;
+const _idAlarmeInterpreteNoite = 2301;
 
 int _idDaExibida(String chave) => switch (chave) {
   'noite' => 3201,
   'promessas' => 3401,
   'leitura' => 3701,
+  'interprete_manha' => 3801,
+  'interprete_noite' => 3901,
   _ => 3101,
 };
 
@@ -86,6 +90,8 @@ int? _idDoAlarme(String chave) => switch (chave) {
   'promessas' => _idAlarmePromessas,
   'leitura' => _idAlarmeLeitura,
   'noite' => _idAlarmeNoite,
+  'interprete_manha' => _idAlarmeInterpreteManha,
+  'interprete_noite' => _idAlarmeInterpreteNoite,
   _ => null,
 };
 
@@ -94,8 +100,32 @@ String? _tituloDoAlarme(String chave) => switch (chave) {
   'promessas' => 'Promessas de Deus',
   'leitura' => 'Leitura do Dia',
   'noite' => 'Devocional da Noite',
+  'interprete_manha' => 'O Intérprete da Manhã',
+  'interprete_noite' => 'O Intérprete da Noite',
   _ => null,
 };
+
+/// Se o painel deixa este slot avisar. *O Intérprete* mora dentro de Manhã e de
+/// Noite: com o período desligado, a leitura dele também sai do ar.
+bool _slotLigado(String chave) => switch (chave) {
+  'manha' => Recursos.devocionalManha,
+  'promessas' => Recursos.promessas,
+  'leitura' => Recursos.cronograma,
+  'noite' => Recursos.devocionalNoite,
+  'interprete_manha' => Recursos.interprete && Recursos.devocionalManha,
+  'interprete_noite' => Recursos.interprete && Recursos.devocionalNoite,
+  _ => true,
+};
+
+/// Os horários escolhidos para cada slot do dia.
+typedef _Horarios = ({
+  TimeOfDay manha,
+  TimeOfDay promessas,
+  TimeOfDay leitura,
+  TimeOfDay noite,
+  TimeOfDay interpreteManha,
+  TimeOfDay interpreteNoite,
+});
 
 /// Texto de reserva quando o conteúdo do dia não carrega (asset ausente,
 /// erro de leitura): melhor avisar genérico do que calar.
@@ -188,10 +218,7 @@ Future<void> _mostrarPush(Map<String, dynamic> dados) async {
 
   // Push chegou, mas a leitura pode ter sido desligada no painel depois
   // de o FID ter sido registrado: não exibe o que o admin tirou do ar.
-  if (chave == 'leitura' && !Recursos.cronograma) return;
-  if (chave == 'manha' && !Recursos.devocionalManha) return;
-  if (chave == 'noite' && !Recursos.devocionalNoite) return;
-  if (chave == 'promessas' && !Recursos.promessas) return;
+  if (!_slotLigado(chave)) return;
 
   final agora = DateTime.now();
   final alvo = int.tryParse('${dados['minutos']}');
@@ -309,10 +336,12 @@ const _camposDoCadastro = [
   'minutosPromessas',
   'minutosLeitura',
   'minutosNoite',
+  'minutosInterpreteManha',
+  'minutosInterpreteNoite',
   'fuso',
 ];
 
-/// Verdadeiro se o documento gravado já tem o mesmo fid, os mesmos quatro
+/// Verdadeiro se o documento gravado já tem o mesmo fid, os mesmos
 /// horários e o mesmo fuso do [novo]. Campos extras da Function
 /// (`ultimoEnvio*`, `proximoEnvio`) não contam.
 bool mesmoCadastro(Map<String, dynamic>? gravado, Map<String, dynamic> novo) =>
@@ -372,9 +401,8 @@ abstract class Lembretes {
 
   /// Prepara o recebimento do push (e do alarme de reserva) e liga
   /// [aoTocarNotificacao] ao toque na notificação. Chamar uma vez, no início
-  /// do app. [aoTocarNotificacao] recebe a chave da leitura — "manha",
-  /// "promessas" ou "noite", o mesmo nome de `Leitura.values.byName` em
-  /// `lib/telas/devocional.dart`.
+  /// do app. [aoTocarNotificacao] recebe a chave do slot, que
+  /// `caminhoDoLembrete` (`lib/funcoes/lembretes_acoes.dart`) traduz em rota.
   Future<void> inicializar({
     required void Function(String chaveDaLeitura) aoTocarNotificacao,
   });
@@ -399,6 +427,8 @@ abstract class Lembretes {
     required TimeOfDay promessas,
     required TimeOfDay leitura,
     required TimeOfDay noite,
+    required TimeOfDay interpreteManha,
+    required TimeOfDay interpreteNoite,
   });
 
   Future<void> cancelar();
@@ -437,10 +467,7 @@ class LembretesReais implements Lembretes {
   /// Horários do último [agendar] bem-sucedido, para regravar o documento
   /// com o FID novo quando ele muda (`onIdChange`) — sem isto, o lembrete
   /// silenciosamente para de chegar depois de uma reinstalação.
-  TimeOfDay? _ultimaManha;
-  TimeOfDay? _ultimaPromessas;
-  TimeOfDay? _ultimaLeitura;
-  TimeOfDay? _ultimaNoite;
+  _Horarios? _ultimosHorarios;
   String? _ultimoFid;
   String _ultimoFuso = '';
 
@@ -517,16 +544,10 @@ class LembretesReais implements Lembretes {
       if (anterior != null && anterior != fid) {
         unawaited(_apagarDocumento(anterior));
       }
-      final manha = _ultimaManha;
-      final promessas = _ultimaPromessas;
-      final leitura = _ultimaLeitura;
-      final noite = _ultimaNoite;
-      if (manha != null &&
-          promessas != null &&
-          leitura != null &&
-          noite != null) {
+      final horarios = _ultimosHorarios;
+      if (horarios != null) {
         unawaited(
-          _gravar(fid, manha, promessas, leitura, noite).catchError(
+          _gravar(fid, horarios).catchError(
             (Object erro, StackTrace pilha) =>
                 Registro.erro('Lembretes.gravar/novoFid', erro, pilha),
           ),
@@ -574,14 +595,21 @@ class LembretesReais implements Lembretes {
     required TimeOfDay promessas,
     required TimeOfDay leitura,
     required TimeOfDay noite,
+    required TimeOfDay interpreteManha,
+    required TimeOfDay interpreteNoite,
   }) async {
     if (!lembretesSuportados) return;
-    _ultimaManha = manha;
-    _ultimaPromessas = promessas;
-    _ultimaLeitura = leitura;
-    _ultimaNoite = noite;
+    final horarios = (
+      manha: manha,
+      promessas: promessas,
+      leitura: leitura,
+      noite: noite,
+      interpreteManha: interpreteManha,
+      interpreteNoite: interpreteNoite,
+    );
+    _ultimosHorarios = horarios;
 
-    await _armarReservas(manha, promessas, leitura, noite);
+    await _armarReservas(horarios);
 
     // _fidRegistradoOuNulo() já registra o erro se o registro no FCM falhar
     // (comum na web, sobretudo Safari). A reserva local já foi armada acima;
@@ -589,7 +617,7 @@ class LembretesReais implements Lembretes {
     final fid = await _fidRegistradoOuNulo();
     if (fid == null) return;
     try {
-      await _gravar(fid, manha, promessas, leitura, noite);
+      await _gravar(fid, horarios);
       await _limparCadastroLegado(fid);
     } catch (erro, pilha) {
       Registro.erro('Lembretes.gravar', erro, pilha);
@@ -601,22 +629,19 @@ class LembretesReais implements Lembretes {
   /// quando o horário ou o fuso muda isso é desejado (reagendar vale um
   /// reenvio no mesmo dia), mas a cada abertura do app faria a Function
   /// reenviar o aviso já entregue.
-  Future<void> _gravar(
-    String fid,
-    TimeOfDay manha,
-    TimeOfDay promessas,
-    TimeOfDay leitura,
-    TimeOfDay noite,
-  ) async {
+  Future<void> _gravar(String fid, _Horarios horarios) async {
+    int minutos(TimeOfDay hora) => hora.hour * 60 + hora.minute;
     final fuso = await FlutterTimezone.getLocalTimezone();
     _ultimoFuso = fuso.identifier;
     _ultimoFid = fid;
     final cadastro = {
       'fid': fid,
-      'minutosManha': manha.hour * 60 + manha.minute,
-      'minutosPromessas': promessas.hour * 60 + promessas.minute,
-      'minutosLeitura': leitura.hour * 60 + leitura.minute,
-      'minutosNoite': noite.hour * 60 + noite.minute,
+      'minutosManha': minutos(horarios.manha),
+      'minutosPromessas': minutos(horarios.promessas),
+      'minutosLeitura': minutos(horarios.leitura),
+      'minutosNoite': minutos(horarios.noite),
+      'minutosInterpreteManha': minutos(horarios.interpreteManha),
+      'minutosInterpreteNoite': minutos(horarios.interpreteNoite),
       'fuso': _ultimoFuso,
     };
     final documento = FirebaseFirestore.instance.collection(_colecao).doc(fid);
@@ -636,12 +661,7 @@ class LembretesReais implements Lembretes {
   /// (`matchDateTimeComponents`), então o lembrete sobrevive mesmo que o app
   /// não seja reaberto por semanas. Falhas são isoladas por slot — nada
   /// aborta o conjunto nem derruba o app.
-  Future<void> _armarReservas(
-    TimeOfDay manha,
-    TimeOfDay promessas,
-    TimeOfDay leitura,
-    TimeOfDay noite,
-  ) async {
+  Future<void> _armarReservas(_Horarios horarios) async {
     if (!_ehAndroid) return;
     tz.Location? local;
     tz.TZDateTime? agora;
@@ -677,37 +697,21 @@ class LembretesReais implements Lembretes {
 
     // Reserva local só para o que está ligado: sem isto, um alarme
     // dispararia e levaria a uma tela com o cartão de "desativada
-    // temporariamente", o mesmo beco que `_abrirLeituraDoLembrete` evita.
-    if (Recursos.devocionalManha) {
+    // temporariamente", o mesmo beco que `caminhoDoLembrete` evita.
+    for (final (chave, hora) in [
+      ('manha', horarios.manha),
+      ('promessas', horarios.promessas),
+      ('leitura', horarios.leitura),
+      ('noite', horarios.noite),
+      ('interprete_manha', horarios.interpreteManha),
+      ('interprete_noite', horarios.interpreteNoite),
+    ]) {
+      if (!_slotLigado(chave)) continue;
       await _armar(
-        id: _idAlarmeManha,
-        chave: 'manha',
-        titulo: 'Devocional da Manhã',
-        quando: as(manha),
-      );
-    }
-    if (Recursos.promessas) {
-      await _armar(
-        id: _idAlarmePromessas,
-        chave: 'promessas',
-        titulo: 'Promessas de Deus',
-        quando: as(promessas),
-      );
-    }
-    if (Recursos.cronograma) {
-      await _armar(
-        id: _idAlarmeLeitura,
-        chave: 'leitura',
-        titulo: 'Leitura do Dia',
-        quando: as(leitura),
-      );
-    }
-    if (Recursos.devocionalNoite) {
-      await _armar(
-        id: _idAlarmeNoite,
-        chave: 'noite',
-        titulo: 'Devocional da Noite',
-        quando: as(noite),
+        id: _idDoAlarme(chave)!,
+        chave: chave,
+        titulo: _tituloDoAlarme(chave)!,
+        quando: as(hora),
       );
     }
   }
@@ -757,10 +761,7 @@ class LembretesReais implements Lembretes {
   @override
   Future<void> cancelar() async {
     if (!lembretesSuportados) return;
-    _ultimaManha = null;
-    _ultimaPromessas = null;
-    _ultimaLeitura = null;
-    _ultimaNoite = null;
+    _ultimosHorarios = null;
     if (_ehAndroid) {
       // Mesma limpeza total do armamento: não deixar alarme de nenhuma
       // versão sobreviver a um "desligar lembretes".
@@ -769,7 +770,14 @@ class LembretesReais implements Lembretes {
       } catch (erro, pilha) {
         Registro.erro('Lembretes.cancelar', erro, pilha);
       }
-      for (final chave in ['manha', 'promessas', 'leitura', 'noite']) {
+      for (final chave in [
+        'manha',
+        'promessas',
+        'leitura',
+        'noite',
+        'interprete_manha',
+        'interprete_noite',
+      ]) {
         unawaited(_locais.cancel(id: _idDaExibida(chave)));
       }
     }

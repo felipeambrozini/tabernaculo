@@ -82,7 +82,8 @@ service cloud.firestore {
     //                            entrar (ausente vale DESLIGADO: o provedor
     //                            Apple só existe depois da assinatura paga e
     //                            da configuração no Firebase)
-    //   recursosExtrasAtivo      bool — O Intérprete, a revista e os sermões
+    //   interpreteAtivo          bool — O Intérprete e os dois lembretes dele
+    //   recursosExtrasAtivo      bool — a revista e os sermões
     //                            (ausente vale DESLIGADO: só liga quando os
     //                            áudios existirem)
     //   atualizadoEm             timestamp do servidor, gravado em toda escrita
@@ -102,7 +103,7 @@ service cloud.firestore {
           'cronogramaAtivo', 'manhaAtivo', 'noiteAtivo', 'promessasAtivo',
           'ouvirTextosAtivo', 'bibliotecaAtiva',
           'comentarioNoCapituloAtivo', 'loginAppleAtivo',
-          'recursosExtrasAtivo', 'atualizadoEm'
+          'interpreteAtivo', 'recursosExtrasAtivo', 'atualizadoEm'
         ]);
         let boolOk = (!('conversasAtivas' in dados) || dados.conversasAtivas is bool) &&
             (!('planoPersonalizadoAtivo' in dados) || dados.planoPersonalizadoAtivo is bool) &&
@@ -115,6 +116,7 @@ service cloud.firestore {
             (!('comentarioNoCapituloAtivo' in dados) ||
                 dados.comentarioNoCapituloAtivo is bool) &&
             (!('loginAppleAtivo' in dados) || dados.loginAppleAtivo is bool) &&
+            (!('interpreteAtivo' in dados) || dados.interpreteAtivo is bool) &&
             (!('recursosExtrasAtivo' in dados) || dados.recursosExtrasAtivo is bool);
         let emailsOk = (!('emailsComConversas' in dados) ||
             (dados.emailsComConversas is list && dados.emailsComConversas.size() < 5000)) &&
@@ -211,12 +213,18 @@ service cloud.firestore {
       function lembretesValidos() {
         let l = request.resource.data.lembretes;
         return l is map &&
-            l.keys().hasOnly(['ativo', 'manha', 'promessas', 'leitura', 'noite']) &&
+            l.keys().hasOnly(['ativo', 'manha', 'promessas', 'leitura', 'noite',
+                'interpreteManha', 'interpreteNoite']) &&
             l.ativo is bool &&
             l.manha is int && l.manha >= 0 && l.manha < 1440 &&
             l.promessas is int && l.promessas >= 0 && l.promessas < 1440 &&
             l.leitura is int && l.leitura >= 0 && l.leitura < 1440 &&
-            l.noite is int && l.noite >= 0 && l.noite < 1440;
+            l.noite is int && l.noite >= 0 && l.noite < 1440 &&
+            // Opcionais: versões antigas do app não os gravam.
+            (!('interpreteManha' in l) || (l.interpreteManha is int &&
+                l.interpreteManha >= 0 && l.interpreteManha < 1440)) &&
+            (!('interpreteNoite' in l) || (l.interpreteNoite is int &&
+                l.interpreteNoite >= 0 && l.interpreteNoite < 1440));
       }
 
       // `planos_concluidos` (data de conclusão) e `planos_recomecados` (marca
@@ -558,6 +566,10 @@ service cloud.firestore {
     //   minutosPromessas     int — idem, slot separado da Manhã
     //   minutosLeitura       int — leitura do dia (cronograma)
     //   minutosNoite         int — minutos desde meia-noite, 0 a 1439
+    //   minutosInterpreteManha int — O Intérprete da Manhã; opcional, como o
+    //                        da Noite: versões antigas do app não gravam, e
+    //                        sem ele a Function não envia o slot
+    //   minutosInterpreteNoite int — O Intérprete da Noite
     //   fuso                 string — nome IANA (ex. "America/Sao_Paulo")
     //   ultimoEnvioManha     string — data ISO do último push (só a Function
     //                        escreve, via Admin SDK que ignora estas regras;
@@ -565,6 +577,7 @@ service cloud.firestore {
     //   ultimoEnvioPromessas string — idem, slot Promessas
     //   ultimoEnvioLeitura   string — idem, slot Leitura
     //   ultimoEnvioNoite     string — idem, para o slot da noite
+    //   ultimoEnvioInterpreteManha, ultimoEnvioInterpreteNoite string — idem
     match /lembretes/{id} {
       function identificadorConfere() {
         let dados = request.resource.data;
@@ -576,7 +589,8 @@ service cloud.firestore {
         let dados = request.resource.data;
         return dados.keys().hasOnly([
           'fid', 'token', 'minutosManha', 'minutosPromessas',
-          'minutosLeitura', 'minutosNoite', 'fuso'
+          'minutosLeitura', 'minutosNoite', 'minutosInterpreteManha',
+          'minutosInterpreteNoite', 'fuso'
         ]) &&
             identificadorConfere() &&
             dados.minutosManha is int &&
@@ -587,6 +601,14 @@ service cloud.firestore {
             dados.minutosLeitura >= 0 && dados.minutosLeitura < 1440 &&
             dados.minutosNoite is int &&
             dados.minutosNoite >= 0 && dados.minutosNoite < 1440 &&
+            (!('minutosInterpreteManha' in dados) ||
+                (dados.minutosInterpreteManha is int &&
+                    dados.minutosInterpreteManha >= 0 &&
+                    dados.minutosInterpreteManha < 1440)) &&
+            (!('minutosInterpreteNoite' in dados) ||
+                (dados.minutosInterpreteNoite is int &&
+                    dados.minutosInterpreteNoite >= 0 &&
+                    dados.minutosInterpreteNoite < 1440)) &&
             dados.fuso is string && dados.fuso.size() < 100;
       }
 

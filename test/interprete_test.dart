@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:devocional/controladores/devocional_controlador.dart';
 import 'package:devocional/dados/audio_offline.dart';
 import 'package:devocional/dados/canon.dart';
@@ -9,6 +12,7 @@ import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/dados/voz.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/datas.dart';
+import 'package:devocional/funcoes/lembretes_acoes.dart';
 import 'package:devocional/telas/devocional.dart';
 import 'package:devocional/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +20,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// *O Intérprete*: o asset inteiro, o interruptor dos recursos extras e os dois
+/// *O Intérprete*: o asset inteiro, o interruptor dele, os lembretes e os dois
 /// blocos da aba Devocional.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +35,7 @@ void main() {
   tearDown(() {
     AudioOffline.temOfflineParaTeste = null;
     Recursos.ouvirTextosForcado = null;
-    Recursos.recursosExtrasForcado = null;
+    Recursos.interpreteForcado = null;
     ConfigAdmin.instancia.redefinirParaTeste();
   });
 
@@ -107,33 +111,107 @@ void main() {
     });
   });
 
-  group('recursos extras', () {
-    test('desligado por padrão e ligado pelo painel', () {
+  group('interruptor', () {
+    test('ligado para todos, e o painel desliga', () {
+      expect(Recursos.interprete, isTrue);
+      ConfigAdmin.instancia.definirParaTeste(interpreteAtivo: false);
+      expect(Recursos.interprete, isFalse);
+    });
+
+    test('os recursos extras não mexem nele e seguem desligados', () {
       expect(Recursos.recursosExtras, isFalse);
       ConfigAdmin.instancia.definirParaTeste(recursosExtrasAtivo: true);
       expect(Recursos.recursosExtras, isTrue);
+      ConfigAdmin.instancia.definirParaTeste(interpreteAtivo: false);
+      expect(Recursos.interprete, isFalse);
     });
 
-    test('blocos só em Manhã e Noite, e só com os extras', () {
-      Recursos.recursosExtrasForcado = false;
+    test('blocos só em Manhã e Noite, e só com ele ligado', () {
+      Recursos.interpreteForcado = false;
       expect(temBlocos(Leitura.manha), isFalse);
-      Recursos.recursosExtrasForcado = true;
+      Recursos.interpreteForcado = true;
       expect(temBlocos(Leitura.manha), isTrue);
       expect(temBlocos(Leitura.noite), isTrue);
       expect(temBlocos(Leitura.promessas), isFalse);
     });
   });
 
+  group('lembretes', () {
+    test('o toque abre o bloco de O Intérprete no período certo', () {
+      expect(
+        caminhoDoLembrete('interprete_manha'),
+        '/devocional/manha?livro=interprete',
+      );
+      expect(
+        caminhoDoLembrete('interprete_noite'),
+        '/devocional/noite?livro=interprete',
+      );
+    });
+
+    test('os outros lembretes abrem o que sempre abriram', () {
+      expect(
+        caminhoDoLembrete('manha'),
+        '/devocional/manha?livro=manha-e-noite',
+      );
+      expect(
+        caminhoDoLembrete('noite'),
+        '/devocional/noite?livro=manha-e-noite',
+      );
+      expect(caminhoDoLembrete('promessas'), '/devocional/promessas');
+      expect(caminhoDoLembrete('leitura'), '/plano');
+      expect(caminhoDoLembrete('lixo'), isNull);
+    });
+
+    test('desligado no painel, o toque cai na Hoje', () {
+      ConfigAdmin.instancia.definirParaTeste(interpreteAtivo: false);
+      expect(caminhoDoLembrete('interprete_manha'), '/hoje');
+      expect(
+        caminhoDoLembrete('manha'),
+        '/devocional/manha?livro=manha-e-noite',
+      );
+
+      ConfigAdmin.instancia.definirParaTeste(
+        interpreteAtivo: true,
+        manhaAtivo: false,
+      );
+      expect(caminhoDoLembrete('interprete_manha'), '/hoje');
+      expect(
+        caminhoDoLembrete('interprete_noite'),
+        '/devocional/noite?livro=interprete',
+      );
+    });
+
+    test('o conteúdo da Function é o do asset, dia a dia', () {
+      Map<String, dynamic> ler(String caminho) =>
+          json.decode(File(caminho).readAsStringSync()) as Map<String, dynamic>;
+      final asset = ler('assets/devocionais/o_interprete.json');
+      final push = ler('functions/src/assets/conteudo-lembretes.json');
+      expect(push.keys.toSet(), asset.keys.toSet());
+      for (final dia in asset.keys) {
+        final leitura = asset[dia] as Map<String, dynamic>;
+        final conteudo = push[dia] as Map<String, dynamic>;
+        expect(
+          (conteudo['im'], conteudo['in']),
+          (
+            (leitura['manha'] as Map)['referencia'],
+            (leitura['noite'] as Map)['referencia'],
+          ),
+          reason: dia,
+        );
+      }
+    });
+  });
+
   group('endereços', () {
-    test('o livro só entra na URL com os extras ligados', () {
+    test('o livro só entra na URL com O Intérprete ligado', () {
       String caminho(Leitura leitura) => DevocionalControlador.caminhoDaLeitura(
         leitura,
         data,
         livro: LivroDoDevocional.interprete,
       );
-      Recursos.recursosExtrasForcado = false;
+      Recursos.interpreteForcado = false;
       expect(caminho(Leitura.manha), '/devocional/manha?data=01-01-2026');
-      Recursos.recursosExtrasForcado = true;
+      Recursos.interpreteForcado = true;
       expect(
         caminho(Leitura.manha),
         '/devocional/manha?data=01-01-2026&livro=interprete',
@@ -234,11 +312,11 @@ void main() {
   final manhaENoite = find.byType(TabernaculoCartaoDeLeitura);
 
   group('aba Devocional', () {
-    testWidgets('com os extras desligados, a tela é a de sempre', (
+    testWidgets('com O Intérprete desligado, a tela é a de sempre', (
       tester,
     ) async {
       telaAlta(tester);
-      Recursos.recursosExtrasForcado = false;
+      Recursos.interpreteForcado = false;
       await aquecer(tester);
       await tester.pumpWidget(
         await app(rotas('/devocional/manha?data=01-01-2026&livro=interprete')),
@@ -251,7 +329,7 @@ void main() {
 
     testWidgets('pela aba, os dois blocos aparecem recolhidos', (tester) async {
       telaAlta(tester);
-      Recursos.recursosExtrasForcado = true;
+      Recursos.interpreteForcado = true;
       await aquecer(tester);
       await tester.pumpWidget(await app(rotas('/devocional/manha')));
       await tester.pumpAndSettle();
@@ -265,7 +343,7 @@ void main() {
       tester,
     ) async {
       telaAlta(tester);
-      Recursos.recursosExtrasForcado = true;
+      Recursos.interpreteForcado = true;
       await aquecer(tester);
       final roteador = rotas(
         '/devocional/manha?data=01-01-2026&livro=interprete',
@@ -289,7 +367,7 @@ void main() {
       tester,
     ) async {
       telaAlta(tester);
-      Recursos.recursosExtrasForcado = true;
+      Recursos.interpreteForcado = true;
       await aquecer(tester);
       const link = '/devocional/manha?data=01-01-2026&livro=interprete';
       final roteador = rotas(link);
@@ -312,7 +390,7 @@ void main() {
 
     testWidgets('abrir o segundo bloco não recolhe o primeiro', (tester) async {
       telaAlta(tester);
-      Recursos.recursosExtrasForcado = true;
+      Recursos.interpreteForcado = true;
       await aquecer(tester);
       final roteador = rotas('/devocional/manha?data=01-01-2026');
       await tester.pumpWidget(await app(roteador));

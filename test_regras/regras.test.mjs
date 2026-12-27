@@ -386,6 +386,12 @@ await caso('dono grava recursosExtrasAtivo em config/recursos',
 await caso('recusa recursosExtrasAtivo que não é bool',
   assertFails(setDoc(recursos(dono),
     {recursosExtrasAtivo: 'sim', atualizadoEm: serverTimestamp()})));
+await caso('dono grava interpreteAtivo em config/recursos',
+  assertSucceeds(setDoc(recursos(dono),
+    {interpreteAtivo: false, atualizadoEm: serverTimestamp()}, {merge: true})));
+await caso('recusa interpreteAtivo que não é bool',
+  assertFails(setDoc(recursos(dono),
+    {interpreteAtivo: 'sim', atualizadoEm: serverTimestamp()})));
 await caso('recusa campo desconhecido em config/recursos, mesmo vindo do dono',
   assertFails(setDoc(recursos(dono), {campoInventado: 1, atualizadoEm: serverTimestamp()})));
 await caso('outro e-mail não grava config/recursos',
@@ -524,6 +530,15 @@ await caso('grava os próprios lembretes',
   assertSucceeds(mesclar(alice, 'alice', {lembretes: lembretesValidos()})));
 await caso('lembretes com horário fora da faixa são recusados',
   assertFails(mesclar(alice, 'alice', {lembretes: {...lembretesValidos(), manha: 1440}})));
+await caso('grava os lembretes com os horários de O Intérprete',
+  assertSucceeds(mesclar(alice, 'alice', {lembretes:
+    {...lembretesValidos(), interpreteManha: 390, interpreteNoite: 1140}})));
+await caso('horário de O Intérprete fora da faixa é recusado',
+  assertFails(mesclar(alice, 'alice', {lembretes:
+    {...lembretesValidos(), interpreteNoite: 1440}})));
+await caso('horário de O Intérprete que não é int é recusado',
+  assertFails(mesclar(alice, 'alice', {lembretes:
+    {...lembretesValidos(), interpreteManha: '390'}})));
 await caso('não grava os lembretes do bob',
   assertFails(mesclar(alice, 'bob', {lembretes: lembretesValidos()})));
 
@@ -617,6 +632,20 @@ await caso('lembrete por fid com id diferente do fid é recusado',
   assertFails(setDoc(lembreteAnonimo('outro-fid'), lembretePorFid)));
 await caso('lembrete por fid regravado por inteiro, sem proximoEnvio, continua válido',
   assertSucceeds(setDoc(lembreteAnonimo(fid), {...lembretePorFid, minutosManha: 400})));
+const lembreteComInterprete = {
+  ...lembretePorFid, minutosInterpreteManha: 390, minutosInterpreteNoite: 1140,
+};
+await caso('lembrete com os horários de O Intérprete é aceito',
+  assertSucceeds(setDoc(lembreteAnonimo(fid), lembreteComInterprete)));
+await caso('lembrete com horário de O Intérprete fora da faixa é recusado',
+  assertFails(setDoc(lembreteAnonimo(fid),
+    {...lembreteComInterprete, minutosInterpreteManha: -1})));
+await caso('lembrete com horário de O Intérprete que não é int é recusado',
+  assertFails(setDoc(lembreteAnonimo(fid),
+    {...lembreteComInterprete, minutosInterpreteNoite: '1140'})));
+await caso('cliente não grava ultimoEnvioInterpreteManha (só a Function)',
+  assertFails(setDoc(lembreteAnonimo(fid),
+    {...lembreteComInterprete, ultimoEnvioInterpreteManha: '2026-12-26'})));
 await caso('cliente não grava proximoEnvio (só a Function, via Admin SDK)',
   assertFails(setDoc(lembreteAnonimo(fid), {...lembretePorFid, proximoEnvio: 'x'})));
 await caso('lista de lembretes é negada',

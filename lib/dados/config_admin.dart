@@ -42,6 +42,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool _bibliotecaAtiva = true;
   bool _comentarioNoCapituloAtivo = true;
   bool _loginAppleAtivo = false;
+  bool _interpreteAtivo = true;
   bool _recursosExtrasAtivo = false;
 
   /// Se algum snapshot (ou mapa de teste) já foi aplicado. Antes disso os
@@ -65,6 +66,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool get bibliotecaAtiva => _bibliotecaAtiva;
   bool get comentarioNoCapituloAtivo => _comentarioNoCapituloAtivo;
   bool get loginAppleAtivo => _loginAppleAtivo;
+  bool get interpreteAtivo => _interpreteAtivo;
   bool get recursosExtrasAtivo => _recursosExtrasAtivo;
   bool get carregado => _carregado;
 
@@ -174,6 +176,7 @@ class ConfigAdmin extends ChangeNotifier {
     _bibliotecaAtiva = ligado('bibliotecaAtiva');
     _comentarioNoCapituloAtivo = ligado('comentarioNoCapituloAtivo');
     _loginAppleAtivo = ligado('loginAppleAtivo', padrao: false);
+    _interpreteAtivo = ligado('interpreteAtivo');
     _recursosExtrasAtivo = ligado('recursosExtrasAtivo', padrao: false);
     _carregado = true;
     notifyListeners();
@@ -213,6 +216,7 @@ class ConfigAdmin extends ChangeNotifier {
     bool? bibliotecaAtiva,
     bool? comentarioNoCapituloAtivo,
     bool? loginAppleAtivo,
+    bool? interpreteAtivo,
     bool? recursosExtrasAtivo,
     bool carregado = true,
   }) {
@@ -231,6 +235,7 @@ class ConfigAdmin extends ChangeNotifier {
       _comentarioNoCapituloAtivo = comentarioNoCapituloAtivo;
     }
     if (loginAppleAtivo != null) _loginAppleAtivo = loginAppleAtivo;
+    if (interpreteAtivo != null) _interpreteAtivo = interpreteAtivo;
     if (recursosExtrasAtivo != null) {
       _recursosExtrasAtivo = recursosExtrasAtivo;
     }
@@ -253,6 +258,7 @@ class ConfigAdmin extends ChangeNotifier {
     _bibliotecaAtiva = true;
     _comentarioNoCapituloAtivo = true;
     _loginAppleAtivo = false;
+    _interpreteAtivo = true;
     _recursosExtrasAtivo = false;
     _carregado = false;
     notifyListeners();
@@ -278,6 +284,7 @@ class ConfigAdmin extends ChangeNotifier {
       'bibliotecaAtiva',
       'comentarioNoCapituloAtivo',
       'loginAppleAtivo',
+      'interpreteAtivo',
       'recursosExtrasAtivo',
     };
     if (!conhecidos.contains(campo)) {

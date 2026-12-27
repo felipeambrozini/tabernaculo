@@ -354,7 +354,7 @@ class _SecaoDeLembretes {
       else
         SwitchListTile(
           title: const Text('Avisar no horário do devocional'),
-          subtitle: const Text('Quatro horários independentes'),
+          subtitle: const Text('Um horário para cada leitura'),
           value: estado.lembretesAtivos,
           onChanged: (novo) => _alternar(context, novo),
         ),
@@ -373,6 +373,16 @@ class _SecaoDeLembretes {
           aoEscolher: (minutos) =>
               aplicarHorarioDeLembrete(estado, minutosManha: minutos),
         ),
+        if (Recursos.interprete)
+          _linhaDeHorario(
+            context,
+            titulo: 'O Intérprete da Manhã',
+            minutos: estado.minutosLembreteInterpreteManha,
+            aoEscolher: (minutos) => aplicarHorarioDeLembrete(
+              estado,
+              minutosInterpreteManha: minutos,
+            ),
+          ),
         _linhaDeHorario(
           context,
           titulo: 'Promessas',
@@ -387,6 +397,16 @@ class _SecaoDeLembretes {
           aoEscolher: (minutos) =>
               aplicarHorarioDeLembrete(estado, minutosNoite: minutos),
         ),
+        if (Recursos.interprete)
+          _linhaDeHorario(
+            context,
+            titulo: 'O Intérprete da Noite',
+            minutos: estado.minutosLembreteInterpreteNoite,
+            aoEscolher: (minutos) => aplicarHorarioDeLembrete(
+              estado,
+              minutosInterpreteNoite: minutos,
+            ),
+          ),
       ],
     ];
   }
@@ -398,6 +418,7 @@ class _SecaoDeLembretes {
     required ValueChanged<int> aoEscolher,
   }) {
     final hora = horaDeMinutos(minutos);
+    final horario = MaterialLocalizations.of(context).formatTimeOfDay(hora);
     return ListTile(
       title: Text(titulo),
       trailing: TabernaculoBotaoTerciario(
@@ -411,7 +432,7 @@ class _SecaoDeLembretes {
             aoEscolher(escolhida.hour * 60 + escolhida.minute);
           }
         },
-        child: Text(MaterialLocalizations.of(context).formatTimeOfDay(hora)),
+        child: Text(horario, semanticsLabel: '$titulo, $horario'),
       ),
     );
   }
@@ -441,7 +462,7 @@ class _SecaoDeLembretesExpansivel extends StatelessWidget {
         title: const Text('Lembretes'),
         subtitle: Text(
           estado.lembretesAtivos
-              ? 'Avisar no horário · 4 horários'
+              ? 'Avisar no horário · ${Recursos.interprete ? 6 : 4} horários'
               : lembretesPedemInstalar(
                   InstalacaoDoApp.instancia,
                   defaultTargetPlatform,
@@ -551,7 +572,7 @@ class _SecaoAudioOffline {
             'biblia',
             'introducao',
             'manha_noite',
-            if (Recursos.recursosExtras) 'interprete',
+            if (Recursos.interprete) 'interprete',
             'promessas',
           ];
           const rotulos = {

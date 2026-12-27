@@ -30,6 +30,8 @@ void main() {
       minutosPromessas: 8 * 60,
       minutosLeitura: 9 * 60 + 30,
       minutosNoite: 21 * 60,
+      minutosInterpreteManha: 7 * 60,
+      minutosInterpreteNoite: 20 * 60,
     );
     await estado.leituraDeLivros.registrarPosicao('alfabeto_de_ouro', 2, 0.5);
     await estado.leituraDeLivros.alternarLido('alfabeto_de_ouro', 1);
@@ -267,6 +269,14 @@ void main() {
           expect(e.lembretesAtivos, isFalse);
           expect(e.minutosLembreteManha, Estado.minutosPadraoManha);
           expect(e.minutosLembreteNoite, Estado.minutosPadraoNoite);
+          expect(
+            e.minutosLembreteInterpreteManha,
+            Estado.minutosPadraoInterpreteManha,
+          );
+          expect(
+            e.minutosLembreteInterpreteNoite,
+            Estado.minutosPadraoInterpreteNoite,
+          );
           expect(e.leituraDeLivros.livrosEmLeitura, isEmpty);
           expect(e.leituraDeLivros.quantosLidos('alfabeto_de_ouro'), 0);
           expect(e.leituraDeLivros.vezesConcluido('outro_livro'), 0);

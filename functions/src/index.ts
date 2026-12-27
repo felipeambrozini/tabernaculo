@@ -34,8 +34,8 @@
 // que regrava com .set) é marcado pelo gatilho `prepararLembrete`.
 //
 // Conteúdo: assets/conteudo-lembretes.json — gerado dos JSONs do app
-// (manha_e_noite/promessas_de_deus) só com referência e título, que é tudo
-// que a notificação usa ("Venha ler a reflexão para sua manhã em
+// (manha_e_noite/promessas_de_deus/o_interprete) só com referência e título,
+// que é tudo que a notificação usa ("Venha ler a reflexão para sua manhã em
 // Gênesis 1:2"). Regenerar se algum dia o conteúdo anual mudar.
 import {randomBytes} from "node:crypto";
 import {initializeApp} from "firebase-admin/app";
@@ -60,9 +60,14 @@ import {
 import {
   calcularProximoEnvio,
   deveEnviar,
-  ehBissexto,
   referenciaDoSlot,
 } from "./regras";
+import {
+  DadosDoLembrete,
+  DefinicaoDoSlot,
+  DiaConteudo,
+  SLOTS,
+} from "./slots";
 
 initializeApp();
 
@@ -74,89 +79,11 @@ const REGIAO_DO_BANCO = "southamerica-east1";
 // Limite do sendEach e do WriteBatch.
 const TAMANHO_MAXIMO_LOTE = 500;
 
-interface PromessaDia {
-  t: string;
-  r: string;
-}
-
-type DiaConteudo = {m?: string; n?: string; p?: PromessaDia; l?: string; lb?: string};
-
 const conteudoPorDia = conteudoJson as Record<string, DiaConteudo>;
-
-interface DadosDoLembrete {
-  /** Firebase Installation ID: destinatário atual do push. */
-  fid?: string;
-  /** Token FCM de documentos gravados antes da migração para FID. */
-  token?: string;
-  minutosManha: number;
-  /** Ausente em documentos antigos: herda da manhã. */
-  minutosPromessas?: number;
-  /** Ausente em documentos antigos: herda da manhã. */
-  minutosLeitura?: number;
-  minutosNoite: number;
-  fuso: string;
-  ultimoEnvioManha?: string;
-  ultimoEnvioPromessas?: string;
-  ultimoEnvioLeitura?: string;
-  ultimoEnvioNoite?: string;
-}
 
 type Alvo = {fid: string} | {token: string};
 
-type CampoUltimoEnvio =
-  | "ultimoEnvioManha"
-  | "ultimoEnvioPromessas"
-  | "ultimoEnvioLeitura"
-  | "ultimoEnvioNoite";
-
 type Interruptores = (interruptor: string) => boolean;
-
-interface DefinicaoDoSlot {
-  chave: string;
-  campoUltimoEnvio: CampoUltimoEnvio;
-  /** Interruptor em config/recursos. */
-  interruptor: string;
-  titulo: string;
-  minutos: (d: DadosDoLembrete) => number;
-  /** Texto do push, ou vazio quando o dia não tem conteúdo do slot. */
-  corpo: (conteudo: DiaConteudo, ano: number) => string | undefined;
-}
-
-const SLOTS: DefinicaoDoSlot[] = [
-  {
-    chave: "manha",
-    campoUltimoEnvio: "ultimoEnvioManha",
-    interruptor: "manhaAtivo",
-    titulo: "Devocional da Manhã",
-    minutos: (d) => d.minutosManha,
-    corpo: (c) => c.m ? `Venha ler a reflexão para sua manhã em ${c.m}` : undefined,
-  },
-  {
-    chave: "promessas",
-    campoUltimoEnvio: "ultimoEnvioPromessas",
-    interruptor: "promessasAtivo",
-    titulo: "Promessas de Deus",
-    minutos: (d) => d.minutosPromessas ?? d.minutosManha,
-    corpo: (c) => c.p?.r ?
-      `Venha ler a Promessa de Deus para o seu dia em ${c.p.r}` : undefined,
-  },
-  {
-    chave: "leitura",
-    campoUltimoEnvio: "ultimoEnvioLeitura",
-    interruptor: "cronogramaAtivo",
-    titulo: "Leitura do Dia",
-    minutos: (d) => d.minutosLeitura ?? d.minutosManha,
-    corpo: (c, ano) => ehBissexto(ano) ? (c.lb ?? c.l) : c.l,
-  },
-  {
-    chave: "noite",
-    campoUltimoEnvio: "ultimoEnvioNoite",
-    interruptor: "noiteAtivo",
-    titulo: "Devocional da Noite",
-    minutos: (d) => d.minutosNoite,
-    corpo: (c) => c.n ? `Venha ler a reflexão para sua noite em ${c.n}` : undefined,
-  },
-];
 
 function alvoDe(d: DadosDoLembrete): Alvo | null {
   if (typeof d.fid === "string" && d.fid.length > 0) return {fid: d.fid};
@@ -233,10 +160,11 @@ function planejarEnvios(
 ): Envio[] {
   return SLOTS.flatMap((slot) => {
     const alvoMinuto = slot.minutos(d);
+    if (alvoMinuto === undefined) return [];
     const referencia = referenciaDoSlot(
         local.diaISO, local.minutoDoDia, alvoMinuto);
     if (
-      !ligado(slot.interruptor) ||
+      !slot.interruptores.every(ligado) ||
       !deveEnviar(local.minutoDoDia, alvoMinuto, d[slot.campoUltimoEnvio],
           referencia.diaISO)
     ) {
@@ -289,7 +217,8 @@ function avaliar(
   return {
     ...avaliacao,
     minutoDoDia: local.minutoDoDia,
-    alvosMinuto: SLOTS.map((slot) => slot.minutos(d)),
+    alvosMinuto: SLOTS.map((slot) => slot.minutos(d))
+      .filter((minutos) => minutos !== undefined),
     envios: planejarEnvios(alvo, d, local, ligado),
   };
 }

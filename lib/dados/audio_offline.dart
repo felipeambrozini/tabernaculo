@@ -225,6 +225,8 @@ class AudioOffline extends ChangeNotifier {
       _baixarLote(
         _chavesDaCategoria(categoria),
         lote: categoria,
+        // Aberto a todos antes do áudio: sem isto seriam 732 pedidos em vão.
+        pararSeFaltar: categoria == 'interprete',
         cliente: cliente,
       );
 

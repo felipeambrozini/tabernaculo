@@ -109,9 +109,9 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
 - *Farm Sermons* já está na estante como *Conversas com Lavradores*.
 - *The Interpreter; or, Scripture for Family Worship* não vai para a
   Biblioteca: as 732 leituras (366 dias, manhã e noite) vão para a aba
-  Devocional, ao lado de *Manhã e Noite*. A única fonte é o PDF escaneado, sem
-  camada de texto; o OCR do Windows já foi feito e o `o_interprete_en.json`
-  está pronto (`o_interprete_extrair.py` e `o_interprete_corrigir.py`). Cada
+  Devocional, ao lado de *Manhã e Noite*. A única fonte era o PDF escaneado, sem
+  camada de texto, apagado em 25/12/2026 com a revisão pronta, assim
+  como o texto em inglês tirado dele por OCR. Cada
   leitura tem um título curto, uma introdução, o trecho bíblico com
   comentários de Spurgeon entre os versículos, um comentário final e um hino
   ("Let us sing"). O hino não é de Spurgeon e fica fora da tradução.
@@ -135,23 +135,30 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   um interruptor novo em `config/recursos`. Na aba Hoje, *O Intérprete* ganha um
   cartão próprio, entre o de *Manhã e Noite* e o de Promessas, com o título da
   leitura da hora (as leituras dele têm título) e o "Ler tudo"; com o livro
-  desligado, o cartão não aparece. Busca, lembretes, favoritos e notas ficam
-  para depois.
-- *O Intérprete* está no app desde 22/12/2026, atrás de `recursosExtrasAtivo`
-  ("Recursos extras" no painel). O interruptor é um só para *O Intérprete*, *A
-  Espada e a Trolha* e os dois púlpitos (decisão do usuário): fica desligado
-  até os áudios existirem, e a conta do dono vê tudo antes disso. Quando a
-  revista e os sermões entrarem, use `Recursos.recursosExtras`, sem criar
-  outro. O asset sai de `o_interprete_converter.py`, a partir do
-  `o_interprete_en.json` e de `o_interprete_pt/`: corrija o texto lá e
-  converta de novo. O áudio é um MP3 por leitura, com versículos e
-  comentários, gerado por `audio_gen/gerar_interprete.py`.
-- *O Intérprete* fica fora do lançamento de 1º de janeiro de 2027 (decisão do
-  usuário em 18/12/2026). O lançamento leva os livros até *Cristo no Antigo
+  desligado, o cartão não aparece. Busca, favoritos e notas ficam para depois.
+- *O Intérprete* está no app desde 22/12/2026 e abre para todos na versão que
+  sai quando os áudios estiverem publicados (decisão do usuário em 26/12/2026:
+  ele avisa, e só então vem o commit com push), com interruptor próprio
+  (`interpreteAtivo`) e dois lembretes, manhã e noite. *A Espada e a Colher de
+  Pedreiro* e os dois púlpitos ficam atrás de `recursosExtrasAtivo` ("Recursos
+  extras" no painel), desligado até os áudios existirem; a conta do dono vê
+  tudo antes disso.
+  Quando a revista e os sermões entrarem, use `Recursos.recursosExtras`, sem
+  criar outro. A tradução por
+  capítulo e o conversor foram apagados em 25/12/2026: corrija o texto direto em
+  `assets/devocionais/o_interprete.json` (se mudar uma referência, atualize
+  também `im` e `in` em `functions/src/assets/conteudo-lembretes.json`; o
+  `test/interprete_test.dart` acusa a diferença). O áudio é um MP3 por
+  leitura, com versículos e comentários, gerado por
+  `audio_gen/gerar_interprete.py`.
+- *O Intérprete* sai assim que os áudios dele estiverem publicados, sem
+  esperar uma atualização depois do lançamento de 1º de janeiro de 2027
+  (decisão do usuário em 26/12/2026, que troca a de 18/12). O lançamento
+  leva os livros até *Cristo no Antigo
   Testamento*, e o mês de dezembro vai para terminar e revisar esse livro e
-  gerar no Kaggle os áudios dos livros novos e dos que ainda não têm. *O
-  Intérprete* entra na primeira grande atualização, com áudio dos comentários
-  e dos versículos (cerca de 16h de geração, o dobro de *Manhã e Noite*,
+  gerar no Kaggle os áudios dos livros novos e dos que ainda não têm. O áudio
+  dele, dos comentários e dos versículos, leva cerca de 16h de
+  geração (o dobro de *Manhã e Noite*,
   porque os MP3 da Bíblia são por capítulo e não servem para os trechos).
   Como ele é lido por data, chegar em janeiro não faz ninguém perder leitura.
 - Depois do lançamento, as grandes atualizações seguem esta ordem (decisão do

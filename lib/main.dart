@@ -75,38 +75,10 @@ import 'widgets/widgets.dart';
 /// Navigator raiz para os dois casos.
 final navigatorKey = GlobalKey<NavigatorState>();
 
-/// Leva à aba certa para a notificação tocada: Plano para "leitura" (que já
-/// abre no dia de hoje sozinho) e Devocional, na leitura certa, para as
-/// outras três. `chave` é "manha", "promessas", "leitura" ou "noite" — ver o
-/// contrato em `lib/dados/lembretes.dart`.
-///
-/// Respeita os interruptores do painel: tocar num lembrete de leitura
-/// desligada não abre a tela desativada (que mostra o cartão de
-/// "desativada temporariamente" em `TelaDevocional`) — cai na Hoje, como se
-/// o lembrete não existisse, em vez de levar a um beco sem conteúdo.
+/// Leva à leitura da notificação tocada (ver [caminhoDoLembrete]).
 void _abrirLeituraDoLembrete(String chave) {
-  if (chave == 'leitura') {
-    if (!Recursos.cronograma) {
-      _router.go('/hoje');
-      return;
-    }
-    _router.go('/plano');
-    return;
-  }
-  final leitura = Leitura.values.where((l) => l.name == chave).firstOrNull;
-  if (leitura == null) return;
-  if (!leituraAtiva(leitura)) {
-    _router.go('/hoje');
-    return;
-  }
-  _router.go(
-    // O livro vai direto, sem [DevocionalControlador.caminhoDaLeitura]: na
-    // abertura a frio a configuração ainda não chegou, e ele o tiraria da URL.
-    leitura.periodo == null
-        ? '/devocional/${leitura.name}'
-        : '/devocional/${leitura.name}'
-              '?livro=${LivroDoDevocional.manhaENoite.parametro}',
-  );
+  final caminho = caminhoDoLembrete(chave);
+  if (caminho != null) _router.go(caminho);
 }
 
 /// Tudo dentro de uma zona só, para [Registro] pegar também o que escapa de

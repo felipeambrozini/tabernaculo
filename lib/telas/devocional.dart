@@ -79,9 +79,9 @@ enum LivroDoDevocional {
 }
 
 /// Se a leitura mostra os blocos de [LivroDoDevocional]: só Manhã e Noite, e
-/// só com os recursos extras ligados. Sem eles a tela é a de sempre.
+/// só com *O Intérprete* ligado no painel. Sem ele a tela é a de sempre.
 bool temBlocos(Leitura leitura) =>
-    Recursos.recursosExtras && leitura.periodo != null;
+    Recursos.interprete && leitura.periodo != null;
 
 /// Se a leitura está ligada no painel admin. Manhã, Noite e Promessas
 /// desligam em separado — tirar uma do ar não tira as outras.

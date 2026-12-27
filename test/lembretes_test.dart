@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/lembretes.dart';
+import 'package:devocional/dados/recursos.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/funcoes/aviso.dart';
 import 'package:devocional/funcoes/lembretes_acoes.dart';
@@ -27,6 +28,8 @@ class _LembretesFalsas implements Lembretes {
           TimeOfDay promessas,
           TimeOfDay leitura,
           TimeOfDay noite,
+          TimeOfDay interpreteManha,
+          TimeOfDay interpreteNoite,
         )
       >[];
   int vezesCancelado = 0;
@@ -50,8 +53,17 @@ class _LembretesFalsas implements Lembretes {
     required TimeOfDay promessas,
     required TimeOfDay leitura,
     required TimeOfDay noite,
+    required TimeOfDay interpreteManha,
+    required TimeOfDay interpreteNoite,
   }) async {
-    agendamentos.add((manha, promessas, leitura, noite));
+    agendamentos.add((
+      manha,
+      promessas,
+      leitura,
+      noite,
+      interpreteManha,
+      interpreteNoite,
+    ));
   }
 
   @override
@@ -89,11 +101,20 @@ void main() {
       expect(concedida, isTrue);
       expect(estado.lembretesAtivos, isTrue);
       expect(falsas.agendamentos, hasLength(1));
-      final (manha, promessas, leitura, noite) = falsas.agendamentos.single;
+      final (
+        manha,
+        promessas,
+        leitura,
+        noite,
+        interpreteManha,
+        interpreteNoite,
+      ) = falsas.agendamentos.single;
       expect(manha, const TimeOfDay(hour: 6, minute: 0));
       expect(promessas, const TimeOfDay(hour: 6, minute: 0));
       expect(leitura, const TimeOfDay(hour: 6, minute: 0));
       expect(noite, const TimeOfDay(hour: 18, minute: 0));
+      expect(interpreteManha, const TimeOfDay(hour: 6, minute: 0));
+      expect(interpreteNoite, const TimeOfDay(hour: 18, minute: 0));
     });
 
     test('ligar com permissão negada não liga nem agenda', () async {
@@ -132,13 +153,22 @@ void main() {
 
         expect(estado.minutosLembreteManha, 7 * 60 + 30);
         expect(falsas.agendamentos, hasLength(1));
-        final (manha, promessas, leitura, noite) = falsas.agendamentos.single;
+        final (
+          manha,
+          promessas,
+          leitura,
+          noite,
+          interpreteManha,
+          interpreteNoite,
+        ) = falsas.agendamentos.single;
         expect(manha, const TimeOfDay(hour: 7, minute: 30));
         // Os outros horários não mudaram nesta chamada, mas o reagendamento
-        // leva os quatro juntos: agendar() sempre substitui todos.
+        // leva todos juntos: agendar() sempre substitui todos.
         expect(promessas, const TimeOfDay(hour: 6, minute: 0));
         expect(leitura, const TimeOfDay(hour: 6, minute: 0));
         expect(noite, const TimeOfDay(hour: 18, minute: 0));
+        expect(interpreteManha, const TimeOfDay(hour: 6, minute: 0));
+        expect(interpreteNoite, const TimeOfDay(hour: 18, minute: 0));
       },
     );
 
@@ -148,11 +178,37 @@ void main() {
 
       await aplicarHorarioDeLembrete(estado, minutosNoite: 21 * 60);
 
-      final (manha, promessas, leitura, noite) = falsas.agendamentos.single;
+      final (
+        manha,
+        promessas,
+        leitura,
+        noite,
+        interpreteManha,
+        interpreteNoite,
+      ) = falsas.agendamentos.single;
       expect(manha, const TimeOfDay(hour: 6, minute: 0));
       expect(promessas, const TimeOfDay(hour: 6, minute: 0));
       expect(leitura, const TimeOfDay(hour: 6, minute: 0));
       expect(noite, const TimeOfDay(hour: 21, minute: 0));
+      expect(interpreteManha, const TimeOfDay(hour: 6, minute: 0));
+      expect(interpreteNoite, const TimeOfDay(hour: 18, minute: 0));
+    });
+  });
+
+  group('os horários de O Intérprete', () {
+    test('mudam sozinhos e não mexem em Manhã e Noite', () async {
+      await alternarLembretes(estado, true);
+      falsas.agendamentos.clear();
+
+      await aplicarHorarioDeLembrete(estado, minutosInterpreteManha: 7 * 60);
+      await aplicarHorarioDeLembrete(estado, minutosInterpreteNoite: 20 * 60);
+
+      final (manha, _, _, noite, interpreteManha, interpreteNoite) =
+          falsas.agendamentos.last;
+      expect(manha, const TimeOfDay(hour: 6, minute: 0));
+      expect(noite, const TimeOfDay(hour: 18, minute: 0));
+      expect(interpreteManha, const TimeOfDay(hour: 7, minute: 0));
+      expect(interpreteNoite, const TimeOfDay(hour: 20, minute: 0));
     });
   });
 
@@ -211,11 +267,12 @@ void main() {
       }
     }
 
-    Future<void> abrirAFolha(WidgetTester tester) async {
+    Future<void> abrirAFolha(WidgetTester tester, {ThemeData? tema}) async {
       await tester.pumpWidget(
         EscopoDoEstado(
           estado: estado,
           child: MaterialApp(
+            theme: tema,
             home: Scaffold(
               body: Center(child: TabernaculoBotaoDeAjustes(estado: estado)),
             ),
@@ -268,8 +325,55 @@ void main() {
         expect(find.text('Promessas'), findsOneWidget);
         expect(find.text('Leitura do Dia'), findsOneWidget);
         expect(find.text('Noite'), findsOneWidget);
+        expect(find.text('O Intérprete da Manhã'), findsOneWidget);
+        expect(find.text('O Intérprete da Noite'), findsOneWidget);
+        expect(find.text('Avisar no horário · 6 horários'), findsOneWidget);
       });
     });
+
+    testWidgets('com O Intérprete desligado, ficam os quatro horários', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      Recursos.interpreteForcado = false;
+      addTearDown(() => Recursos.interpreteForcado = null);
+      await estado.definirLembretesAtivos(true);
+
+      await comoAndroid(tester, () async {
+        await abrirAFolha(tester);
+        expect(find.text('Noite'), findsOneWidget);
+        expect(find.textContaining('O Intérprete da'), findsNothing);
+        expect(find.text('Avisar no horário · 4 horários'), findsOneWidget);
+      });
+    });
+
+    for (final brilho in Brightness.values) {
+      testWidgets('os horários passam nas diretrizes (${brilho.name})', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(400, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        await estado.definirLembretesAtivos(true);
+        final alca = tester.ensureSemantics();
+
+        await comoAndroid(tester, () async {
+          await abrirAFolha(tester, tema: construirTema(brilho: brilho));
+          expect(find.text('O Intérprete da Manhã'), findsOneWidget);
+          // O botão diz de qual leitura é a hora.
+          expect(
+            find.bySemanticsLabel(RegExp('^O Intérprete da Manhã, 6:00')),
+            findsOneWidget,
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        });
+        alca.dispose();
+      });
+    }
 
     testWidgets('permissão negada avisa e não liga', (tester) async {
       //Viewport maior para acomodar a folha de ajustes expandida.
@@ -327,6 +431,8 @@ void main() {
       'minutosPromessas': 720,
       'minutosLeitura': 1080,
       'minutosNoite': 1260,
+      'minutosInterpreteManha': 390,
+      'minutosInterpreteNoite': 1140,
       'fuso': 'America/Sao_Paulo',
     };
 

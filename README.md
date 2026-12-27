@@ -23,8 +23,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
   - ***O Intérprete*** (*The Interpreter*), a leitura bíblica em família de
     Spurgeon: 366 dias, manhã e noite, com o comentário dele entre os
     versículos. Divide Manhã e Noite em dois blocos que se abrem e se
-    recolhem, e tem um cartão próprio na aba Hoje. Fica atrás do interruptor
-    `recursosExtrasAtivo`, que só abre para todos com os áudios publicados.
+    recolhem, e tem um cartão próprio na aba Hoje e dois lembretes. Aberto a
+    todos, com interruptor próprio no painel (`interpreteAtivo`).
 - **Biblioteca** de livros de Spurgeon, lidos por capítulo, com continuar de
   onde
   parou, progresso por livro, favoritos e notas por parágrafo (ver "A
@@ -300,8 +300,9 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Tamanho do texto** ajustável e **tema claro ou escuro**, pela barra do
   leitor
   ou do devocional. O padrão segue o aparelho, e dá para fixar um dos dois.
-- **Lembrete diário**, opcional, em Android e web: 4 horários ajustáveis —
-  Manhã, Noite, Promessas de Deus e Leitura do Dia (cronograma) —, push de uma
+- **Lembrete diário**, opcional, em Android e web: 6 horários ajustáveis —
+  Manhã, Noite, Promessas de Deus, Leitura do Dia (cronograma) e *O Intérprete*
+  da manhã e da noite —, push de uma
   Cloud Function agendada mais uma reserva local no Android. A notificação traz
   só a referência do dia ("Venha ler a reflexão para sua manhã em Gênesis
   1:2"), sem o versículo no corpo (recusado de propósito, ver abaixo), e abre
@@ -904,16 +905,18 @@ motivo novo.
   da leitura em voz alta), `cronograma` (aba "Cronograma"), `devocionalManha`,
   `devocionalNoite`, `promessas` (cada leitura em separado), `biblioteca` (os
   livros de Spurgeon e as rotas `/biblioteca`), `comentarioNoCapitulo` (a
-  opção "Comentário junto do texto") e `conversas` (o
+  opção "Comentário junto do texto"), `interprete` (*O Intérprete*, com os dois
+  lembretes dele) e `conversas` (o
   chat de cada persona e as rotas
   `/charles-spurgeon`, `/felipe-ambrozini`). No Firestore, os campos são
   `planoPersonalizadoAtivo`, `ouvirTextosAtivo`, `cronogramaAtivo`,
   `manhaAtivo`, `noiteAtivo`, `promessasAtivo`, `bibliotecaAtiva`,
-  `comentarioNoCapituloAtivo` e `conversasAtivas`, mais `loginAppleAtivo`
+  `comentarioNoCapituloAtivo`, `interpreteAtivo` e `conversasAtivas`, mais
+  `loginAppleAtivo`
   (desligado por padrão: a opção Apple na folha de entrar só aparece depois da
   assinatura paga do Apple Developer e da configuração no Firebase) e
-  `recursosExtrasAtivo` (`recursosExtras`, também desligado por padrão: *O
-  Intérprete* e, quando entrarem no app, a revista e os sermões; só é ligado
+  `recursosExtrasAtivo` (`recursosExtras`, também desligado por padrão: a
+  revista e os sermões, quando entrarem no app; só é ligado
   com os áudios publicados, e a conta do dono vê tudo antes disso). Os valores
   moram no Firestore
   (`config/recursos`, ver `lib/dados/config_admin.dart`) e o painel `/admin`
@@ -1076,7 +1079,7 @@ motivo novo.
   em `lib/dados/lembretes.dart`): antes, toda abertura do app dava `.set` em
   `lembretes/{fid}`, apagando o `ultimoEnvio*` e fazendo a Function reenviar o
   aviso do dia no minuto seguinte (na web, tocar no aviso recarrega a página e
-  repetia). Agora ele lê o documento e só grava se `fid`, os 4 horários ou o
+  repetia). Agora ele lê o documento e só grava se `fid`, os horários ou o
   fuso mudaram, o que mantém o reenvio ao mudar o horário e a atualização do
   fuso de quem viaja. Um horário entre 23h e 23h59 não chega mais à meia-noite:
   depois da virada o dia de referência é o de ontem (`referenciaDoSlot`).
@@ -1171,7 +1174,8 @@ atrasava 10-30 min e pulava a janela de 5 min — o scheduler do Google não; e
 mesmo assim sobrou tolerância: 60 min depois do horário cadastrado ainda
 envia (60 tentativas na cadência de 1 min, não 12), com um envio único por
 dia e por slot marcado no próprio documento (`ultimoEnvioManha`,
-`ultimoEnvioPromessas`, `ultimoEnvioLeitura` e `ultimoEnvioNoite`, escritos só
+`ultimoEnvioPromessas`, `ultimoEnvioLeitura`, `ultimoEnvioNoite`,
+`ultimoEnvioInterpreteManha` e `ultimoEnvioInterpreteNoite`, escritos só
 pela Function). A Function não lê mais a coleção inteira a cada
 minuto (eram 1.440 leituras por aparelho por dia, e o grátis acabava com ~35
 aparelhos): cada documento tem `proximoEnvio`, o instante em que volta a ser
@@ -1196,17 +1200,23 @@ depois `npm --prefix functions test` (o teste importa o JavaScript compilado em
 "N lembrete(s) vencido(s)": perto de zero nos minutos sem horário é o sinal de
 que está funcionando.
 
-- **Formato das notificações do push**: quatro slots, cada um com o próprio
-  horário e o próprio envio do dia (`SLOTS` em `functions/src/index.ts`):
+- **Formato das notificações do push**: seis slots, cada um com o próprio
+  horário e o próprio envio do dia (`SLOTS` em `functions/src/slots.ts`):
   Devocional da Manhã ("Venha ler a reflexão para sua manhã em Josué 5:12"),
   Promessas de Deus ("Venha ler a Promessa de Deus para o seu dia em Gênesis
   3:15"), Leitura do Dia (a faixa do cronograma, como "Marcos 1 a 3", da
-  variante bissexta em ano bissexto) e Devocional da Noite ("Venha ler a
-  reflexão para sua noite em Cantares 1:4") — referência do dia, calculada dos
+  variante bissexta em ano bissexto), Devocional da Noite ("Venha ler a
+  reflexão para sua noite em Cantares 1:4") e O Intérprete da Manhã e da Noite
+  ("Venha ler os comentários de Spurgeon para sua manhã em Gênesis 1:1-5; João
+  1:1-14") —
+  referência do dia, calculada dos
   assets. Documento antigo sem `minutosPromessas` ou `minutosLeitura` herda o
-  horário da manhã. Cada slot só sai com o seu interruptor ligado em
+  horário da manhã; sem os dois campos de *O Intérprete*, o slot dele não sai,
+  porque a versão antiga do app não sabe abri-lo. Cada slot só
+  sai com o seu interruptor ligado em
   `config/recursos` (`manhaAtivo`, `promessasAtivo`, `cronogramaAtivo`,
-  `noiteAtivo`, lidos por `lerInterruptores` uma vez por execução; sem o
+  `noiteAtivo`; os de *O Intérprete* pedem `interpreteAtivo` e o do período,
+  lidos por `lerInterruptores` uma vez por execução; sem o
   documento, vale ligado), e no Android o app confere de novo antes de exibir.
   No Android quem
   exibe é o handler Dart (data-only acorda o app morto); na web, o service
@@ -1232,7 +1242,9 @@ que está funcionando.
   nenhuma derruba o conjunto.
 - **Contrato do Firestore** (`lembretes/{fid}`, id = FID; documentos antigos
   `lembretes/{token}`, id = token FCM): `{fid, minutosManha, minutosPromessas,
-  minutosLeitura, minutosNoite, fuso}` escritos pelo app, com o identificador
+  minutosLeitura, minutosNoite, minutosInterpreteManha,
+  minutosInterpreteNoite, fuso}` (os dois últimos horários são opcionais nas
+  regras) escritos pelo app, com o identificador
   igual ao id, mais `ultimoEnvio*` e `proximoEnvio` escritos só pela Function
   (Admin SDK ignora as regras; o cliente não pode gravar `proximoEnvio`). A
   proteção é o `hasOnly`/formato estrito de `valido()` e a
@@ -1246,9 +1258,10 @@ que está funcionando.
   `firebase_messaging_installation_id_enabled=true`: sem ele o `register()`
   do firebase_messaging 17 lança "API disabled" e o aparelho nunca é cadastrado.
 - **Conteúdo da Function**: `functions/src/assets/conteudo-lembretes.json`
-  (cerca de 55 KB, 366 dias) gerado dos JSONs do app só com as referências de
-  Manhã e Noite, título e referência da promessa e a faixa do cronograma (`l`,
-  e `lb` para o ano bissexto).
+  (cerca de 77 KB, 366 dias) gerado dos JSONs do app só com as referências de
+  Manhã e Noite e de *O Intérprete* (`im` e `in`), título e
+  referência da promessa e a faixa do cronograma (`l`, e `lb` para o ano
+  bissexto).
   Regenerar se o conteúdo anual mudar.
 - **Ícone único no Android, tema só na cor de destaque**: um só drawable
    (`ic_lembrete`) para a notificação inteira — presente no

@@ -123,13 +123,12 @@ vitoriana dele, tratando o leitor por "tu".
   Ferramenta de operação, não parte da leitura diária — por isso é a única
   exceção à regra de "um app só em todas as plataformas".
 - *O Intérprete*: a leitura bíblica em família de Spurgeon, 366 dias, manhã e
-  noite, com o comentário dele entre os versículos. Com os extras ligados
-  (interruptor `recursosExtrasAtivo`, desligado até os áudios existirem; a conta
-  do dono vê antes), Manhã e Noite passam a ter dois blocos recolhíveis, *Manhã
-  e Noite* e *O Intérprete*, e a aba Hoje ganha o cartão dele. O comentário vai
+  noite, com o comentário dele entre os versículos. Aberta a todos
+  (interruptor `interpreteAtivo`): Manhã e Noite têm dois
+  blocos recolhíveis, *Manhã e Noite* e *O Intérprete*, a aba Hoje tem o cartão
+  dele, e há um lembrete para cada período. O comentário vai
   em itálico com o fio à esquerda, o versículo em romano com o número. Tem
-  Compartilhar com link próprio; favoritos, notas, busca e lembrete ficam para
-  depois.
+  Compartilhar com link próprio; favoritos, notas e busca ficam para depois.
 - Leitura em voz alta (MP3 pré-gerados, voz que remete ao tom de Charles
   Spurgeon): narra capítulos da Bíblia, os dois devocionais, Promessas de
   Deus, as introduções e os capítulos dos livros da Biblioteca (publicados
@@ -298,9 +297,10 @@ vitoriana dele, tratando o leitor por "tu".
   abas (leitura, busca e o devocional aberto por um resultado dela) mantêm as
   barras à vista. Também ficam com leitor de tela no celular e, na Bíblia e nos
   capítulos, enquanto há leitura em voz alta nos controles da barra de cima.
-- Lembrete híbrido, Android e web (4 horários: Manhã, Noite, Promessas e Leitura
-  do Dia): push de Cloud Function agendada, mais reserva local no Android;
-  só a referência do dia no corpo ("em Gênesis 1:2"), versículo recusado de
+- Lembrete híbrido, Android e web (6 horários: Manhã, Noite, Promessas, Leitura
+  do Dia e *O Intérprete* da manhã e da noite): push de Cloud Function
+  agendada, mais reserva local no Android; só a referência do dia no corpo ("em
+  Gênesis 1:2"), versículo recusado de
   propósito — ver README.md. Respeita os interruptores do painel.
 - PWA offline (19/11/2026): o site instalável também abre sem rede. Um service
   worker único (`web/firebase-messaging-sw.js`) pré-cacheia o shell (HTML,

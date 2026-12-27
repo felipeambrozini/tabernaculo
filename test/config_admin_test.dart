@@ -95,6 +95,14 @@ void main() {
       expect(ConfigAdmin.instancia.loginAppleAtivo, isFalse);
     });
 
+    test('interpreteAtivo: ausente fica ligado, e o painel desliga', () {
+      ConfigAdmin.instancia.aplicarMapa({'recursosExtrasAtivo': false});
+      expect(ConfigAdmin.instancia.interpreteAtivo, isTrue);
+
+      ConfigAdmin.instancia.aplicarMapa({'interpreteAtivo': false});
+      expect(ConfigAdmin.instancia.interpreteAtivo, isFalse);
+    });
+
     test('recursosExtrasAtivo também: ausente fica desligado', () {
       ConfigAdmin.instancia.aplicarMapa({'manhaAtivo': true});
       expect(ConfigAdmin.instancia.recursosExtrasAtivo, isFalse);

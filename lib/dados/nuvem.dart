@@ -724,6 +724,8 @@ Future<void> fundirLembretesDaConta(Estado estado, String remota) async {
     promessas: hora(estado.minutosLembretePromessas),
     leitura: hora(estado.minutosLembreteLeitura),
     noite: hora(estado.minutosLembreteNoite),
+    interpreteManha: hora(estado.minutosLembreteInterpreteManha),
+    interpreteNoite: hora(estado.minutosLembreteInterpreteNoite),
   );
 }
 

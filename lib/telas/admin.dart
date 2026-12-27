@@ -260,10 +260,20 @@ class _TelaAdminState extends State<TelaAdmin> {
           ),
         if (config.carregado)
           TabernaculoInterruptor(
+            titulo: 'O Intérprete',
+            subtitulo:
+                'O bloco no Devocional, o cartão da Hoje e os dois lembretes.',
+            valor: config.interpreteAtivo,
+            salvando: _salvando.contains('interpreteAtivo'),
+            aoMudar: (novo) =>
+                _alternar('interpreteAtivo', 'O Intérprete', novo),
+          ),
+        if (config.carregado)
+          TabernaculoInterruptor(
             titulo: 'Recursos extras',
             subtitulo:
-                'O Intérprete no Devocional e na Hoje e, quando entrarem no '
-                'app, a revista e os sermões. Desligado, só a sua conta vê.',
+                'A revista e os sermões, quando entrarem no app. Desligado, '
+                'só a sua conta vê.',
             valor: config.recursosExtrasAtivo,
             salvando: _salvando.contains('recursosExtrasAtivo'),
             aoMudar: (novo) =>

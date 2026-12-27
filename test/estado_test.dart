@@ -453,6 +453,8 @@ void main() {
           minutosPromessas: 7 * 60,
           minutosLeitura: 7 * 60,
           minutosNoite: 21 * 60 + 30,
+          minutosInterpreteManha: 5 * 60,
+          minutosInterpreteNoite: 22 * 60,
         );
 
         final relido = await reabrir();
@@ -461,6 +463,8 @@ void main() {
         expect(relido.minutosLembretePromessas, 7 * 60);
         expect(relido.minutosLembreteLeitura, 7 * 60);
         expect(relido.minutosLembreteNoite, 21 * 60 + 30);
+        expect(relido.minutosLembreteInterpreteManha, 5 * 60);
+        expect(relido.minutosLembreteInterpreteNoite, 22 * 60);
       },
     );
 
@@ -472,12 +476,68 @@ void main() {
           'minutos_lembrete_promessas': 24 * 60,
           'minutos_lembrete_leitura': -5,
           'minutos_lembrete_noite': 24 * 60,
+          'minutos_lembrete_interprete_manha': -1,
+          'minutos_lembrete_interprete_noite': 24 * 60,
         });
         final estado = await Estado.abrir();
         expect(estado.minutosLembreteManha, 6 * 60);
         expect(estado.minutosLembretePromessas, 6 * 60);
         expect(estado.minutosLembreteLeitura, 6 * 60);
         expect(estado.minutosLembreteNoite, 18 * 60);
+        expect(estado.minutosLembreteInterpreteManha, 6 * 60);
+        expect(estado.minutosLembreteInterpreteNoite, 18 * 60);
+      },
+    );
+
+    test(
+      'O Intérprete começa no horário já escolhido de Manhã e Noite',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'minutos_lembrete_manha': 7 * 60,
+          'minutos_lembrete_noite': 21 * 60,
+        });
+        final estado = await Estado.abrir();
+        expect(estado.minutosLembreteInterpreteManha, 7 * 60);
+        expect(estado.minutosLembreteInterpreteNoite, 21 * 60);
+      },
+    );
+
+    test('os horários de O Intérprete vão e voltam pela conta', () async {
+      final estado = await Estado.abrir();
+      final outro = json.decode(estado.serializarLembretes()) as Map;
+      outro['interpreteManha'] = 5 * 60;
+      outro['interpreteNoite'] = 22 * 60;
+
+      expect(await estado.fundirLembretes(json.encode(outro)), isTrue);
+      expect(estado.minutosLembreteInterpreteManha, 5 * 60);
+      expect(estado.minutosLembreteInterpreteNoite, 22 * 60);
+      expect(json.decode(estado.serializarLembretes()), outro);
+    });
+
+    test(
+      'cópia de versão antiga não apaga o horário de O Intérprete',
+      () async {
+        final estado = await Estado.abrir();
+        await estado.definirHorariosDeLembrete(
+          minutosManha: 6 * 60,
+          minutosPromessas: 6 * 60,
+          minutosLeitura: 6 * 60,
+          minutosNoite: 18 * 60,
+          minutosInterpreteManha: 5 * 60,
+          minutosInterpreteNoite: 22 * 60,
+        );
+        final antiga = {
+          'ativo': true,
+          'manha': 7 * 60,
+          'promessas': 6 * 60,
+          'leitura': 6 * 60,
+          'noite': 18 * 60,
+        };
+
+        expect(await estado.fundirLembretes(json.encode(antiga)), isTrue);
+        expect(estado.minutosLembreteManha, 7 * 60);
+        expect(estado.minutosLembreteInterpreteManha, 5 * 60);
+        expect(estado.minutosLembreteInterpreteNoite, 22 * 60);
       },
     );
   });

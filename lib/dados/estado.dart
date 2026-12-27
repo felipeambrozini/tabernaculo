@@ -57,6 +57,10 @@ class Estado extends ChangeNotifier {
   static const _kMinutosLembretePromessas = 'minutos_lembrete_promessas';
   static const _kMinutosLembreteLeitura = 'minutos_lembrete_leitura';
   static const _kMinutosLembreteNoite = 'minutos_lembrete_noite';
+  static const _kMinutosLembreteInterpreteManha =
+      'minutos_lembrete_interprete_manha';
+  static const _kMinutosLembreteInterpreteNoite =
+      'minutos_lembrete_interprete_noite';
   static const _kBoasVindasVistas = 'boas_vindas_vistas';
   static const _kConsentimentoDaNuvem = 'consentimento_da_nuvem';
   static const _kMaiorDeIdade = 'maior_de_idade';
@@ -75,6 +79,8 @@ class Estado extends ChangeNotifier {
   static const minutosPadraoPromessas = 6 * 60;
   static const minutosPadraoLeitura = 6 * 60;
   static const minutosPadraoNoite = 18 * 60;
+  static const minutosPadraoInterpreteManha = 6 * 60;
+  static const minutosPadraoInterpreteNoite = 18 * 60;
 
   final SharedPreferences _prefs;
 
@@ -161,7 +167,7 @@ class Estado extends ChangeNotifier {
   /// leitura fica limpa até o usuário pedir o contrário.
   bool _comentarioNoTexto = false;
 
-  /// Se os três lembretes diários estão ligados. Padrão false: notificação é
+  /// Se os lembretes diários estão ligados. Padrão false: notificação é
   /// opt-in, nunca ligada sem o usuário pedir.
   bool _lembretesAtivos = false;
 
@@ -169,6 +175,8 @@ class Estado extends ChangeNotifier {
   int _minutosLembretePromessas = minutosPadraoPromessas;
   int _minutosLembreteLeitura = minutosPadraoLeitura;
   int _minutosLembreteNoite = minutosPadraoNoite;
+  int _minutosLembreteInterpreteManha = minutosPadraoInterpreteManha;
+  int _minutosLembreteInterpreteNoite = minutosPadraoInterpreteNoite;
 
   /// Planos de leitura do usuário, do mais novo ao mais antigo.
   List<PlanoDoUsuario> _planos = [];
@@ -309,6 +317,16 @@ class Estado extends ChangeNotifier {
       _prefs.getInt(_kMinutosLembreteNoite),
       minutosPadraoNoite,
     );
+    // Quem já tinha lembretes recebe *O Intérprete* na hora que escolheu para
+    // Manhã e Noite, até mudar.
+    _minutosLembreteInterpreteManha = _minutosValidos(
+      _prefs.getInt(_kMinutosLembreteInterpreteManha),
+      _minutosLembreteManha,
+    );
+    _minutosLembreteInterpreteNoite = _minutosValidos(
+      _prefs.getInt(_kMinutosLembreteInterpreteNoite),
+      _minutosLembreteNoite,
+    );
 
     final planosCru = _prefs.getString(_kPlanos);
     if (planosCru != null && planosCru.isNotEmpty) {
@@ -420,6 +438,8 @@ class Estado extends ChangeNotifier {
   int get minutosLembretePromessas => _minutosLembretePromessas;
   int get minutosLembreteLeitura => _minutosLembreteLeitura;
   int get minutosLembreteNoite => _minutosLembreteNoite;
+  int get minutosLembreteInterpreteManha => _minutosLembreteInterpreteManha;
+  int get minutosLembreteInterpreteNoite => _minutosLembreteInterpreteNoite;
 
   /// Só liga/desliga e persiste; quem agenda de verdade no plugin é a tela que
   /// chama isto, com `Lembretes.instancia` (`estado.dart` não fala com
@@ -436,22 +456,36 @@ class Estado extends ChangeNotifier {
     required int minutosPromessas,
     required int minutosLeitura,
     required int minutosNoite,
+    required int minutosInterpreteManha,
+    required int minutosInterpreteNoite,
   }) async {
     if (minutosManha == _minutosLembreteManha &&
         minutosPromessas == _minutosLembretePromessas &&
         minutosLeitura == _minutosLembreteLeitura &&
-        minutosNoite == _minutosLembreteNoite) {
+        minutosNoite == _minutosLembreteNoite &&
+        minutosInterpreteManha == _minutosLembreteInterpreteManha &&
+        minutosInterpreteNoite == _minutosLembreteInterpreteNoite) {
       return;
     }
     _minutosLembreteManha = minutosManha;
     _minutosLembretePromessas = minutosPromessas;
     _minutosLembreteLeitura = minutosLeitura;
     _minutosLembreteNoite = minutosNoite;
+    _minutosLembreteInterpreteManha = minutosInterpreteManha;
+    _minutosLembreteInterpreteNoite = minutosInterpreteNoite;
     notifyListeners();
     await _prefs.setInt(_kMinutosLembreteManha, minutosManha);
     await _prefs.setInt(_kMinutosLembretePromessas, minutosPromessas);
     await _prefs.setInt(_kMinutosLembreteLeitura, minutosLeitura);
     await _prefs.setInt(_kMinutosLembreteNoite, minutosNoite);
+    await _prefs.setInt(
+      _kMinutosLembreteInterpreteManha,
+      minutosInterpreteManha,
+    );
+    await _prefs.setInt(
+      _kMinutosLembreteInterpreteNoite,
+      minutosInterpreteNoite,
+    );
   }
 
   bool get swipeTooltipDispensado => _swipeTooltipDispensado;
@@ -1254,6 +1288,8 @@ class Estado extends ChangeNotifier {
     'promessas': _minutosLembretePromessas,
     'leitura': _minutosLembreteLeitura,
     'noite': _minutosLembreteNoite,
+    'interpreteManha': _minutosLembreteInterpreteManha,
+    'interpreteNoite': _minutosLembreteInterpreteNoite,
   });
 
   /// Funde horários remotos vindos da nuvem. Retorna true se algo mudou
@@ -1272,24 +1308,39 @@ class Estado extends ChangeNotifier {
         minutosPadraoLeitura,
       );
       final noite = _minutosValidos(mapa['noite'] as int?, minutosPadraoNoite);
+      // Cópia de versão antiga não traz *O Intérprete*: fica o horário daqui.
+      final interpreteManha = _minutosValidos(
+        mapa['interpreteManha'] as int? ?? _minutosLembreteInterpreteManha,
+        minutosPadraoInterpreteManha,
+      );
+      final interpreteNoite = _minutosValidos(
+        mapa['interpreteNoite'] as int? ?? _minutosLembreteInterpreteNoite,
+        minutosPadraoInterpreteNoite,
+      );
       final mudou =
           ativo != _lembretesAtivos ||
           manha != _minutosLembreteManha ||
           promessas != _minutosLembretePromessas ||
           leitura != _minutosLembreteLeitura ||
-          noite != _minutosLembreteNoite;
+          noite != _minutosLembreteNoite ||
+          interpreteManha != _minutosLembreteInterpreteManha ||
+          interpreteNoite != _minutosLembreteInterpreteNoite;
       if (!mudou) return false;
       _lembretesAtivos = ativo;
       _minutosLembreteManha = manha;
       _minutosLembretePromessas = promessas;
       _minutosLembreteLeitura = leitura;
       _minutosLembreteNoite = noite;
+      _minutosLembreteInterpreteManha = interpreteManha;
+      _minutosLembreteInterpreteNoite = interpreteNoite;
       notifyListeners();
       await _prefs.setBool(_kLembretesAtivos, ativo);
       await _prefs.setInt(_kMinutosLembreteManha, manha);
       await _prefs.setInt(_kMinutosLembretePromessas, promessas);
       await _prefs.setInt(_kMinutosLembreteLeitura, leitura);
       await _prefs.setInt(_kMinutosLembreteNoite, noite);
+      await _prefs.setInt(_kMinutosLembreteInterpreteManha, interpreteManha);
+      await _prefs.setInt(_kMinutosLembreteInterpreteNoite, interpreteNoite);
       return true;
     } catch (erro, pilha) {
       Registro.erro('Estado.fundirLembretes', erro, pilha);
@@ -1563,6 +1614,8 @@ class Estado extends ChangeNotifier {
     _minutosLembretePromessas = minutosPadraoPromessas;
     _minutosLembreteLeitura = minutosPadraoLeitura;
     _minutosLembreteNoite = minutosPadraoNoite;
+    _minutosLembreteInterpreteManha = minutosPadraoInterpreteManha;
+    _minutosLembreteInterpreteNoite = minutosPadraoInterpreteNoite;
     // Chamadas sem await: cada `limpar()` zera a própria memória antes da
     // primeira espera, e as gravações terminam no fim.
     final outros = [
@@ -1592,6 +1645,8 @@ class Estado extends ChangeNotifier {
       _kMinutosLembretePromessas,
       _kMinutosLembreteLeitura,
       _kMinutosLembreteNoite,
+      _kMinutosLembreteInterpreteManha,
+      _kMinutosLembreteInterpreteNoite,
     ]) {
       await _prefs.remove(chave);
     }

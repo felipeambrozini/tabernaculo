@@ -101,8 +101,7 @@ class _TelaHojeState extends State<TelaHoje> {
                       destaque: true,
                     ),
                   ],
-                  if (Recursos.recursosExtras &&
-                      leituraAtiva(leituraDaHora)) ...[
+                  if (Recursos.interprete && leituraAtiva(leituraDaHora)) ...[
                     const SizedBox(height: TabernaculoEspacamento.sp16),
                     TabernaculoPreviaDoInterprete(
                       data: agora,
