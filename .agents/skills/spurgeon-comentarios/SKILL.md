@@ -158,3 +158,10 @@ Este projeto guarda os comentários em um arquivo por livro,
   }
 }
 ```
+
+## Qual modelo escreve e revisa
+
+O **Sonnet** escreve e reescreve os comentários e o **Opus** revisa (decisão de
+24/12/2026, pelo volume: cerca de 2,4 milhões de palavras). A análise sobre
+reescrever ou não é do Opus. Comece por um piloto em um livro: se o Opus tiver
+de reescrever boa parte, ele passa a escrever.
