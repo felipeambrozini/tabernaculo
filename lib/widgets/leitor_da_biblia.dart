@@ -183,6 +183,10 @@ class TabernaculoLeitorDaBiblia extends StatelessWidget {
           comentario: comentarios?[numero],
           falasDivinas: capitulo.falasDivinas[numero] ?? const [],
           noRecorte: noRecorte,
+          destacado: destacar != null && noRecorte,
+          chaveDoDestaque: destacar == null
+              ? null
+              : '${capitulo.livro}/${capitulo.numero}/${destacar!.$1}-${destacar!.$2}',
           selecionando: selecionados.isNotEmpty,
           selecionado: selecionados.contains(numero),
           aoAlternarSelecao: () => aoAlternarSelecao(numero),

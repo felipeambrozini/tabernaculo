@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dados/planos.dart';
 import '../estilo/espacamento.dart';
+import 'movimento.dart';
 import 'progresso_fino.dart';
 
 class TabernaculoCabecalhoDoPlano extends StatelessWidget {
@@ -47,13 +48,23 @@ class TabernaculoCabecalhoDoPlano extends StatelessWidget {
               style: tema.bodySmall?.copyWith(color: cor.onSurfaceVariant),
             ),
             const SizedBox(height: TabernaculoEspacamento.sp12),
-            Text(
-              [
-                '$lidos de $totalDeDias dias lidos',
-                if (semanasLidas != null)
-                  '$semanasLidas de $semanas semanas lidas',
-              ].join(' · '),
-              style: tema.labelMedium,
+            Wrap(
+              spacing: TabernaculoEspacamento.sp6,
+              children: [
+                TabernaculoNumeroQueConta(
+                  valor: lidos,
+                  formato: (v) => '$v de $totalDeDias dias lidos',
+                  estilo: tema.labelMedium,
+                ),
+                if (semanasLidas != null) ...[
+                  Text('·', style: tema.labelMedium),
+                  TabernaculoNumeroQueConta(
+                    valor: semanasLidas,
+                    formato: (v) => '$v de $semanas semanas lidas',
+                    estilo: tema.labelMedium,
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: TabernaculoEspacamento.sp6),
             TabernaculoProgressoFino(

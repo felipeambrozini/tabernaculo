@@ -27,9 +27,6 @@ class TabernaculoCabecalhoDaSemana extends StatelessWidget {
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
-    final estado = completa
-        ? 'Semana lida'
-        : '$diasLidos de $diasNaSemana dias';
     // Completar a semana celebra uma vez, no gesto de marcar o último dia;
     // abrir o plano com a semana já lida não celebra.
     return TabernaculoCelebracaoAoConcluir(
@@ -88,7 +85,12 @@ class TabernaculoCabecalhoDaSemana extends StatelessWidget {
                                 : cor.onSurfaceVariant,
                           ) ??
                           const TextStyle(),
-                      child: Text(estado),
+                      child: completa
+                          ? const Text('Semana lida')
+                          : TabernaculoNumeroQueConta(
+                              valor: diasLidos,
+                              formato: (v) => '$v de $diasNaSemana dias',
+                            ),
                     ),
                   ),
                 ],

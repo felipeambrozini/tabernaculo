@@ -364,4 +364,48 @@ void main() {
       semantica.dispose();
     });
   }
+  testWidgets('versículo da referência pulsa uma vez e assenta', (
+    tester,
+  ) async {
+    Widget linha(Object? chave) => TabernaculoLinhaDeVersiculo(
+      livro: 'joao',
+      capituloNumero: 3,
+      referencia: 'João 3',
+      numero: 16,
+      texto: 'Porque Deus amou o mundo.',
+      comentario: null,
+      falasDivinas: const [],
+      noRecorte: true,
+      destacado: chave != null,
+      chaveDoDestaque: chave,
+      selecionando: false,
+      selecionado: false,
+      aoAlternarSelecao: () {},
+    );
+    double alfaDoFundo() {
+      final caixa = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(TabernaculoLinhaDeVersiculo),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      return (caixa.decoration! as BoxDecoration).color!.a;
+    }
+
+    await montar(tester, linha('joao/3/16-16'));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(alfaDoFundo(), greaterThan(0.02));
+
+    await tester.pumpAndSettle();
+    expect(alfaDoFundo(), closeTo(0, 0.001));
+
+    // Redesenho da mesma faixa não repete; faixa nova pulsa de novo.
+    await montar(tester, linha('joao/3/16-16'));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(alfaDoFundo(), closeTo(0, 0.001));
+    await montar(tester, linha('joao/3/17-17'));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(alfaDoFundo(), greaterThan(0.02));
+    await tester.pumpAndSettle();
+  });
 }

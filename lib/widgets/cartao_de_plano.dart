@@ -166,14 +166,10 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: TabernaculoEspacamento.sp10),
-                  TabernaculoTroca(
-                    milissegundos: 180,
-                    deslocamento: Offset.zero,
-                    child: Text(
-                      '$lidos de $dias dias lidos',
-                      key: ValueKey(lidos),
-                      style: tema.labelMedium,
-                    ),
+                  TabernaculoNumeroQueConta(
+                    valor: lidos,
+                    formato: (v) => '$v de $dias dias lidos',
+                    estilo: tema.labelMedium,
                   ),
                   const SizedBox(height: TabernaculoEspacamento.sp6),
                   TabernaculoProgressoFino(valor: dias == 0 ? 0 : lidos / dias),

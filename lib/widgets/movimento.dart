@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../estilo/espacamento.dart';
 
 /// A gramática comum do movimento do Tabernáculo (ver DESIGN.md, Movimento):
 /// curto, `easeOutCubic`, sem quique, e tudo parado com animações reduzidas.
@@ -715,5 +718,197 @@ class _TabernaculoParallaxState extends State<TabernaculoParallax> {
         ? 0.0
         : (pixels * widget.fator).clamp(-widget.teto, widget.teto);
     return Transform.translate(offset: Offset(0, desvio), child: widget.child);
+  }
+}
+
+/// Número de progresso que conta até o valor novo quando ele muda (dia
+/// marcado, semana completada): a abertura já mostra o valor final, sem
+/// contar desde zero, e com animações reduzidas a troca é na hora. O leitor
+/// de tela ouve só o valor final, nunca os passos da contagem.
+class TabernaculoNumeroQueConta extends StatefulWidget {
+  const TabernaculoNumeroQueConta({
+    super.key,
+    required this.valor,
+    this.formato,
+    this.estilo,
+  });
+
+  final int valor;
+
+  /// Como o número entra no texto ("42 de 365 dias lidos"); sem formato, só
+  /// o número.
+  final String Function(int valor)? formato;
+  final TextStyle? estilo;
+
+  @override
+  State<TabernaculoNumeroQueConta> createState() =>
+      _TabernaculoNumeroQueContaState();
+}
+
+class _TabernaculoNumeroQueContaState extends State<TabernaculoNumeroQueConta>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+    value: 1,
+  );
+  late int _de = widget.valor;
+
+  @override
+  void didUpdateWidget(TabernaculoNumeroQueConta antigo) {
+    super.didUpdateWidget(antigo);
+    if (antigo.valor == widget.valor) return;
+    _de = antigo.valor;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controle.value = 1;
+    } else {
+      _controle.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controle.dispose();
+    super.dispose();
+  }
+
+  String _texto(int valor) => widget.formato?.call(valor) ?? '$valor';
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: _texto(widget.valor),
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _controle,
+          builder: (context, _) {
+            final t = Curves.easeOutCubic.transform(_controle.value);
+            final atual = (_de + (widget.valor - _de) * t).round();
+            return Text(_texto(atual), style: widget.estilo);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão de voltar ao topo de uma lista longa: surge com fade e deslize
+/// curto depois de descer bastante, some perto do topo e leva a rolagem de
+/// volta num gesto só. Envolve o conteúdo rolável; escuta só a rolagem
+/// vertical principal dele (listas menores dentro da tela não o chamam) e
+/// fica acima da barra de baixo, que mora fora do corpo.
+class TabernaculoVoltarAoTopo extends StatefulWidget {
+  const TabernaculoVoltarAoTopo({super.key, required this.child});
+
+  final Widget child;
+
+  /// Quanto descer antes de o botão aparecer: mais de uma tela de leitura,
+  /// para ele não disputar com o conteúdo de quem só rolou um pouco.
+  static const limiar = 900.0;
+
+  @override
+  State<TabernaculoVoltarAoTopo> createState() =>
+      _TabernaculoVoltarAoTopoState();
+}
+
+class _TabernaculoVoltarAoTopoState extends State<TabernaculoVoltarAoTopo> {
+  bool _visivel = false;
+
+  /// A rolagem que desceu: é ela que volta ao topo no toque.
+  ScrollableState? _rolagem;
+
+  bool _aoRolar(ScrollNotification aviso) {
+    if (aviso.metrics.axis != Axis.vertical) return false;
+    // Só a rolagem principal: a de dentro de um cartão ou folha tem
+    // profundidade maior e não manda no botão da tela.
+    if (aviso.depth != 0) return false;
+    final visivel = aviso.metrics.pixels > TabernaculoVoltarAoTopo.limiar;
+    if (visivel != _visivel) {
+      setState(() {
+        _visivel = visivel;
+        if (visivel && aviso.context != null) {
+          _rolagem = Scrollable.maybeOf(aviso.context!);
+        }
+      });
+    }
+    return false;
+  }
+
+  void _voltar() {
+    final posicao = _rolagem?.position;
+    if (posicao == null || !posicao.hasPixels) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      posicao.jumpTo(0);
+    } else {
+      posicao.animateTo(
+        0,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme;
+    final duracao = duracaoDoMovimento(context, 200);
+    return NotificationListener<ScrollNotification>(
+      onNotification: _aoRolar,
+      child: Stack(
+        children: [
+          widget.child,
+          Positioned(
+            right: TabernaculoEspacamento.sp16,
+            bottom: TabernaculoEspacamento.sp16,
+            child: IgnorePointer(
+              ignoring: !_visivel,
+              child: ExcludeFocus(
+                excluding: !_visivel,
+                child: AnimatedSlide(
+                  duration: duracao,
+                  curve: Curves.easeOutCubic,
+                  offset: _visivel ? Offset.zero : const Offset(0, 0.35),
+                  child: AnimatedOpacity(
+                    duration: duracao,
+                    curve: Curves.easeOutCubic,
+                    opacity: _visivel ? 1 : 0,
+                    child: Semantics(
+                      button: true,
+                      label: 'Voltar ao topo',
+                      child: Tooltip(
+                        message: 'Voltar ao topo',
+                        child: Material(
+                          color: cor.surfaceContainerHighest,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(
+                              color: cor.primary.withValues(alpha: 0.5),
+                            ),
+                          ),
+                          child: InkWell(
+                            onTap: _voltar,
+                            borderRadius: BorderRadius.circular(14),
+                            child: SizedBox.square(
+                              dimension: 48,
+                              child: Center(
+                                child: FaIcon(
+                                  FontAwesomeIcons.arrowUp,
+                                  size: 18,
+                                  color: cor.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -31,6 +31,8 @@ class TabernaculoLinhaDeVersiculo extends StatefulWidget {
     required this.comentario,
     required this.falasDivinas,
     required this.noRecorte,
+    this.destacado = false,
+    this.chaveDoDestaque,
     required this.selecionando,
     required this.selecionado,
     required this.aoAlternarSelecao,
@@ -45,6 +47,14 @@ class TabernaculoLinhaDeVersiculo extends StatefulWidget {
   final List<(int, int)> falasDivinas;
   final bool noRecorte;
 
+  /// Dentro da faixa que a referência aberta pediu: ganha um pulso único do
+  /// metal ao chegar, para o olho achar onde caiu (DESIGN.md, Movimento).
+  final bool destacado;
+
+  /// Identifica a faixa pedida: trocar de referência pulsa de novo, redesenho
+  /// da mesma faixa não.
+  final Object? chaveDoDestaque;
+
   /// Há versículos marcados no capítulo: o toque marca em vez de abrir a folha.
   final bool selecionando;
   final bool selecionado;
@@ -55,7 +65,7 @@ class TabernaculoLinhaDeVersiculo extends StatefulWidget {
 }
 
 class _LinhaDeVersiculoState extends State<TabernaculoLinhaDeVersiculo>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// Como a marcação estava no quadro anterior: favorito e nota nascem com
   /// fade só ao salvar, e desfavoritar é na hora. Abrir o capítulo já
   /// marcado nasce pronto, sem repetir a entrada (DESIGN.md, Movimento).
@@ -76,9 +86,41 @@ class _LinhaDeVersiculoState extends State<TabernaculoLinhaDeVersiculo>
       });
   bool _animandoNota = false;
 
+  /// O pulso do destaque: o metal clareia o fundo e assenta no estado
+  /// normal, uma vez só por faixa pedida.
+  late final AnimationController _controleDoPulso = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.destacado) _pulsar();
+  }
+
+  @override
+  void didUpdateWidget(TabernaculoLinhaDeVersiculo antiga) {
+    super.didUpdateWidget(antiga);
+    if (widget.destacado &&
+        (!antiga.destacado ||
+            antiga.chaveDoDestaque != widget.chaveDoDestaque)) {
+      _pulsar();
+    }
+  }
+
+  void _pulsar() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+      _controleDoPulso.forward(from: 0);
+    });
+  }
+
   @override
   void dispose() {
     _controleDaNota.dispose();
+    _controleDoPulso.dispose();
     super.dispose();
   }
 
@@ -210,126 +252,139 @@ class _LinhaDeVersiculoState extends State<TabernaculoLinhaDeVersiculo>
         hoverColor: cor.primary.withValues(alpha: 0.04),
         // Fundo e fio do selecionado (e do favoritado ao salvar) chegam
         // com tween curto; desfavoritar apaga na hora.
-        child: AnimatedContainer(
-          duration: marcacaoSaiu
-              ? Duration.zero
-              : duracaoDoMovimento(context, 180),
-          curve: Curves.easeOutCubic,
-          // 12 e não 7: com bodyLarge em 17 e altura 1.6, um versículo de uma
-          // linha ficava em cerca de 41 dp de alvo, abaixo dos 48 dp mínimos.
-          // Os curtos são justamente os mais marcados.
-          padding: const EdgeInsets.symmetric(
-            vertical: TabernaculoEspacamento.sp12,
-            horizontal: TabernaculoEspacamento.sp6,
-          ),
-          // Selecionado = tom mais alto e fio do metal cheio (estado, na Regra
-          // do Fio). O fio é o que se vê: contra a página e contra o tom dá
-          // cerca de 5:1 nos dois temas. Com o fio a 50% o selecionado ficava
-          // a 1,1:1 do fundo, igual ao marcado, e no modo de seleção não dava
-          // para ver o que tinha entrado. O fundo deixou de ser o metal a 18%
-          // (Regra do Metal: o metal não pinta área).
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: selecionado
-                ? cor.surfaceContainerHighest
-                : marcacao != null
-                ? cor.outline.withValues(alpha: 0.18)
-                : Colors.transparent,
-            border: Border.all(
-              color: selecionado ? cor.primary : Colors.transparent,
-              width: selecionado ? 1.5 : 0,
+        child: AnimatedBuilder(
+          animation: _controleDoPulso,
+          builder: (context, _) => AnimatedContainer(
+            duration: marcacaoSaiu
+                ? Duration.zero
+                : duracaoDoMovimento(context, 180),
+            curve: Curves.easeOutCubic,
+            // 12 e não 7: com bodyLarge em 17 e altura 1.6, um versículo de uma
+            // linha ficava em cerca de 41 dp de alvo, abaixo dos 48 dp mínimos.
+            // Os curtos são justamente os mais marcados.
+            padding: const EdgeInsets.symmetric(
+              vertical: TabernaculoEspacamento.sp12,
+              horizontal: TabernaculoEspacamento.sp6,
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '$numero ',
-                      // O número só leva o metal dentro da faixa pedida: numa
-                      // página toda em vermelho, o recuo do texto sozinho mal
-                      // mostrava qual versículo o link abriu.
-                      style: tema.labelMedium
-                          ?.copyWith(
-                            color: noRecorte
-                                ? cor.primary
-                                : cor.onSurfaceVariant,
-                          )
-                          .comPeso(FontWeight.w700),
+            // Selecionado = tom mais alto e fio do metal cheio (estado, na Regra
+            // do Fio). O fio é o que se vê: contra a página e contra o tom dá
+            // cerca de 5:1 nos dois temas. Com o fio a 50% o selecionado ficava
+            // a 1,1:1 do fundo, igual ao marcado, e no modo de seleção não dava
+            // para ver o que tinha entrado. O fundo deixou de ser o metal a 18%
+            // (Regra do Metal: o metal não pinta área).
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: selecionado
+                  ? cor.surfaceContainerHighest
+                  : marcacao != null
+                  ? cor.outline.withValues(alpha: 0.18)
+                  : cor.primary.withValues(
+                      alpha:
+                          0.16 *
+                          (1 -
+                              Curves.easeOutCubic.transform(
+                                _controleDoPulso.value,
+                              )),
                     ),
-                    if (marcacao != null)
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            right: TabernaculoEspacamento.sp6,
-                          ),
-                          child: favoritoNasceu
-                              ? TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0, end: 1),
-                                  duration: duracaoDoMovimento(context, 180),
-                                  curve: Curves.easeOutCubic,
-                                  builder: (context, opacidade, icone) =>
-                                      Opacity(opacity: opacidade, child: icone),
-                                  child: FaIcon(
+              border: Border.all(
+                color: selecionado ? cor.primary : Colors.transparent,
+                width: selecionado ? 1.5 : 0,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$numero ',
+                        // O número só leva o metal dentro da faixa pedida: numa
+                        // página toda em vermelho, o recuo do texto sozinho mal
+                        // mostrava qual versículo o link abriu.
+                        style: tema.labelMedium
+                            ?.copyWith(
+                              color: noRecorte
+                                  ? cor.primary
+                                  : cor.onSurfaceVariant,
+                            )
+                            .comPeso(FontWeight.w700),
+                      ),
+                      if (marcacao != null)
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              right: TabernaculoEspacamento.sp6,
+                            ),
+                            child: favoritoNasceu
+                                ? TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0, end: 1),
+                                    duration: duracaoDoMovimento(context, 180),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, opacidade, icone) =>
+                                        Opacity(
+                                          opacity: opacidade,
+                                          child: icone,
+                                        ),
+                                    child: FaIcon(
+                                      FontAwesomeIcons.solidBookmark,
+                                      size: 11,
+                                      color: cor.primary,
+                                    ),
+                                  )
+                                : FaIcon(
                                     FontAwesomeIcons.solidBookmark,
                                     size: 11,
                                     color: cor.primary,
                                   ),
-                                )
-                              : FaIcon(
-                                  FontAwesomeIcons.solidBookmark,
-                                  size: 11,
-                                  color: cor.primary,
-                                ),
+                          ),
                         ),
-                      ),
-                    for (final (pedaco, divino) in partesDoVersiculo(
-                      texto,
-                      estado.letraVermelha ? falasDivinas : const [],
-                    ))
-                      TextSpan(
-                        text: pedaco,
-                        style: _estiloDoTrecho(
-                          context,
-                          divino: divino,
-                          comFundo: selecionado || marcacao != null,
+                      for (final (pedaco, divino) in partesDoVersiculo(
+                        texto,
+                        estado.letraVermelha ? falasDivinas : const [],
+                      ))
+                        TextSpan(
+                          text: pedaco,
+                          style: _estiloDoTrecho(
+                            context,
+                            divino: divino,
+                            comFundo: selecionado || marcacao != null,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              TabernaculoComentarioNoCapitulo(
-                texto: comentario,
-                chaveDeVoz: comentario == null
-                    ? null
-                    : chaveDoComentario(livro, capituloNumero, numero),
-                referencia: '$referencia:$numero',
-              ),
-              // A nota nasce com altura e fade só ao salvar; apagar a nota
-              // (ou desfavoritar) recolhe na hora.
-              if (marcacao != null && marcacao.nota.isNotEmpty)
-                _animandoNota
-                    ? AnimatedBuilder(
-                        animation: _controleDaNota,
-                        builder: (context, filho) {
-                          final t = Curves.easeOutCubic.transform(
-                            _controleDaNota.value,
-                          );
-                          return ClipRect(
-                            child: Align(
-                              alignment: Alignment.topLeft,
-                              heightFactor: t,
-                              child: Opacity(opacity: t, child: filho),
-                            ),
-                          );
-                        },
-                        child: _nota(context, marcacao.nota),
-                      )
-                    : _nota(context, marcacao.nota),
-            ],
+                TabernaculoComentarioNoCapitulo(
+                  texto: comentario,
+                  chaveDeVoz: comentario == null
+                      ? null
+                      : chaveDoComentario(livro, capituloNumero, numero),
+                  referencia: '$referencia:$numero',
+                ),
+                // A nota nasce com altura e fade só ao salvar; apagar a nota
+                // (ou desfavoritar) recolhe na hora.
+                if (marcacao != null && marcacao.nota.isNotEmpty)
+                  _animandoNota
+                      ? AnimatedBuilder(
+                          animation: _controleDaNota,
+                          builder: (context, filho) {
+                            final t = Curves.easeOutCubic.transform(
+                              _controleDaNota.value,
+                            );
+                            return ClipRect(
+                              child: Align(
+                                alignment: Alignment.topLeft,
+                                heightFactor: t,
+                                child: Opacity(opacity: t, child: filho),
+                              ),
+                            );
+                          },
+                          child: _nota(context, marcacao.nota),
+                        )
+                      : _nota(context, marcacao.nota),
+              ],
+            ),
           ),
         ),
       ),

@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'movimento.dart';
+
 /// Se as barras já estão saindo ou escondidas. A saída leva 200 ms, e nesse
 /// tempo elas já não podem receber toque, foco nem leitor de tela: quem está
 /// tabulando não cairia num controle que some no meio do caminho. Também vale
@@ -402,12 +404,15 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
 
   @override
   Widget build(BuildContext context) {
-    if (EscopoDasBarras.talvezDe(context) == null) return widget.child;
+    // O voltar ao topo mora aqui porque estas são as telas longas de
+    // leitura; ele fica no corpo, acima da barra de baixo.
+    final corpo = TabernaculoVoltarAoTopo(child: widget.child);
+    if (EscopoDasBarras.talvezDe(context) == null) return corpo;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: _aoMudarMetricas,
       child: NotificationListener<ScrollNotification>(
         onNotification: _aoRolar,
-        child: widget.child,
+        child: corpo,
       ),
     );
   }

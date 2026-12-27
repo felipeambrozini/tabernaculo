@@ -581,7 +581,15 @@ precisa alcançar esses padrões, e não só as animações autorais que leem o
 - **Marcar como lido (`TabernaculoMarcaDeLido`):** o metal enche o círculo do
   centro para fora e se desfaz deixando o check. Só ao marcar: o que já abre
   lido aparece pronto, e desmarcar é na hora.
-- **Faixa de progresso:** o fio anda até o valor novo.
+- **Faixa de progresso:** o fio anda até o valor novo, e o número ao lado
+  conta até ele (`TabernaculoNumeroQueConta`); a abertura já mostra o valor
+  final, sem contar desde zero.
+- **Versículo da referência:** ao abrir uma referência, a faixa pedida ganha
+  um pulso único do metal sobre o fundo e assenta no estado normal; trocar
+  de referência pulsa de novo, redesenho da mesma faixa não.
+- **Voltar ao topo (`TabernaculoVoltarAoTopo`):** nas telas longas, depois
+  de descer bastante surge no canto de baixo, com fade e deslize curto, um
+  botão de 48 dp que leva a rolagem ao topo; perto do topo ele some.
 - **Virar o capítulo (`TabernaculoPaginaQueVira`, na Bíblia e nos livros):** a
   página acompanha o dedo, sai pelo lado do gesto e a próxima entra pelo
   outro. Botão, chevrons, setas do teclado e ação semântica viram do mesmo

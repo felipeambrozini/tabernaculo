@@ -434,8 +434,8 @@ vitoriana dele, tratando o leitor por "tu".
   na raiz, e as rolagens que animam leem isso (Android/iOS já sinalizam pelo
   próprio MediaQuery quando o usuário liga "reduzir animações"). A abertura da
   web, que roda antes do Flutter, lê a mesma preferência no CSS e mostra o
-  desenho parado. Tudo para com animações reduzidas: marca de lido, faixa de
-  progresso, página que vira na Bíblia e nos livros, candeia da espera e
+  desenho parado. Tudo para com animações reduzidas: marca de lido, faixa e número de
+  progresso, pulso do versículo da referência, voltar ao topo, página que vira na Bíblia e nos livros, candeia da espera e
   também o que o Material anima por baixo (rota, folha, diálogo, tema,
   indicador de aba, chip e expansão), que na web precisa receber a
   preferência além do `MediaQuery` das animações autorais.

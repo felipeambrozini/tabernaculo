@@ -141,15 +141,10 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
                           children: [
                             _EmEspera(
                               esperando: verificandoConta,
-                              child: TabernaculoTroca(
-                                milissegundos: 180,
-                                deslocamento: Offset.zero,
-                                child: Text(
-                                  '${estado.diasLidosNoAno(ano)}',
-                                  key: ValueKey(estado.diasLidosNoAno(ano)),
-                                  style: tema.titleMedium?.copyWith(
-                                    color: cor.primary,
-                                  ),
+                              child: TabernaculoNumeroQueConta(
+                                valor: estado.diasLidosNoAno(ano),
+                                estilo: tema.titleMedium?.copyWith(
+                                  color: cor.primary,
                                 ),
                               ),
                             ),

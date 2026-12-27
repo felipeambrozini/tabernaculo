@@ -425,4 +425,102 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+  group('número que conta e voltar ao topo', () {
+    testWidgets('número abre no valor final e conta até o novo', (
+      tester,
+    ) async {
+      Widget tela(int valor, {bool semAnimacoes = false}) => _app(
+        TabernaculoNumeroQueConta(
+          valor: valor,
+          formato: (v) => '$v de 365 dias lidos',
+        ),
+        semAnimacoes: semAnimacoes,
+      );
+      await tester.pumpWidget(tela(40));
+      expect(find.text('40 de 365 dias lidos'), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await tester.pumpWidget(tela(90));
+      await tester.pump(const Duration(milliseconds: 100));
+      final parcial = tester.widget<Text>(find.byType(Text)).data!;
+      expect(parcial, isNot('40 de 365 dias lidos'));
+      expect(parcial, isNot('90 de 365 dias lidos'));
+      // O leitor de tela ouve só o final.
+      expect(find.bySemanticsLabel('90 de 365 dias lidos'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('90 de 365 dias lidos'), findsOneWidget);
+
+      await tester.pumpWidget(tela(120, semAnimacoes: true));
+      await tester.pump();
+      expect(find.text('120 de 365 dias lidos'), findsOneWidget);
+    });
+
+    for (final brilho in Brightness.values) {
+      testWidgets('voltar ao topo surge ao descer, some no topo e atende às '
+          'diretrizes (${brilho.name})', (tester) async {
+        final semantica = tester.ensureSemantics();
+        final rolagem = ScrollController();
+        addTearDown(rolagem.dispose);
+        await tester.pumpWidget(
+          _app(
+            TabernaculoVoltarAoTopo(
+              child: ListView.builder(
+                controller: rolagem,
+                itemExtent: 60,
+                itemCount: 60,
+                itemBuilder: (_, i) => const SizedBox(),
+              ),
+            ),
+            brilho: brilho,
+          ),
+        );
+        final botao = _icone(FontAwesomeIcons.arrowUp);
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.ancestor(
+                  of: botao,
+                  matching: find.byType(AnimatedOpacity),
+                ),
+              )
+              .opacity,
+          0,
+        );
+
+        rolagem.jumpTo(1500);
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.ancestor(
+                  of: botao,
+                  matching: find.byType(AnimatedOpacity),
+                ),
+              )
+              .opacity,
+          1,
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+        await tester.tap(botao);
+        await tester.pumpAndSettle();
+        expect(rolagem.offset, 0);
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.ancestor(
+                  of: botao,
+                  matching: find.byType(AnimatedOpacity),
+                ),
+              )
+              .opacity,
+          0,
+        );
+        semantica.dispose();
+      });
+    }
+  });
 }

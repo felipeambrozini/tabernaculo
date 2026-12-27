@@ -86,54 +86,56 @@ class _ListaDePlanos extends StatelessWidget {
         if (!estado.planoEstaConcluido(plano)) plano,
     ];
 
-    return TabernaculoLarguraDeLeitura(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          TabernaculoEspacamento.sp16,
-          TabernaculoEspacamento.sp12,
-          TabernaculoEspacamento.sp16,
-          TabernaculoEspacamento.sp32,
-        ),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Seus planos',
-                  style: Theme.of(context).textTheme.titleSmall,
+    return TabernaculoVoltarAoTopo(
+      child: TabernaculoLarguraDeLeitura(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            TabernaculoEspacamento.sp16,
+            TabernaculoEspacamento.sp12,
+            TabernaculoEspacamento.sp16,
+            TabernaculoEspacamento.sp32,
+          ),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Seus planos',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                TabernaculoBotaoPrimario.icon(
+                  icon: const FaIcon(FontAwesomeIcons.plus),
+                  label: const Text('Criar plano'),
+                  onPressed: () => _abrirNovoPlano(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: TabernaculoEspacamento.sp12),
+            // Na Bíblia o plano fixo está sempre na lista, então vazia é porque
+            // todos foram concluídos e moram no perfil. Na Biblioteca não há
+            // plano fixo: vazia pode ser só quem ainda não criou nenhum, e dizer
+            // "concluídos" a essa pessoa falaria de planos que ela nunca teve.
+            if (planos.isEmpty)
+              Text(
+                daOrigem.isEmpty
+                    ? 'Nenhum plano ainda: toque em Criar plano para escolher os '
+                          'livros'
+                    : 'Os planos concluídos ficam no seu perfil',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              TabernaculoBotaoPrimario.icon(
-                icon: const FaIcon(FontAwesomeIcons.plus),
-                label: const Text('Criar plano'),
-                onPressed: () => _abrirNovoPlano(context),
+            for (final (indice, plano) in planos.indexed) ...[
+              TabernaculoEntrada(
+                chaveDeEntrada: 'meus-planos:${plano.id}',
+                indice: indice,
+                child: TabernaculoCartaoDePlano(plano: plano),
               ),
+              const SizedBox(height: TabernaculoEspacamento.sp10),
             ],
-          ),
-          const SizedBox(height: TabernaculoEspacamento.sp12),
-          // Na Bíblia o plano fixo está sempre na lista, então vazia é porque
-          // todos foram concluídos e moram no perfil. Na Biblioteca não há
-          // plano fixo: vazia pode ser só quem ainda não criou nenhum, e dizer
-          // "concluídos" a essa pessoa falaria de planos que ela nunca teve.
-          if (planos.isEmpty)
-            Text(
-              daOrigem.isEmpty
-                  ? 'Nenhum plano ainda: toque em Criar plano para escolher os '
-                        'livros'
-                  : 'Os planos concluídos ficam no seu perfil',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          for (final (indice, plano) in planos.indexed) ...[
-            TabernaculoEntrada(
-              chaveDeEntrada: 'meus-planos:${plano.id}',
-              indice: indice,
-              child: TabernaculoCartaoDePlano(plano: plano),
-            ),
-            const SizedBox(height: TabernaculoEspacamento.sp10),
           ],
-        ],
+        ),
       ),
     );
   }
