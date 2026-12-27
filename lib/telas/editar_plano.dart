@@ -63,6 +63,7 @@ Future<EdicaoDePlano?> mostrarEditorDePlano(
 
   return showDialog<EdicaoDePlano>(
     context: context,
+    animationStyle: estiloDoMovimento(context),
     builder: (dialogContext) => StatefulBuilder(
       builder: (dialogContext, setDialogState) {
         // Mudar livros ou dias remonta os dias do plano — o dia 5 de hoje

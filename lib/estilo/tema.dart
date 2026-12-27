@@ -11,6 +11,7 @@ import 'cores.dart';
 ThemeData construirTema({
   Brightness brilho = Brightness.dark,
   double escalaDeLeitura = 1.0,
+  bool semAnimacoes = false,
 }) {
   final escuro = brilho == Brightness.dark;
 
@@ -102,8 +103,42 @@ ThemeData construirTema({
 
   final traco = esquema.outline;
 
+  // O movimento dos padrões do Material na curva e no teto da casa
+  // (DESIGN.md): rota, expansão e barra de rolagem iguais na web, no PWA e
+  // no app, e parados quando a pessoa reduziu as animações. Folha, diálogo e
+  // aviso declaram o estilo na chamada (ver estiloDoMovimento).
+  final estilo = AnimationStyle(
+    duration: semAnimacoes ? Duration.zero : const Duration(milliseconds: 220),
+    reverseDuration: semAnimacoes
+        ? Duration.zero
+        : const Duration(milliseconds: 200),
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeOutCubic,
+  );
+
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _TransicaoDoTabernaculo(),
+        TargetPlatform.iOS: _TransicaoDoTabernaculo(),
+        TargetPlatform.macOS: _TransicaoDoTabernaculo(),
+        TargetPlatform.windows: _TransicaoDoTabernaculo(),
+        TargetPlatform.linux: _TransicaoDoTabernaculo(),
+        TargetPlatform.fuchsia: _TransicaoDoTabernaculo(),
+      },
+    ),
+    expansionTileTheme: ExpansionTileThemeData(expansionAnimationStyle: estilo),
+    scrollbarTheme: ScrollbarThemeData(
+      thumbVisibility: const WidgetStatePropertyAll(false),
+      trackVisibility: const WidgetStatePropertyAll(false),
+      interactive: true,
+      thickness: const WidgetStatePropertyAll(6),
+      radius: const Radius.circular(3),
+      thumbColor: WidgetStatePropertyAll(
+        esquema.primary.withValues(alpha: 0.55),
+      ),
+    ),
     // Padrão do Flutter no desktop web é denso e sem área extra: botões e
     // chips ficavam abaixo dos 48 dp.
     materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -153,7 +188,12 @@ ThemeData construirTema({
     // não use para ícone de ação. Ícone decorativo pode sair do metal.
     iconTheme: IconThemeData(color: esquema.primary),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(foregroundColor: esquema.primary),
+      style: IconButton.styleFrom(
+        foregroundColor: esquema.primary,
+        animationDuration: semAnimacoes
+            ? Duration.zero
+            : const Duration(milliseconds: 140),
+      ),
     ),
     cardTheme: CardThemeData(
       color: esquema.surfaceContainer,
@@ -213,6 +253,9 @@ ThemeData construirTema({
     // Material 3 eleva o FilledButton). Cantos de 12px, não a pílula padrão.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        animationDuration: semAnimacoes
+            ? Duration.zero
+            : const Duration(milliseconds: 140),
         elevation: 0,
         shadowColor: Colors.transparent,
         shape: _cantosDeBotao,
@@ -239,6 +282,9 @@ ThemeData construirTema({
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
+        animationDuration: semAnimacoes
+            ? Duration.zero
+            : const Duration(milliseconds: 140),
         foregroundColor: esquema.secondary,
         shape: _cantosDeBotao,
         textStyle: corpo(14, peso: FontWeight.w600),
@@ -402,4 +448,50 @@ extension PesoVariavel on TextStyle {
     fontWeight: peso,
     fontVariations: [FontVariation('wght', peso.value.toDouble())],
   );
+}
+
+/// A transição de rota do Tabernáculo: fade com deslize curto no sentido da
+/// navegação, igual em todo sistema e no voltar do navegador. Abertura por
+/// link direto nasce pronta (a primeira rota não anima), e com animações
+/// reduzidas a troca é imediata.
+class _TransicaoDoTabernaculo extends PageTransitionsBuilder {
+  const _TransicaoDoTabernaculo();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 240);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 200);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    final entrada = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeOutCubic,
+    );
+    final saida = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: entrada,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([entrada, saida]),
+        builder: (context, filho) => Transform.translate(
+          offset: Offset(24 * (1 - entrada.value) - 12 * saida.value, 0),
+          child: filho,
+        ),
+        child: child,
+      ),
+    );
+  }
 }

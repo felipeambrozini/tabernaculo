@@ -166,8 +166,8 @@ Toda superfície é chapada, sem sombra. Profundidade vem da escada tonal do
 Material (surface, surfaceContainer, surfaceContainerHighest) e do Filete — o
 filete de metal de 2px que abre cada leitura. Os controles são contidos e
 discretos: cantos suaves, bordas em fio do metal, sem brilho, sem gradiente de
-fundo, sem movimento decorativo. Cinzel fala os títulos, Montserrat fala todo o
-resto.
+fundo, e movimento só em resposta a quem usa. Cinzel fala os títulos,
+Montserrat fala todo o resto.
 
 **Key Characteristics:**
 
@@ -565,6 +565,62 @@ do metal nos estados certos.
   pílula de voz tem trilho próprio porque precisa contrastar com o fundo do
   comprimido, não com a página.
 
+### Movimento
+
+Curto (até 350 ms), numa curva só (`easeOutCubic`), sem quique. Com as
+animações reduzidas no aparelho, tudo troca na hora e a chama fica parada.
+Vale também para o que o Material anima por baixo (rota, folha, diálogo,
+tema, indicador de aba, chip, expansão): na web, o `prefers-reduced-motion`
+precisa alcançar esses padrões, e não só as animações autorais que leem o
+`MediaQuery`.
+
+- **Abertura da web:** o Tabernáculo se ergue peça por peça enquanto o app
+  carrega. É a assinatura do movimento do app e tem que ter: foi o motivo de
+  colocar animações no Tabernáculo. Não atrasa nada, some no primeiro quadro
+  e só fica parada com animações reduzidas.
+- **Marcar como lido (`TabernaculoMarcaDeLido`):** o metal enche o círculo do
+  centro para fora e se desfaz deixando o check. Só ao marcar: o que já abre
+  lido aparece pronto, e desmarcar é na hora.
+- **Faixa de progresso:** o fio anda até o valor novo.
+- **Virar o capítulo (`TabernaculoPaginaQueVira`, na Bíblia e nos livros):** a
+  página acompanha o dedo, sai pelo lado do gesto e a próxima entra pelo
+  outro. Botão, chevrons, setas do teclado e ação semântica viram do mesmo
+  jeito, porque também são gesto; abertura por link ou seletor e avanço
+  automático do áudio não animam. No primeiro e no último capítulo ela
+  resiste e volta; no último de um livro, abre também a pergunta de terminar
+  a leitura.
+- **Navegação:** rota e troca de aba entram com fade e deslize direcional
+  curto, no sentido de para onde a pessoa foi, igual na web e no PWA e
+  também no voltar do navegador. Abertura por link direto nasce pronta. A
+  capa da obra pode voar da estante para o sumário (Hero só da capa, o
+  título não voa), porque é continuidade do objeto tocado.
+- **Troca de conteúdo no mesmo lugar:** leituras do Devocional, mensagem
+  nova do chat e troca de estado (busca, conta, erro) entram com fade e
+  deslize curto, só em resposta ao gesto ou à chegada. Histórico e conteúdo
+  já em cache nascem prontos, sem repetir a entrada.
+- **Altura que muda:** barra de seleção, pílula de voz, pensando e erro do
+  chat e expansões acompanham o toque com altura animada e fade, em vez de
+  empurrar o texto de uma vez.
+- **Hover no computador:** cartão, capa e item ganham o fio do metal ou uma
+  leve clareada ao passar o mouse. Sem sombra, sem elevação e sem zoom.
+- **Entrada em cascata:** cartões e itens de lista entram com fade e subida
+  curta, um depois do outro, só na primeira aparição da tela. Voltar para a
+  tela, rolar, filtrar e buscar não repetem a cascata.
+- **Esqueleto com shimmer:** enquanto o conteúdo baixa, o esqueleto da tela
+  mostra o brilho correndo. Conteúdo já em cache nasce pronto, sem esqueleto.
+- **Celebração:** concluir dia, semana, livro ou plano ganha celebração
+  curta do metal, uma vez só, sem bloquear o próximo toque.
+- **Digitando e typewriter no chat:** os pontinhos mostram que a resposta
+  vem, e a resposta nova se revela como typewriter. Tocar completa o texto
+  na hora, e histórico nasce pronto.
+- **Parallax:** capa e cabeçalho se movem um pouco menos que a rolagem, e a
+  capa inclina de leve no hover do computador. Nada se mexe durante a
+  leitura do capítulo.
+- **Espera (`TabernaculoCandeia`):** a candeia do ícone, com a chama
+  tremulando, no lugar do anel nas esperas de página inteira e do bloco
+  principal de leitura, como o do Devocional. Em botão, campo ou linha de
+  texto continua o anel: em 20 px o desenho não se lê.
+
 ## Do's and Don'ts
 
 ### Do
@@ -602,3 +658,8 @@ do metal nos estados certos.
   escura, é a exceção).
 - **Don't** usar sombra, gradiente de fundo (fora o Filete e a alça de deslize),
   brilho ou movimento decorativo: a estante é chapada, sóbria e solene.
+  Movimento só para responder a um gesto, mostrar progresso, preencher uma
+  espera ou manter a continuidade do objeto ou da tela que a pessoa tocou, e
+  nada se mexe sozinho enquanto a pessoa lê (ver Movimento). Cascata,
+  shimmer, celebração, pontinhos de digitando, typewriter e parallax entram
+  só nos limites da lista de Movimento, e param com animações reduzidas.

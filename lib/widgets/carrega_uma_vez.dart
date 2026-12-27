@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'movimento.dart';
+
 /// FutureBuilder que cria o future uma vez e só o refaz quando [chave] muda.
 ///
 /// Escrever `FutureBuilder(future: Conteudo.instancia.algo(...))` dentro do `build`
@@ -37,6 +39,16 @@ class TabernaculoCarregaUmaVez<T> extends StatefulWidget {
 class _CarregaUmaVezState<T> extends State<TabernaculoCarregaUmaVez<T>> {
   late Future<T> _futuro;
 
+  /// Quando o pedido da chave atual começou, para saber se a espera foi
+  /// perceptível. Conteúdo em cache ou síncrono nasce pronto, sem fade: só
+  /// quem esperou de verdade vê o conteúdo entrar (DESIGN.md, Movimento).
+  DateTime _inicio = DateTime.now();
+
+  /// A decisão do fade, tomada uma vez quando o pedido termina. Sem guardar,
+  /// um redesenho minutos depois mediria a espera de novo e esmaeceria um
+  /// conteúdo que já estava na tela.
+  bool? _comFade;
+
   @override
   void initState() {
     super.initState();
@@ -46,10 +58,33 @@ class _CarregaUmaVezState<T> extends State<TabernaculoCarregaUmaVez<T>> {
   @override
   void didUpdateWidget(TabernaculoCarregaUmaVez<T> anterior) {
     super.didUpdateWidget(anterior);
-    if (widget.chave != anterior.chave) _futuro = widget.carregar();
+    if (widget.chave != anterior.chave) {
+      _futuro = widget.carregar();
+      _inicio = DateTime.now();
+      _comFade = null;
+    }
   }
 
   @override
-  Widget build(BuildContext context) =>
-      FutureBuilder<T>(future: _futuro, builder: widget.construir);
+  Widget build(BuildContext context) => FutureBuilder<T>(
+    future: _futuro,
+    builder: (context, snap) {
+      final filho = widget.construir(context, snap);
+      // A espera em si não esmaece: o fade é só do conteúdo que chega (ou do
+      // erro), e curto, para não brigar com a página que vira por cima dele.
+      if (snap.connectionState != ConnectionState.done) return filho;
+      _comFade ??=
+          DateTime.now().difference(_inicio) >
+          const Duration(milliseconds: 300);
+      if (!_comFade!) return filho;
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: duracaoDoMovimento(context, 180),
+        curve: Curves.easeOutCubic,
+        builder: (context, opacidade, filho) =>
+            Opacity(opacity: opacidade, child: filho),
+        child: filho,
+      );
+    },
+  );
 }

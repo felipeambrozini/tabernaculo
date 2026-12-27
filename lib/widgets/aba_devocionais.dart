@@ -8,6 +8,7 @@ import '../telas/devocional.dart';
 import 'aviso_vazio.dart';
 import 'contagem_de_achados.dart';
 import 'item_de_achado.dart';
+import 'movimento.dart';
 
 class TabernaculoAbaDevocionais extends StatefulWidget {
   const TabernaculoAbaDevocionais({
@@ -182,7 +183,14 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
               itemCount: lista.length,
               separatorBuilder: (_, _) =>
                   const Divider(height: TabernaculoEspacamento.sp18),
-              itemBuilder: (context, i) => _item(context, lista[i]),
+              itemBuilder: (context, i) => i < 8
+                  ? TabernaculoEntrada(
+                      chaveDeEntrada:
+                          'devocionais-${lista[i].leitura}-${lista[i].data}',
+                      indice: i,
+                      child: _item(context, lista[i]),
+                    )
+                  : _item(context, lista[i]),
             ),
           ),
       ],

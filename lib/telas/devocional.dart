@@ -213,11 +213,16 @@ class _TelaDevocionalState extends State<TelaDevocional> {
                   ao: (l) => _controller.irPara(context, l, data),
                 ),
                 const SizedBox(height: TabernaculoEspacamento.sp16),
-                TabernaculoAvisoVazio(
-                  icone: leitura.icone,
-                  titulo: leitura.tituloCompleto,
-                  detalhe:
-                      'Esta leitura está desativada temporariamente. As outras continuam no alternador acima.',
+                TabernaculoTroca(
+                  milissegundos: 150,
+                  deslocamento: Offset.zero,
+                  child: TabernaculoAvisoVazio(
+                    key: ValueKey('desativada-${leitura.name}'),
+                    icone: leitura.icone,
+                    titulo: leitura.tituloCompleto,
+                    detalhe:
+                        'Esta leitura está desativada temporariamente. As outras continuam no alternador acima.',
+                  ),
                 ),
               ],
             ),
@@ -283,36 +288,60 @@ class _TelaDevocionalState extends State<TelaDevocional> {
                 ao: (l) => _controller.irPara(context, l, data),
               ),
               const SizedBox(height: TabernaculoEspacamento.sp16),
-              if (temBlocos(leitura))
-                // Uma coluna só, e não dois filhos da lista: rolar um bloco
-                // longo não pode desmontar o outro.
-                Column(
-                  children: [
-                    for (final livro in LivroDoDevocional.values)
-                      TabernaculoSecaoExpansivel(
-                        icone: livro.icone,
-                        titulo: livro.titulo,
-                        controlador: _blocos[livro],
-                        aoMudar: (_) => _controller.aoMudarBloco(
-                          context,
-                          livro,
-                          abertos: [
-                            for (final MapEntry(:key, :value)
-                                in _blocos.entries)
-                              if (value.isExpanded) key,
+              // Só o conteúdo abaixo dos chips troca, com fade curto: os
+              // chips ficam, e o foco de quem tocou neles não se perde. A
+              // chave daqui é só com/sem blocos: Manhã e Noite com blocos
+              // trocam dentro de cada bloco (ver [_devocional]), para os
+              // controladores dos blocos nunca estarem em duas árvores ao
+              // mesmo tempo durante o fade.
+              TabernaculoTroca(
+                milissegundos: 150,
+                deslocamento: Offset.zero,
+                child: KeyedSubtree(
+                  key: ValueKey(
+                    temBlocos(leitura)
+                        ? 'devocional-com-blocos'
+                        : 'devocional-sem-blocos',
+                  ),
+                  child: temBlocos(leitura)
+                      // Uma coluna só, e não dois filhos da lista: rolar um
+                      // bloco longo não pode desmontar o outro.
+                      ? Column(
+                          children: [
+                            for (final (indice, livro)
+                                in LivroDoDevocional.values.indexed)
+                              TabernaculoEntrada(
+                                chaveDeEntrada:
+                                    'devocional-bloco-${livro.name}',
+                                indice: indice,
+                                child: TabernaculoSecaoExpansivel(
+                                  icone: livro.icone,
+                                  titulo: livro.titulo,
+                                  controlador: _blocos[livro],
+                                  aoMudar: (_) => _controller.aoMudarBloco(
+                                    context,
+                                    livro,
+                                    abertos: [
+                                      for (final MapEntry(:key, :value)
+                                          in _blocos.entries)
+                                        if (value.isExpanded) key,
+                                    ],
+                                  ),
+                                  children: [
+                                    switch (livro) {
+                                      LivroDoDevocional.manhaENoite =>
+                                        _devocional(),
+                                      LivroDoDevocional.interprete =>
+                                        _interprete(),
+                                    },
+                                  ],
+                                ),
+                              ),
                           ],
-                        ),
-                        children: [
-                          switch (livro) {
-                            LivroDoDevocional.manhaENoite => _devocional(),
-                            LivroDoDevocional.interprete => _interprete(),
-                          },
-                        ],
-                      ),
-                  ],
-                )
-              else
-                _devocional(),
+                        )
+                      : _devocional(),
+                ),
+              ),
             ],
           ),
         );
@@ -349,68 +378,95 @@ class _TelaDevocionalState extends State<TelaDevocional> {
   Widget _devocional() {
     final data = _controller.data;
     final leitura = _controller.leitura;
-    return TabernaculoCarregaUmaVez<Devocional?>(
-      chave: '${leitura.name}/${data.month}/${data.day}/$_tentativa',
-      carregar: _controller.carregar,
-      construir: (context, snap) {
-        if (snap.hasError) {
-          return Padding(
-            padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
-            child: TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
-          );
-        }
-        if (snap.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(TabernaculoEspacamento.sp32),
-            child: Center(
-              child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
-            ),
-          );
-        }
-        final dev = snap.data;
-        if (dev == null) {
-          // Os três corpora cobrem 366/366 dias (verificado pelos
-          // testes de conteúdo) e falha de carga já virou o hasError
-          // acima. Chegar aqui é asset corrompido ou incompleto:
-          // falha de conteúdo, não dia vazio.
-          return Padding(
-            padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
-            child: TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
-          );
-        }
-        final referencias = [
-          dev.referencia,
-          for (final (referencia, _) in dev.outrosVersiculos) referencia,
-        ].join(', ');
-        final livros = livrosDaReferencia(referencias);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final livro in livros)
-              TabernaculoAberturaDeLivro(slug: livro.slug),
-            TabernaculoCartaoDeLeitura(
-              titulo: dev.titulo.isNotEmpty
-                  ? dev.titulo
-                  : '${leitura.tituloCompleto}, ${dataLonga(data)}',
-              nomeDaLeitura: leitura.tituloCompleto,
-              data: data,
-              dev: dev,
-              texto: dev.texto,
-              capa: leitura.capa,
-              // A chave leva a leitura junto: Manhã e Noite do mesmo
-              // dia são leituras diferentes, e a cache não pode
-              // confundi-las numa só.
-              vozChave: chaveDeDevocional(leitura.name, data.day, data.month),
-              vozReferencia: dev.referencia.isNotEmpty
-                  ? dev.referencia
-                  : leitura.rotulo,
-              link: _controller.linkDaLeitura(),
-              slugDeNota: slugDoDevocional(leitura.name),
-              diaDeNota: diaDoDevocional(data),
-            ),
-          ],
-        );
-      },
+    return TabernaculoTroca(
+      milissegundos: 150,
+      deslocamento: Offset.zero,
+      child: KeyedSubtree(
+        key: ValueKey(
+          'devocional-${leitura.name}-${data.year}-${data.month}-${data.day}',
+        ),
+        child: TabernaculoCarregaUmaVez<Devocional?>(
+          chave: '${leitura.name}/${data.month}/${data.day}/$_tentativa',
+          carregar: _controller.carregar,
+          construir: (context, snap) {
+            if (snap.hasError) {
+              return Padding(
+                padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
+                child: TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
+              );
+            }
+            if (snap.connectionState != ConnectionState.done) {
+              // Bloco principal de leitura: a candeia, não o anel.
+              return const Padding(
+                padding: EdgeInsets.all(TabernaculoEspacamento.sp32),
+                child: Center(child: TabernaculoCandeia()),
+              );
+            }
+            final dev = snap.data;
+            if (dev == null) {
+              // Os três corpora cobrem 366/366 dias (verificado pelos
+              // testes de conteúdo) e falha de carga já virou o hasError
+              // acima. Chegar aqui é asset corrompido ou incompleto:
+              // falha de conteúdo, não dia vazio.
+              return Padding(
+                padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
+                child: TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
+              );
+            }
+            final referencias = [
+              dev.referencia,
+              for (final (referencia, _) in dev.outrosVersiculos) referencia,
+            ].join(', ');
+            final livros = livrosDaReferencia(referencias);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (indice, livro) in livros.indexed)
+                  TabernaculoEntrada(
+                    chaveDeEntrada:
+                        'devocional-${leitura.name}-abertura-${livro.slug}',
+                    indice: indice,
+                    // Parallax leve só no cabeçalho com a capa; o texto da
+                    // leitura não se mexe.
+                    child: TabernaculoParallax(
+                      fator: 0.12,
+                      teto: 14,
+                      child: TabernaculoAberturaDeLivro(slug: livro.slug),
+                    ),
+                  ),
+                TabernaculoEntrada(
+                  chaveDeEntrada: 'devocional-${leitura.name}-cartao',
+                  indice: livros.length,
+                  child: TabernaculoCartaoDeLeitura(
+                    titulo: dev.titulo.isNotEmpty
+                        ? dev.titulo
+                        : '${leitura.tituloCompleto}, ${dataLonga(data)}',
+                    nomeDaLeitura: leitura.tituloCompleto,
+                    data: data,
+                    dev: dev,
+                    texto: dev.texto,
+                    capa: leitura.capa,
+                    // A chave leva a leitura junto: Manhã e Noite do mesmo
+                    // dia são leituras diferentes, e a cache não pode
+                    // confundi-las numa só.
+                    vozChave: chaveDeDevocional(
+                      leitura.name,
+                      data.day,
+                      data.month,
+                    ),
+                    vozReferencia: dev.referencia.isNotEmpty
+                        ? dev.referencia
+                        : leitura.rotulo,
+                    link: _controller.linkDaLeitura(),
+                    slugDeNota: slugDoDevocional(leitura.name),
+                    diaDeNota: diaDoDevocional(data),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -418,45 +474,70 @@ class _TelaDevocionalState extends State<TelaDevocional> {
     final data = _controller.data;
     final leitura = _controller.leitura;
     const livro = LivroDoDevocional.interprete;
-    return TabernaculoCarregaUmaVez<LeituraDoInterprete?>(
-      chave:
-          '${livro.name}/${leitura.name}/${data.month}/${data.day}/$_tentativa',
-      carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
-      construir: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(TabernaculoEspacamento.sp32),
-            child: Center(
-              child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
-            ),
-          );
-        }
-        final texto = snap.data;
-        if (texto == null) {
-          return Padding(
-            padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
-            child: TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final livroDaBiblia in livrosDaReferencia(texto.referencia))
-              TabernaculoAberturaDeLivro(slug: livroDaBiblia.slug),
-            TabernaculoCartaoDoInterprete(
-              leitura: texto,
-              nomeDaLeitura: '${livro.titulo}, ${leitura.rotulo.toLowerCase()}',
-              data: data,
-              vozChave: chaveDeDevocional(
-                'interprete_${leitura.name}',
-                data.day,
-                data.month,
-              ),
-              link: _controller.linkDaLeitura(livro: livro),
-            ),
-          ],
-        );
-      },
+    return TabernaculoTroca(
+      milissegundos: 150,
+      deslocamento: Offset.zero,
+      child: KeyedSubtree(
+        key: ValueKey(
+          'interprete-${leitura.name}-${data.year}-${data.month}-${data.day}',
+        ),
+        child: TabernaculoCarregaUmaVez<LeituraDoInterprete?>(
+          chave:
+              '${livro.name}/${leitura.name}/${data.month}/${data.day}/$_tentativa',
+          carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
+          construir: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              // Bloco principal de leitura: a candeia, não o anel.
+              return const Padding(
+                padding: EdgeInsets.all(TabernaculoEspacamento.sp32),
+                child: Center(child: TabernaculoCandeia()),
+              );
+            }
+            final texto = snap.data;
+            if (texto == null) {
+              return Padding(
+                padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
+                child: TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
+              );
+            }
+            final livros = livrosDaReferencia(texto.referencia);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (indice, livroDaBiblia) in livros.indexed)
+                  TabernaculoEntrada(
+                    chaveDeEntrada:
+                        'interprete-${leitura.name}-abertura-${livroDaBiblia.slug}',
+                    indice: indice,
+                    child: TabernaculoParallax(
+                      fator: 0.12,
+                      teto: 14,
+                      child: TabernaculoAberturaDeLivro(
+                        slug: livroDaBiblia.slug,
+                      ),
+                    ),
+                  ),
+                TabernaculoEntrada(
+                  chaveDeEntrada: 'interprete-${leitura.name}-cartao',
+                  indice: livros.length,
+                  child: TabernaculoCartaoDoInterprete(
+                    leitura: texto,
+                    nomeDaLeitura:
+                        '${livro.titulo}, ${leitura.rotulo.toLowerCase()}',
+                    data: data,
+                    vozChave: chaveDeDevocional(
+                      'interprete_${leitura.name}',
+                      data.day,
+                      data.month,
+                    ),
+                    link: _controller.linkDaLeitura(livro: livro),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

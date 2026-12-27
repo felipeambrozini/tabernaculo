@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/planos_nuvem.dart';
 import '../estilo/espacamento.dart';
 import 'linha_de_participante.dart';
+import 'movimento.dart';
 
 class TabernaculoSecaoDeParticipantes extends StatelessWidget {
   const TabernaculoSecaoDeParticipantes({
@@ -22,34 +23,48 @@ class TabernaculoSecaoDeParticipantes extends StatelessWidget {
     final participantes =
         dados['participantes'] as Map<String, dynamic>? ?? const {};
     final criador = dados['criadoPor'] as String?;
-    if (participantes.isEmpty) return const SizedBox.shrink();
+    if (participantes.isEmpty) {
+      return const TabernaculoAltura(
+        milissegundos: 200,
+        child: SizedBox.shrink(key: ValueKey('sem-participantes')),
+      );
+    }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Participantes (${participantes.length})',
-              style: tema.titleSmall,
-            ),
-            const SizedBox(height: TabernaculoEspacamento.sp8),
-            for (final MapEntry(key: uid, value: entrada)
-                in participantes.entries) ...[
-              TabernaculoLinhaDeParticipante(
-                nome: _nomeDe(entrada),
-                // Só os dias que valem na revisão atual e cabem no plano:
-                // quem ainda não abriu o plano depois de uma edição aparece
-                // zerado, e ninguém passa do total.
-                lidos: lidosValidos(dados, entrada),
-                ehVoce: uid == meuUid,
-                ehCriador: uid == criador,
-                totalDeDias: totalDeDias,
+    // Participante que entra ou sai muda a altura com fade, sem salto.
+    return TabernaculoAltura(
+      milissegundos: 200,
+      child: Card(
+        key: const ValueKey('participantes'),
+        child: Padding(
+          padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Participantes (${participantes.length})',
+                style: tema.titleSmall,
               ),
-              const SizedBox(height: TabernaculoEspacamento.sp10),
+              const SizedBox(height: TabernaculoEspacamento.sp8),
+              for (final (indice, MapEntry(key: uid, value: entrada))
+                  in participantes.entries.indexed) ...[
+                TabernaculoEntrada(
+                  chaveDeEntrada: 'participante-$uid',
+                  indice: indice > 6 ? 0 : indice,
+                  child: TabernaculoLinhaDeParticipante(
+                    nome: _nomeDe(entrada),
+                    // Só os dias que valem na revisão atual e cabem no plano:
+                    // quem ainda não abriu o plano depois de uma edição aparece
+                    // zerado, e ninguém passa do total.
+                    lidos: lidosValidos(dados, entrada),
+                    ehVoce: uid == meuUid,
+                    ehCriador: uid == criador,
+                    totalDeDias: totalDeDias,
+                  ),
+                ),
+                const SizedBox(height: TabernaculoEspacamento.sp10),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

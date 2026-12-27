@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../estilo/espacamento.dart';
 import '../funcoes/capa_biblia.dart';
+import 'movimento.dart';
 
 /// Capa de um livro da biblioteca, na mesma proporção das outras capas do app
 /// (3:4). Sem o arquivo da capa ainda, desenha uma capa tipográfica: o título
@@ -12,6 +13,7 @@ class TabernaculoCapaDeObra extends StatelessWidget {
     required this.titulo,
     required this.capa,
     this.alturaBase = 104,
+    this.tagHero,
   });
 
   final String titulo;
@@ -20,12 +22,17 @@ class TabernaculoCapaDeObra extends StatelessWidget {
   final String capa;
   final double alturaBase;
 
+  /// Quando passada, a capa voa da estante para o sumário (Hero só da capa,
+  /// o título não voa). Nula fora desse caminho: a mesma obra pode estar na
+  /// Hoje e na Biblioteca ao mesmo tempo, e tag repetida quebra o voo.
+  final Object? tagHero;
+
   @override
   Widget build(BuildContext context) {
     final altura = alturaCapa(context, alturaBase);
     final largura = altura * 0.75;
 
-    return Semantics(
+    final imagem = Semantics(
       image: true,
       label: 'Capa de $titulo',
       excludeSemantics: true,
@@ -36,6 +43,16 @@ class TabernaculoCapaDeObra extends StatelessWidget {
           height: altura,
           width: largura,
           fit: BoxFit.cover,
+          // Fade só quando a capa baixou agora; em cache nasce pronta.
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+              wasSynchronouslyLoaded
+              ? child
+              : AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: duracaoDoMovimento(context, 200),
+                  curve: Curves.easeOutCubic,
+                  child: child,
+                ),
           errorBuilder: (_, _, _) => _CapaTipografica(
             titulo: titulo,
             altura: altura,
@@ -43,6 +60,16 @@ class TabernaculoCapaDeObra extends StatelessWidget {
           ),
         ),
       ),
+    );
+    // No computador a capa inclina de leve e ganha o fio do metal no hover;
+    // o Hero fica por dentro da inclinação, para o voo levar só a capa.
+    return TabernaculoInclinaNoHover(
+      child: tagHero == null
+          ? TabernaculoHoverMetal(raio: 4, child: imagem)
+          : Hero(
+              tag: tagHero!,
+              child: TabernaculoHoverMetal(raio: 4, child: imagem),
+            ),
     );
   }
 }

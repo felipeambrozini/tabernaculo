@@ -18,7 +18,9 @@ import '../widgets/denuncia_de_resposta.dart';
 /// IA), o campo de mensagem, a rolagem e o aviso de corte da conversa. A tela
 /// só monta a UI e escuta este controller — toda decisão mora aqui.
 class ChatControlador extends ChangeNotifier {
-  ChatControlador({required this.persona, this.conversaId});
+  ChatControlador({required this.persona, this.conversaId}) {
+    rolagem.addListener(_aoRolar);
+  }
 
   final Persona persona;
   final String? conversaId;
@@ -44,6 +46,23 @@ class ChatControlador extends ChangeNotifier {
 
   void Function()? _ouvinteConversador;
 
+  /// Se a conversa estava perto do fim na última rolagem de verdade. É o que
+  /// decide a rolagem automática: quem subiu para reler o histórico não é
+  /// puxado de volta quando a resposta chega. Guardado à parte porque a
+  /// chegada da mensagem estica o fim da lista antes de qualquer rolagem —
+  /// medir na hora diria "longe do fim" para quem estava colado nele.
+  bool _pertoDoFim = true;
+
+  /// O "respondendo" anterior, para a rolagem também valer na volta dele:
+  /// é nessa virada que a resposta (ou o erro) acabou de nascer no fim da
+  /// lista, fora da tela se ninguém rolar.
+  bool _respondendoAnterior = false;
+
+  /// A preferência de animações reduzidas, lida do contexto a cada aviso do
+  /// conversador: sem ela, a rolagem automática viraria salto seco para
+  /// quem pediu menos movimento — ou animação para quem pediu nenhuma.
+  bool _reduzirMovimento = false;
+
   /// A tela foi fechada antes de a resposta chegar; não notificar nem mexer
   /// em campo nenhum depois do dispose.
   bool _descartado = false;
@@ -52,6 +71,7 @@ class ChatControlador extends ChangeNotifier {
   /// initState da tela, depois do primeiro frame — é aqui, e não no
   /// construtor, porque depende do [EscopoDoEstado] via [context].
   void iniciar(BuildContext context) {
+    _reduzirMovimento = MediaQuery.disableAnimationsOf(context);
     final conversadorNovo = Conversador(
       persona: persona,
       estado: EscopoDoEstado.de(context),
@@ -96,8 +116,16 @@ class ChatControlador extends ChangeNotifier {
   /// o rodapé e rolar para o fim quando uma resposta começa a vir.
   void aoMudarConversador(BuildContext context) {
     if (_descartado) return;
+    _reduzirMovimento = MediaQuery.disableAnimationsOf(context);
     notifyListeners();
-    if (conversador?.respondendo ?? false) rolarParaOFim();
+    // Rola nas duas viradas do turno: quando a pergunta entra e o
+    // "pensando" nasce, e quando a resposta chega e o "respondendo" cai —
+    // sem a segunda, a resposta nascia abaixo da tela e só aparecia com
+    // uma rolagem manual. Quem está longe do fim não é puxado (ver
+    // [_pertoDoFim]).
+    final respondendo = conversador?.respondendo ?? false;
+    if (respondendo || _respondendoAnterior) rolarParaOFim();
+    _respondendoAnterior = respondendo;
     // O corte do teto acontece no Estado, em silêncio; o aviso quieto no
     // topo só aparece na próxima visita. Anunciar na hora em que as falas
     // saem, uma única vez por sessão de tela.
@@ -210,10 +238,31 @@ class ChatControlador extends ChangeNotifier {
     );
   }
 
+  /// A última rolagem de verdade diz se a conversa estava perto do fim.
+  /// O crescimento da lista não dispara isto (a posição não anda), e é
+  /// justamente o que preserva o "estava no fim" até a resposta chegar.
+  void _aoRolar() {
+    if (!rolagem.hasClients) return;
+    final posicao = rolagem.position;
+    _pertoDoFim = posicao.maxScrollExtent - posicao.pixels <= 160;
+  }
+
+  /// Acompanha o fim da conversa com uma rolagem curta, só para quem já
+  /// estava perto dele. Com animações reduzidas, salta direto: o destino é
+  /// o mesmo, sem o deslize.
   void rolarParaOFim() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!rolagem.hasClients) return;
-      rolagem.jumpTo(rolagem.position.maxScrollExtent);
+      if (_descartado || !rolagem.hasClients || !_pertoDoFim) return;
+      final fim = rolagem.position.maxScrollExtent;
+      if (_reduzirMovimento) {
+        rolagem.jumpTo(fim);
+      } else {
+        rolagem.animateTo(
+          fim,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        );
+      }
     });
   }
 
@@ -224,6 +273,7 @@ class ChatControlador extends ChangeNotifier {
     if (ouvinte != null) conversador?.removeListener(ouvinte);
     conversador?.dispose();
     controle.dispose();
+    rolagem.removeListener(_aoRolar);
     rolagem.dispose();
     super.dispose();
   }

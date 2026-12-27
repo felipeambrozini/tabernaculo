@@ -10,6 +10,7 @@ import '../dados/registro.dart';
 import '../widgets/consentimento_da_nuvem.dart';
 import '../widgets/folha_de_entrar.dart';
 import 'aviso.dart';
+import '../widgets/movimento.dart';
 
 /// Tenta o login e mostra o motivo quando não completa. Público porque os
 /// botões de entrar chamam isto: o `TabernaculoBotaoDeEntrar` (cabeçalho da
@@ -52,6 +53,7 @@ Future<void> _pedirConsentimento(
   var vaiEntrar = false;
   await showDialog<void>(
     context: context,
+    animationStyle: estiloDoMovimento(context),
     builder: (_) => TabernaculoConsentimentoDaNuvem(
       rotuloDeConcordar: 'Concordar e entrar',
       rotuloDeRecusar: 'Cancelar',

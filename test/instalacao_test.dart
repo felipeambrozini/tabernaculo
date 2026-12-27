@@ -1,5 +1,6 @@
 import 'package:devocional/dados/estado.dart';
 import 'package:devocional/dados/instalacao.dart';
+import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ class _InstalacaoFalsa extends InstalacaoDoApp {
     this.temConviteDoNavegador = false,
     this.aceita = true,
     this.falha = false,
+    this.iconeSalvo = 'escuro',
   });
 
   final bool falha;
@@ -25,6 +27,17 @@ class _InstalacaoFalsa extends InstalacaoDoApp {
 
   final bool aceita;
   int pedidos = 0;
+
+  @override
+  String iconeAtual = 'escuro';
+
+  @override
+  String? iconeSalvo;
+
+  String? iconeAplicado;
+
+  @override
+  void aplicarIcone(String icone) => iconeAplicado = icone;
 
   @override
   Future<bool> pedir() async {
@@ -73,6 +86,12 @@ void main() {
       expect(find.text('Instalar como app'), findsOneWidget);
 
       await tester.tap(find.text('Instalar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Escolha o ícone que fica na tela inicial.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Continuar'));
       await tester.pump();
       expect(instalacao.pedidos, 1);
       await tester.pump(const Duration(seconds: 4));
@@ -161,10 +180,13 @@ void main() {
     await tester.pumpWidget(_app(instalacao));
 
     await tester.tap(find.text('Instalar como app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
     await tester.pump();
 
     expect(instalacao.pedidos, 1);
     expect(find.text('Tabernáculo instalado'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AlertDialog), findsNothing);
     // Deixa a snackbar fechar sozinha: o timer dela não pode sobrar.
     await tester.pump(const Duration(seconds: 4));
@@ -179,6 +201,8 @@ void main() {
     await tester.pumpWidget(_app(instalacao));
 
     await tester.tap(find.text('Instalar como app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
     await tester.pump();
 
     expect(instalacao.pedidos, 1);
@@ -196,6 +220,8 @@ void main() {
 
     await tester.tap(find.text('Instalar como app'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
 
     expect(instalacao.pedidos, 1);
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -211,6 +237,8 @@ void main() {
 
     await tester.tap(find.text('Instalar como app'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
 
     expect(instalacao.pedidos, 0);
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -221,6 +249,65 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets('escolher o outro ícone recarrega com ele, sem pedir ainda', (
+    tester,
+  ) async {
+    final instalacao = _InstalacaoFalsa(temConviteDoNavegador: true);
+    await tester.pumpWidget(_app(instalacao));
+
+    await tester.tap(find.text('Instalar como app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Claro'));
+    await tester.pump();
+    await tester.tap(find.text('Continuar'));
+    await tester.pump();
+
+    expect(instalacao.iconeAplicado, 'claro');
+    expect(instalacao.pedidos, 0);
+  });
+
+  testWidgets('sem escolha salva, pré-seleciona o tema do aplicativo', (
+    tester,
+  ) async {
+    // O MaterialApp do teste é claro: o claro já vem marcado, e continuar
+    // com ele pede a recarga com o manifesto claro.
+    final instalacao = _InstalacaoFalsa(
+      temConviteDoNavegador: true,
+      iconeSalvo: null,
+    );
+    await tester.pumpWidget(_app(instalacao));
+
+    await tester.tap(find.text('Instalar como app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pump();
+
+    expect(instalacao.iconeAplicado, 'claro');
+    expect(instalacao.pedidos, 0);
+  });
+
+  for (final brilho in Brightness.values) {
+    testWidgets('a escolha do ícone atende às diretrizes no tema $brilho', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: construirTema(brilho: brilho),
+          home: Scaffold(
+            body: TabernaculoItemDeInstalar(instalacao: _InstalacaoFalsa()),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Instalar como app'));
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantica.dispose();
+    });
+  }
 
   test('lembretes pedem instalar só no iPhone fora do app instalado', () {
     final naAba = _InstalacaoFalsa();

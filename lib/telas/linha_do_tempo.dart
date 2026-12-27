@@ -50,13 +50,20 @@ class TelaLinhaDoTempo extends StatelessWidget {
               );
             }
             final marco = linhaDoTempo[i - 1];
-            return TabernaculoMarcoDaLinhaDoTempo(
+            final item = TabernaculoMarcoDaLinhaDoTempo(
               marco: marco,
               primeiro: i == 1,
               ultimo: i == linhaDoTempo.length,
               aoAbrir: () =>
                   abrirNaBiblioteca(context, 'autobiografia', marco.capitulo),
             );
+            return i <= 8
+                ? TabernaculoEntrada(
+                    chaveDeEntrada: 'linha-do-tempo-${marco.capitulo}',
+                    indice: i - 1,
+                    child: item,
+                  )
+                : item;
           },
         ),
       ),

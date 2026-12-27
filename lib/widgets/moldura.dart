@@ -101,7 +101,7 @@ class TabernaculoMoldura extends StatefulWidget {
 }
 
 class _TabernaculoMolduraState extends State<TabernaculoMoldura>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// Quanto das barras está à vista: 1 inteira, 0 escondida. A AppBar e a
   /// barra de baixo escutam esta animação pelo [EscopoDasBarras]; a tela não
   /// reconstrói a cada quadro, só o recorte das barras.
@@ -115,6 +115,49 @@ class _TabernaculoMolduraState extends State<TabernaculoMoldura>
   /// animação a cada notificação de rolagem enquanto o dedo continua no mesmo
   /// sentido.
   bool _mostrando = true;
+
+  /// Troca de aba: fade com deslize direcional de 180 ms sobre o shell único
+  /// (duplicar o shell para um AnimatedSwitcher duplicaria as chaves dos
+  /// Navigators das abas). A aba nova entra do lado para onde se foi.
+  late final AnimationController _trocaDeAba = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+  late int _abaAnterior = widget.navigationShell.currentIndex;
+  int _sentidoDaTroca = 1;
+
+  @override
+  void didUpdateWidget(TabernaculoMoldura antiga) {
+    super.didUpdateWidget(antiga);
+    final atual = widget.navigationShell.currentIndex;
+    if (atual == _abaAnterior) return;
+    _sentidoDaTroca = atual > _abaAnterior ? 1 : -1;
+    _abaAnterior = atual;
+    if (_semAnimacoes) {
+      _trocaDeAba.value = 1;
+    } else {
+      _trocaDeAba.forward(from: 0);
+    }
+  }
+
+  Widget _comTrocaDeAba(Widget shell) {
+    return AnimatedBuilder(
+      animation: _trocaDeAba,
+      child: shell,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_trocaDeAba.value);
+        if (t >= 1) return child!;
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(16 * _sentidoDaTroca * (1 - t), 0),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
 
   /// O roteador atual, para escutar a mudança de URL (`go`, `push`, `pop`).
   GoRouter? _roteador;
@@ -219,6 +262,7 @@ class _TabernaculoMolduraState extends State<TabernaculoMoldura>
     _roteador?.routeInformationProvider.removeListener(_aoMudarEndereco);
     _observadorDasTelas?.removeListener(_aoMudarRota);
     _visivel.dispose();
+    _trocaDeAba.dispose();
     super.dispose();
   }
 
@@ -355,10 +399,10 @@ class _TabernaculoMolduraState extends State<TabernaculoMoldura>
       final recorteBase = MediaQuery.paddingOf(context).bottom;
       return Scaffold(
         body: recorteBase == 0
-            ? shell
+            ? _comTrocaDeAba(shell)
             : AnimatedBuilder(
                 animation: _visivel,
-                child: shell,
+                child: _comTrocaDeAba(shell),
                 builder: (context, child) => Padding(
                   padding: EdgeInsets.only(
                     bottom: recorteBase * (1 - _visivel.value.clamp(0.0, 1.0)),
@@ -396,6 +440,9 @@ class _TabernaculoMolduraState extends State<TabernaculoMoldura>
               excludeFromSemantics: true,
               onHorizontalDragEnd: _aoArrastarNaBarra,
               child: NavigationBar(
+                animationDuration: _semAnimacoes
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
                 selectedIndex: shell.currentIndex.clamp(0, destinos.length - 1),
                 onDestinationSelected: _irParaAba,
                 labelTextStyle: _rotuloQueCabeNaBarra(context),
@@ -434,7 +481,7 @@ class _TabernaculoMolduraState extends State<TabernaculoMoldura>
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: shell),
+          Expanded(child: _comTrocaDeAba(shell)),
         ],
       ),
     );

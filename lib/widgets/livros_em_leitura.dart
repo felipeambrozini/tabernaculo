@@ -4,6 +4,7 @@ import '../dados/modelos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/capa_biblia.dart';
 import 'cartao_da_obra.dart';
+import 'movimento.dart';
 
 /// Os livros que o usuário está lendo, para a Hoje. Nenhum livro iniciado: não
 /// mostra nada. Um só: o cartão do livro. Mais de um: uma lista horizontal com
@@ -27,7 +28,14 @@ class TabernaculoLivrosEmLeitura extends StatelessWidget {
     if (obras.isEmpty) return const SizedBox.shrink();
     if (obras.length == 1) {
       final obra = obras.first;
-      return TabernaculoCartaoDaObra(obra: obra, aoAbrir: () => aoAbrir(obra));
+      return TabernaculoEntrada(
+        chaveDeEntrada: 'em-leitura-${obra.slug}',
+        indice: 0,
+        child: TabernaculoCartaoDaObra(
+          obra: obra,
+          aoAbrir: () => aoAbrir(obra),
+        ),
+      );
     }
 
     final altura =
@@ -46,10 +54,14 @@ class TabernaculoLivrosEmLeitura extends StatelessWidget {
                 const SizedBox(width: TabernaculoEspacamento.sp8),
             itemBuilder: (context, indice) => SizedBox(
               width: _larguraDoCartao,
-              child: TabernaculoCartaoDaObra(
-                obra: obras[indice],
-                aoAbrir: () => aoAbrir(obras[indice]),
-                compacto: true,
+              child: TabernaculoEntrada(
+                chaveDeEntrada: 'em-leitura-${obras[indice].slug}',
+                indice: indice > 6 ? 0 : indice,
+                child: TabernaculoCartaoDaObra(
+                  obra: obras[indice],
+                  aoAbrir: () => aoAbrir(obras[indice]),
+                  compacto: true,
+                ),
               ),
             ),
           ),

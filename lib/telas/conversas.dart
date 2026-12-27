@@ -34,7 +34,14 @@ class TelaConversas extends StatelessWidget {
             Nuvem.instancia,
             ConfigAdmin.instancia,
           ]),
-          builder: (context, _) => _conteudo(),
+          // A troca de estado (verificando, convite, cartas, indisponível)
+          // cruza com fade curto; o conteúdo de cada estado já nasce pronto
+          // por dentro, sem repetir cascata.
+          builder: (context, _) => TabernaculoTroca(
+            milissegundos: 200,
+            deslocamento: Offset.zero,
+            child: _conteudo(),
+          ),
         ),
       ),
     );
@@ -43,6 +50,7 @@ class TelaConversas extends StatelessWidget {
   Widget _conteudo() {
     if (!Recursos.conversasNoAr) {
       return const TabernaculoAvisoVazio(
+        key: ValueKey('conversas-desligadas'),
         icone: FontAwesomeIcons.comments,
         titulo: 'Conversas indisponíveis',
         detalhe:
@@ -50,10 +58,15 @@ class TelaConversas extends StatelessWidget {
             'momento. Tente de novo mais tarde.',
       );
     }
-    if (Recursos.conversas) return const TabernaculoCartasDeConversa();
+    if (Recursos.conversas) {
+      return const TabernaculoCartasDeConversa(
+        key: ValueKey('conversas-cartas'),
+      );
+    }
     final nuvem = Nuvem.instancia;
     if (!nuvem.carregandoConta && !nuvem.logado) {
       return const TabernaculoCartaoDeEntrar(
+        key: ValueKey('conversas-entrar'),
         titulo: 'Entre para conversar',
         descricao:
             'Cada conta tem uma mensagem grátis para Spurgeon e outra para '
@@ -63,6 +76,7 @@ class TelaConversas extends StatelessWidget {
     // Sem Firebase ou com a configuração recusada, esperar não resolve.
     if (nuvem.emReserva || ConfigAdmin.instancia.falhou) {
       return const TabernaculoAvisoVazio(
+        key: ValueKey('conversas-sem-conferir'),
         icone: FontAwesomeIcons.comments,
         titulo: 'Conversas indisponíveis',
         detalhe:
@@ -70,6 +84,8 @@ class TelaConversas extends StatelessWidget {
             'o aplicativo de novo.',
       );
     }
-    return const TabernaculoVerificandoConta();
+    return const TabernaculoVerificandoConta(
+      key: ValueKey('conversas-verificando'),
+    );
   }
 }

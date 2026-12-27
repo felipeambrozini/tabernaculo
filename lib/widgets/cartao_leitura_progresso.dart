@@ -10,6 +10,7 @@ import 'cartao.dart';
 import 'botao.dart';
 import 'faixa.dart';
 import 'filete.dart';
+import 'movimento.dart';
 import 'progresso_fino.dart';
 
 class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
@@ -52,112 +53,128 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
     // e quem não tem conta não vê o cartão encolher.
     final esperaProgresso = verificandoConta && estado.diasLidosNoAno(ano) > 0;
 
-    return TabernaculoCartao(
-      padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const TabernaculoFilete(),
-          const SizedBox(height: TabernaculoEspacamento.sp12),
-          // Cabeçalho, como o título de TabernaculoCartao: o leitor de tela
-          // pula entre as seções da Hoje por eles. `container`: sem ele o
-          // título se fundia ao nó do cartão e o cartão todo virava o
-          // cabeçalho.
-          Semantics(
-            container: true,
-            header: true,
-            child: Text('Leitura de hoje', style: tema.titleLarge),
-          ),
-          const SizedBox(height: TabernaculoEspacamento.sp8),
-          // Um nó por bloco de texto: os que sobram no nó do cartão são lidos
-          // antes do cabeçalho.
-          Semantics(
-            container: true,
-            child: Text(dia.rotulo, style: tema.bodyLarge),
-          ),
-          const SizedBox(height: TabernaculoEspacamento.sp12),
-          Wrap(
-            spacing: TabernaculoEspacamento.sp8,
-            runSpacing: TabernaculoEspacamento.sp8,
+    // Concluir o dia celebra uma vez, no gesto de marcar; abrir a Hoje com
+    // o dia já lido não celebra.
+    return TabernaculoCelebracaoAoConcluir(
+      identidade: chave,
+      concluido: lido,
+      child: TabernaculoHoverMetal(
+        child: TabernaculoCartao(
+          padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final f in dia.faixas)
-                TabernaculoBotaoDeFaixa(
-                  faixa: f,
-                  dia: DiaDaLeitura.doCronograma(chave, [
-                    for (final f in dia.faixas) ItemDeCapitulo(f),
-                  ]),
-                ),
-            ],
-          ),
-          const SizedBox(height: TabernaculoEspacamento.sp10),
-          // Embaixo das leituras, onde o polegar alcança e na ordem de quem
-          // lê: primeiro o texto, depois a marca.
-          _EmEspera(
-            esperando: verificandoConta,
-            // O bloco fica com a altura do rótulo, não com a do alvo de 48.
-            recuo: const EdgeInsets.symmetric(
-              vertical: TabernaculoEspacamento.sp14,
-            ),
-            child: TabernaculoBotaoDeLido(
-              lido: lido,
-              rotulo: dia.rotulo,
-              pedeConta: !logado,
-              aoAlternar: () => alternarLidoOuConvidar(context, estado, chave),
-            ),
-          ),
-          if (logado || esperaProgresso) ...[
-            const SizedBox(height: TabernaculoEspacamento.sp14),
-            const TabernaculoFilete(),
-            const SizedBox(height: TabernaculoEspacamento.sp14),
-            // Progresso do ano. Wrap, não Row com Spacer: em largura curta
-            // (ou fonte grande, ver a escala de leitura) o contador cai para a
-            // linha de baixo em vez de estourar a linha — o Row exigia que
-            // rótulo + número + total coubessem lado a lado sempre.
-            // Na espera, fora da semântica por inteiro: anunciar "de 366 dias"
-            // sem o número que o acompanha não diria nada.
-            Semantics(
-              container: true,
-              child: ExcludeSemantics(
-                excluding: verificandoConta,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: TabernaculoEspacamento.sp8,
-                  runSpacing: TabernaculoEspacamento.sp4,
-                  children: [
-                    Text('Progresso do ano', style: tema.labelMedium),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        _EmEspera(
-                          esperando: verificandoConta,
-                          child: Text(
-                            '${estado.diasLidosNoAno(ano)}',
-                            style: tema.titleMedium?.copyWith(
-                              color: cor.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: TabernaculoEspacamento.sp6),
-                        Text('de $total dias', style: tema.bodySmall),
-                      ],
+              const TabernaculoFilete(),
+              const SizedBox(height: TabernaculoEspacamento.sp12),
+              // Cabeçalho, como o título de TabernaculoCartao: o leitor de tela
+              // pula entre as seções da Hoje por eles. `container`: sem ele o
+              // título se fundia ao nó do cartão e o cartão todo virava o
+              // cabeçalho.
+              Semantics(
+                container: true,
+                header: true,
+                child: Text('Leitura de hoje', style: tema.titleLarge),
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp8),
+              // Um nó por bloco de texto: os que sobram no nó do cartão são lidos
+              // antes do cabeçalho.
+              Semantics(
+                container: true,
+                child: Text(dia.rotulo, style: tema.bodyLarge),
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp12),
+              Wrap(
+                spacing: TabernaculoEspacamento.sp8,
+                runSpacing: TabernaculoEspacamento.sp8,
+                children: [
+                  for (final f in dia.faixas)
+                    TabernaculoBotaoDeFaixa(
+                      faixa: f,
+                      dia: DiaDaLeitura.doCronograma(chave, [
+                        for (final f in dia.faixas) ItemDeCapitulo(f),
+                      ]),
                     ),
-                  ],
+                ],
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp10),
+              // Embaixo das leituras, onde o polegar alcança e na ordem de quem
+              // lê: primeiro o texto, depois a marca.
+              _EmEspera(
+                esperando: verificandoConta,
+                // O bloco fica com a altura do rótulo, não com a do alvo de 48.
+                recuo: const EdgeInsets.symmetric(
+                  vertical: TabernaculoEspacamento.sp14,
+                ),
+                child: TabernaculoBotaoDeLido(
+                  lido: lido,
+                  rotulo: dia.rotulo,
+                  pedeConta: !logado,
+                  aoAlternar: () =>
+                      alternarLidoOuConvidar(context, estado, chave),
                 ),
               ),
-            ),
-            const SizedBox(height: TabernaculoEspacamento.sp8),
-            // Trilho do tema, fio do metal por cima: o mesmo TabernaculoProgressoFino do
-            // plano e do cronograma. O `outline` que vivia aqui era papel de
-            // borda, não de trilho. Na espera, só o trilho.
-            _EmEspera(
-              esperando: verificandoConta,
-              child: TabernaculoProgressoFino(valor: progresso.clamp(0.0, 1.0)),
-            ),
-          ],
-        ],
+              if (logado || esperaProgresso) ...[
+                const SizedBox(height: TabernaculoEspacamento.sp14),
+                const TabernaculoFilete(),
+                const SizedBox(height: TabernaculoEspacamento.sp14),
+                // Progresso do ano. Wrap, não Row com Spacer: em largura curta
+                // (ou fonte grande, ver a escala de leitura) o contador cai para a
+                // linha de baixo em vez de estourar a linha — o Row exigia que
+                // rótulo + número + total coubessem lado a lado sempre.
+                // Na espera, fora da semântica por inteiro: anunciar "de 366 dias"
+                // sem o número que o acompanha não diria nada.
+                Semantics(
+                  container: true,
+                  child: ExcludeSemantics(
+                    excluding: verificandoConta,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: TabernaculoEspacamento.sp8,
+                      runSpacing: TabernaculoEspacamento.sp4,
+                      children: [
+                        Text('Progresso do ano', style: tema.labelMedium),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            _EmEspera(
+                              esperando: verificandoConta,
+                              child: TabernaculoTroca(
+                                milissegundos: 180,
+                                deslocamento: Offset.zero,
+                                child: Text(
+                                  '${estado.diasLidosNoAno(ano)}',
+                                  key: ValueKey(estado.diasLidosNoAno(ano)),
+                                  style: tema.titleMedium?.copyWith(
+                                    color: cor.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: TabernaculoEspacamento.sp6),
+                            Text('de $total dias', style: tema.bodySmall),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: TabernaculoEspacamento.sp8),
+                // Trilho do tema, fio do metal por cima: o mesmo TabernaculoProgressoFino do
+                // plano e do cronograma. O `outline` que vivia aqui era papel de
+                // borda, não de trilho. Na espera, só o trilho.
+                _EmEspera(
+                  esperando: verificandoConta,
+                  child: TabernaculoProgressoFino(
+                    valor: progresso.clamp(0.0, 1.0),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -175,7 +192,7 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
 /// O bloco é estático, sem brilho correndo, como a ampulheta de
 /// `TabernaculoVerificandoConta`: a restauração pode levar segundos todo dia,
 /// e um brilho em loop cansaria.
-class _EmEspera extends StatelessWidget {
+class _EmEspera extends StatefulWidget {
   const _EmEspera({
     required this.esperando,
     required this.child,
@@ -187,8 +204,34 @@ class _EmEspera extends StatelessWidget {
   final EdgeInsets recuo;
 
   @override
+  State<_EmEspera> createState() => _EmEsperaState();
+}
+
+class _EmEsperaState extends State<_EmEspera> {
+  /// Quantas vezes a espera já resolveu neste cartão: o conteúdo só esmaece
+  /// na chegada da conta, não a cada redesenho nem na abertura já logada.
+  int _chegadas = 0;
+
+  @override
+  void didUpdateWidget(_EmEspera antigo) {
+    super.didUpdateWidget(antigo);
+    if (antigo.esperando && !widget.esperando) _chegadas++;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (!esperando) return child;
+    if (!widget.esperando) {
+      if (_chegadas == 0) return widget.child;
+      return TweenAnimationBuilder<double>(
+        key: ValueKey(_chegadas),
+        tween: Tween(begin: 0, end: 1),
+        duration: duracaoDoMovimento(context, 200),
+        curve: Curves.easeOutCubic,
+        builder: (context, opacidade, filho) =>
+            Opacity(opacity: opacidade, child: filho),
+        child: widget.child,
+      );
+    }
     return Stack(
       children: [
         Visibility(
@@ -196,11 +239,11 @@ class _EmEspera extends StatelessWidget {
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: child,
+          child: widget.child,
         ),
         Positioned.fill(
           child: Padding(
-            padding: recuo,
+            padding: widget.recuo,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,

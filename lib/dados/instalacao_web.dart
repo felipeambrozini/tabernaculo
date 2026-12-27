@@ -47,6 +47,47 @@ class _InstalacaoWeb extends InstalacaoDoApp {
   bool get _acabouDeInstalar =>
       web.window.getProperty<JSBoolean?>('appInstalado'.toJS)?.toDart == true;
 
+  /// O que o script do `index.html` decidiu antes do Flutter carregar:
+  /// parâmetro `?icone=`, escolha salva ou o padrão escuro.
+  @override
+  String get iconeAtual =>
+      web.window.getProperty<JSString?>('iconeDoApp'.toJS)?.toDart ?? 'escuro';
+
+  @override
+  String? get iconeSalvo {
+    try {
+      final salvo = web.window.localStorage.getItem('icone_do_app');
+      return (salvo == 'claro' || salvo == 'escuro') ? salvo : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  bool get querContinuarInstalacao =>
+      web.window.getProperty<JSBoolean?>('querInstalar'.toJS)?.toDart == true;
+
+  @override
+  void aplicarIcone(String icone) {
+    try {
+      web.window.localStorage.setItem('icone_do_app', icone);
+    } catch (_) {
+      // Sem armazenamento, o parâmetro da URL carrega a escolha sozinho.
+    }
+    final url = web.URL(web.window.location.href);
+    url.searchParams.set('icone', icone);
+    url.searchParams.set('instalar', '1');
+    web.window.location.assign(url.href);
+  }
+
+  @override
+  void limparContinuacao() {
+    web.window.setProperty('querInstalar'.toJS, false.toJS);
+    final url = web.URL(web.window.location.href);
+    url.searchParams.delete('instalar');
+    web.window.history.replaceState(null, '', url.href);
+  }
+
   @override
   bool get disponivel => !_abertoComoApp && !_acabouDeInstalar;
 

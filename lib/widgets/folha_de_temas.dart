@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../dados/temas_da_biblioteca.dart';
 import '../estilo/espacamento.dart';
 import 'filete.dart';
+import 'movimento.dart';
 
 /// O filtro por tema da barra de cima da Biblioteca: abre uma folha com um
 /// chip por tema e devolve a escolha por [aoEscolher] (`null` é Todos).
@@ -47,6 +48,7 @@ Future<(TemaDaBiblioteca?,)?> _escolherTema(
 ) {
   return showModalBottomSheet<(TemaDaBiblioteca?,)>(
     context: context,
+    sheetAnimationStyle: estiloDoMovimento(context),
     builder: (folha) => SafeArea(
       // Só os chips rolam: com letra a 2×, o título fica à vista em cima e
       // diz a quem chega o que a folha filtra.

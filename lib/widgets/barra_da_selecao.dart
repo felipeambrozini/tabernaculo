@@ -7,6 +7,7 @@ import '../dados/modelos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/cartao_imagem.dart';
+import 'movimento.dart';
 
 /// A barra de baixo do modo de seleção: quantos versículos estão marcados e
 /// as ações que valem para todos eles. Copiar e Compartilhar usam o mesmo
@@ -93,11 +94,18 @@ class TabernaculoBarraDaSelecao extends StatelessWidget {
                 icon: const FaIcon(FontAwesomeIcons.xmark),
               ),
               Expanded(
-                child: Text(
-                  selecionados.length == 1
-                      ? '1 versículo'
-                      : '${selecionados.length} versículos',
-                  style: Theme.of(context).textTheme.titleMedium,
+                // A contagem troca com fade curto ao marcar e desmarcar,
+                // sem a barra inteira se mexer.
+                child: TabernaculoTroca(
+                  milissegundos: 150,
+                  deslocamento: Offset.zero,
+                  child: Text(
+                    selecionados.length == 1
+                        ? '1 versículo'
+                        : '${selecionados.length} versículos',
+                    key: ValueKey(selecionados.length),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
               ),
               IconButton(

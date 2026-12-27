@@ -54,12 +54,21 @@ class _TelaNotasState extends State<TelaNotas> {
               TabernaculoBotaoDeAjustes(estado: EscopoDoEstado.de(context)),
             ],
           ),
-          body: Nuvem.instancia.carregandoConta
-              ? const TabernaculoVerificandoConta()
-              : const TabernaculoCartaoDeEntrar(
-                  titulo: 'Entre para ver favoritos e notas',
-                  descricao: 'Seus favoritos e notas ficam na sua conta.',
-                ),
+          // A verificação sai com fade quando a conta resolve, em vez de o
+          // convite pipocar no lugar dela.
+          body: TabernaculoTroca(
+            milissegundos: 200,
+            deslocamento: Offset.zero,
+            child: Nuvem.instancia.carregandoConta
+                ? const TabernaculoVerificandoConta(
+                    key: ValueKey('verificando'),
+                  )
+                : const TabernaculoCartaoDeEntrar(
+                    key: ValueKey('entrar'),
+                    titulo: 'Entre para ver favoritos e notas',
+                    descricao: 'Seus favoritos e notas ficam na sua conta.',
+                  ),
+          ),
         );
       },
     );
@@ -90,6 +99,7 @@ class _TelaNotasState extends State<TelaNotas> {
         final totalNotas = notas.length + destaquesComNota.length;
 
         return DefaultTabController(
+          animationDuration: duracaoDoMovimento(context, 220),
           length: 2,
           child: Scaffold(
             appBar: TabernaculoAppBar(
@@ -250,23 +260,40 @@ extension on _TelaNotasState {
       quantidade: marcacoes.length + visiveis.length,
       vazio: vazio,
       construir: (context, i) {
+        // Cascata só na primeira aparição de cada cartão: filtrar, trocar
+        // de aba e rolar de volta não repetem, porque a chave já foi vista.
         if (i < marcacoes.length) {
-          return _cartaoDaMarcacao(
-            context,
-            estado,
-            marcacoes[i],
-            mostrarNota,
-            comOrigem ? OrigemDasNotas.biblia.rotulo : null,
+          return TabernaculoEntrada(
+            // Chave estável: sem ela, o estado do cartão removido (colapsando)
+            // passava para o cartão seguinte quando a lista andava.
+            key: ValueKey(
+              'nota:${widget.origem.name}:$mostrarNota:${marcacoes[i].chave}',
+            ),
+            chaveDeEntrada:
+                'nota:${widget.origem.name}:$mostrarNota:${marcacoes[i].chave}',
+            indice: i,
+            child: _cartaoDaMarcacao(
+              context,
+              estado,
+              marcacoes[i],
+              mostrarNota,
+              comOrigem ? OrigemDasNotas.biblia.rotulo : null,
+            ),
           );
         }
         final (d, origem) = visiveis[i - marcacoes.length];
-        return _cartaoDoDestaque(
-          context,
-          estado.leituraDeLivros,
-          d,
-          origem,
-          mostrarNota,
-          comOrigem ? origem.rotulo : null,
+        return TabernaculoEntrada(
+          key: ValueKey('nota:${widget.origem.name}:$mostrarNota:${d.chave}'),
+          chaveDeEntrada: 'nota:${widget.origem.name}:$mostrarNota:${d.chave}',
+          indice: i,
+          child: _cartaoDoDestaque(
+            context,
+            estado.leituraDeLivros,
+            d,
+            origem,
+            mostrarNota,
+            comOrigem ? origem.rotulo : null,
+          ),
         );
       },
     );
@@ -369,6 +396,7 @@ Future<void> _exportar(BuildContext context, Estado estado) async {
 Future<void> _importar(BuildContext context, Estado estado) async {
   final texto = await showDialog<String>(
     context: context,
+    animationStyle: estiloDoMovimento(context),
     builder: (_) => DialogoDeTexto(
       titulo: 'Importar cópia',
       rotuloDoCampo: 'Texto exportado',

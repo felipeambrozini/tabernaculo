@@ -9,6 +9,7 @@ import '../funcoes/aviso.dart';
 import '../funcoes/dialogos.dart';
 import 'botao.dart';
 import 'filete.dart';
+import 'movimento.dart';
 
 /// Os trechos iguais dos formulários de plano novo e de edição: os livros
 /// escolhidos e a opção de incluir devocionais. Um lugar só, para os dois
@@ -93,48 +94,75 @@ class _TabernaculoLivrosEscolhidosState
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (colapsado)
-          Text(
-            '${livros.length} livros: '
-            '${_nome(livros.first)}…${_nome(livros.last)}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        if (colapsado) const SizedBox(height: TabernaculoEspacamento.sp8),
-        Wrap(
-          spacing: TabernaculoEspacamento.sp8,
-          runSpacing: TabernaculoEspacamento.sp8,
-          children: [
-            for (var i = 0; i < visiveis.length; i++)
-              InputChip(
-                // A posição conta: a ordem dos livros decide o que cai em
-                // cada dia, então o chip já mostra onde cada um está.
-                label: Text(
-                  livros.length > 1
-                      ? '${i + 1} · ${_nome(visiveis[i])}'
-                      : _nome(visiveis[i]),
+        // Expandir e recolher anima a altura (resumo e chips), com o
+        // chevron do botão girando junto.
+        TabernaculoAltura(
+          milissegundos: 220,
+          alinhamento: Alignment.topLeft,
+          child: colapsado
+              ? Column(
+                  key: const ValueKey('resumo'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${livros.length} livros: '
+                      '${_nome(livros.first)}…${_nome(livros.last)}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: TabernaculoEspacamento.sp8),
+                  ],
+                )
+              : const SizedBox.shrink(key: ValueKey('sem-resumo')),
+        ),
+        AnimatedSize(
+          duration: duracaoDoMovimento(context, 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topLeft,
+          child: Wrap(
+            spacing: TabernaculoEspacamento.sp8,
+            runSpacing: TabernaculoEspacamento.sp8,
+            children: [
+              for (var i = 0; i < visiveis.length; i++)
+                TabernaculoEntrada(
+                  chaveDeEntrada: 'livro-do-plano:${visiveis[i]}',
+                  indice: i,
+                  milissegundos: 180,
+                  deslocamento: 4,
+                  child: InputChip(
+                    // A posição conta: a ordem dos livros decide o que cai em
+                    // cada dia, então o chip já mostra onde cada um está.
+                    label: Text(
+                      livros.length > 1
+                          ? '${i + 1} · ${_nome(visiveis[i])}'
+                          : _nome(visiveis[i]),
+                    ),
+                    // Sem o tique do Material: neste sistema chip não carrega
+                    // checkmark (ver o alternador de leitura).
+                    onDeleted: () => _remover(context, visiveis[i]),
+                  ),
                 ),
-                // Sem o tique do Material: neste sistema chip não carrega
-                // checkmark (ver o alternador de leitura).
-                onDeleted: () => _remover(context, visiveis[i]),
-              ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: TabernaculoEspacamento.sp4),
         Wrap(
           spacing: TabernaculoEspacamento.sp8,
           runSpacing: TabernaculoEspacamento.sp4,
           children: [
-            if (colapsado)
-              TabernaculoBotaoTerciario(
-                onPressed: () => setState(() => _expandido = true),
-                child: Text('Ver todos (${livros.length})'),
-              )
-            else if (livros.length > _limiteVisivel)
-              TabernaculoBotaoTerciario(
-                onPressed: () => setState(() => _expandido = false),
-                child: const Text('Ver menos'),
+            if (colapsado || livros.length > _limiteVisivel)
+              TabernaculoBotaoTerciario.icon(
+                onPressed: () => setState(() => _expandido = colapsado),
+                icon: AnimatedRotation(
+                  turns: _expandido ? 0.5 : 0,
+                  duration: duracaoDoMovimento(context, 200),
+                  curve: Curves.easeOutCubic,
+                  child: const FaIcon(FontAwesomeIcons.chevronDown, size: 14),
+                ),
+                label: Text(
+                  colapsado ? 'Ver todos (${livros.length})' : 'Ver menos',
+                ),
               ),
             if (livros.length > 1)
               TabernaculoBotaoTerciario(
@@ -197,33 +225,47 @@ class TabernaculoOpcaoDeDevocionais extends StatelessWidget {
           value: incluir,
           onChanged: aoMudarIncluir,
         ),
-        if (incluir) ...[
-          const SizedBox(height: TabernaculoEspacamento.sp8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(TabernaculoEspacamento.sp12),
-            decoration: BoxDecoration(
-              border: Border.all(color: cor.outline.withValues(alpha: 0.5)),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Wrap(
-              spacing: TabernaculoEspacamento.sp8,
-              runSpacing: TabernaculoEspacamento.sp8,
-              children: [
-                ChoiceChip(
-                  label: const Text('Antes do capítulo'),
-                  selected: antes,
-                  onSelected: (_) => aoMudarOrdem(true),
-                ),
-                ChoiceChip(
-                  label: const Text('Depois do capítulo'),
-                  selected: !antes,
-                  onSelected: (_) => aoMudarOrdem(false),
-                ),
-              ],
-            ),
-          ),
-        ],
+        TabernaculoAltura(
+          milissegundos: 220,
+          alinhamento: Alignment.topLeft,
+          child: incluir
+              ? Column(
+                  key: const ValueKey('ordem-dos-devocionais'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: TabernaculoEspacamento.sp8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(
+                        TabernaculoEspacamento.sp12,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: cor.outline.withValues(alpha: 0.5),
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Wrap(
+                        spacing: TabernaculoEspacamento.sp8,
+                        runSpacing: TabernaculoEspacamento.sp8,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Antes do capítulo'),
+                            selected: antes,
+                            onSelected: (_) => aoMudarOrdem(true),
+                          ),
+                          ChoiceChip(
+                            label: const Text('Depois do capítulo'),
+                            selected: !antes,
+                            onSelected: (_) => aoMudarOrdem(false),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : const SizedBox.shrink(key: ValueKey('sem-devocionais')),
+        ),
       ],
     );
   }
@@ -243,6 +285,7 @@ Future<List<String>?> mostrarEditorDeOrdemDosLivros(
   final ordem = [...livros];
   return showDialog<List<String>>(
     context: context,
+    animationStyle: estiloDoMovimento(context),
     builder: (dialogContext) => StatefulBuilder(
       builder: (dialogContext, setDialogState) {
         void mover(int de, int para) {

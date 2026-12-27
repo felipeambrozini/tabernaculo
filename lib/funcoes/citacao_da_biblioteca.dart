@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dados/citacoes_da_biblioteca.dart';
 import '../dados/modelos.dart';
-import '../estilo/espacamento.dart';
+import '../widgets/link_no_texto.dart';
 
 /// A remissão de uma resposta do chat a um livro da Biblioteca, já quebrada
 /// em pedaços para a tela desenhar: o texto corrido e cada menção resolvida
@@ -97,9 +97,10 @@ List<InlineSpan> spansDaResposta(
             WidgetSpan(
               alignment: PlaceholderAlignment.baseline,
               baseline: TextBaseline.alphabetic,
-              child: _MencaoDaBiblioteca(
-                obra: obra,
-                capitulo: capitulo,
+              child: TabernaculoLinkNoTexto(
+                texto: 'capítulo $capitulo',
+                rotulo:
+                    'Abrir o capítulo $capitulo de ${obra.titulo} na Biblioteca',
                 estilo: estiloDoLink,
                 aoAbrir: () => abrir(obra, capitulo),
               ),
@@ -110,54 +111,4 @@ List<InlineSpan> spansDaResposta(
     }
   }
   return spans;
-}
-
-/// A menção tocável. Sublinhada para não depender só da cor para parecer
-/// clicável, e com padding vertical que leva o alvo aos 48 dp mínimos, como a
-/// referência da epígrafe em `citacao.dart`.
-class _MencaoDaBiblioteca extends StatelessWidget {
-  const _MencaoDaBiblioteca({
-    required this.obra,
-    required this.capitulo,
-    required this.estilo,
-    required this.aoAbrir,
-  });
-
-  final ObraDaBiblioteca obra;
-  final int capitulo;
-  final TextStyle? estilo;
-  final VoidCallback aoAbrir;
-
-  @override
-  Widget build(BuildContext context) {
-    // Nó próprio (`container`): dentro do WidgetSpan, sem ele o botão fundia
-    // no texto do parágrafo e o leitor de tela anunciava a resposta inteira
-    // como um botão só.
-    return Semantics(
-      container: true,
-      button: true,
-      label: 'Abrir o capítulo $capitulo de ${obra.titulo} na Biblioteca',
-      child: Material(
-        // A caixa de citação desenha um fundo opaco por cima do Material do
-        // Scaffold: sem este, o ripple e o realce de foco da web ficavam
-        // escondidos atrás do pergaminho.
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(4),
-          onTap: aoAbrir,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: TabernaculoEspacamento.sp14,
-            ),
-            child: ExcludeSemantics(
-              child: Text(
-                'capítulo $capitulo',
-                style: estilo?.copyWith(decoration: TextDecoration.underline),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

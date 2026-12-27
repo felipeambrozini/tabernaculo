@@ -222,6 +222,7 @@ class BibliaControlador extends ChangeNotifier {
   Future<void> abrirSeletor(BuildContext context) async {
     final destino = await showModalBottomSheet<(String, int)>(
       context: context,
+      sheetAnimationStyle: estiloDoMovimento(context),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) =>
@@ -254,6 +255,7 @@ class BibliaControlador extends ChangeNotifier {
           duration: MediaQuery.disableAnimationsOf(contexto)
               ? Duration.zero
               : const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
         );
         return;
       }
@@ -280,18 +282,6 @@ class BibliaControlador extends ChangeNotifier {
     }
 
     tentar();
-  }
-
-  void aoArrastarCapitulo(BuildContext context, DragEndDetails detalhe) {
-    final horizontal = detalhe.primaryVelocity ?? 0;
-    final vertical = detalhe.velocity.pixelsPerSecond.dy;
-    // O corpo inteiro é um detector de arrasto horizontal em volta de uma
-    // lista vertical. Sem dominância clara, um flick horizontal durante a
-    // rolagem trocava de capítulo em silêncio; aqui o horizontal precisa
-    // vencer o vertical por 2,5x para valer.
-    if (horizontal.abs() < 250) return;
-    if (vertical.abs() * 2.5 > horizontal.abs()) return;
-    passarCapituloComDesfazer(context, horizontal < 0 ? 1 : -1);
   }
 
   /// Passa de capítulo pelo deslize e oferece voltar: o deslize é o único

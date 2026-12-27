@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import 'movimento.dart';
+
 /// O campo de busca usado em toda tela do app: mesma lupa, mesmo
 /// espaçamento, mesmo padrão de limpar/buscar — sem isto, cada tela
 /// reescrevia o próprio `TextField`, e um ajuste (como o espaçamento da
@@ -56,19 +58,15 @@ class TabernaculoBusca extends StatelessWidget {
             ),
           ),
         ),
-        suffixIcon: _sufixo(controller.text.isNotEmpty),
+        suffixIcon: _sufixo(context, controller.text.isNotEmpty),
+        // Sem o mínimo de 48 do Material: com o X escondido o sufixo
+        // encolhe de verdade, e a largura animada tem o que animar.
+        suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
       ),
     );
   }
 
-  Widget? _sufixo(bool temTexto) {
-    final limpar = aoLimpar == null || !temTexto
-        ? null
-        : IconButton(
-            tooltip: 'Limpar busca',
-            icon: const FaIcon(FontAwesomeIcons.xmark),
-            onPressed: aoLimpar,
-          );
+  Widget? _sufixo(BuildContext context, bool temTexto) {
     final buscar = aoBuscar == null
         ? null
         : IconButton(
@@ -76,9 +74,36 @@ class TabernaculoBusca extends StatelessWidget {
             icon: const FaIcon(FontAwesomeIcons.arrowRight),
             onPressed: aoBuscar,
           );
-    if (limpar != null && buscar != null) {
-      return Row(mainAxisSize: MainAxisSize.min, children: [limpar, buscar]);
-    }
-    return limpar ?? buscar;
+    if (aoLimpar == null) return buscar;
+    // O X entra e sai com fade e escala curtos, e a largura do sufixo
+    // acompanha: sem isto ele pipocava no campo a cada primeira letra e
+    // empurrava o texto de uma vez.
+    final limpar = AnimatedSize(
+      duration: duracaoDoMovimento(context, 150),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.centerRight,
+      child: AnimatedSwitcher(
+        duration: duracaoDoMovimento(context, 150),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeOutCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween(begin: 0.8, end: 1.0).animate(animation),
+            child: child,
+          ),
+        ),
+        child: temTexto
+            ? IconButton(
+                key: const ValueKey('limpar'),
+                tooltip: 'Limpar busca',
+                icon: const FaIcon(FontAwesomeIcons.xmark),
+                onPressed: aoLimpar,
+              )
+            : const SizedBox.shrink(key: ValueKey('sem-limpar')),
+      ),
+    );
+    if (buscar == null) return limpar;
+    return Row(mainAxisSize: MainAxisSize.min, children: [limpar, buscar]);
   }
 }

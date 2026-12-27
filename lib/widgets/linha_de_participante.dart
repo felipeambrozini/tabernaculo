@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../estilo/espacamento.dart';
+import 'movimento.dart';
 import 'progresso_fino.dart';
 
 class TabernaculoLinhaDeParticipante extends StatelessWidget {
@@ -60,7 +61,16 @@ class TabernaculoLinhaDeParticipante extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: TabernaculoEspacamento.sp8),
-            Text('${lidos.length}/$totalDeDias', style: tema.labelMedium),
+            // A contagem troca com fade curto quando um dia é marcado.
+            TabernaculoTroca(
+              milissegundos: 150,
+              deslocamento: Offset.zero,
+              child: Text(
+                '${lidos.length}/$totalDeDias',
+                key: ValueKey(lidos.length),
+                style: tema.labelMedium,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: TabernaculoEspacamento.sp4),

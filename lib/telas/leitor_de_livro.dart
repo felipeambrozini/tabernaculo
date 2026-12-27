@@ -37,6 +37,10 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
   /// [TabernaculoCarregaUmaVez] refazer o future em vez de reusar a falha.
   var _tentativa = 0;
 
+  /// Leva a página que vira de um capítulo para o outro (ver
+  /// [TabernaculoCapituloAberto.chaveDaPagina]).
+  final _chaveDaPagina = GlobalKey();
+
   void _tentarDeNovo() {
     Biblioteca.instancia.esquecer(widget.slug);
     setState(() => _tentativa++);
@@ -72,12 +76,7 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
       carregar: () => Biblioteca.instancia.capitulos(widget.slug),
       construir: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return aviso(
-            '',
-            const Center(
-              child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
-            ),
-          );
+          return aviso('', const Center(child: TabernaculoCandeia()));
         }
         final capitulos = snap.data;
         if (capitulos == null || capitulos.isEmpty) {
@@ -95,6 +94,7 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
         // não pode sobrar no próximo.
         return TabernaculoCapituloAberto(
           key: ValueKey('${widget.slug}/$indice'),
+          chaveDaPagina: _chaveDaPagina,
           estado: estado,
           obra: obra,
           capitulos: capitulos,

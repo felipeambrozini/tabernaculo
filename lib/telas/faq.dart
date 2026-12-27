@@ -45,8 +45,14 @@ class TelaFAQ extends StatelessWidget {
               const SizedBox(height: TabernaculoEspacamento.sp8),
               const TabernaculoFilete(largura: 64),
               const SizedBox(height: TabernaculoEspacamento.sp16),
-              for (final pergunta in _perguntas(Recursos.conversasNoAr))
-                TabernaculoPergunta(pergunta),
+              for (final (i, pergunta) in _perguntas(
+                Recursos.conversasNoAr,
+              ).indexed)
+                TabernaculoEntrada(
+                  chaveDeEntrada: 'faq-${pergunta.$1}',
+                  indice: i,
+                  child: TabernaculoPergunta(pergunta),
+                ),
               const SizedBox(height: TabernaculoEspacamento.sp16),
               ListTile(
                 contentPadding: EdgeInsets.zero,

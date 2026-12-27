@@ -67,7 +67,9 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      // A cascata de entrada esmaece o cartão no primeiro quadro; a
+      // diretriz de contraste vale para o cartão em repouso.
+      await tester.pumpAndSettle();
 
       expect(find.byType(TabernaculoBotaoDeLido), findsOneWidget);
       // O Bruno é de uma revisão anterior: seus dias não contam, e ninguém

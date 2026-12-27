@@ -5,6 +5,7 @@ import '../dados/nuvem.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/conta_acoes.dart';
 import 'botao.dart';
+import 'movimento.dart';
 
 /// O botão de entrar, com o giro no lugar do ícone enquanto o login está no ar
 /// (e desabilitado, para um segundo toque não abrir outra janela). Ouve a
@@ -44,16 +45,31 @@ class TabernaculoBotaoDeEntrar extends StatelessWidget {
                 await entrarNaConta(context, nuvem);
                 aoEntrar?.call();
               };
-        final icone = nuvem.entrando
-            ? const SizedBox(
-                width: TabernaculoEspacamento.sp18,
-                height: TabernaculoEspacamento.sp18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  semanticsLabel: 'Carregando',
-                ),
-              )
-            : const FaIcon(FontAwesomeIcons.rightToBracket, size: 16);
+        // Seta e giro trocam com fade curto, sem o botão mudar de largura
+        // de uma vez.
+        final icone = AnimatedSize(
+          duration: duracaoDoMovimento(context, 150),
+          curve: Curves.easeOutCubic,
+          child: TabernaculoTroca(
+            milissegundos: 150,
+            deslocamento: Offset.zero,
+            child: nuvem.entrando
+                ? const SizedBox(
+                    key: ValueKey('entrando'),
+                    width: TabernaculoEspacamento.sp18,
+                    height: TabernaculoEspacamento.sp18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: 'Carregando',
+                    ),
+                  )
+                : const FaIcon(
+                    key: ValueKey('entrar'),
+                    FontAwesomeIcons.rightToBracket,
+                    size: 16,
+                  ),
+          ),
+        );
         return discreto
             ? TabernaculoBotaoSecundario.icon(
                 onPressed: onPressed,

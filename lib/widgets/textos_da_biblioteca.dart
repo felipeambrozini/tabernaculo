@@ -8,6 +8,7 @@ import '../dados/modelos.dart';
 import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/abrir_na_biblioteca.dart';
+import 'movimento.dart';
 import 'secao_expansivel.dart';
 
 /// No fim de um capítulo da Bíblia, os capítulos da Biblioteca em que Spurgeon
@@ -39,32 +40,39 @@ class TabernaculoTextosDaBiblioteca extends StatelessWidget {
     ];
     return ListenableBuilder(
       listenable: ConfigAdmin.instancia,
-      builder: (context, _) => !Recursos.biblioteca
-          ? const SizedBox.shrink()
-          : Padding(
-              padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp24),
-              child: textos.length > _maximoAVista
-                  ? TabernaculoSecaoExpansivel(
-                      icone: FontAwesomeIcons.bookBookmark,
-                      titulo: titulo,
-                      children: linhas,
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          container: true,
-                          header: true,
-                          child: Text(
-                            titulo,
-                            style: Theme.of(context).textTheme.headlineSmall,
+      // Desligar a Biblioteca no painel recolhe a seção com altura e fade.
+      builder: (context, _) => TabernaculoAltura(
+        milissegundos: 200,
+        child: !Recursos.biblioteca
+            ? const SizedBox.shrink(key: ValueKey('sem-textos'))
+            : Padding(
+                key: const ValueKey('textos-da-biblioteca'),
+                padding: const EdgeInsets.only(
+                  top: TabernaculoEspacamento.sp24,
+                ),
+                child: textos.length > _maximoAVista
+                    ? TabernaculoSecaoExpansivel(
+                        icone: FontAwesomeIcons.bookBookmark,
+                        titulo: titulo,
+                        children: linhas,
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            container: true,
+                            header: true,
+                            child: Text(
+                              titulo,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: TabernaculoEspacamento.sp4),
-                        ...linhas,
-                      ],
-                    ),
-            ),
+                          const SizedBox(height: TabernaculoEspacamento.sp4),
+                          ...linhas,
+                        ],
+                      ),
+              ),
+      ),
     );
   }
 }

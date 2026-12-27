@@ -6,6 +6,7 @@ import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import 'botao.dart';
 import 'progresso_fino.dart';
+import 'movimento.dart';
 
 /// A seção "Textos offline" da folha de ajustes, só na web: mostra que a
 /// Bíblia e os devocionais já ficam guardados sozinhos e oferece baixar os
@@ -28,6 +29,7 @@ class TabernaculoTextosOffline extends StatelessWidget {
     return Theme(
       data: tema.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        expansionAnimationStyle: estiloDoMovimento(context),
         leading: FaIcon(
           FontAwesomeIcons.bookOpen,
           color: tema.colorScheme.primary,

@@ -9,6 +9,7 @@ import 'aviso_vazio.dart';
 import 'carrega_uma_vez.dart';
 import 'cartao_leitura_progresso.dart';
 import 'cartao_leitura_progresso_aviso.dart';
+import 'movimento.dart';
 
 class TabernaculoLeituraDeHoje extends StatefulWidget {
   const TabernaculoLeituraDeHoje({super.key, required this.data});
@@ -60,28 +61,41 @@ class _LeituraDeHojeState extends State<TabernaculoLeituraDeHoje> {
       chave: '${Conteudo.chaveDoDia(widget.data)}/$_tentativa',
       carregar: () => Conteudo.instancia.diaDoPlano(widget.data),
       construir: (context, snap) {
-        // A espera antes do erro: na nova tentativa o snapshot ainda traz o
-        // erro da anterior.
-        if (snap.connectionState != ConnectionState.done) {
-          return const TabernaculoCartaoLeituraProgressoAviso(
-            child: Text('Carregando...'),
-          );
-        }
-        if (snap.hasError) {
-          return TabernaculoCartaoLeituraProgressoAviso(
-            child: TabernaculoFalhaNoCartao(
-              mensagem: 'Não foi possível carregar o cronograma',
-              aoTentarDeNovo: _tentarDeNovo,
+        // Espera, erro e conteúdo trocam com fade e altura animada, para a
+        // Hoje não pular quando o cronograma chega.
+        final (estadoDoCartao, filho) = switch (snap) {
+          // A espera antes do erro: na nova tentativa o snapshot ainda traz
+          // o erro da anterior.
+          _ when snap.connectionState != ConnectionState.done => (
+            'espera',
+            const TabernaculoCartaoLeituraProgressoAviso(
+              child: Text('Carregando...'),
             ),
-          );
-        }
-        final dia = snap.data!;
-        return TabernaculoCartaoLeituraProgresso(
-          dia: dia,
-          estado: estado,
-          ano: widget.data.year,
-          logado: logado,
-          verificandoConta: verificandoConta,
+          ),
+          _ when snap.hasError => (
+            'erro',
+            TabernaculoCartaoLeituraProgressoAviso(
+              child: TabernaculoFalhaNoCartao(
+                mensagem: 'Não foi possível carregar o cronograma',
+                aoTentarDeNovo: _tentarDeNovo,
+              ),
+            ),
+          ),
+          _ => (
+            'pronto',
+            TabernaculoCartaoLeituraProgresso(
+              dia: snap.data!,
+              estado: estado,
+              ano: widget.data.year,
+              logado: logado,
+              verificandoConta: verificandoConta,
+            ),
+          ),
+        };
+        return TabernaculoAltura(
+          milissegundos: 250,
+          alinhamento: Alignment.topCenter,
+          child: KeyedSubtree(key: ValueKey(estadoDoCartao), child: filho),
         );
       },
     );

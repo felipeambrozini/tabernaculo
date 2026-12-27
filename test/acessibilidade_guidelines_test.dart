@@ -989,14 +989,18 @@ void main() {
   });
 
   group('TelaConversas', () {
-    tearDown(() => Recursos.conversasForcado = null);
+    tearDown(() {
+      Recursos.conversasForcado = null;
+      Nuvem.instancia.logadoForcado = null;
+    });
 
     Future<void> montar(
       WidgetTester tester,
       Brightness brilho, {
       required bool comAcesso,
     }) async {
-      Recursos.conversasForcado = comAcesso;
+      Recursos.conversasForcado = comAcesso ? true : null;
+      Nuvem.instancia.logadoForcado = comAcesso;
       _telaDeCelular(tester);
       final estado = Estado(await SharedPreferences.getInstance());
       await tester.pumpWidget(_app(brilho, estado, const TelaConversas()));
@@ -1027,7 +1031,7 @@ void main() {
           semantica.dispose();
         });
 
-        testWidgets('no tema $nomeDoTema, sem acesso (pedir pelo WhatsApp), '
+        testWidgets('no tema $nomeDoTema, sem conta (convite de entrar), '
             'atende $nomeDaDiretriz', (tester) async {
           final semantica = tester.ensureSemantics();
           await montar(tester, brilho, comAcesso: false);
@@ -1393,7 +1397,9 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      // A cascata de entrada esmaece o cartão no primeiro quadro; a
+      // diretriz de contraste vale para o cartão em repouso.
+      await tester.pumpAndSettle();
     }
 
     testWidgets('o botão de marcar tem o texto "Marcar como lido"', (

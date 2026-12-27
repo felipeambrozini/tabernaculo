@@ -185,7 +185,7 @@ class TelaHistorico extends StatelessWidget {
               ),
               itemBuilder: (context, i) {
                 final conversa = conversas[i];
-                return ListTile(
+                final item = ListTile(
                   onTap: () => _abrirConversa(context, conversa),
                   title: Text(
                     conversa.titulo.isEmpty ? 'Conversa' : conversa.titulo,
@@ -207,6 +207,13 @@ class TelaHistorico extends StatelessWidget {
                     onPressed: () => _apagarUma(context, conversa),
                   ),
                 );
+                return i < 8
+                    ? TabernaculoEntrada(
+                        chaveDeEntrada: 'historico-${conversa.momento}',
+                        indice: i,
+                        child: item,
+                      )
+                    : item;
               },
             );
           },

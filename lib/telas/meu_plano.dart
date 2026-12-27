@@ -90,9 +90,8 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
       Scrollable.ensureVisible(
         alvo,
         alignment: 0.15,
-        duration: MediaQuery.disableAnimationsOf(alvo)
-            ? Duration.zero
-            : const Duration(milliseconds: 350),
+        duration: duracaoDoMovimento(alvo, 350),
+        curve: Curves.easeOutCubic,
       );
     });
   }
@@ -110,15 +109,25 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
           appBar: TabernaculoAppBar(
             title: Text(widget.plano?.titulo ?? 'Plano compartilhado'),
           ),
-          body: Nuvem.instancia.carregandoConta
-              ? const TabernaculoVerificandoConta()
-              : local
-              ? const TabernaculoCartaoDeEntrar(
-                  titulo: 'Entre para ver seus planos',
-                  descricao:
-                      'Os planos de leitura ficam guardados na sua conta.',
-                )
-              : const TabernaculoCartaoDeEntrar(),
+          // A verificação sai com fade quando a conta resolve.
+          body: TabernaculoTroca(
+            milissegundos: 200,
+            deslocamento: Offset.zero,
+            child: Nuvem.instancia.carregandoConta
+                ? const TabernaculoVerificandoConta(
+                    key: ValueKey('verificando'),
+                  )
+                : local
+                ? const TabernaculoCartaoDeEntrar(
+                    key: ValueKey('entrar-local'),
+                    titulo: 'Entre para ver seus planos',
+                    descricao:
+                        'Os planos de leitura ficam guardados na sua conta.',
+                  )
+                : const TabernaculoCartaoDeEntrar(
+                    key: ValueKey('entrar-convite'),
+                  ),
+          ),
         );
       },
     );
@@ -227,7 +236,23 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                 ),
             ],
           ),
-          body: _corpo(context, dados, plano, diaCount, lidos),
+          // Carregando, erro, convite e lista trocam com fade por estado.
+          body: TabernaculoTroca(
+            milissegundos: 200,
+            deslocamento: Offset.zero,
+            child: KeyedSubtree(
+              key: ValueKey(
+                _controller.carregando
+                    ? 'carregando'
+                    : _controller.erro != null
+                    ? 'erro'
+                    : plano == null
+                    ? 'sem-plano'
+                    : 'lista',
+              ),
+              child: _corpo(context, dados, plano, diaCount, lidos),
+            ),
+          ),
         );
       },
     );
@@ -241,9 +266,8 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
     int lidos,
   ) {
     if (_controller.carregando) {
-      return const Center(
-        child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
-      );
+      // Espera de página inteira: a candeia, não o anel.
+      return const Center(child: TabernaculoCandeia());
     }
     final erro = _controller.erro;
     if (erro != null) {
@@ -309,62 +333,94 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
             const SizedBox(height: TabernaculoEspacamento.sp10),
         itemBuilder: (context, i) {
           if (i == 0) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (diaCount > 0 && lidos == diaCount) ...[
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TabernaculoBotaoSecundario.icon(
-                      icon: const FaIcon(FontAwesomeIcons.arrowRotateLeft),
-                      label: const Text('Fazer de novo'),
-                      onPressed: () => _controller.fazerDeNovo(context),
-                    ),
+            // Concluir o plano celebra uma vez, no gesto de marcar o último
+            // dia; abrir o plano já concluído não celebra. O "Fazer de novo"
+            // entra com a altura animada.
+            return TabernaculoCelebracaoAoConcluir(
+              identidade: widget.planoId,
+              concluido: diaCount > 0 && lidos == diaCount,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TabernaculoAltura(
+                    milissegundos: 220,
+                    alinhamento: Alignment.topLeft,
+                    child: diaCount > 0 && lidos == diaCount
+                        ? Column(
+                            key: const ValueKey('fazer-de-novo'),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TabernaculoBotaoSecundario.icon(
+                                  icon: const FaIcon(
+                                    FontAwesomeIcons.arrowRotateLeft,
+                                  ),
+                                  label: const Text('Fazer de novo'),
+                                  onPressed: () =>
+                                      _controller.fazerDeNovo(context),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: TabernaculoEspacamento.sp10,
+                              ),
+                            ],
+                          )
+                        : const SizedBox.shrink(
+                            key: ValueKey('sem-fazer-de-novo'),
+                          ),
                   ),
-                  const SizedBox(height: TabernaculoEspacamento.sp10),
-                ],
-                TabernaculoCabecalhoDoPlano(
-                  plano: planoLocal,
-                  lidos: lidos,
-                  totalDeDias: diaCount,
-                  semanasLidas: porSemanas
-                      ? semanasCompletas(meusLidos, diaCount)
-                      : null,
-                ),
-                if (_controller.compartilhado && dados != null) ...[
-                  const SizedBox(height: TabernaculoEspacamento.sp10),
-                  TabernaculoSecaoDeParticipantes(
-                    dados: dados,
-                    meuUid: _controller.uid,
+                  TabernaculoCabecalhoDoPlano(
+                    plano: planoLocal,
+                    lidos: lidos,
                     totalDeDias: diaCount,
+                    semanasLidas: porSemanas
+                        ? semanasCompletas(meusLidos, diaCount)
+                        : null,
                   ),
+                  if (_controller.compartilhado && dados != null) ...[
+                    const SizedBox(height: TabernaculoEspacamento.sp10),
+                    TabernaculoSecaoDeParticipantes(
+                      dados: dados,
+                      meuUid: _controller.uid,
+                      totalDeDias: diaCount,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             );
           }
           final linha = linhas[i - 1];
           final semana = linha.semana;
           if (semana != null) {
             final diasDaSemana = dias.skip(linha.indice).take(diasPorSemana);
-            return TabernaculoCabecalhoDaSemana(
-              semana: semana,
-              diasLidos: diasDaSemana
-                  .where((dia) => meusLidos.contains(dia.numero))
-                  .length,
-              diasNaSemana: diasDaSemana.length,
+            return TabernaculoEntrada(
+              chaveDeEntrada: 'plano:${widget.planoId}:semana:$semana',
+              indice: linha.indice,
+              child: TabernaculoCabecalhoDaSemana(
+                semana: semana,
+                diasLidos: diasDaSemana
+                    .where((dia) => meusLidos.contains(dia.numero))
+                    .length,
+                diasNaSemana: diasDaSemana.length,
+              ),
             );
           }
           final dia = dias[linha.indice];
-          return TabernaculoCartaoDeDia(
-            key: linha.indice == proximoIndice ? _chaveDoProximoDia : null,
-            numero: dia.numero,
-            rotulo: dia.rotulo,
-            titulo: dia.titulo,
-            descricao: dia.descricao,
-            itens: dia.itens,
-            dia: DiaDaLeitura.doPlano(widget.planoId, dia.numero, dia.itens),
-            lido: _controller.meusLidos().contains(dia.numero),
-            aoAlternar: () => _controller.alternarDia(context, dia.numero),
+          return TabernaculoEntrada(
+            chaveDeEntrada: 'plano:${widget.planoId}:dia:${dia.numero}',
+            indice: linha.indice,
+            child: TabernaculoCartaoDeDia(
+              key: linha.indice == proximoIndice ? _chaveDoProximoDia : null,
+              numero: dia.numero,
+              rotulo: dia.rotulo,
+              titulo: dia.titulo,
+              descricao: dia.descricao,
+              itens: dia.itens,
+              dia: DiaDaLeitura.doPlano(widget.planoId, dia.numero, dia.itens),
+              lido: _controller.meusLidos().contains(dia.numero),
+              aoAlternar: () => _controller.alternarDia(context, dia.numero),
+            ),
           );
         },
       ),

@@ -13,10 +13,11 @@ import 'baixar_livro.dart';
 import 'botao.dart';
 import 'cartao_da_obra.dart';
 import 'linha_do_capitulo.dart';
+import 'movimento.dart';
 
 /// O corpo do sumário de um livro: o cartão da obra, o botão de começar ou
 /// continuar a leitura e a lista de capítulos.
-class TabernaculoSumarioDoLivro extends StatelessWidget {
+class TabernaculoSumarioDoLivro extends StatefulWidget {
   const TabernaculoSumarioDoLivro({
     super.key,
     required this.obra,
@@ -25,6 +26,18 @@ class TabernaculoSumarioDoLivro extends StatelessWidget {
 
   final ObraDaBiblioteca obra;
   final List<CapituloDoLivro> capitulos;
+
+  @override
+  State<TabernaculoSumarioDoLivro> createState() => _SumarioDoLivroState();
+}
+
+class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
+  ObraDaBiblioteca get obra => widget.obra;
+  List<CapituloDoLivro> get capitulos => widget.capitulos;
+
+  /// Muda só quando a leitura termina aqui, para a celebração curta do
+  /// metal disparar uma vez. Abrir o sumário já concluído não celebra.
+  Object? _celebracao;
 
   @override
   Widget build(BuildContext context) {
@@ -56,37 +69,58 @@ class TabernaculoSumarioDoLivro extends StatelessWidget {
         TabernaculoEspacamento.sp32,
       ),
       children: [
-        TabernaculoCartaoDaObra(
-          obra: obra,
-          aoAbrir: null,
-          aoCompartilhar: () => compartilharBiblioteca(obra),
+        TabernaculoCelebracao(
+          disparo: _celebracao,
+          child: TabernaculoCartaoDaObra(
+            obra: obra,
+            aoAbrir: null,
+            capaQueVoa: true,
+            aoCompartilhar: () => compartilharBiblioteca(obra),
+          ),
         ),
         const SizedBox(height: TabernaculoEspacamento.sp16),
         // Wrap: em tela estreita ou letra grande, os dois botões descem um
         // para cada linha em vez de estourar.
-        Wrap(
-          spacing: TabernaculoEspacamento.sp8,
-          runSpacing: TabernaculoEspacamento.sp8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            TabernaculoBotaoPrimario.icon(
-              onPressed: () =>
-                  context.push('/biblioteca/${obra.slug}/${capituloAtual + 1}'),
-              icon: const FaIcon(FontAwesomeIcons.bookOpenReader, size: 16),
-              label: Text(
-                posicao == null ? 'Começar a ler' : 'Continuar de onde parei',
+        // Terminar a leitura recolhe o botão com altura e fade, sem salto.
+        TabernaculoAltura(
+          milissegundos: 200,
+          child: Wrap(
+            key: ValueKey('acoes-$emLeitura'),
+            spacing: TabernaculoEspacamento.sp8,
+            runSpacing: TabernaculoEspacamento.sp8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TabernaculoBotaoPrimario.icon(
+                onPressed: () => context.push(
+                  '/biblioteca/${obra.slug}/${capituloAtual + 1}',
+                ),
+                icon: const FaIcon(FontAwesomeIcons.bookOpenReader, size: 16),
+                label: Text(
+                  posicao == null ? 'Começar a ler' : 'Continuar de onde parei',
+                ),
               ),
-            ),
-            // Terminar sem precisar chegar ao último capítulo: quem já leu o
-            // livro em outro lugar, ou quer recomeçar. O mesmo fluxo do botão
-            // do último capítulo, com a mesma confirmação.
-            if (emLeitura)
-              TabernaculoBotaoTerciario.icon(
-                onPressed: () => terminarLeituraDoLivro(context, estado, obra),
-                icon: const FaIcon(FontAwesomeIcons.flagCheckered, size: 16),
-                label: const Text('Terminar a leitura'),
-              ),
-          ],
+              // Terminar sem precisar chegar ao último capítulo: quem já leu o
+              // livro em outro lugar, ou quer recomeçar. O mesmo fluxo do botão
+              // do último capítulo, com a mesma confirmação.
+              if (emLeitura)
+                TabernaculoBotaoTerciario.icon(
+                  onPressed: () async {
+                    // A confirmação mora no fluxo compartilhado; a
+                    // celebração só vem depois dela, uma vez.
+                    final terminou = await terminarLeituraDoLivro(
+                      context,
+                      estado,
+                      obra,
+                    );
+                    if (terminou && mounted) {
+                      setState(() => _celebracao = Object());
+                    }
+                  },
+                  icon: const FaIcon(FontAwesomeIcons.flagCheckered, size: 16),
+                  label: const Text('Terminar a leitura'),
+                ),
+            ],
+          ),
         ),
         // Só aparece quando o áudio do livro já está no Storage.
         TabernaculoBaixarLivro(

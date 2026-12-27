@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import 'movimento.dart';
+
 /// A alça de arraste na borda esquerda do leitor (mobile): o gradiente e o
 /// ícone indicam que deslizar horizontalmente troca de capítulo. O tooltip de
 /// primeiro uso só some quando o gesto acontece de verdade (ver
@@ -18,7 +20,6 @@ class TabernaculoAlcaDeDeslize extends StatelessWidget {
     // é o único lembrete persistente de que o gesto existe. Sem ela, o
     // deslize vira gesto invisível em aparelho sem chevrons.
     final alphaFundo = primeiraVez ? 0.12 : 0.06;
-    final alphaIcone = primeiraVez ? 0.5 : 0.22;
     return Positioned(
       left: 0,
       top: 0,
@@ -29,7 +30,11 @@ class TabernaculoAlcaDeDeslize extends StatelessWidget {
       child: ExcludeSemantics(
         child: Tooltip(
           message: 'Deslize para trocar capítulo',
-          child: Container(
+          // Dispensado o gesto, a alça esmaece e encolhe em vez de trocar
+          // de uma vez: o olho acompanha o indício ficando sutil.
+          child: AnimatedContainer(
+            duration: duracaoDoMovimento(context, 200),
+            curve: Curves.easeOutCubic,
             width: 24,
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -42,10 +47,15 @@ class TabernaculoAlcaDeDeslize extends StatelessWidget {
               ),
             ),
             child: Center(
-              child: FaIcon(
-                FontAwesomeIcons.gripVertical,
-                size: primeiraVez ? 20 : 14,
-                color: cor.primary.withValues(alpha: alphaIcone),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: primeiraVez ? 1 : 0),
+                duration: duracaoDoMovimento(context, 200),
+                curve: Curves.easeOutCubic,
+                builder: (context, t, _) => FaIcon(
+                  FontAwesomeIcons.gripVertical,
+                  size: 14 + 6 * t,
+                  color: cor.primary.withValues(alpha: 0.22 + 0.28 * t),
+                ),
               ),
             ),
           ),

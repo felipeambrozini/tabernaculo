@@ -140,24 +140,32 @@ class _SeletorDeLivroState extends State<TabernaculoSeletorDeLivro> {
             ),
           ),
           Expanded(
-            child: escolhido == null
-                ? _ListaDeLivros(
-                    atual: widget.livroAtual,
-                    filtro: _filtro,
-                    grupo: _grupo,
-                    rolagemDosGrupos: _rolagemDosGrupos,
-                    aoEscolherGrupo: (g) => setState(() => _grupo = g),
-                    ao: (l) => l.capitulos == 1
-                        ? Navigator.pop(context, (l.slug, 1))
-                        : setState(() => _escolhido = l),
-                  )
-                : _GradeDeCapitulos(
-                    livro: escolhido,
-                    atual: escolhido.slug == widget.livroAtual
-                        ? widget.capituloAtual
-                        : null,
-                    ao: (c) => Navigator.pop(context, (escolhido.slug, c)),
-                  ),
+            // Lista e grade trocam com fade e deslize curto no sentido da
+            // ida; o título acima já anuncia a troca ao leitor de tela.
+            child: TabernaculoTroca(
+              milissegundos: 180,
+              deslocamento: Offset(escolhido == null ? -12 : 12, 0),
+              child: escolhido == null
+                  ? _ListaDeLivros(
+                      key: const ValueKey('lista-de-livros'),
+                      atual: widget.livroAtual,
+                      filtro: _filtro,
+                      grupo: _grupo,
+                      rolagemDosGrupos: _rolagemDosGrupos,
+                      aoEscolherGrupo: (g) => setState(() => _grupo = g),
+                      ao: (l) => l.capitulos == 1
+                          ? Navigator.pop(context, (l.slug, 1))
+                          : setState(() => _escolhido = l),
+                    )
+                  : _GradeDeCapitulos(
+                      key: ValueKey('grade-${escolhido.slug}'),
+                      livro: escolhido,
+                      atual: escolhido.slug == widget.livroAtual
+                          ? widget.capituloAtual
+                          : null,
+                      ao: (c) => Navigator.pop(context, (escolhido.slug, c)),
+                    ),
+            ),
           ),
         ],
       ),
@@ -167,6 +175,7 @@ class _SeletorDeLivroState extends State<TabernaculoSeletorDeLivro> {
 
 class _ListaDeLivros extends StatelessWidget {
   const _ListaDeLivros({
+    super.key,
     required this.atual,
     required this.ao,
     required this.aoEscolherGrupo,
@@ -353,7 +362,12 @@ class _ListaDeLivros extends StatelessWidget {
 }
 
 class _GradeDeCapitulos extends StatelessWidget {
-  const _GradeDeCapitulos({required this.livro, required this.ao, this.atual});
+  const _GradeDeCapitulos({
+    super.key,
+    required this.livro,
+    required this.ao,
+    this.atual,
+  });
 
   final Livro livro;
   final ValueChanged<int> ao;

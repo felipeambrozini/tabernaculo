@@ -5,6 +5,7 @@ import '../controladores/notas_controlador.dart';
 import '../dados/biblioteca.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
+import '../estilo/espacamento.dart';
 import '../widgets/widgets.dart';
 
 /// O sumário de um livro: os capítulos, o que já foi lido e o botão de
@@ -58,10 +59,41 @@ class _TelaDoLivroState extends State<TelaDoLivro> {
                   carregar: () => Biblioteca.instancia.capitulos(widget.slug),
                   construir: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          semanticsLabel: 'Carregando',
+                      // Enquanto baixa, a capa já está no lugar (é para ela
+                      // que o Hero da estante voa), com a candeia e o
+                      // esqueleto do sumário. Em cache nasce pronto, sem
+                      // passar por aqui.
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(
+                          TabernaculoEspacamento.sp32,
+                          TabernaculoEspacamento.sp24,
+                          TabernaculoEspacamento.sp32,
+                          TabernaculoEspacamento.sp32,
                         ),
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ExcludeSemantics(
+                                child: TabernaculoCapaDeObra(
+                                  titulo: obra.titulo,
+                                  capa: obra.capa,
+                                  tagHero: 'capa-${obra.slug}',
+                                ),
+                              ),
+                              const SizedBox(
+                                width: TabernaculoEspacamento.sp14,
+                              ),
+                              const Expanded(
+                                child: TabernaculoEsqueleto(linhas: 3),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: TabernaculoEspacamento.sp24),
+                          const Center(child: TabernaculoCandeia()),
+                          const SizedBox(height: TabernaculoEspacamento.sp24),
+                          const TabernaculoEsqueleto(linhas: 5),
+                        ],
                       );
                     }
                     final capitulos = snap.data;

@@ -6,6 +6,7 @@ import '../controladores/notas_controlador.dart';
 import '../dados/estado.dart';
 import '../dados/nuvem.dart';
 import 'folha_de_ajustes.dart';
+import 'marca_de_lido.dart';
 
 /// Botões compartilhados entre telas: cada mudança neles (ícone, cor, texto)
 /// acontece uma vez aqui, não em cada tela que precisa de um.
@@ -111,10 +112,9 @@ class TabernaculoBotaoDeLido extends StatelessWidget {
       // depender só de cor.
       child: TabernaculoBotaoTerciario.icon(
         onPressed: aoAlternar,
-        icon: FaIcon(
-          lido ? FontAwesomeIcons.circleCheck : FontAwesomeIcons.circle,
-          size: 14,
-        ),
+        // A chave é do dia: trocar de mês reaproveita os cartões, e um dia já
+        // lido não pode encher como se fosse marcado agora.
+        icon: TabernaculoMarcaDeLido(key: ValueKey(rotulo), lido: lido),
         label: Text(lido ? 'Dia lido' : 'Marcar como lido'),
       ),
     );

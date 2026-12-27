@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/config_admin.dart';
 import '../estilo/espacamento.dart';
 import '../telas/devocional.dart';
+import 'movimento.dart';
 
 /// Chips e não SegmentedButton: o SegmentedButton iguala a largura de todos os
 /// segmentos à do maior, então três vezes "Promessas de Deus" nunca cabe num
@@ -31,19 +32,28 @@ class TabernaculoAlternadorDeLeitura extends StatelessWidget {
           for (final l in Leitura.values)
             if (leituraAtiva(l)) l,
         ];
-        if (ativas.length <= 1) return const SizedBox.shrink();
-        return Wrap(
-          alignment: WrapAlignment.center,
-          spacing: TabernaculoEspacamento.sp8,
-          runSpacing: TabernaculoEspacamento.sp8,
-          children: [
-            for (final l in ativas)
-              ChoiceChip(
-                label: Text(l.rotulo, maxLines: 1),
-                selected: l == atual,
-                onSelected: (_) => ao(l),
-              ),
-          ],
+        // Ligar ou desligar uma leitura no painel cresce e recolhe o
+        // alternador com altura animada, sem empurrar o texto de uma vez.
+        return TabernaculoAltura(
+          milissegundos: 200,
+          child: ativas.length <= 1
+              ? const SizedBox.shrink(key: ValueKey('sem-alternador'))
+              : Wrap(
+                  key: ValueKey(
+                    'alternador-${ativas.map((l) => l.name).join('-')}',
+                  ),
+                  alignment: WrapAlignment.center,
+                  spacing: TabernaculoEspacamento.sp8,
+                  runSpacing: TabernaculoEspacamento.sp8,
+                  children: [
+                    for (final l in ativas)
+                      ChoiceChip(
+                        label: Text(l.rotulo, maxLines: 1),
+                        selected: l == atual,
+                        onSelected: (_) => ao(l),
+                      ),
+                  ],
+                ),
         );
       },
     );

@@ -221,6 +221,7 @@ Future<List<String>?> mostrarSeletorDeLivros(
   OrigemDoPlano origem = OrigemDoPlano.biblia,
 }) => showDialog<List<String>>(
   context: context,
+  animationStyle: estiloDoMovimento(context),
   builder: (_) => TabernaculoSeletorDeLivrosDoPlano(
     jaEscolhidos: jaEscolhidos,
     origem: origem,

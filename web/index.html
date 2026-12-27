@@ -61,7 +61,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Tabernáculo">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link id="icone-do-app" rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!--
     Favicon por tema. O sem `media` vem primeiro e serve de reserva para quem
@@ -78,7 +78,41 @@
        (tool/paginas_estaticas.mjs). O Flutter troca o título da aba para
        "Tabernáculo" depois de abrir. -->
   <title>Tabernáculo: Bíblia King James 1611 e devocionais de Spurgeon</title>
-  <link rel="manifest" href="manifest.json">
+  <link id="manifesto-do-app" rel="manifest" href="manifest.json">
+  <script>
+    // Escolha do ícone na instalação: a janela do Chrome não tem seletor,
+    // então o fluxo do app pergunta antes (ver lib/widgets/item_de_instalar.dart)
+    // e recarrega a página já com ?icone=claro ou ?icone=escuro. Este script
+    // roda ainda no <head>, antes de o navegador fechar a leitura do
+    // manifesto, e aponta o <link> para o manifesto da escolha salva
+    // (manifest-claro.json ou manifest-escuro.json, mesmo id e escopo, só
+    // ícones e cores mudam). Sem escolha, vale o manifest.json, que é o
+    // escuro. O apple-touch-icon acompanha, para o iOS guardar o mesmo
+    // desenho. Instalar direto pelo menu do Chrome usa a escolha salva.
+    (function () {
+      var parametros = new URLSearchParams(window.location.search);
+      var icone = parametros.get('icone');
+      try {
+        if (icone === 'claro' || icone === 'escuro') {
+          window.localStorage.setItem('icone_do_app', icone);
+        } else {
+          icone = window.localStorage.getItem('icone_do_app');
+        }
+      } catch (erro) {
+        // Sem armazenamento (aba privada, por exemplo), vale o parâmetro
+        // da URL ou o padrão escuro.
+      }
+      if (icone !== 'claro' && icone !== 'escuro') icone = 'escuro';
+      window.iconeDoApp = icone;
+      // A recarga da escolha volta com ?instalar=1: o app reabre o passo de
+      // instalação sozinho, para o toque não se perder no caminho.
+      window.querInstalar = parametros.get('instalar') === '1';
+      document.getElementById('manifesto-do-app').href =
+        'manifest-' + icone + '.json';
+      document.getElementById('icone-do-app').href =
+        icone === 'claro' ? 'icons/Icon-claro-192.png' : 'icons/Icon-192.png';
+    })();
+  </script>
 
   <!--
     Dados estruturados para o buscador: o app inteiro é desenhado em canvas,
@@ -131,32 +165,89 @@
       height: 100%;
       background: #F7F1E3;
     }
+    /* O Tabernáculo se ergue enquanto o Flutter carrega: chão, colunas, viga,
+       telhado, cortina, chama e nome. O app nunca espera a animação: ela roda
+       só no tempo que o carregamento já leva, e o primeiro quadro a corta.
+       Sem `animation`, cada peça já está no lugar: é o que vê quem pede menos
+       movimento. */
     #carregando {
       position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      /* Opaco e por cima desde o começo: o app pinta o primeiro quadro um
+         instante antes do evento que tira isto daqui, e piscaria inteiro. */
+      z-index: 1;
+      background: #F7F1E3;
       color: #7A5C12;
-      font: 600 15px/1.4 system-ui, sans-serif;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      /* Só aparece se a espera passar de meio segundo: numa conexão rápida um
-         texto piscando por 200 ms incomoda mais do que a espera. */
-      opacity: 0;
-      animation: surgir .3s ease-out .5s forwards;
       /* Enquanto existe, não pode interceptar toque nenhum do app embaixo. */
       pointer-events: none;
     }
-    @keyframes surgir { to { opacity: 1; } }
+    #carregando svg {
+      width: min(56vw, 220px);
+      max-height: 60vh;
+      fill: currentColor;
+      overflow: visible;
+    }
+    #carregando path, .tremor { transform-box: fill-box; transform-origin: 50% 100%; }
+    #carregando.saindo { opacity: 0; transition: opacity .2s ease-out; }
+    @media (prefers-reduced-motion: no-preference) {
+      .chao, .viga, .filete { animation: abrir .25s ease-out backwards; }
+      .coluna { animation: subir .35s cubic-bezier(.2, .8, .3, 1) backwards; }
+      .coluna:nth-of-type(2) { animation-delay: .1s; }
+      .coluna:nth-of-type(3) { animation-delay: .16s; }
+      .coluna:nth-of-type(4) { animation-delay: .22s; }
+      .coluna:nth-of-type(5) { animation-delay: .28s; }
+      .viga { animation-delay: .45s; }
+      .telhado { animation: descer .35s cubic-bezier(.2, .8, .3, 1) .55s backwards; }
+      .dentro { animation: surgir .25s ease-out .8s backwards; }
+      .chama { animation: acender .45s cubic-bezier(.2, .8, .3, 1) .9s backwards; }
+      /* Segue tremulando: numa rede lenta é o sinal de vida. Fica num grupo à
+         parte porque duas animações de `transform` na mesma peça param quando
+         o Flutter ocupa a página, e a chama nem acendia. */
+      .tremor { animation: tremular 2.4s ease-in-out infinite; }
+      .filete { animation-delay: 1.05s; }
+      .nome { animation: surgir .4s ease-out 1.1s backwards; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #carregando.saindo { transition: none; }
+    }
+    @keyframes abrir { from { transform: scaleX(0); } }
+    @keyframes subir { from { transform: scaleY(0); } }
+    @keyframes descer { from { transform: translateY(-70px); opacity: 0; } }
+    @keyframes surgir { from { opacity: 0; } }
+    @keyframes acender { from { transform: scale(.3, 0); opacity: 0; } }
+    @keyframes tremular {
+      30% { transform: scale(.95, 1.06); }
+      60% { transform: scale(1.03, .96); }
+    }
     @media (prefers-color-scheme: dark) {
       html, body { background: #2E1B10; }
-      #carregando { color: #C9A227; }
+      #carregando { background: #2E1B10; color: #C9A227; }
     }
   </style>
 </head>
 <body>
-  <div id="carregando">Tabernáculo</div>
+  <!-- O mesmo desenho do ícone (`_formas`, em tools/icones.py), uma peça por
+       path para cada uma se mover sozinha: mudou lá, muda aqui. O nome é
+       Cinzel 700 convertida em traço, porque o arquivo da fonte ganha hash no
+       build e só chegaria no meio da animação. -->
+  <div id="carregando">
+    <svg viewBox="150 214 724 768" role="img" aria-label="Tabernáculo">
+      <path class="chao" d="M180 780H844V808H180Z"/>
+      <path class="coluna" d="M230 528h56v18h-9v202h9v16h-56v-16h9v-202h-9z"/>
+      <path class="coluna" d="M338 528h56v18h-9v202h9v16h-56v-16h9v-202h-9z"/>
+      <path class="coluna" d="M630 528h56v18h-9v202h9v16h-56v-16h9v-202h-9z"/>
+      <path class="coluna" d="M738 528h56v18h-9v202h9v16h-56v-16h9v-202h-9z"/>
+      <path class="viga" d="M214 494H810V516H214Z"/>
+      <path class="telhado" fill-rule="evenodd" d="M512 214Q340 330 150 452L150 484L196 470L196 452L828 452L828 470L874 484L874 452Q684 330 512 214ZM512 262Q372 352 232 440L792 440Q652 352 512 262ZM512 300Q400 372 292 436L732 436Q624 372 512 300Z"/>
+      <path class="dentro" d="M404 528L512 528Q452 600 420 676Q430 724 440 764L404 764ZM620 528L512 528Q572 600 604 676Q594 724 584 764L620 764ZM466 706H558Q548 740 512 742Q476 740 466 706Z"/>
+      <g class="tremor"><path class="chama" d="M512 612Q476 666 512 694Q548 666 512 612Z"/></g>
+      <path class="filete" d="M392 860H632V869H392Z"/>
+      <path class="nome" d="M202.1 913.1V980H187.7V913.1ZM225.6 912.7V916.7H164.2V912.7ZM225.6 916.5V927.7L224.6 927.6V926.6Q224.6 922.1 222 919.5Q219.4 916.8 214.9 916.7V916.5ZM225.6 911V913.8L213.9 912.7Q216 912.7 218.3 912.4Q220.7 912.1 222.7 911.7Q224.7 911.4 225.6 911ZM188 973V980H180.3V979Q180.3 979 180.9 979Q181.5 979 181.5 979Q184 979 185.8 977.3Q187.6 975.5 187.7 973ZM201.8 973H202.1Q202.2 975.5 204 977.3Q205.7 979 208.2 979Q208.2 979 208.9 979Q209.5 979 209.5 979V980H201.8ZM174.9 916.5V916.7Q170.4 916.8 167.8 919.5Q165.1 922.1 165.1 926.6V927.6L164.2 927.7V916.5ZM164.2 911Q165.1 911.4 167.1 911.7Q169.1 912.1 171.5 912.4Q173.9 912.7 175.9 912.7L164.2 913.8ZM257.5 919.8 285.9 979.5H269.7L251.9 937.4ZM239.4 973.7Q238.4 976.3 239.7 977.7Q241.1 979 242.7 979H243.5V980H224.2V979Q224.2 979 224.6 979Q225 979 225 979Q227 979 229.1 977.8Q231.2 976.6 232.6 973.7ZM257.5 919.8 257.7 931.3 236.8 979.7H229.7L252.2 931.4Q252.4 930.8 253.1 929.4Q253.8 927.9 254.6 926Q255.3 924.2 256 922.5Q256.6 920.8 256.7 919.8ZM265.9 961.2V964.9H241.4V961.2ZM267.3 973.7H283.2Q284.6 976.6 286.7 977.8Q288.8 979 290.7 979Q290.7 979 291.1 979Q291.5 979 291.5 979V980H263.2V979H264Q265.6 979 267 977.7Q268.3 976.3 267.3 973.7ZM302.1 922.4H317.9Q321.7 922.4 325.5 923Q329.4 923.5 332.6 925.1Q335.7 926.6 337.7 929.4Q339.6 932.2 339.6 936.7Q339.6 940.3 338.1 942.9Q336.5 945.5 334.1 947Q331.7 948.4 329 948.6Q333.2 948.9 336.6 950.8Q340 952.7 342.1 956Q344.1 959.2 344.1 963.6Q344.1 968.1 342.2 971.2Q340.2 974.3 336.9 976.3Q333.6 978.2 329.2 979.1Q324.8 980 320 980H311.3Q311.3 980 311.3 979Q311.4 978.1 311.4 977.1Q311.4 976.2 311.4 976.2H316Q319.4 976.2 322.3 974.9Q325.1 973.6 326.8 970.6Q328.6 967.6 328.6 962.8Q328.6 959.3 327.5 956.8Q326.5 954.3 324.7 952.7Q322.8 951.1 320.4 950.3Q317.9 949.6 314.9 949.6V948.7Q317.1 948.7 319 948.1Q320.9 947.5 322.3 946.2Q323.7 944.9 324.5 942.7Q325.2 940.6 325.2 937.7Q325.2 931.2 322.3 928.7Q319.4 926.2 314.8 926.2H302.9Q302.9 926.1 302.7 925.1Q302.5 924.2 302.3 923.3Q302.1 922.4 302.1 922.4ZM312.1 922.4V980H298.4V922.4ZM298.7 974V980H292.1V979Q292.2 979 292.7 979Q293.2 979 293.2 979Q295.5 979 297 977.6Q298.5 976.1 298.4 974ZM298.7 928.4H298.4Q298.5 926.2 297 924.8Q295.5 923.4 293.2 923.4Q293.2 923.4 292.7 923.4Q292.2 923.4 292.1 923.4V922.4H298.7ZM370.2 922.4V980H356.4V922.4ZM392.7 976.1 394.9 980H370V976.1ZM389.4 949.5V953.4H370V949.5ZM393.7 922.4V926.3H370V922.4ZM398.8 962.4 395.1 980H378.6L381.5 976.1Q385.7 976.1 388.9 974.5Q392.1 972.8 394.4 969.7Q396.7 966.6 397.9 962.4ZM389.4 953.2V961.7H388.4V960.9Q388.4 957.7 386.4 955.6Q384.5 953.5 381.1 953.4V953.2ZM389.4 941.3V949.7H381.1V949.5Q384.5 949.5 386.4 947.3Q388.4 945.1 388.4 941.9V941.3ZM393.7 926V936.2H392.7V935.3Q392.7 931.2 390.5 928.7Q388.2 926.3 384 926.3V926ZM393.7 920.9V923.3L383.7 922.4Q386.4 922.4 389.5 921.9Q392.6 921.3 393.7 920.9ZM356.6 974 357.1 980H350V979Q350 979 350.5 979Q351.1 979 351.2 979Q353.3 979 354.8 977.6Q356.3 976.1 356.4 974ZM356.6 928.4H356.4Q356.3 926.2 354.8 924.8Q353.3 923.4 351.2 923.4Q351.1 923.4 350.5 923.4Q350 923.4 350 923.4V922.4H357.1ZM424 922.4H434.3Q438.3 922.4 442 923.2Q445.8 924 448.7 925.8Q451.7 927.6 453.5 930.6Q455.2 933.6 455.2 938.1Q455.2 941.5 453.9 944.8Q452.5 948.1 449.6 950.6Q446.6 953 441.9 953.7Q444.7 954.5 447.3 957.1Q449.8 959.6 451.2 961.8Q451.6 962.5 452.6 964.2Q453.6 965.9 455 968Q456.5 970.2 458.1 972.5Q460 975.1 461.5 976.5Q463 977.9 464.5 978.5Q466.1 979 468 979V980H460Q454.8 980 451.2 979.2Q447.6 978.4 445 976.4Q442.4 974.4 440.1 970.8Q439.3 969.5 438.3 967.8Q437.3 966 436.4 964.2Q435.4 962.4 434.7 960.6Q434 958.9 433.6 957.7Q432.5 954.7 430.8 953.3Q429.2 951.9 427.9 951.9V951Q427.9 951 428.6 951Q429.3 951 430.3 951Q432.3 951 434.3 950.3Q436.3 949.5 437.9 947.5Q439.5 945.4 440.3 941.4Q440.5 940.8 440.6 939.8Q440.7 938.8 440.6 937.4Q440.5 933.8 439.4 931.7Q438.2 929.6 436.6 928.4Q435 927.3 433.3 926.9Q431.7 926.4 430.4 926.4Q428.5 926.3 427.1 926.4Q425.6 926.4 424.8 926.4Q424.7 926.3 424.5 925.3Q424.4 924.4 424.2 923.4Q424 922.4 424 922.4ZM424.9 922.4V980H411V922.4ZM411.3 974 411.7 980H404.8V979Q404.9 979 405.3 979Q405.7 979 405.9 979Q408 979 409.5 977.6Q411 976.1 411.1 974ZM411.3 928.4H411.1Q411 926.2 409.5 924.8Q408.1 923.4 406 923.4Q405.8 923.4 405.3 923.4Q404.9 923.4 404.8 923.4V922.4H411.7ZM424.7 974H424.9Q425 976.3 426.6 977.7Q428.3 979 430.2 979Q430.2 979 430.6 979Q431 979 431.2 979L431.2 980H424.3ZM472.7 921.1 529.1 970.6 530.1 981.2 473.8 931.7ZM473.2 974.2V980H466V979Q466 979 466.8 979Q467.6 979 467.6 979Q469.8 979 471.3 977.7Q472.9 976.3 472.9 974.2ZM486 974.2Q486.1 976.3 487.6 977.7Q489.2 979 491.3 979Q491.3 979 492.1 979Q492.8 979 492.8 979V980H485.8V974.2ZM472.7 921.1 486 935.5 486 980H472.9V932Q472.9 927.1 472.4 924.1Q471.8 921.1 471.8 921.1ZM529.9 922.4V970Q529.9 973.4 530.2 975.9Q530.4 978.4 530.7 979.8Q530.9 981.2 530.9 981.2H530.1L516.8 965.9L516.8 922.4ZM529.7 928.2V922.4H536.8V923.4Q536.8 923.4 536 923.4Q535.2 923.4 535.2 923.4Q533.1 923.4 531.5 924.7Q530 926.1 529.9 928.2ZM516.8 928.2Q516.7 926.1 515.2 924.7Q513.7 923.4 511.5 923.4Q511.5 923.4 510.7 923.4Q509.9 923.4 509.9 923.4V922.4H517V928.2ZM569.4 919.8 597.8 979.5H581.6L563.8 937.4ZM551.3 973.7Q550.3 976.3 551.6 977.7Q553 979 554.6 979H555.4V980H536.1V979Q536.1 979 536.5 979Q536.9 979 536.9 979Q538.9 979 541 977.8Q543.1 976.6 544.5 973.7ZM569.4 919.8 569.6 931.3 548.7 979.7H541.6L564.1 931.4Q564.3 930.8 565 929.4Q565.7 927.9 566.5 926Q567.2 924.2 567.9 922.5Q568.5 920.8 568.6 919.8ZM577.8 961.2V964.9H553.3V961.2ZM579.2 973.7H595.1Q596.5 976.6 598.6 977.8Q600.7 979 602.6 979Q602.6 979 603 979Q603.4 979 603.4 979V980H575.1V979H575.9Q577.5 979 578.9 977.7Q580.2 976.3 579.2 973.7ZM567.4 915.8Q569 913 571.5 910Q573.9 907.1 576.5 904.5Q579.1 901.8 581.2 900Q583.8 901.4 585.3 903.3Q586.9 905.2 587.7 907.8Q584.9 909.6 581.5 911.3Q578.1 913 574.7 914.3Q571.3 915.6 568.1 916.4ZM661.5 955.9 662.6 970.4Q660.7 973.5 657.4 975.9Q654.2 978.4 649.4 979.8Q644.7 981.2 638.5 981.2Q627.8 981.1 620 977.6Q612.2 974.1 608 967.4Q603.8 960.7 603.8 951.1Q603.8 941.7 608 935Q612.1 928.4 619.9 924.8Q627.7 921.2 638.5 921.2Q645 921.2 650.7 922.4Q656.3 923.7 660 925.6L660.1 940.8H659.3Q656.9 932 651.8 928.4Q646.6 924.9 639.4 924.9Q632.5 924.9 627.8 928.2Q623.1 931.4 620.8 937.3Q618.4 943.2 618.4 951Q618.4 958.9 620.8 964.8Q623.2 970.7 627.7 974Q632.2 977.2 638.5 977.4Q645.3 977.4 649.8 975.3Q654.3 973.2 656.9 968.5Q659.5 963.7 660.7 955.9ZM688.3 922.4V958.6Q688.3 967.4 692.4 972.4Q696.5 977.4 703.8 977.4Q711.4 977.4 715.6 972.7Q719.8 968 719.8 959.7V922.4H726.2V959Q726.2 969.4 719.9 975.3Q713.6 981.2 702 981.2Q688.2 981.2 681.3 975.4Q674.5 969.5 674.5 959.2V922.4ZM674.7 922.4V927.4H674.5Q674.5 925.6 673.2 924.4Q671.9 923.2 670.1 923.2Q670.1 923.2 669.5 923.2Q668.8 923.2 668.8 923.2V922.4ZM694 922.4V923.2Q694 923.2 693.3 923.2Q692.6 923.2 692.6 923.2Q690.9 923.2 689.6 924.4Q688.3 925.6 688.3 927.4H688.1V922.4ZM720 922.4V927.4H719.8Q719.8 925.6 718.5 924.4Q717.3 923.2 715.5 923.2Q715.5 923.2 714.8 923.2Q714.1 923.2 714.1 923.2V922.4ZM731.9 922.4V923.2Q731.9 923.2 731.2 923.2Q730.6 923.2 730.6 923.2Q728.8 923.2 727.5 924.4Q726.2 925.6 726.2 927.4H726V922.4ZM757.4 922.4V980H743.5V922.4ZM779.8 976.1 782.1 980H757.2V976.1ZM786.1 962.4 782.3 980H765.7L768.7 976.1Q772.9 976.1 776.1 974.5Q779.3 972.8 781.6 969.7Q783.9 966.6 785.1 962.4ZM743.8 974 744.2 980H737.2V979Q737.2 979 737.7 979Q738.3 979 738.3 979Q740.5 979 742 977.6Q743.5 976.1 743.5 974ZM757.1 928.4V922.4H763.8V923.4Q763.7 923.4 763.2 923.4Q762.7 923.4 762.7 923.4Q760.5 923.4 759 924.8Q757.4 926.2 757.4 928.4ZM743.8 928.4H743.5Q743.5 926.2 742 924.8Q740.4 923.4 738.2 923.4Q738.2 923.4 737.7 923.4Q737.2 923.4 737.2 923.4V922.4H743.8ZM823.8 921.2Q831.5 921.2 837.7 923.2Q844 925.3 848.5 929.2Q853 933.1 855.4 938.7Q857.9 944.2 857.9 951.3Q857.9 958.2 855.4 963.7Q853 969.3 848.5 973.2Q844 977.1 837.7 979.2Q831.5 981.2 823.8 981.2Q816.2 981.2 810 979.2Q803.8 977.1 799.2 973.2Q794.7 969.3 792.3 963.7Q789.9 958.2 789.9 951.3Q789.9 944.2 792.3 938.7Q794.7 933.1 799.2 929.2Q803.8 925.3 810 923.2Q816.2 921.2 823.8 921.2ZM823.8 977.5Q829.7 977.5 834 974.3Q838.4 971.1 840.7 965.2Q843.1 959.3 843.1 951.3Q843.1 943.1 840.7 937.2Q838.4 931.3 834 928.1Q829.7 924.9 823.8 924.9Q818 924.9 813.7 928.1Q809.4 931.3 807 937.2Q804.6 943.1 804.6 951.3Q804.6 959.3 807 965.2Q809.4 971.1 813.7 974.3Q818 977.5 823.8 977.5Z"/>
+    </svg>
+  </div>
   <!--
     O app inteiro é desenhado em canvas (CanvasKit): nenhum rastreador lê o
     conteúdo das telas, nem os links de "Onde me encontrar" da tela Sobre.
@@ -166,6 +257,7 @@
     fica igual em todas.
   -->
   <noscript>
+    <style>#carregando { display: none; }</style>
     <main>
       <h1>Tabernáculo</h1>
       <p>Aplicativo devocional diário em português: a Bíblia completa numa tradução autoral da King James 1611, com os 31.102 versículos do original, e os devocionais Manhã e Noite e Promessas de Deus, de Charles Spurgeon, traduzidos na íntegra.</p>
@@ -250,7 +342,10 @@
     })();
 
     window.addEventListener('flutter-first-frame', function () {
-      document.getElementById('carregando')?.remove();
+      const abertura = document.getElementById('carregando');
+      if (!abertura) return;
+      abertura.classList.add('saindo');
+      setTimeout(function () { abertura.remove(); }, 250);
     });
 
     // Service worker: um só, este, para o app inteiro. Ele cuida do cache

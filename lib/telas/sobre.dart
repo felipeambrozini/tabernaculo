@@ -67,9 +67,12 @@ class _TelaSobreState extends State<TelaSobre> {
               TabernaculoEspacamento.sp40,
             ),
             children: [
-              Semantics(
-                header: true,
-                child: Text('Tabernáculo', style: tema.displayMedium),
+              TabernaculoEntrada(
+                chaveDeEntrada: 'sobre-titulo',
+                child: Semantics(
+                  header: true,
+                  child: Text('Tabernáculo', style: tema.displayMedium),
+                ),
               ),
               const SizedBox(height: TabernaculoEspacamento.sp8),
               const TabernaculoFilete(largura: 64),
@@ -371,6 +374,7 @@ Future<void> _mostrarAjuda(BuildContext context) {
   final tema = Theme.of(context).textTheme;
   return showDialog<void>(
     context: context,
+    animationStyle: estiloDoMovimento(context),
     builder: (dialogo) => AlertDialog(
       title: Text('Como usar', style: tema.headlineSmall),
       content: SingleChildScrollView(

@@ -63,6 +63,10 @@ class Introducao {
     required this.frase,
     required this.fraseComprovada,
     required this.fonteDaFrase,
+    this.obraDaFrase,
+    this.capituloDaFrase,
+    this.leituraDaFrase,
+    this.diaDaFrase,
   });
 
   factory Introducao.doJson(Map<String, dynamic> json) => Introducao(
@@ -74,11 +78,32 @@ class Introducao {
     frase: json['quote'] as String? ?? '',
     fraseComprovada: json['quoteAttributed'] as bool? ?? false,
     fonteDaFrase: json['quoteSource'] as String? ?? '',
+    obraDaFrase: json['quoteWork'] as String?,
+    capituloDaFrase: json['quoteChapter'] as int?,
+    leituraDaFrase: json['quoteReading'] as String?,
+    diaDaFrase: json['quoteDay'] as String?,
   );
 
   final String livro;
   final List<(String, String)> secoes;
   final String frase;
+
+  /// Onde a frase mora na Biblioteca: o slug do livro (`quoteWork`) e o
+  /// capítulo a partir de 1 (`quoteChapter`). Quando os dois valem, o cartão
+  /// da frase abre esse capítulo; sem eles, ou com a obra ainda fora da
+  /// estante, o cartão é só texto. O capítulo é gravado no asset, e não
+  /// deduzido do número do sermão, porque o livro tem capítulos que juntam
+  /// dois sermões (7-8, 41-42) e o índice não acompanha o número.
+  final String? obraDaFrase;
+  final int? capituloDaFrase;
+
+  /// Para a frase que vem de uma leitura do devocional (livro sem sermão
+  /// sobre ele): a leitura (`quoteReading`: `manha`, `noite` ou `promessas`,
+  /// como em `TipoDeDevocional.rota`) e o dia (`quoteDay`, `dd-mm`). O
+  /// cartão abre essa leitura no dia, no ano corrente. Vale um destino só:
+  /// ou a Biblioteca, ou o devocional.
+  final String? leituraDaFrase;
+  final String? diaDaFrase;
 
   /// Só exibimos a frase como citação de Spurgeon quando ela é comprovada e tem
   /// fonte. Sem isso, uma linha composta na voz dele passaria por citação real.

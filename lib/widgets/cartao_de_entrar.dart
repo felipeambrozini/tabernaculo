@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../estilo/espacamento.dart';
 import 'botao_de_entrar.dart';
 import 'layout_leitura.dart';
+import 'movimento.dart';
 
 /// O caminho para entrar na conta — usado quando o plano foi aberto por link
 /// e só participantes o veem, ou quando a aba Meus Planos depende de conta
@@ -35,33 +36,40 @@ class TabernaculoCartaoDeEntrar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cartao = Card(
-      child: Padding(
-        padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Container: sem ele o cabeçalho engolia a descrição
-            // abaixo, e o leitor de tela lia o parágrafo inteiro
-            // como título.
-            Semantics(
-              container: true,
-              header: true,
-              child: Text(
-                titulo,
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
+    final cartao = TabernaculoEntrada(
+      chaveDeEntrada: 'cartao-de-entrar:$titulo',
+      milissegundos: 220,
+      deslocamento: 6,
+      child: TabernaculoHoverMetal(
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Container: sem ele o cabeçalho engolia a descrição
+                // abaixo, e o leitor de tela lia o parágrafo inteiro
+                // como título.
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(
+                    titulo,
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: TabernaculoEspacamento.sp8),
+                Text(
+                  descricao,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: TabernaculoEspacamento.sp16),
+                TabernaculoBotaoDeEntrar(aoEntrar: onEntrar),
+              ],
             ),
-            const SizedBox(height: TabernaculoEspacamento.sp8),
-            Text(
-              descricao,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: TabernaculoEspacamento.sp16),
-            TabernaculoBotaoDeEntrar(aoEntrar: onEntrar),
-          ],
+          ),
         ),
       ),
     );

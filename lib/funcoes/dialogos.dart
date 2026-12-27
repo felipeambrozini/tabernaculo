@@ -5,6 +5,7 @@ import '../estilo/espacamento.dart';
 import '../widgets/botao.dart';
 import '../widgets/filete.dart';
 import 'aviso.dart';
+import '../widgets/movimento.dart';
 
 /// Diálogo de uma caixa de texto só: título, um texto de apoio opcional e o
 /// campo. Devolve o texto digitado, ou nulo se cancelado.
@@ -114,6 +115,7 @@ Future<String?> editarNota(
   required String notaAtual,
 }) => showDialog<String>(
   context: context,
+  animationStyle: estiloDoMovimento(context),
   // Um toque fora do diálogo jogava fora a nota digitada: sai só por Cancelar,
   // Salvar ou pelo voltar do sistema.
   barrierDismissible: false,

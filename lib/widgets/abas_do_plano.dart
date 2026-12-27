@@ -48,6 +48,7 @@ class TabernaculoAbasDoPlano extends StatelessWidget {
         }
         return DefaultTabController(
           length: 2,
+          animationDuration: duracaoDoMovimento(context, 220),
           child: Scaffold(
             appBar: TabernaculoAppBar(
               title: const Text('Plano'),

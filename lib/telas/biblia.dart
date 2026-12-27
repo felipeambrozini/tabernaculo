@@ -63,6 +63,10 @@ class _TelaBibliaState extends State<TelaBiblia> {
   /// Muda a chave do carregamento para refazer o pedido que falhou.
   int _tentativa = 0;
 
+  /// A página que vira, para os controles (chevrons, teclado, ação
+  /// semântica e "Próximo") virarem do mesmo jeito que o deslize.
+  final _chaveDaPagina = GlobalKey<TabernaculoPaginaQueViraState>();
+
   /// O capítulo que estava à vista na última notificação do controller, para
   /// reconhecer a troca de capítulo (que não muda a rota) e mostrar as barras.
   late String _capituloNaTela = '${_controller.livro}/${_controller.capitulo}';
@@ -97,6 +101,34 @@ class _TelaBibliaState extends State<TelaBiblia> {
     if (atual == _capituloNaTela) return;
     _capituloNaTela = atual;
     EscopoDasBarras.talvezDe(context)?.mostrar();
+  }
+
+  /// Passa de capítulo pelos controles (ação semântica, setas do teclado,
+  /// chevrons do rodapé e "Próximo" no fim do texto) e avisa o leitor de
+  /// tela: a troca muda a tela inteira, e sem o aviso quem não vê não sabe
+  /// se funcionou. O deslize fica de fora, porque o aviso do "Desfazer" já
+  /// diz o capítulo que entrou (ver
+  /// [BibliaControlador.passarCapituloComDesfazer]).
+  void _passar(int passo) {
+    if (_controller.proximoCapitulo(passo) == null) return;
+    final pagina = _chaveDaPagina.currentState;
+    if (pagina == null) {
+      _passarSemAnimacao(passo);
+    } else {
+      pagina.virar(passo, _passarSemAnimacao);
+    }
+  }
+
+  /// A troca em si, no meio da virada (ou na hora, sem página montada).
+  void _passarSemAnimacao(int passo) {
+    if (_controller.proximoCapitulo(passo) == null) return;
+    _controller.passarCapitulo(context, passo);
+    if (!MediaQuery.accessibleNavigationOf(context)) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      '${_controller.livroAtual.nome} ${_controller.capitulo}',
+      Directionality.of(context),
+    );
   }
 
   @override
@@ -157,9 +189,9 @@ class _TelaBibliaState extends State<TelaBiblia> {
         return CallbackShortcuts(
           bindings: {
             const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-                _controller.passarCapitulo(context, 1),
+                _passar(1),
             const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-                _controller.passarCapitulo(context, -1),
+                _passar(-1),
             const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
                 _controller.abrirBusca(context, peloTeclado: true),
             // O mesmo atalho no Mac, onde a busca é Cmd+F.
@@ -228,26 +260,69 @@ class _TelaBibliaState extends State<TelaBiblia> {
                       child: Column(
                         children: [
                           Expanded(
-                            child: TabernaculoCarregaUmaVez<Capitulo>(
-                              chave: '$livro/$capitulo/$_tentativa',
-                              carregar: () =>
-                                  Conteudo.instancia.capitulo(livro, capitulo),
-                              construir: (context, snap) =>
-                                  _corpoDoCapitulo(context, estado, snap),
+                            // Por fora da carga: a página que entra é a do
+                            // capítulo novo, ainda na espera ou não. A alça
+                            // fica irmã da página, e não dentro dela:
+                            // dentro, deslizaria junto e sairia da borda na
+                            // virada (como no leitor de livros).
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: TabernaculoPaginaQueVira(
+                                    key: _chaveDaPagina,
+                                    pagina: '$livro/$capitulo',
+                                    temVizinho: (passo) =>
+                                        _controller.proximoCapitulo(passo) !=
+                                        null,
+                                    aoPassar: (passo) =>
+                                        _controller.passarCapituloComDesfazer(
+                                          context,
+                                          passo,
+                                        ),
+                                    child: TabernaculoCarregaUmaVez<Capitulo>(
+                                      chave: '$livro/$capitulo/$_tentativa',
+                                      carregar: () => Conteudo.instancia
+                                          .capitulo(livro, capitulo),
+                                      construir: (context, snap) =>
+                                          _corpoDoCapitulo(
+                                            context,
+                                            estado,
+                                            snap,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                                // A alça é um indício de que dá para deslizar, não um
+                                // controle: quem desliza usa a tela inteira como alvo.
+                                if (aparelhoDeToque)
+                                  TabernaculoAlcaDeDeslize(
+                                    primeiraVez: !estado.swipeTooltipDispensado,
+                                  ),
+                              ],
                             ),
                           ),
-                          if (kIsWeb && estado.setasDoRodape)
-                            TabernaculoBarraDeCapitulo(
-                              podeVoltar:
-                                  !(livro == canon.first.slug && capitulo == 1),
-                              podeAvancar:
-                                  !(livro == canon.last.slug &&
-                                      capitulo == canon.last.capitulos),
-                              aoVoltar: () =>
-                                  _controller.passarCapitulo(context, -1),
-                              aoAvancar: () =>
-                                  _controller.passarCapitulo(context, 1),
-                            ),
+                          // Ligar ou desligar as setas nas configurações
+                          // cresce e recolhe a barra sem empurrar o texto
+                          // de uma vez.
+                          TabernaculoAltura(
+                            milissegundos: 220,
+                            alinhamento: Alignment.bottomCenter,
+                            child: kIsWeb && estado.setasDoRodape
+                                ? TabernaculoBarraDeCapitulo(
+                                    key: const ValueKey('barra-de-capitulo'),
+                                    podeVoltar:
+                                        !(livro == canon.first.slug &&
+                                            capitulo == 1),
+                                    podeAvancar:
+                                        !(livro == canon.last.slug &&
+                                            capitulo == canon.last.capitulos),
+                                    aoVoltar: () => _passar(-1),
+                                    aoAvancar: () => _passar(1),
+                                  )
+                                : const SizedBox.shrink(
+                                    key: ValueKey('sem-barra-de-capitulo'),
+                                  ),
+                          ),
                         ],
                       ),
                     ),
@@ -283,9 +358,9 @@ class _TelaBibliaState extends State<TelaBiblia> {
     );
   }
 
-  /// O corpo do capítulo carregado: erro, espera, vazio, ou o leitor com o
-  /// gesto de deslize e a alça de arraste. Extraído do [build] para cada caso
-  /// ler direto, sem um método de duzentas linhas.
+  /// O corpo do capítulo carregado: erro, espera, vazio, ou o leitor.
+  /// Extraído do [build] para cada caso ler direto, sem um método de
+  /// duzentas linhas.
   Widget _corpoDoCapitulo(
     BuildContext context,
     Estado estado,
@@ -295,9 +370,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
       return TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo);
     }
     if (snap.connectionState != ConnectionState.done) {
-      return const Center(
-        child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
-      );
+      return const Center(child: TabernaculoCandeia());
     }
     final capitulo = snap.data!;
     // Os 66 livros estão completos e a navegação só pede capítulos do canon:
@@ -308,7 +381,8 @@ class _TelaBibliaState extends State<TelaBiblia> {
     // Quem chegou por link, nota ou busca pediu um versículo exato; rolar até
     // ele precisa de um frame depois do capítulo montado.
     _controller.rolarAteOAlvoSePreciso(widget.destacar);
-    // Arrastar na horizontal passa de capítulo. Vale na web também: arrasto
+    // Arrastar na horizontal passa de capítulo (ver
+    // [TabernaculoPaginaQueVira]). Vale na web também: arrasto
     // com o botão do mouse apertado dispara o mesmo reconhecedor. Só que
     // ninguém descobre isso sem um dedo na tela, e é por isso que os chevrons
     // continuam lá embaixo no computador. Ver [Estado.setasDoRodape].
@@ -316,39 +390,39 @@ class _TelaBibliaState extends State<TelaBiblia> {
       // Leitor de tela não faz o arrasto: o mesmo passo vira ação semântica. Só
       // no app: o Flutter não leva essas ações ao navegador, e ali ficam as
       // setas do rodapé, o "Próximo" no fim do texto e a escolha de capítulo.
+      // Nas pontas do canon a ação fica de fora: sem vizinho, ela não faria
+      // nada, e o leitor de tela anunciando uma ação que falha calada é
+      // pior que não tê-la.
       container: true,
       customSemanticsActions: {
-        const CustomSemanticsAction(label: 'Próximo capítulo'): () =>
-            _controller.passarCapitulo(context, 1),
-        const CustomSemanticsAction(label: 'Capítulo anterior'): () =>
-            _controller.passarCapitulo(context, -1),
+        if (_controller.proximoCapitulo(1) != null)
+          const CustomSemanticsAction(label: 'Próximo capítulo'): () =>
+              _passar(1),
+        if (_controller.proximoCapitulo(-1) != null)
+          const CustomSemanticsAction(label: 'Capítulo anterior'): () =>
+              _passar(-1),
       },
-      child: GestureDetector(
-        onHorizontalDragEnd: (detalhe) =>
-            _controller.aoArrastarCapitulo(context, detalhe),
-        child: _comVigiaDoDia(
-          estado,
-          capitulo,
-          TabernaculoLeitorDaBiblia(
-            capitulo: capitulo,
-            rolagem: _controller.rolagem,
-            destacar: widget.destacar,
-            alvoDeRolagem: widget.destacar?.$1,
-            chaveDoAlvoDeRolagem: widget.destacar == null
-                ? null
-                : _controller.chaveDoAlvoDeRolagem,
-            proximo: switch (_controller.proximoCapitulo(1)) {
-              (final slug, final numero) =>
-                '${livroPorSlug(slug)!.nome} $numero',
-              null => null,
-            },
-            aoAvancar: () => _controller.passarCapitulo(context, 1),
-            aoCarregarComentarios: widget.destacar == null
-                ? null
-                : () => _controller.rolarAteOAlvo(widget.destacar!.$1),
-            selecionados: _controller.selecionados,
-            aoAlternarSelecao: _controller.alternarSelecao,
-          ),
+      child: _comVigiaDoDia(
+        estado,
+        capitulo,
+        TabernaculoLeitorDaBiblia(
+          capitulo: capitulo,
+          rolagem: _controller.rolagem,
+          destacar: widget.destacar,
+          alvoDeRolagem: widget.destacar?.$1,
+          chaveDoAlvoDeRolagem: widget.destacar == null
+              ? null
+              : _controller.chaveDoAlvoDeRolagem,
+          proximo: switch (_controller.proximoCapitulo(1)) {
+            (final slug, final numero) => '${livroPorSlug(slug)!.nome} $numero',
+            null => null,
+          },
+          aoAvancar: () => _passar(1),
+          aoCarregarComentarios: widget.destacar == null
+              ? null
+              : () => _controller.rolarAteOAlvo(widget.destacar!.$1),
+          selecionados: _controller.selecionados,
+          aoAlternarSelecao: _controller.alternarSelecao,
         ),
       ),
     );
@@ -356,31 +430,30 @@ class _TelaBibliaState extends State<TelaBiblia> {
     // entrada do modo de seleção de versículos, e a seleção de palavras
     // brigaria com ele. Copiar vive na folha do versículo e na barra da
     // seleção.
-    return ListenableBuilder(
-      listenable: estado,
-      builder: (context, _) => Column(
-        children: [
-          Expanded(
-            child: Stack(
-              children: [
-                leitor,
-                // A alça é um indício de que dá para deslizar, não um
-                // controle: quem desliza usa a tela inteira como alvo de toque.
-                if (aparelhoDeToque)
-                  TabernaculoAlcaDeDeslize(
-                    primeiraVez: !estado.swipeTooltipDispensado,
+    return Column(
+      children: [
+        Expanded(child: leitor),
+        // A barra nasce e some com altura, deslize curto e fade, em vez de
+        // empurrar o capítulo de uma vez ao marcar o primeiro versículo.
+        TabernaculoAltura(
+          milissegundos: 220,
+          alinhamento: Alignment.bottomCenter,
+          child: _controller.selecionando
+              // Fica com o arrasto que começa nela: virar o capítulo dali
+              // apagaria a seleção.
+              ? GestureDetector(
+                  key: const ValueKey('barra-da-selecao'),
+                  onHorizontalDragStart: (_) {},
+                  excludeFromSemantics: true,
+                  child: TabernaculoBarraDaSelecao(
+                    capitulo: capitulo,
+                    selecionados: _controller.selecionados,
+                    aoFechar: _controller.limparSelecao,
                   ),
-              ],
-            ),
-          ),
-          if (_controller.selecionando)
-            TabernaculoBarraDaSelecao(
-              capitulo: capitulo,
-              selecionados: _controller.selecionados,
-              aoFechar: _controller.limparSelecao,
-            ),
-        ],
-      ),
+                )
+              : const SizedBox.shrink(key: ValueKey('sem-selecao')),
+        ),
+      ],
     );
   }
 }

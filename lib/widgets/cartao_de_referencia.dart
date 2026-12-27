@@ -5,6 +5,7 @@ import '../dados/canon.dart';
 import '../estilo/espacamento.dart';
 import '../estilo/toque.dart';
 import '../funcoes/abrir_na_biblia.dart';
+import 'movimento.dart';
 
 /// Card fixo no topo dos resultados quando o próprio termo digitado é uma
 /// referência bíblica reconhecida, para ir direto ao versículo em vez de
@@ -23,34 +24,47 @@ class TabernaculoCartaoDeReferencia extends StatelessWidget {
         '${nomeNaReferencia(livro.slug)} $capitulo:'
         '${intervaloDeNumeros(deVersiculo, ateVersiculo)}';
 
-    return InkWell(
-      onTap: () => abrirNaBiblia(
-        context,
-        livro.slug,
-        capitulo,
-        destacar: (deVersiculo, ateVersiculo),
-      ),
-      borderRadius: BorderRadius.circular(8),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: TabernaculoToque.minimo),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: TabernaculoEspacamento.sp10,
-            horizontal: TabernaculoEspacamento.sp4,
+    return TabernaculoEntrada(
+      chaveDeEntrada: 'referencia-da-busca:$rotulo',
+      milissegundos: 200,
+      child: TabernaculoHoverMetal(
+        raio: 8,
+        child: InkWell(
+          onTap: () => abrirNaBiblia(
+            context,
+            livro.slug,
+            capitulo,
+            destacar: (deVersiculo, ateVersiculo),
           ),
-          child: Row(
-            children: [
-              FaIcon(FontAwesomeIcons.arrowRight, size: 18, color: cor.primary),
-              const SizedBox(width: TabernaculoEspacamento.sp10),
-              Expanded(
-                child: Text(
-                  'Ir para $rotulo',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(color: cor.primary),
-                ),
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: TabernaculoToque.minimo,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: TabernaculoEspacamento.sp10,
+                horizontal: TabernaculoEspacamento.sp4,
               ),
-            ],
+              child: Row(
+                children: [
+                  FaIcon(
+                    FontAwesomeIcons.arrowRight,
+                    size: 18,
+                    color: cor.primary,
+                  ),
+                  const SizedBox(width: TabernaculoEspacamento.sp10),
+                  Expanded(
+                    child: Text(
+                      'Ir para $rotulo',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleSmall?.copyWith(color: cor.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

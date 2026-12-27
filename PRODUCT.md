@@ -377,7 +377,11 @@ vitoriana dele, tratando o leitor por "tu".
   `tools/icones.py --splash` e gerada nas plataformas por
   `flutter_native_splash`. Na web e no PWA o desenho se ergue peça por peça
   enquanto o app carrega, com o nome embaixo (`web/index.html`); no Android e
-  no iOS a tela é parada.
+  no iOS a tela é parada. No PWA instalado no Android, a tela que o sistema
+  mostra antes nasce vazia, só na cor do tema do ícone escolhido.
+- Instalação do PWA: quem instala pelo app escolhe o ícone, claro ou escuro,
+  com prévia dos dois, antes da janela do navegador; a escolha fica salva e
+  vale também para instalar pelo menu do Chrome depois.
 - Fontes empacotadas localmente: Cinzel (títulos) e Montserrat (corpo),
   variáveis, pesadas via `fontVariations` em `lib/estilo/tema.dart`.
 - Duas paletas fixas: marrom e dourado no escuro, pergaminho e bronze no
@@ -430,8 +434,11 @@ vitoriana dele, tratando o leitor por "tu".
   na raiz, e as rolagens que animam leem isso (Android/iOS já sinalizam pelo
   próprio MediaQuery quando o usuário liga "reduzir animações"). A abertura da
   web, que roda antes do Flutter, lê a mesma preferência no CSS e mostra o
-  desenho parado. A marca de lido, a faixa de progresso, a página que vira na
-  Bíblia e nos livros e a candeia da espera também param.
+  desenho parado. Tudo para com animações reduzidas: marca de lido, faixa de
+  progresso, página que vira na Bíblia e nos livros, candeia da espera e
+  também o que o Material anima por baixo (rota, folha, diálogo, tema,
+  indicador de aba, chip e expansão), que na web precisa receber a
+  preferência além do `MediaQuery` das animações autorais.
 
 - Contraste WCAG garantido por teste (`test/tema_test.dart` falha se
   clarearem o bronze ou piorarem os pares anotados).

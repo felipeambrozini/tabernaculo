@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import 'movimento.dart';
+
 /// Envolve uma seção de referência (lida uma vez, raramente revisitada) num
 /// `ExpansionTile` colapsado por padrão — mesma técnica de
 /// `_SecaoDeLembretesExpansivel` em `folha_de_ajustes.dart`, para não exigir
 /// rolar por texto estático até chegar em Ajuda e Conta e privacidade.
-class TabernaculoSecaoExpansivel extends StatelessWidget {
+class TabernaculoSecaoExpansivel extends StatefulWidget {
   const TabernaculoSecaoExpansivel({
     super.key,
     required this.icone,
@@ -30,6 +32,49 @@ class TabernaculoSecaoExpansivel extends StatelessWidget {
   final ValueChanged<bool>? aoMudar;
 
   @override
+  State<TabernaculoSecaoExpansivel> createState() => _SecaoExpansivelState();
+}
+
+class _SecaoExpansivelState extends State<TabernaculoSecaoExpansivel> {
+  /// Para o chevron girar junto, inclusive quando quem abre é o
+  /// controlador de fora (os blocos do Devocional).
+  late bool _aberta = widget.controlador?.isExpanded ?? widget.abertaPorPadrao;
+
+  FaIconData get icone => widget.icone;
+  String get titulo => widget.titulo;
+  List<Widget> get children => widget.children;
+  bool get abertaPorPadrao => widget.abertaPorPadrao;
+  ExpansibleController? get controlador => widget.controlador;
+  ValueChanged<bool>? get aoMudar => widget.aoMudar;
+
+  @override
+  void initState() {
+    super.initState();
+    controlador?.addListener(_aoMudarControlador);
+  }
+
+  @override
+  void didUpdateWidget(TabernaculoSecaoExpansivel antiga) {
+    super.didUpdateWidget(antiga);
+    if (antiga.controlador != controlador) {
+      antiga.controlador?.removeListener(_aoMudarControlador);
+      controlador?.addListener(_aoMudarControlador);
+      _aberta = controlador?.isExpanded ?? abertaPorPadrao;
+    }
+  }
+
+  @override
+  void dispose() {
+    controlador?.removeListener(_aoMudarControlador);
+    super.dispose();
+  }
+
+  void _aoMudarControlador() {
+    final aberta = controlador?.isExpanded ?? _aberta;
+    if (aberta != _aberta && mounted) setState(() => _aberta = aberta);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme;
@@ -52,7 +97,23 @@ class TabernaculoSecaoExpansivel extends StatelessWidget {
         ),
         initiallyExpanded: abertaPorPadrao,
         controller: controlador,
-        onExpansionChanged: aoMudar,
+        // Altura e fade da expansão na gramática do app, e parada com as
+        // animações reduzidas.
+        expansionAnimationStyle: estiloDoMovimento(
+          context,
+          milissegundos: 250,
+          voltaMilissegundos: 220,
+        ),
+        trailing: AnimatedRotation(
+          turns: _aberta ? 0.5 : 0,
+          duration: duracaoDoMovimento(context, 220),
+          curve: Curves.easeOutCubic,
+          child: FaIcon(FontAwesomeIcons.chevronDown, color: cor.primary),
+        ),
+        onExpansionChanged: (aberta) {
+          setState(() => _aberta = aberta);
+          aoMudar?.call(aberta);
+        },
         // Cabeçalho semântico: sem isto, quem navega por leitor de tela só
         // consegue rolar linearmente, sem pular de seção em seção.
         title: Semantics(

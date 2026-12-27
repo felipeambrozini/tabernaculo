@@ -87,6 +87,7 @@ export 'marca_de_lido.dart';
 export 'marco_da_linha_do_tempo.dart';
 export 'mensagem_gratis_usada.dart';
 export 'moldura.dart';
+export 'movimento.dart';
 export 'opcoes_de_plano.dart';
 export 'pagina_que_vira.dart';
 export 'paragrafo_de_livro.dart';

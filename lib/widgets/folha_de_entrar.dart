@@ -7,6 +7,7 @@ import '../dados/nuvem.dart';
 import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import 'botao.dart';
+import 'movimento.dart';
 
 /// A escolha de como entrar: Google ou Apple. Abre quando o botão Entrar é
 /// tocado e devolve o provedor por [aoEscolher], dentro do mesmo gesto.
@@ -22,6 +23,7 @@ Future<void> mostrarFolhaDeEntrar(
   var escolheu = false;
   await showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: estiloDoMovimento(context),
     // A folha cresce com o conteúdo e rola com fonte grande, em vez de
     // estourar os 9/16 de tela do padrão.
     isScrollControlled: true,

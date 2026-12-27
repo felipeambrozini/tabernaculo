@@ -24,6 +24,7 @@ import 'filete.dart';
 import 'item_de_instalar.dart';
 import 'progresso_fino.dart';
 import 'textos_offline.dart';
+import 'movimento.dart';
 
 /// Ajustes de leitura: tamanho do texto e claro ou escuro, a dica dos botões
 /// de conversa, lembretes - e Sobre, que deixou de ser aba e voltou
@@ -53,6 +54,7 @@ Future<void> ajustesDeLeitura(BuildContext context, Estado estado) {
   }
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: estiloDoMovimento(context),
     // Sem isScrollControlled a folha fica limitada a ~9/16 da tela: com ele, o
     // conteúdo (Tamanho, Aparência, Conversas, Lembretes, Conta e Sobre) crescia
     // até quase a tela inteira no celular. O SingleChildScrollView rola o que
@@ -478,6 +480,7 @@ class _SecaoDeLembretesExpansivel extends StatelessWidget {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        expansionAnimationStyle: estiloDoMovimento(context),
         leading: FaIcon(FontAwesomeIcons.bell, color: cor.primary, size: 18),
         title: const Text('Lembretes'),
         subtitle: Text(
@@ -511,6 +514,7 @@ class _SecaoAudioOfflineExpansivel extends StatelessWidget {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        expansionAnimationStyle: estiloDoMovimento(context),
         leading: FaIcon(
           FontAwesomeIcons.headphones,
           color: cor.primary,

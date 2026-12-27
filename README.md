@@ -1726,7 +1726,44 @@ que está funcionando.
   corta com um esmaecer de 200 ms. O nome é Cinzel convertida em traço, porque
   o `--web-content-hash` muda o nome do arquivo da fonte. No PWA instalado no
   Android, o sistema ainda mostra antes a tela dele, parada, com o ícone e o
-  `background_color` do `manifest.json`.
+  `background_color` do `manifest.json`. Para essa tela nascer vazia, só na
+  cor do tema, o manifesto usa um truque deliberado (27/12/2026): o `name` é
+  um espaço (o `short_name` continua "Tabernáculo", para o lançador), não há
+  ícone `maskable` na lista (os arquivos `Icon-maskable-*` ficam no repo) e o
+  único ícone grande é o `web/icons/Icon-vazio-512.png`, sólido em `#2E1B10`,
+  gerado por `tools/icones.py --marcas`. A splash do Chrome procura ícone
+  grande e pega o vazio; o lançador procura ícone menor e pega o
+  `Icon-192.png` de verdade. Riscos: numa densidade diferente o Chrome pode
+  escolher outro ícone, e sem `maskable` o ícone do lançador pode ganhar
+  fundo ou recorte do Android. A mudança só vale depois de regenerar o
+  WebAPK: testar desinstalando e reinstalando o PWA, conferindo também o
+  ícone da tela inicial. Para reverter, voltar `name` para "Tabernáculo" e a
+  lista de ícones anterior (192 e 512 `any`, mais os dois `maskable`).
+- **Na instalação do PWA a pessoa escolhe o ícone, claro ou escuro**
+  (27/12/2026): a janela do Chrome não tem seletor, então o fluxo do app
+  (`instalarComoApp`, usado pelo cartão da Hoje, pelo item de Sobre e pelos
+  convites da folha de ajustes) mostra a prévia dos dois antes do convite,
+  pré-selecionando a escolha salva ou o tema atual. São dois manifestos,
+  `web/manifest-claro.json` e `web/manifest-escuro.json`, com o mesmo `id`,
+  `start_url` e `scope`; só ícones, `background_color` e `theme_color`
+  mudam, e cada um repete o truque da splash vazia na sua cor
+  (`Icon-vazio-claro-512.png` em `#F7F1E3`, com o `Icon-claro-192.png` de
+  verdade para o lançador, gerados por `tools/icones.py --marcas` a partir
+  de `assets/icone/icone_claro.png`). O `web/manifest.json` continua sendo o
+  padrão escuro. Um script no `<head>` do `web/index.html` lê `?icone=` ou a
+  escolha salva (`localStorage`, chave `icone_do_app`) e aponta o manifesto
+  e o `apple-touch-icon` antes de o navegador fechar a leitura; trocar de
+  ícone recarrega a página preservando rota e parâmetros, com
+  `?instalar=1` para o passo reabrir sozinho. Instalar direto pelo menu do
+  Chrome usa a escolha salva ou o padrão. Testar desinstalando e instalando
+  com cada ícone, conferindo tela inicial e abertura.
+- **O movimento do app mora em `lib/widgets/movimento.dart`** (27/12/2026):
+  entrada em cascata só na primeira aparição, troca de conteúdo no mesmo
+  lugar, altura animada, esqueleto com shimmer enquanto baixa, celebração
+  curta do metal, pontinhos e typewriter no chat, hover e parallax leves no
+  computador. A gramática é a do DESIGN.md (Movimento): curto, `easeOutCubic`,
+  e tudo parado com animações reduzidas, inclusive rota, folha, diálogo,
+  aviso, tema e indicador de aba na web.
 - **Tela de abertura e ícone do lançador são coisas diferentes, e só uma delas
   acompanha o tema em todo lugar.** A **splash** troca por tema nas duas
   plataformas (`image`/`image_dark` do `flutter_native_splash`, configurado no

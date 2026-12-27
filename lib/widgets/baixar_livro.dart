@@ -14,6 +14,7 @@ import '../dados/voz.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import 'botao.dart';
+import 'movimento.dart';
 import 'progresso_fino.dart';
 
 /// "~12,3 MB" para [bytes] por arquivo vezes [arquivos], ou `null` sem
@@ -190,7 +191,12 @@ class _BaixarLivroState extends State<TabernaculoBaixarLivro> {
 
   Widget _botao(BuildContext context, _SituacaoDoLivro s) {
     if (_noStorage != true && s.baixados == 0 && !s.baixandoEste) {
-      return const SizedBox.shrink();
+      // Aparecer quando a conferência confirma o áudio também é altura
+      // animada, não salto.
+      return const TabernaculoAltura(
+        milissegundos: 200,
+        child: SizedBox.shrink(key: ValueKey('sem-baixar')),
+      );
     }
     final off = AudioOffline.instancia;
     final cor = Theme.of(context).colorScheme;
@@ -262,23 +268,34 @@ class _BaixarLivroState extends State<TabernaculoBaixarLivro> {
     // título do seletor ao trocar de livro, e durante o download cada passo
     // da barra seria reanunciado. Quem tocou em Baixar já sabe que começou.
     final centralizado = widget.alinhamento == Alignment.center;
-    return Padding(
-      padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp8),
-      child: Semantics(
-        liveRegion: s.pronto || s.erro != null,
-        child: Column(
-          crossAxisAlignment: centralizado
-              ? CrossAxisAlignment.center
-              : CrossAxisAlignment.start,
-          children: [
-            linha,
-            if (s.erro != null)
-              Text(
-                s.erro!,
-                textAlign: centralizado ? TextAlign.center : TextAlign.start,
-                style: tema.bodySmall?.copyWith(color: cor.error),
-              ),
-          ],
+    // Baixar, parar, pronto e erro trocam com altura e fade, sem o
+    // sumário saltar. A chave é a categoria, não o progresso.
+    final categoria = s.baixandoEste
+        ? 'baixando'
+        : s.pronto
+        ? 'pronto'
+        : 'disponivel';
+    return TabernaculoAltura(
+      milissegundos: 200,
+      child: Padding(
+        key: ValueKey('baixar-$categoria'),
+        padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp8),
+        child: Semantics(
+          liveRegion: s.pronto || s.erro != null,
+          child: Column(
+            crossAxisAlignment: centralizado
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              linha,
+              if (s.erro != null)
+                Text(
+                  s.erro!,
+                  textAlign: centralizado ? TextAlign.center : TextAlign.start,
+                  style: tema.bodySmall?.copyWith(color: cor.error),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -335,14 +352,41 @@ class _BaixarLivroState extends State<TabernaculoBaixarLivro> {
     } else {
       acao = null;
     }
+    final categoria = s.baixandoEste
+        ? 'baixando'
+        : s.erro != null
+        ? 'erro'
+        : s.pronto
+        ? 'pronto'
+        : s.comecado
+        ? 'comecado'
+        : _noStorage == false
+        ? 'sem-audio'
+        : 'disponivel';
     return ListTile(
       title: Text(nome),
       // Anuncia o fim (baixado ou erro), como o botão da página do livro.
+      // Subtítulo e ação trocam com altura e fade, sem a lista saltar.
       subtitle: Semantics(
         liveRegion: s.pronto || s.erro != null,
-        child: DefaultTextStyle.merge(style: tema.bodySmall, child: subtitulo),
+        child: TabernaculoAltura(
+          milissegundos: 200,
+          alinhamento: Alignment.topLeft,
+          child: DefaultTextStyle.merge(
+            key: ValueKey('subtitulo-$categoria'),
+            style: tema.bodySmall,
+            child: subtitulo,
+          ),
+        ),
       ),
-      trailing: acao,
+      trailing: TabernaculoTroca(
+        milissegundos: 180,
+        deslocamento: Offset.zero,
+        child: KeyedSubtree(
+          key: ValueKey('acao-$categoria'),
+          child: acao ?? const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }
@@ -352,6 +396,7 @@ class _BaixarLivroState extends State<TabernaculoBaixarLivro> {
 Future<void> mostrarLivrosDaBibliaOffline(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: estiloDoMovimento(context),
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => const _LivrosDaBibliaOffline(),

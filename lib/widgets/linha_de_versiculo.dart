@@ -16,10 +16,11 @@ import '../funcoes/dialogos.dart';
 import 'botao_de_voz.dart';
 import 'comentario_no_capitulo.dart';
 import 'comentarios_do_capitulo.dart';
+import 'movimento.dart';
 
 /// Um versículo: número, texto e, se houver, a nota. Usado tanto pelo leitor
 /// de uma coluna quanto por cada lado do leitor duplo.
-class TabernaculoLinhaDeVersiculo extends StatelessWidget {
+class TabernaculoLinhaDeVersiculo extends StatefulWidget {
   const TabernaculoLinhaDeVersiculo({
     super.key,
     required this.livro,
@@ -49,6 +50,50 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
   final bool selecionado;
   final VoidCallback aoAlternarSelecao;
 
+  @override
+  State<TabernaculoLinhaDeVersiculo> createState() => _LinhaDeVersiculoState();
+}
+
+class _LinhaDeVersiculoState extends State<TabernaculoLinhaDeVersiculo>
+    with SingleTickerProviderStateMixin {
+  /// Como a marcação estava no quadro anterior: favorito e nota nascem com
+  /// fade só ao salvar, e desfavoritar é na hora. Abrir o capítulo já
+  /// marcado nasce pronto, sem repetir a entrada (DESIGN.md, Movimento).
+  bool? _tinhaMarcacao;
+  bool? _tinhaNota;
+
+  /// A nota que acabou de nascer abre com altura e fade. Sem AnimatedSize:
+  /// dentro da coluna do versículo, na lista do capítulo, ele se mutava no
+  /// próprio layout quando a seleção mudava a altura da linha.
+  late final AnimationController _controleDaNota =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 220),
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() => _animandoNota = false);
+        }
+      });
+  bool _animandoNota = false;
+
+  @override
+  void dispose() {
+    _controleDaNota.dispose();
+    super.dispose();
+  }
+
+  String get livro => widget.livro;
+  int get capituloNumero => widget.capituloNumero;
+  String get referencia => widget.referencia;
+  int get numero => widget.numero;
+  String get texto => widget.texto;
+  String? get comentario => widget.comentario;
+  List<(int, int)> get falasDivinas => widget.falasDivinas;
+  bool get noRecorte => widget.noRecorte;
+  bool get selecionando => widget.selecionando;
+  bool get selecionado => widget.selecionado;
+  VoidCallback get aoAlternarSelecao => widget.aoAlternarSelecao;
+
   /// Fora da faixa pedida pelo cronograma o texto continua legível, apenas
   /// recuado, para o contexto não se perder.
   ///
@@ -75,6 +120,27 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
     );
   }
 
+  Widget _nota(BuildContext context, String nota) {
+    final cor = Theme.of(context).colorScheme;
+    final tema = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FaIcon(FontAwesomeIcons.penToSquare, size: 15, color: cor.primary),
+          const SizedBox(width: TabernaculoEspacamento.sp6),
+          Expanded(
+            child: Text(
+              nota,
+              style: tema.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Nuvem.instancia,
@@ -91,6 +157,24 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
         ? estado.marcacaoDe(livro, capituloNumero, numero)
         : null;
     final temNota = marcacao != null && marcacao.nota.trim().isNotEmpty;
+    final favoritoNasceu = _tinhaMarcacao == false && marcacao != null;
+    final notaNasceu = _tinhaNota == false && temNota;
+    final marcacaoSaiu = _tinhaMarcacao == true && marcacao == null;
+    // O registro é para o próximo quadro: atualizar aqui dentro faria um
+    // segundo build no mesmo quadro perder o nascimento.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tinhaMarcacao = marcacao != null;
+      _tinhaNota = temNota;
+    });
+    if (notaNasceu &&
+        !_animandoNota &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _animandoNota = true;
+      _controleDaNota.value = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _animandoNota) _controleDaNota.forward();
+      });
+    }
 
     // A marcação era só visual (fundo a 18%): quem usa leitor de tela não
     // sabia o que já marcou. O estado vai no rótulo, não só na cor.
@@ -123,7 +207,14 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                 texto: texto,
               ),
         borderRadius: BorderRadius.circular(12),
-        child: Container(
+        hoverColor: cor.primary.withValues(alpha: 0.04),
+        // Fundo e fio do selecionado (e do favoritado ao salvar) chegam
+        // com tween curto; desfavoritar apaga na hora.
+        child: AnimatedContainer(
+          duration: marcacaoSaiu
+              ? Duration.zero
+              : duracaoDoMovimento(context, 180),
+          curve: Curves.easeOutCubic,
           // 12 e não 7: com bodyLarge em 17 e altura 1.6, um versículo de uma
           // linha ficava em cerca de 41 dp de alvo, abaixo dos 48 dp mínimos.
           // Os curtos são justamente os mais marcados.
@@ -143,10 +234,11 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                 ? cor.surfaceContainerHighest
                 : marcacao != null
                 ? cor.outline.withValues(alpha: 0.18)
-                : null,
-            border: selecionado
-                ? Border.all(color: cor.primary, width: 1.5)
-                : null,
+                : Colors.transparent,
+            border: Border.all(
+              color: selecionado ? cor.primary : Colors.transparent,
+              width: selecionado ? 1.5 : 0,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,11 +266,24 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                           padding: const EdgeInsets.only(
                             right: TabernaculoEspacamento.sp6,
                           ),
-                          child: FaIcon(
-                            FontAwesomeIcons.solidBookmark,
-                            size: 11,
-                            color: cor.primary,
-                          ),
+                          child: favoritoNasceu
+                              ? TweenAnimationBuilder<double>(
+                                  tween: Tween(begin: 0, end: 1),
+                                  duration: duracaoDoMovimento(context, 180),
+                                  curve: Curves.easeOutCubic,
+                                  builder: (context, opacidade, icone) =>
+                                      Opacity(opacity: opacidade, child: icone),
+                                  child: FaIcon(
+                                    FontAwesomeIcons.solidBookmark,
+                                    size: 11,
+                                    color: cor.primary,
+                                  ),
+                                )
+                              : FaIcon(
+                                  FontAwesomeIcons.solidBookmark,
+                                  size: 11,
+                                  color: cor.primary,
+                                ),
                         ),
                       ),
                     for (final (pedaco, divino) in partesDoVersiculo(
@@ -203,28 +308,27 @@ class TabernaculoLinhaDeVersiculo extends StatelessWidget {
                     : chaveDoComentario(livro, capituloNumero, numero),
                 referencia: '$referencia:$numero',
               ),
-              if (marcacao != null && marcacao.nota.isNotEmpty) ...[
-                const SizedBox(height: TabernaculoEspacamento.sp6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FaIcon(
-                      FontAwesomeIcons.penToSquare,
-                      size: 15,
-                      color: cor.primary,
-                    ),
-                    const SizedBox(width: TabernaculoEspacamento.sp6),
-                    Expanded(
-                      child: Text(
-                        marcacao.nota,
-                        style: tema.bodySmall?.copyWith(
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              // A nota nasce com altura e fade só ao salvar; apagar a nota
+              // (ou desfavoritar) recolhe na hora.
+              if (marcacao != null && marcacao.nota.isNotEmpty)
+                _animandoNota
+                    ? AnimatedBuilder(
+                        animation: _controleDaNota,
+                        builder: (context, filho) {
+                          final t = Curves.easeOutCubic.transform(
+                            _controleDaNota.value,
+                          );
+                          return ClipRect(
+                            child: Align(
+                              alignment: Alignment.topLeft,
+                              heightFactor: t,
+                              child: Opacity(opacity: t, child: filho),
+                            ),
+                          );
+                        },
+                        child: _nota(context, marcacao.nota),
+                      )
+                    : _nota(context, marcacao.nota),
             ],
           ),
         ),
@@ -522,6 +626,7 @@ Future<void> _abrirAcoesDoVersiculo(
   );
   await showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: estiloDoMovimento(context),
     // Quatro ações mais o cabeçalho passam da altura em telas baixas ou em
     // paisagem — mesmo motivo e mesma solução de ajustesDeLeitura, em
     // widgets/folha_de_ajustes.dart: isScrollControlled deixa a folha crescer, e o

@@ -50,4 +50,25 @@ abstract class InstalacaoDoApp extends ChangeNotifier {
   /// janela do navegador falhar, lança: quem chama mostra o caminho pelo
   /// menu.
   Future<bool> pedir();
+
+  /// O ícone que a página carregou no manifesto: `'claro'` ou `'escuro'`.
+  /// A janela do Chrome não tem seletor, então a escolha é nossa, antes do
+  /// convite: cada ícone tem o seu manifesto (mesmo id e escopo) e a página
+  /// entra linkando o escolhido (ver `web/index.html`).
+  String get iconeAtual => 'escuro';
+
+  /// A escolha guardada de uma vez anterior, ou nulo se nunca escolheu.
+  String? get iconeSalvo => null;
+
+  /// A página voltou da recarga da escolha do ícone (`?instalar=1`): o
+  /// passo de instalação reabre sozinho, para o toque não se perder.
+  bool get querContinuarInstalacao => false;
+
+  /// Guarda a escolha e recarrega a página já com o manifesto dela,
+  /// preservando rota e parâmetros, com o sinal de continuar a instalação.
+  /// Fora da web não faz nada.
+  void aplicarIcone(String icone) {}
+
+  /// Tira o sinal de continuar da URL, depois de reabrir o passo.
+  void limparContinuacao() {}
 }

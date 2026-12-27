@@ -9,6 +9,7 @@ import '../telas/editar_plano.dart';
 import '../widgets/botao.dart';
 import 'aviso.dart';
 import 'conta_acoes.dart';
+import '../widgets/movimento.dart';
 
 /// Ações de plano que tocam a nuvem antes do espelho local, com a confirmação
 /// destrutiva na frente. Moram fora de `widgets/widgets.dart` para a biblioteca de
@@ -64,6 +65,7 @@ Future<_EscolhaAoExcluirPlano?> _escolherAoExcluirPlano(
   BuildContext context,
 ) => showDialog<_EscolhaAoExcluirPlano>(
   context: context,
+  animationStyle: estiloDoMovimento(context),
   builder: (context) => AlertDialog(
     scrollable: true,
     semanticLabel: 'Excluir plano?',

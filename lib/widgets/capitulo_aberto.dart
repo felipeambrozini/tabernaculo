@@ -29,6 +29,9 @@ import 'botao.dart';
 import 'botao_de_voz.dart';
 import 'filete.dart';
 import 'layout_leitura.dart';
+import 'marca_de_lido.dart';
+import 'movimento.dart';
+import 'pagina_que_vira.dart';
 import 'paragrafo_de_livro.dart';
 import 'vigia_do_fim.dart';
 
@@ -37,6 +40,7 @@ import 'vigia_do_fim.dart';
 class TabernaculoCapituloAberto extends StatefulWidget {
   const TabernaculoCapituloAberto({
     super.key,
+    required this.chaveDaPagina,
     required this.estado,
     required this.obra,
     required this.capitulos,
@@ -45,6 +49,11 @@ class TabernaculoCapituloAberto extends StatefulWidget {
     this.paragrafo,
     this.voltarPara,
   });
+
+  /// A chave da [TabernaculoPaginaQueVira]. Vem do pai, que continua na tela
+  /// quando o deslize troca de capítulo: este widget é refeito, e a página que
+  /// saiu por um lado precisa ser a mesma que entra pelo outro.
+  final GlobalKey chaveDaPagina;
 
   /// Vem do pai porque o `initState` não pode ler o escopo herdado.
   final Estado estado;
@@ -157,8 +166,6 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   String _rotaDoCapitulo(int indice) =>
       '${widget.consulta ? '/consultar' : '/biblioteca'}/$_slug/${indice + 1}';
 
-  void _irPara(int indice) => context.pushReplacement(_rotaDoCapitulo(indice));
-
   /// O link compartilhado reabre este capítulo, não o sumário nem o último
   /// ponto de leitura de quem recebeu.
   Future<void> _compartilharCapitulo() => compartilharBiblioteca(
@@ -168,7 +175,10 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
   );
 
   /// Passa [passo] capítulos (1 ou -1). Antes do primeiro não faz nada; depois
-  /// do último, termina a leitura (ver [_terminarLeitura]).
+  /// do último, termina a leitura (ver [_terminarLeitura]). Avisa o leitor de
+  /// tela do capítulo que entrou: quem troca pela ação semântica não vê a
+  /// página virar, e o deslize tem o aviso do próprio capítulo (ver
+  /// [_passarDeslizando]).
   void _passar(int passo) {
     final destino = widget.indice + passo;
     if (destino < 0) return;
@@ -176,7 +186,32 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
       _terminarLeitura();
       return;
     }
-    _irPara(destino);
+    // Guardado antes da troca: o replace abaixo tira este widget da árvore.
+    final anunciar = MediaQuery.accessibleNavigationOf(context);
+    final view = View.of(context);
+    final direcao = Directionality.of(context);
+    final titulo = widget.capitulos[destino].titulo;
+    final roteador = GoRouter.of(context);
+    final rota = _rotaDoCapitulo(destino);
+    // A troca em si, no meio da virada: `replace`, e não o
+    // `pushReplacement`, para a transição de rota não passar
+    // por cima da página que vira (como no deslize). Terminar a leitura,
+    // acima, continua sem virar: é confirmação, não capítulo seguinte.
+    void trocar(int _) {
+      roteador.replace<void>(rota);
+      EscopoDasBarras.talvezDe(context)?.mostrar();
+      if (anunciar) {
+        SemanticsService.sendAnnouncement(view, titulo, direcao);
+      }
+    }
+
+    final pagina =
+        widget.chaveDaPagina.currentState as TabernaculoPaginaQueViraState?;
+    if (pagina == null) {
+      trocar(passo);
+    } else {
+      pagina.virar(passo, trocar);
+    }
   }
 
   /// Do último capítulo para a frente: termina o livro, zera a leitura e volta
@@ -249,32 +284,29 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     );
   }
 
-  /// Arrastar na horizontal passa de capítulo, com as regras da Bíblia: o
-  /// corpo é um detector horizontal em volta de uma rolagem vertical, então o
-  /// horizontal precisa vencer o vertical por 2,5x, senão um flick durante a
-  /// rolagem trocaria de capítulo em silêncio. Oferece "Desfazer": o deslize é
-  /// o único jeito de trocar no toque, e um acidente não pode custar o lugar.
-  void _aoArrastar(DragEndDetails detalhe) {
-    final horizontal = detalhe.primaryVelocity ?? 0;
-    final vertical = detalhe.velocity.pixelsPerSecond.dy;
-    if (horizontal.abs() < 250) return;
-    if (vertical.abs() * 2.5 > horizontal.abs()) return;
-    final destino = widget.indice + (horizontal < 0 ? 1 : -1);
-    if (destino < 0) return;
-    if (destino >= widget.capitulos.length) {
-      _terminarLeitura();
-      return;
-    }
+  /// Se há capítulo [passo] adiante (1) ou atrás (-1).
+  bool _temVizinho(int passo) {
+    final destino = widget.indice + passo;
+    return destino >= 0 && destino < widget.capitulos.length;
+  }
 
+  /// O deslize passou de capítulo (ver [TabernaculoPaginaQueVira]). Oferece
+  /// "Desfazer": o deslize é o único jeito de trocar no toque, e um acidente
+  /// não pode custar o lugar.
+  void _passarDeslizando(int passo) {
     final estado = widget.estado;
     if (!estado.swipeTooltipDispensado) estado.dispensarSwipeTooltip();
     // A tela atual sai de cena na troca: o aviso e o desfazer usam o que foi
     // pego antes dela.
     final mensageiro = ScaffoldMessenger.of(context);
     final roteador = GoRouter.of(context);
-    final anterior = widget.indice;
-    final rotaDoAnterior = _rotaDoCapitulo(anterior);
-    _irPara(destino);
+    final rotaDoAnterior = _rotaDoCapitulo(widget.indice);
+    final destino = widget.indice + passo;
+    // `replace`, e não `pushReplacement`: a mesma tela com outro
+    // capítulo, sem a transição de rota por cima da página que vira. Sem rota
+    // nova, ninguém traz as barras de volta (ver [ObservadorDasBarras]).
+    roteador.replace<void>(_rotaDoCapitulo(destino));
+    EscopoDasBarras.talvezDe(context)?.mostrar();
     mostrarAvisoNo(
       mensageiro,
       widget.capitulos[destino].titulo,
@@ -307,6 +339,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
 
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: estiloDoMovimento(context),
       // Em paisagem a alça mais as três ações passam dos 9/16 da tela: a
       // rolagem mantém a última ação alcançável em vez de cortá-la.
       builder: (folha) => SafeArea(
@@ -465,9 +498,19 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                             ): () =>
                                 _passar(-1),
                         },
-                        child: GestureDetector(
-                          onHorizontalDragEnd: _aoArrastar,
+                        child: TabernaculoPaginaQueVira(
+                          key: widget.chaveDaPagina,
+                          pagina: widget.indice,
+                          temVizinho: _temVizinho,
+                          aoPassar: _passarDeslizando,
+                          // Antes do primeiro não há nada; depois do último, o
+                          // livro termina.
+                          aoPassarDaBorda: (passo) {
+                            if (passo > 0) _terminarLeitura();
+                          },
                           child: NotificationListener<ScrollEndNotification>(
+                            // Cada capítulo com a própria rolagem.
+                            key: ValueKey(widget.indice),
                             onNotification: (aviso) {
                               _controlador.guardarPosicao(
                                 folga: TabernaculoBarrasAoRolar.folgaEscondida(
@@ -672,14 +715,16 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                               child:
                                                   TabernaculoBotaoTerciario.icon(
                                                     onPressed: _alternarLido,
-                                                    icon: FaIcon(
-                                                      lido
-                                                          ? FontAwesomeIcons
-                                                                .circleCheck
-                                                          : FontAwesomeIcons
-                                                                .circle,
-                                                      size: 14,
-                                                    ),
+                                                    // A chave é do capítulo:
+                                                    // abrir um já lido não é
+                                                    // marcá-lo.
+                                                    icon:
+                                                        TabernaculoMarcaDeLido(
+                                                          key: ValueKey(
+                                                            widget.indice,
+                                                          ),
+                                                          lido: lido,
+                                                        ),
                                                     label: Text(
                                                       lido
                                                           ? 'Capítulo lido'
@@ -711,14 +756,19 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
           ),
           // Como na Bíblia: a barra só existe na web, se a opção das setas
           // estiver ligada (no celular ela nasce desligada).
-          bottomNavigationBar: kIsWeb && estado.setasDoRodape
-              ? TabernaculoBarraDeCapitulo(
-                  podeVoltar: widget.indice > 0,
-                  podeAvancar: true,
-                  aoVoltar: () => _passar(-1),
-                  aoAvancar: () => _passar(1),
-                )
-              : null,
+          bottomNavigationBar: TabernaculoAltura(
+            milissegundos: 220,
+            alinhamento: Alignment.bottomCenter,
+            child: kIsWeb && estado.setasDoRodape
+                ? TabernaculoBarraDeCapitulo(
+                    key: const ValueKey('barra-de-capitulo'),
+                    podeVoltar: widget.indice > 0,
+                    podeAvancar: true,
+                    aoVoltar: () => _passar(-1),
+                    aoAvancar: () => _passar(1),
+                  )
+                : const SizedBox.shrink(key: ValueKey('sem-barra-de-capitulo')),
+          ),
         ),
       ),
     );

@@ -47,120 +47,143 @@ class TabernaculoCartaoDePlano extends StatelessWidget {
         plano.criadoPor == null ||
         plano.criadoPor == Nuvem.instancia.uid;
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: cor.outline.withValues(alpha: 0.35)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: aoAbrir ?? () => context.push('/plano/${plano.id}'),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            TabernaculoEspacamento.sp14,
-            TabernaculoEspacamento.sp12,
-            TabernaculoEspacamento.sp8,
-            TabernaculoEspacamento.sp12,
+    // Concluir o plano celebra uma vez; o cartão já concluído no perfil
+    // aparece pronto.
+    return TabernaculoCelebracaoAoConcluir(
+      identidade: plano.id,
+      concluido: dias > 0 && lidos >= dias,
+      child: TabernaculoHoverMetal(
+        child: Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: cor.outline.withValues(alpha: 0.35)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Sem os botões de ação (o plano fixo), a linha do título
-              // encolheria e o texto seguinte subiria: o mínimo de 48 dp
-              // (a altura do IconButton nas demais) mantém o mesmo vão.
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: TabernaculoEspacamento.sp48,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: Text(plano.titulo, style: tema.titleLarge)),
-                    // O selo de grupo só aparece quando mais alguém, além de
-                    // quem criou, entrou no plano: compartilhar o link sozinho
-                    // não põe ninguém no plano.
-                    if (plano.compartilhado && plano.outrosParticipantes > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: TabernaculoEspacamento.sp8,
-                          top: TabernaculoEspacamento.sp2,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: aoAbrir ?? () => context.push('/plano/${plano.id}'),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TabernaculoEspacamento.sp14,
+                TabernaculoEspacamento.sp12,
+                TabernaculoEspacamento.sp8,
+                TabernaculoEspacamento.sp12,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Sem os botões de ação (o plano fixo), a linha do título
+                  // encolheria e o texto seguinte subiria: o mínimo de 48 dp
+                  // (a altura do IconButton nas demais) mantém o mesmo vão.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: TabernaculoEspacamento.sp48,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(plano.titulo, style: tema.titleLarge),
                         ),
-                        child: Tooltip(
-                          message: 'Plano com outros participantes',
-                          child: FaIcon(
-                            FontAwesomeIcons.userGroup,
-                            size: 18,
-                            color: cor.primary,
-                          ),
-                        ),
-                      ),
-                    // Planos fixos (A Vida de Jesus) não têm ação: ninguém os
-                    // criou, então não há o que compartilhar, editar ou
-                    // excluir. Nos demais, compartilhar vem antes da lixeira
-                    // (ou da porta de saída, para quem só participa). Sem caixa
-                    // encolhedora: o alvo de toque fica nos 48dp padrão do
-                    // IconButton.
-                    if (!plano.fixo) ...[
-                      if (souCriador)
-                        IconButton(
-                          tooltip: 'Compartilhar plano',
-                          icon: FaIcon(
-                            FontAwesomeIcons.shareNodes,
-                            size: 20,
-                            color: cor.primary,
-                          ),
-                          onPressed: () =>
-                              compartilharPlano(context, estado, plano),
-                        ),
-                      if (souCriador) ...[
-                        if (plano.podeExcluir)
-                          IconButton(
-                            tooltip: 'Excluir plano',
-                            icon: FaIcon(
-                              FontAwesomeIcons.trash,
-                              size: 20,
-                              color: cor.primary,
+                        // O selo de grupo só aparece quando mais alguém, além de
+                        // quem criou, entrou no plano: compartilhar o link sozinho
+                        // não põe ninguém no plano.
+                        if (plano.compartilhado &&
+                            plano.outrosParticipantes > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: TabernaculoEspacamento.sp8,
+                              top: TabernaculoEspacamento.sp2,
                             ),
-                            onPressed: () => excluirPlano(
-                              context,
-                              estado,
-                              plano.id,
-                              compartilhado: plano.compartilhado,
+                            child: Tooltip(
+                              message: 'Plano com outros participantes',
+                              child: FaIcon(
+                                FontAwesomeIcons.userGroup,
+                                size: 18,
+                                color: cor.primary,
+                              ),
                             ),
                           ),
-                      ] else
-                        IconButton(
-                          tooltip: 'Sair do plano',
-                          icon: FaIcon(
-                            FontAwesomeIcons.rightFromBracket,
-                            size: 20,
-                            color: cor.primary,
-                          ),
-                          onPressed: () =>
-                              sairDoPlano(context, estado, plano.id),
-                        ),
-                    ],
+                        // Planos fixos (A Vida de Jesus) não têm ação: ninguém os
+                        // criou, então não há o que compartilhar, editar ou
+                        // excluir. Nos demais, compartilhar vem antes da lixeira
+                        // (ou da porta de saída, para quem só participa). Sem caixa
+                        // encolhedora: o alvo de toque fica nos 48dp padrão do
+                        // IconButton.
+                        if (!plano.fixo) ...[
+                          if (souCriador)
+                            IconButton(
+                              tooltip: 'Compartilhar plano',
+                              icon: FaIcon(
+                                FontAwesomeIcons.shareNodes,
+                                size: 20,
+                                color: cor.primary,
+                              ),
+                              onPressed: () =>
+                                  compartilharPlano(context, estado, plano),
+                            ),
+                          if (souCriador) ...[
+                            if (plano.podeExcluir)
+                              IconButton(
+                                tooltip: 'Excluir plano',
+                                icon: FaIcon(
+                                  FontAwesomeIcons.trash,
+                                  size: 20,
+                                  color: cor.primary,
+                                ),
+                                onPressed: () => excluirPlano(
+                                  context,
+                                  estado,
+                                  plano.id,
+                                  compartilhado: plano.compartilhado,
+                                ),
+                              ),
+                          ] else
+                            IconButton(
+                              tooltip: 'Sair do plano',
+                              icon: FaIcon(
+                                FontAwesomeIcons.rightFromBracket,
+                                size: 20,
+                                color: cor.primary,
+                              ),
+                              onPressed: () =>
+                                  sairDoPlano(context, estado, plano.id),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: TabernaculoEspacamento.sp2),
+                  Text(
+                    listaDosLivrosDoPlano(plano.livros, origem: plano.origem),
+                    style: tema.bodySmall?.copyWith(
+                      color: cor.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    '${plano.dias} dias · ${plano.totalDeCapitulos} capítulos',
+                    style: tema.labelMedium?.copyWith(
+                      color: cor.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: TabernaculoEspacamento.sp10),
+                  TabernaculoTroca(
+                    milissegundos: 180,
+                    deslocamento: Offset.zero,
+                    child: Text(
+                      '$lidos de $dias dias lidos',
+                      key: ValueKey(lidos),
+                      style: tema.labelMedium,
+                    ),
+                  ),
+                  const SizedBox(height: TabernaculoEspacamento.sp6),
+                  TabernaculoProgressoFino(valor: dias == 0 ? 0 : lidos / dias),
+                  if (rodape != null) ...[
+                    const SizedBox(height: TabernaculoEspacamento.sp6),
+                    rodape!,
                   ],
-                ),
+                ],
               ),
-              const SizedBox(height: TabernaculoEspacamento.sp2),
-              Text(
-                listaDosLivrosDoPlano(plano.livros, origem: plano.origem),
-                style: tema.bodySmall?.copyWith(color: cor.onSurfaceVariant),
-              ),
-              Text(
-                '${plano.dias} dias · ${plano.totalDeCapitulos} capítulos',
-                style: tema.labelMedium?.copyWith(color: cor.onSurfaceVariant),
-              ),
-              const SizedBox(height: TabernaculoEspacamento.sp10),
-              Text('$lidos de $dias dias lidos', style: tema.labelMedium),
-              const SizedBox(height: TabernaculoEspacamento.sp6),
-              TabernaculoProgressoFino(valor: dias == 0 ? 0 : lidos / dias),
-              if (rodape != null) ...[
-                const SizedBox(height: TabernaculoEspacamento.sp6),
-                rodape!,
-              ],
-            ],
+            ),
           ),
         ),
       ),

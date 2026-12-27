@@ -41,6 +41,7 @@ import 'funcoes/abrir_na_biblia.dart';
 import 'funcoes/datas.dart';
 import 'funcoes/lembretes_acoes.dart';
 import 'funcoes/link_do_site.dart';
+import 'funcoes/movimento.dart';
 import 'funcoes/sair_da_conta.dart';
 import 'funcoes/titulo_da_rota.dart';
 import 'telas/admin.dart';
@@ -809,6 +810,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
         caminho.startsWith('/plano/') && caminho != '/plano/$idDoPlanoDeJesus';
     showDialog<bool>(
       context: contexto,
+      animationStyle: estiloDoMovimento(contexto),
       builder: (_) =>
           TabernaculoBoasVindasDialogo(noPlanoDoLink: noPlanoDoLink),
     ).then((verPlano) {
@@ -830,6 +832,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
     _pedindoConsentimento = true;
     showDialog<void>(
       context: contexto,
+      animationStyle: estiloDoMovimento(contexto),
       barrierDismissible: false,
       // Sem fechar pelo voltar do Android nem pelo gesto do leitor de tela:
       // a conta ficaria aberta sem consentimento e sem escolha feita.
@@ -870,6 +873,14 @@ class _AppDevocionalState extends State<AppTabernaculo>
     _espelharTema();
   }
 
+  bool get _semAnimacoes =>
+      prefereReduzirMovimento ||
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .disableAnimations;
+
   @override
   Widget build(BuildContext context) {
     return EscopoDoEstado(
@@ -883,13 +894,23 @@ class _AppDevocionalState extends State<AppTabernaculo>
         // Os dois temas vão sempre montados, e o `themeMode` escolhe. Assim
         // "Automático" funciona de verdade: o sistema pode virar o modo com o
         // app aberto, e o MaterialApp troca sozinho, sem passar pelo Estado.
+        // Tema e escala trocam em 250 ms na curva da casa; com animações
+        // reduzidas (sistema ou prefers-reduced-motion na web), na hora.
+        themeAnimationStyle: AnimationStyle(
+          duration: _semAnimacoes
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        ),
         theme: construirTema(
           brilho: Brightness.light,
           escalaDeLeitura: _escala,
+          semAnimacoes: _semAnimacoes,
         ),
         darkTheme: construirTema(
           brilho: Brightness.dark,
           escalaDeLeitura: _escala,
+          semAnimacoes: _semAnimacoes,
         ),
         themeMode: switch (_modo) {
           ModoDoTema.sistema => ThemeMode.system,

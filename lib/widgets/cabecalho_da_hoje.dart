@@ -8,6 +8,7 @@ import '../estilo/espacamento.dart';
 import '../funcoes/datas.dart';
 import 'botao.dart';
 import 'botao_de_conta.dart';
+import 'movimento.dart';
 
 /// Bom dia, boa tarde ou boa noite, só para a saudação — separado de
 /// `Periodo`, que decide qual devocional (Manhã ou Noite) aparece na
@@ -42,40 +43,44 @@ class TabernaculoCabecalhoDaHoje extends StatelessWidget {
               // A foto do Google quando há, senão a inicial do nome, sem
               // upload. O toque abre o perfil, onde moram o Sair e o resto da
               // conta. Com 60px de diâmetro, já passa dos 48 do alvo mínimo.
-              Semantics(
-                container: true,
-                button: true,
-                label: 'Abrir perfil',
-                // O InkWell fica por cima do avatar, que é opaco: por baixo,
-                // o splash e o foco do teclado ficavam escondidos.
-                child: Stack(
-                  children: [
-                    ExcludeSemantics(
-                      child: CircleAvatar(
-                        radius: 30,
-                        backgroundImage: nuvem.fotoUrl != null
-                            ? NetworkImage(nuvem.fotoUrl!)
-                            : null,
-                        child: nuvem.fotoUrl == null
-                            ? Text(
-                                (nome ?? '?').substring(0, 1).toUpperCase(),
-                                style: tema.headlineMedium?.copyWith(
-                                  color: cor.primary,
-                                ),
-                              )
-                            : null,
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => context.push('/perfil'),
+              TabernaculoEntrada(
+                milissegundos: 220,
+                deslocamento: 0,
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: 'Abrir perfil',
+                  // O InkWell fica por cima do avatar, que é opaco: por baixo,
+                  // o splash e o foco do teclado ficavam escondidos.
+                  child: Stack(
+                    children: [
+                      ExcludeSemantics(
+                        child: CircleAvatar(
+                          radius: 30,
+                          backgroundImage: nuvem.fotoUrl != null
+                              ? NetworkImage(nuvem.fotoUrl!)
+                              : null,
+                          child: nuvem.fotoUrl == null
+                              ? Text(
+                                  (nome ?? '?').substring(0, 1).toUpperCase(),
+                                  style: tema.headlineMedium?.copyWith(
+                                    color: cor.primary,
+                                  ),
+                                )
+                              : null,
                         ),
                       ),
-                    ),
-                  ],
+                      Positioned.fill(
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => context.push('/perfil'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: TabernaculoEspacamento.sp14),
@@ -88,9 +93,23 @@ class TabernaculoCabecalhoDaHoje extends StatelessWidget {
                     container: true,
                     header: true,
                     sortKey: const OrdinalSortKey(0),
-                    child: Text(
-                      nome != null ? '$saudacao, $nome' : saudacao,
-                      style: tema.headlineMedium,
+                    // O nome chega com a conta e cruza com a saudação
+                    // sozinha, sem o cabeçalho trocar seco.
+                    child: AnimatedSwitcher(
+                      duration: duracaoDoMovimento(context, 200),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeOutCubic,
+                      layoutBuilder: (child, anteriores) => Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [...anteriores, ?child],
+                      ),
+                      transitionBuilder: (child, animation) =>
+                          FadeTransition(opacity: animation, child: child),
+                      child: Text(
+                        nome != null ? '$saudacao, $nome' : saudacao,
+                        key: ValueKey(nome),
+                        style: tema.headlineMedium,
+                      ),
                     ),
                   ),
                   const SizedBox(height: TabernaculoEspacamento.sp4),

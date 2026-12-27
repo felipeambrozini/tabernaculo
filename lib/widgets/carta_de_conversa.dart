@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../dados/personas.dart';
 import '../estilo/espacamento.dart';
+import 'movimento.dart';
 import 'retrato_de_persona.dart';
 
 /// Uma carta da aba Conversas: o retrato no anel, o nome em Cinzel e o que
@@ -26,40 +27,47 @@ class TabernaculoCartaDeConversa extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push('/${persona.slug}'),
-        child: Padding(
-          padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
-          child: Row(
-            children: [
-              TabernaculoRetratoDePersona(persona: persona, tamanho: 56),
-              const SizedBox(width: TabernaculoEspacamento.sp16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(persona.nome, style: tema.titleLarge),
-                    const SizedBox(height: TabernaculoEspacamento.sp4),
-                    Text(
-                      sobre,
-                      style: tema.bodyMedium?.copyWith(
-                        color: cor.onSurfaceVariant,
-                      ),
-                    ),
-                    if (situacao != null) ...[
+    // Hover do computador: fio do metal sobre o cartão tocável, sem sombra
+    // nem zoom. No toque, nada muda.
+    return TabernaculoHoverMetal(
+      raio: 14,
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => context.push('/${persona.slug}'),
+          child: Padding(
+            padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
+            child: Row(
+              children: [
+                TabernaculoRetratoDePersona(persona: persona, tamanho: 56),
+                const SizedBox(width: TabernaculoEspacamento.sp16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(persona.nome, style: tema.titleLarge),
                       const SizedBox(height: TabernaculoEspacamento.sp4),
                       Text(
-                        situacao!,
-                        style: tema.labelLarge?.copyWith(color: cor.secondary),
+                        sobre,
+                        style: tema.bodyMedium?.copyWith(
+                          color: cor.onSurfaceVariant,
+                        ),
                       ),
+                      if (situacao != null) ...[
+                        const SizedBox(height: TabernaculoEspacamento.sp4),
+                        Text(
+                          situacao!,
+                          style: tema.labelLarge?.copyWith(
+                            color: cor.secondary,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              FaIcon(FontAwesomeIcons.chevronRight, color: cor.primary),
-            ],
+                FaIcon(FontAwesomeIcons.chevronRight, color: cor.primary),
+              ],
+            ),
           ),
         ),
       ),

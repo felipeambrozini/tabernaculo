@@ -98,7 +98,10 @@ class _TelaPerfilState extends State<TelaPerfil> {
           TabernaculoEspacamento.sp40,
         ),
         children: [
-          _cabecalho(context),
+          TabernaculoEntrada(
+            chaveDeEntrada: 'perfil-cabecalho',
+            child: _cabecalho(context),
+          ),
           if (anos.isNotEmpty) ...[
             const SizedBox(height: TabernaculoEspacamento.sp32),
             _tituloDeSecao(context, 'Cronograma'),
@@ -116,11 +119,15 @@ class _TelaPerfilState extends State<TelaPerfil> {
           if (concluidos.isNotEmpty) ...[
             const SizedBox(height: TabernaculoEspacamento.sp32),
             _tituloDeSecao(context, 'Planos concluídos'),
-            for (final plano in concluidos) ...[
-              TabernaculoCartaoDePlano(
-                plano: plano,
-                rodape: _rodapeDoConcluido(context, estado, plano),
-                aoAbrir: () => context.go('/plano/${plano.id}'),
+            for (final (i, plano) in concluidos.indexed) ...[
+              TabernaculoEntrada(
+                chaveDeEntrada: 'perfil-plano-${plano.id}',
+                indice: i,
+                child: TabernaculoCartaoDePlano(
+                  plano: plano,
+                  rodape: _rodapeDoConcluido(context, estado, plano),
+                  aoAbrir: () => context.go('/plano/${plano.id}'),
+                ),
               ),
               const SizedBox(height: TabernaculoEspacamento.sp10),
             ],

@@ -9,6 +9,7 @@ import 'aviso_vazio.dart';
 import 'cartao_de_referencia.dart';
 import 'contagem_de_achados.dart';
 import 'item_de_achado.dart';
+import 'movimento.dart';
 
 class TabernaculoAbaBiblia extends StatelessWidget {
   const TabernaculoAbaBiblia({
@@ -82,7 +83,7 @@ class TabernaculoAbaBiblia extends StatelessWidget {
                 return TabernaculoCartaoDeReferencia(referencia: referencia!);
               }
               final achado = achados[temReferencia ? i - 1 : i];
-              return TabernaculoItemDeAchado(
+              final item = TabernaculoItemDeAchado(
                 titulo: achado.referencia,
                 texto: achado.texto,
                 termo: termoBuscado,
@@ -93,6 +94,13 @@ class TabernaculoAbaBiblia extends StatelessWidget {
                   destacar: (achado.versiculo, achado.versiculo),
                 ),
               );
+              return i < 8
+                  ? TabernaculoEntrada(
+                      chaveDeEntrada: 'aba-biblia-${achado.referencia}',
+                      indice: i,
+                      child: item,
+                    )
+                  : item;
             },
           ),
         ),

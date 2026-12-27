@@ -29,17 +29,20 @@ class TabernaculoAbaDosMeusPlanos extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([Nuvem.instancia, ConfigAdmin.instancia]),
       builder: (context, _) {
+        // Indisponível, convite e lista trocam com fade por estado.
+        final Widget filho;
         if (!Recursos.planoPersonalizado) {
-          return const TabernaculoAvisoVazio(
+          filho = const TabernaculoAvisoVazio(
+            key: ValueKey('indisponivel'),
             icone: FontAwesomeIcons.calendarPlus,
             titulo: 'Planos indisponíveis',
             detalhe:
                 'Os planos de leitura personalizados estão desligados no '
                 'momento. Tente de novo mais tarde.',
           );
-        }
-        if (!Nuvem.instancia.logado) {
-          return TabernaculoCartaoDeEntrar(
+        } else if (!Nuvem.instancia.logado) {
+          filho = TabernaculoCartaoDeEntrar(
+            key: const ValueKey('entrar'),
             titulo: 'Entre para ver seus planos',
             descricao: origem == OrigemDoPlano.biblioteca
                 ? 'Os planos de leitura ficam guardados na sua conta. Entre '
@@ -47,10 +50,17 @@ class TabernaculoAbaDosMeusPlanos extends StatelessWidget {
                 : 'Os planos de leitura ficam guardados na sua conta. Entre '
                       'para ler "A Vida de Jesus em 30 dias" e criar os seus.',
           );
+        } else {
+          filho = _ListaDePlanos(
+            key: const ValueKey('lista'),
+            estado: EscopoDoEstado.de(context),
+            origem: origem,
+          );
         }
-        return _ListaDePlanos(
-          estado: EscopoDoEstado.de(context),
-          origem: origem,
+        return TabernaculoTroca(
+          milissegundos: 200,
+          deslocamento: Offset.zero,
+          child: filho,
         );
       },
     );
@@ -58,7 +68,7 @@ class TabernaculoAbaDosMeusPlanos extends StatelessWidget {
 }
 
 class _ListaDePlanos extends StatelessWidget {
-  const _ListaDePlanos({required this.estado, required this.origem});
+  const _ListaDePlanos({super.key, required this.estado, required this.origem});
 
   final Estado estado;
   final OrigemDoPlano origem;
@@ -115,8 +125,12 @@ class _ListaDePlanos extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-          for (final plano in planos) ...[
-            TabernaculoCartaoDePlano(plano: plano),
+          for (final (indice, plano) in planos.indexed) ...[
+            TabernaculoEntrada(
+              chaveDeEntrada: 'meus-planos:${plano.id}',
+              indice: indice,
+              child: TabernaculoCartaoDePlano(plano: plano),
+            ),
             const SizedBox(height: TabernaculoEspacamento.sp10),
           ],
         ],

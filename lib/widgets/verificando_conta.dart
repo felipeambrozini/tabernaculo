@@ -5,9 +5,11 @@ import '../estilo/espacamento.dart';
 
 /// A espera da conta numa tela que depende dela (perfil, notas, cronograma):
 /// enquanto a sessão pode estar restaurando, o convite de entrar piscaria para
-/// quem já está logado, e uma tela em branco parece travada. Estática, sem
-/// animação, pelo mesmo motivo de `TabernaculoBotaoDeConta`: a restauração
-/// leva 20-30s no Android.
+/// quem já está logado, e uma tela em branco parece travada. A ampulheta é
+/// estática, pelo mesmo motivo de `TabernaculoBotaoDeConta`: a restauração
+/// leva 20-30s no Android. A saída esmaece por quem troca o estado
+/// (`TabernaculoTroca` chaveado); a entrada não, porque o fade tiraria a
+/// região viva da semântica justo no anúncio.
 class TabernaculoVerificandoConta extends StatelessWidget {
   const TabernaculoVerificandoConta({super.key});
 

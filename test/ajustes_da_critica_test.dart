@@ -53,6 +53,9 @@ void main() {
   );
 
   Future<void> passaNasDiretrizes(WidgetTester tester) async {
+    // A entrada esmaece no primeiro quadro; a diretriz de contraste vale
+    // para a peça em repouso.
+    await tester.pumpAndSettle();
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));

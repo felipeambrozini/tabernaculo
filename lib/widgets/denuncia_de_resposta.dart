@@ -5,6 +5,7 @@ import '../dados/modelos.dart';
 import '../dados/personas.dart';
 import '../estilo/espacamento.dart';
 import 'botao.dart';
+import 'movimento.dart';
 
 /// Diálogo "Denunciar resposta": escolhe o motivo, aceita um detalhe opcional
 /// e devolve a [Denuncia] pronta (ou null, se cancelar).
@@ -20,6 +21,8 @@ Future<Denuncia?> mostrarDenunciaDeResposta(
   String? conversaId,
 }) => showDialog<Denuncia>(
   context: context,
+  // Curto e parado com animações reduzidas, como o resto do movimento.
+  animationStyle: estiloDoMovimento(context),
   builder: (context) => _DialogoDeDenuncia(
     persona: persona,
     resposta: resposta,

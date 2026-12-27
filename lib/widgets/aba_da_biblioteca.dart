@@ -8,6 +8,7 @@ import 'aviso_vazio.dart';
 import 'botao.dart';
 import 'contagem_de_achados.dart';
 import 'item_de_achado.dart';
+import 'movimento.dart';
 
 /// A aba Biblioteca da busca. Os livros só são lidos com ela à vista: avisa ao
 /// aparecer e ao sair, e quem busca na Bíblia não baixa a estante na web.
@@ -59,89 +60,116 @@ class _TabernaculoAbaDaBibliotecaState
   @override
   Widget build(BuildContext context) {
     final achados = widget.achados;
+    // Erro, vazio e resultados trocam com fade curto; a chave é o estado,
+    // não o termo, para digitar não refazer a lista a cada letra.
+    final (estado, corpo) = _corpo(context, achados);
+    return TabernaculoTroca(
+      milissegundos: 180,
+      child: KeyedSubtree(key: ValueKey(estado), child: corpo),
+    );
+  }
+
+  (String, Widget) _corpo(BuildContext context, List<AchadoDeLivro> achados) {
     if (widget.erro && achados.isEmpty) {
-      return TabernaculoAvisoDeErro(
-        detalhe: 'A busca falhou. Tente de novo.',
-        aoTentarDeNovo: widget.aoTentarDeNovo,
+      return (
+        'erro',
+        TabernaculoAvisoDeErro(
+          detalhe: 'A busca falhou. Tente de novo.',
+          aoTentarDeNovo: widget.aoTentarDeNovo,
+        ),
       );
     }
     if (widget.termoBuscado.isEmpty) {
-      return const TabernaculoAvisoVazio(
-        icone: FontAwesomeIcons.bookBookmark,
-        titulo: 'Busque nos livros',
-        detalhe: 'O texto inteiro dos livros de Spurgeon',
+      return (
+        'vazio',
+        const TabernaculoAvisoVazio(
+          icone: FontAwesomeIcons.bookBookmark,
+          titulo: 'Busque nos livros',
+          detalhe: 'O texto inteiro dos livros de Spurgeon',
+        ),
       );
     }
     if (achados.isEmpty && !widget.buscando) {
-      return TabernaculoAvisoVazio(
-        icone: FontAwesomeIcons.magnifyingGlassMinus,
-        titulo: 'Nada encontrado',
-        detalhe: 'Nenhum livro com "${widget.termoBuscado}"',
+      return (
+        'nada',
+        TabernaculoAvisoVazio(
+          icone: FontAwesomeIcons.magnifyingGlassMinus,
+          titulo: 'Nada encontrado',
+          detalhe: 'Nenhum livro com "${widget.termoBuscado}"',
+        ),
       );
     }
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            TabernaculoEspacamento.sp16,
-            0,
-            TabernaculoEspacamento.sp16,
-            TabernaculoEspacamento.sp8,
-          ),
-          child: TabernaculoContagemDeAchados(
-            quantos: achados.length,
-            buscando: widget.buscando,
-          ),
-        ),
-        if (widget.erro)
+    return (
+      'resultados',
+      Column(
+        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: TabernaculoEspacamento.sp16,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: const Text('Alguns livros não carregaram'),
-                  ),
-                ),
-                TabernaculoBotaoTerciario(
-                  onPressed: widget.aoTentarDeNovo,
-                  child: const Text('Tentar de novo'),
-                ),
-              ],
-            ),
-          ),
-        Expanded(
-          child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(
               TabernaculoEspacamento.sp16,
               0,
               TabernaculoEspacamento.sp16,
-              TabernaculoEspacamento.sp32,
+              TabernaculoEspacamento.sp8,
             ),
-            itemCount: achados.length,
-            separatorBuilder: (_, _) =>
-                const Divider(height: TabernaculoEspacamento.sp18),
-            itemBuilder: (context, i) {
-              final achado = achados[i];
-              return TabernaculoItemDeAchado(
-                titulo: achado.obra,
-                subtitulo: achado.tituloDoCapitulo,
-                texto: achado.trecho,
-                termo: widget.termoBuscado,
-                aoAbrir: () => abrirNaBiblioteca(
-                  context,
-                  achado.slug,
-                  achado.capitulo,
-                  paragrafo: achado.paragrafo,
-                ),
-              );
-            },
+            child: TabernaculoContagemDeAchados(
+              quantos: achados.length,
+              buscando: widget.buscando,
+            ),
           ),
-        ),
-      ],
+          if (widget.erro)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: TabernaculoEspacamento.sp16,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: const Text('Alguns livros não carregaram'),
+                    ),
+                  ),
+                  TabernaculoBotaoTerciario(
+                    onPressed: widget.aoTentarDeNovo,
+                    child: const Text('Tentar de novo'),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                TabernaculoEspacamento.sp16,
+                0,
+                TabernaculoEspacamento.sp16,
+                TabernaculoEspacamento.sp32,
+              ),
+              itemCount: achados.length,
+              separatorBuilder: (_, _) =>
+                  const Divider(height: TabernaculoEspacamento.sp18),
+              itemBuilder: (context, i) {
+                final achado = achados[i];
+                return TabernaculoEntrada(
+                  chaveDeEntrada:
+                      'achado-${achado.slug}-${achado.capitulo}-${achado.paragrafo}',
+                  indice: i > 6 ? 0 : i,
+                  child: TabernaculoItemDeAchado(
+                    titulo: achado.obra,
+                    subtitulo: achado.tituloDoCapitulo,
+                    texto: achado.trecho,
+                    termo: widget.termoBuscado,
+                    aoAbrir: () => abrirNaBiblioteca(
+                      context,
+                      achado.slug,
+                      achado.capitulo,
+                      paragrafo: achado.paragrafo,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

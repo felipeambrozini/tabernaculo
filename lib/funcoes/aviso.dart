@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/botao.dart';
+import '../widgets/movimento.dart';
 
 /// Avisos e confirmações compartilhados: a snackbar com fechamento próprio e o
 /// diálogo de confirmação destrutiva. Um lugar só para o comportamento ser o
@@ -174,6 +175,9 @@ void _mostrarNo(
               },
             ),
     ),
+    snackBarAnimationStyle: mensageiro.mounted
+        ? estiloDoMovimento(mensageiro.context)
+        : null,
   );
   if (fica) {
     _avisoQueFica = aviso;
@@ -202,6 +206,7 @@ Future<bool> confirmar(
 }) async {
   final confirmou = await showDialog<bool>(
     context: context,
+    animationStyle: estiloDoMovimento(context),
     builder: (context) => AlertDialog(
       // Rolável: com fonte grande ou celular deitado, um texto longo (o de
       // apagar a conta tem sete linhas) seria cortado, e o "não pode ser

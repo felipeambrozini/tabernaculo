@@ -69,6 +69,7 @@ class _TelaBuscaState extends State<TelaBusca> {
       builder: (context, _) {
         final abas = Recursos.biblioteca ? 3 : 2;
         return DefaultTabController(
+          animationDuration: duracaoDoMovimento(context, 220),
           length: abas,
           initialIndex: widget.abaInicial.index.clamp(0, abas - 1),
           child: Scaffold(

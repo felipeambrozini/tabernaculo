@@ -16,6 +16,7 @@ import 'cartao.dart';
 import 'cartao_de_dia.dart';
 import 'faixa.dart';
 import 'filete.dart';
+import 'movimento.dart';
 import 'progresso_fino.dart';
 
 /// Os planos personalizados que o usuário já começou e ainda não terminou,
@@ -56,8 +57,12 @@ class _PlanosEmAndamentoState extends State<TabernaculoPlanosEmAndamento> {
     ];
     if (planos.isEmpty) return const SizedBox.shrink();
     final cartoes = [
-      for (final plano in planos)
-        _CartaoDoPlanoDeHoje(plano: plano, estado: widget.estado),
+      for (final (indice, plano) in planos.indexed)
+        TabernaculoEntrada(
+          chaveDeEntrada: 'plano-de-hoje:${plano.id}',
+          indice: indice,
+          child: _CartaoDoPlanoDeHoje(plano: plano, estado: widget.estado),
+        ),
     ];
     if (cartoes.length == 1) return cartoes.first;
     // Na web o mouse não arrasta uma rolagem por padrão, e sem a barra nada
@@ -102,11 +107,45 @@ class _PlanosEmAndamentoState extends State<TabernaculoPlanosEmAndamento> {
   }
 }
 
-class _CartaoDoPlanoDeHoje extends StatelessWidget {
+class _CartaoDoPlanoDeHoje extends StatefulWidget {
   const _CartaoDoPlanoDeHoje({required this.plano, required this.estado});
 
   final PlanoDoUsuario plano;
   final Estado estado;
+
+  @override
+  State<_CartaoDoPlanoDeHoje> createState() => _CartaoDoPlanoDeHojeState();
+}
+
+class _CartaoDoPlanoDeHojeState extends State<_CartaoDoPlanoDeHoje> {
+  PlanoDoUsuario get plano => widget.plano;
+  Estado get estado => widget.estado;
+
+  /// Dias lidos da última vez que o estado avisou, e quantas conclusões já
+  /// celebraram: concluir um dia celebra uma vez, abrir a Hoje com dias já
+  /// lidos não, e desfazer não celebra.
+  late int _lidosConhecidos = estado.diasLidosDoPlano(plano.id);
+  int _celebracoes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    estado.addListener(_aoMudarEstado);
+  }
+
+  @override
+  void dispose() {
+    estado.removeListener(_aoMudarEstado);
+    super.dispose();
+  }
+
+  void _aoMudarEstado() {
+    final lidos = estado.diasLidosDoPlano(plano.id);
+    if (lidos == _lidosConhecidos) return;
+    final concluiu = lidos > _lidosConhecidos;
+    _lidosConhecidos = lidos;
+    if (concluiu && mounted) setState(() => _celebracoes++);
+  }
 
   /// Marcar o último dia conclui o plano, e o cartão sai da Hoje levando o
   /// botão que tinha o foco. Quem navega pelo teclado ficava sem ponto de
@@ -135,83 +174,108 @@ class _CartaoDoPlanoDeHoje extends StatelessWidget {
     );
     final lidos = estado.diasLidosDoPlano(plano.id);
 
-    return TabernaculoCartao(
-      padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const TabernaculoFilete(),
-          const SizedBox(height: TabernaculoEspacamento.sp12),
-          Text(plano.titulo, style: tema.titleLarge),
-          const SizedBox(height: TabernaculoEspacamento.sp8),
-          Text(proximo.rotulo, style: tema.bodyLarge),
-          const SizedBox(height: TabernaculoEspacamento.sp12),
-          Wrap(
-            spacing: TabernaculoEspacamento.sp8,
-            runSpacing: TabernaculoEspacamento.sp8,
+    return TabernaculoCelebracao(
+      disparo: _celebracoes == 0 ? null : _celebracoes,
+      child: TabernaculoHoverMetal(
+        child: TabernaculoCartao(
+          padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final item in proximo.itens)
-                switch (item) {
-                  ItemDeCapitulo(:final faixa) => TabernaculoBotaoDeFaixa(
-                    faixa: faixa,
-                    dia: DiaDaLeitura.doPlano(
-                      plano.id,
-                      proximo.numero,
-                      proximo.itens,
+              const TabernaculoFilete(),
+              const SizedBox(height: TabernaculoEspacamento.sp12),
+              Text(plano.titulo, style: tema.titleLarge),
+              const SizedBox(height: TabernaculoEspacamento.sp8),
+              // O avanço do plano troca só o bloco do dia (rótulo e leituras)
+              // em 250 ms, com a altura acompanhando. O botão de marcar fica
+              // fora da troca: o estado lido não fica segurado na tela e o
+              // foco do teclado não se perde no meio da animação.
+              TabernaculoAltura(
+                milissegundos: 250,
+                alinhamento: Alignment.topLeft,
+                child: Column(
+                  key: ValueKey(proximo.numero),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(proximo.rotulo, style: tema.bodyLarge),
+                    const SizedBox(height: TabernaculoEspacamento.sp12),
+                    Wrap(
+                      spacing: TabernaculoEspacamento.sp8,
+                      runSpacing: TabernaculoEspacamento.sp8,
+                      children: [
+                        for (final item in proximo.itens)
+                          switch (item) {
+                            ItemDeCapitulo(:final faixa) =>
+                              TabernaculoBotaoDeFaixa(
+                                faixa: faixa,
+                                dia: DiaDaLeitura.doPlano(
+                                  plano.id,
+                                  proximo.numero,
+                                  proximo.itens,
+                                ),
+                              ),
+                            ItemDeDevocional(:final tipo, :final chaveDoDia) =>
+                              TabernaculoBotaoDeDevocional(
+                                tipo: tipo,
+                                chaveDoDia: chaveDoDia,
+                              ),
+                            ItemDaBiblioteca(:final slug, :final capitulo) =>
+                              TabernaculoBotaoDeCapituloDaBiblioteca(
+                                slug: slug,
+                                capitulo: capitulo,
+                              ),
+                          },
+                      ],
                     ),
-                  ),
-                  ItemDeDevocional(:final tipo, :final chaveDoDia) =>
-                    TabernaculoBotaoDeDevocional(
-                      tipo: tipo,
-                      chaveDoDia: chaveDoDia,
-                    ),
-                  ItemDaBiblioteca(:final slug, :final capitulo) =>
-                    TabernaculoBotaoDeCapituloDaBiblioteca(
-                      slug: slug,
-                      capitulo: capitulo,
-                    ),
-                },
-            ],
-          ),
-          const SizedBox(height: TabernaculoEspacamento.sp10),
-          // Embaixo das leituras, onde o polegar alcança e na ordem de quem
-          // lê: primeiro o texto, depois a marca. Os planos são da conta, e
-          // a Hoje só mostra este cartão a quem entrou.
-          TabernaculoBotaoDeLido(
-            lido: estado.foiLidoNoPlano(plano.id, proximo.numero),
-            rotulo: proximo.rotulo,
-            aoAlternar: () => _alternar(context, proximo.numero),
-          ),
-          const SizedBox(height: TabernaculoEspacamento.sp14),
-          const TabernaculoFilete(),
-          const SizedBox(height: TabernaculoEspacamento.sp14),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: TabernaculoEspacamento.sp8,
-            runSpacing: TabernaculoEspacamento.sp4,
-            children: [
-              Text('Progresso do plano', style: tema.labelMedium),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                  ],
+                ),
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp10),
+              // Embaixo das leituras, onde o polegar alcança e na ordem de quem
+              // lê: primeiro o texto, depois a marca. Os planos são da conta, e
+              // a Hoje só mostra este cartão a quem entrou.
+              TabernaculoBotaoDeLido(
+                lido: estado.foiLidoNoPlano(plano.id, proximo.numero),
+                rotulo: proximo.rotulo,
+                aoAlternar: () => _alternar(context, proximo.numero),
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp14),
+              const TabernaculoFilete(),
+              const SizedBox(height: TabernaculoEspacamento.sp14),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: TabernaculoEspacamento.sp8,
+                runSpacing: TabernaculoEspacamento.sp4,
                 children: [
-                  Text(
-                    '$lidos',
-                    style: tema.titleMedium?.copyWith(color: cor.primary),
+                  Text('Progresso do plano', style: tema.labelMedium),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      TabernaculoTroca(
+                        milissegundos: 180,
+                        deslocamento: Offset.zero,
+                        child: Text(
+                          '$lidos',
+                          key: ValueKey(lidos),
+                          style: tema.titleMedium?.copyWith(color: cor.primary),
+                        ),
+                      ),
+                      const SizedBox(width: TabernaculoEspacamento.sp6),
+                      Text('de ${dias.length} dias', style: tema.bodySmall),
+                    ],
                   ),
-                  const SizedBox(width: TabernaculoEspacamento.sp6),
-                  Text('de ${dias.length} dias', style: tema.bodySmall),
                 ],
+              ),
+              const SizedBox(height: TabernaculoEspacamento.sp8),
+              TabernaculoProgressoFino(
+                valor: dias.isEmpty ? 0 : (lidos / dias.length).clamp(0.0, 1.0),
               ),
             ],
           ),
-          const SizedBox(height: TabernaculoEspacamento.sp8),
-          TabernaculoProgressoFino(
-            valor: dias.isEmpty ? 0 : (lidos / dias.length).clamp(0.0, 1.0),
-          ),
-        ],
+        ),
       ),
     );
   }

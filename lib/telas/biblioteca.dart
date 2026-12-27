@@ -83,6 +83,7 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
       listenable: ConfigAdmin.instancia,
       builder: (context, _) => DefaultTabController(
         length: 2,
+        animationDuration: duracaoDoMovimento(context, 220),
         child: Scaffold(
           appBar: TabernaculoAppBar(
             esconderAoRolar: true,
@@ -155,70 +156,96 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                               ),
                             ),
                             Expanded(
-                              child: ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(
-                                  TabernaculoEspacamento.sp16,
-                                  TabernaculoEspacamento.sp8,
-                                  TabernaculoEspacamento.sp16,
-                                  TabernaculoEspacamento.sp32,
-                                ),
-                                itemCount:
-                                    obras.length +
-                                    cabeca +
-                                    (semResultados ? 1 : 0),
-                                separatorBuilder: (_, _) => const SizedBox(
-                                  height: TabernaculoEspacamento.sp12,
-                                ),
-                                itemBuilder: (context, indice) {
-                                  if (comLinhaDoTempo && indice == 0) {
-                                    return TabernaculoCartaoDaLinhaDoTempo(
-                                      aoAbrir: () => context.push(
-                                        '/biblioteca/linha-do-tempo',
+                              // A estante que zera na busca (e a que volta)
+                              // troca com fade; digitar com resultados não
+                              // refaz a lista nem repete a cascata.
+                              child: TabernaculoTroca(
+                                milissegundos: 180,
+                                child: ListView.separated(
+                                  key: ValueKey(
+                                    semResultados
+                                        ? 'estante-vazia'
+                                        : 'estante-lista',
+                                  ),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    TabernaculoEspacamento.sp16,
+                                    TabernaculoEspacamento.sp8,
+                                    TabernaculoEspacamento.sp16,
+                                    TabernaculoEspacamento.sp32,
+                                  ),
+                                  itemCount:
+                                      obras.length +
+                                      cabeca +
+                                      (semResultados ? 1 : 0),
+                                  separatorBuilder: (_, _) => const SizedBox(
+                                    height: TabernaculoEspacamento.sp12,
+                                  ),
+                                  itemBuilder: (context, indice) {
+                                    if (comLinhaDoTempo && indice == 0) {
+                                      return TabernaculoEntrada(
+                                        chaveDeEntrada:
+                                            'biblioteca-linha-do-tempo',
+                                        indice: 0,
+                                        child: TabernaculoCartaoDaLinhaDoTempo(
+                                          aoAbrir: () => context.push(
+                                            '/biblioteca/linha-do-tempo',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    if (tema != null && indice == 0) {
+                                      return TabernaculoTemaEscolhido(
+                                        tema: tema,
+                                        // O total do tema, não o que sobrou da
+                                        // busca: a linha é uma região viva, e a
+                                        // contagem filtrada a faria reanunciar a
+                                        // cada tecla digitada.
+                                        quantos: doTema.length,
+                                        aoVerTodos: () =>
+                                            setState(() => _tema = null),
+                                      );
+                                    }
+                                    if (semResultados && indice == cabeca) {
+                                      // A busca que zera a estante precisa ser
+                                      // ouvida por quem digita, mas o rótulo é
+                                      // fixo: com o termo dentro dele, a região
+                                      // viva repetiria a frase a cada letra.
+                                      return Semantics(
+                                        liveRegion: true,
+                                        label: 'Nenhum livro encontrado',
+                                        excludeSemantics: true,
+                                        child: Text(
+                                          tema == null
+                                              ? 'Nenhum livro com "$termo"'
+                                              : 'Nenhum livro com "$termo" em '
+                                                    '${tema.nome}',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                        ),
+                                      );
+                                    }
+                                    final posicao = indice - cabeca;
+                                    final obra = obras[posicao];
+                                    // Cascata só na primeira aparição de cada
+                                    // cartão, com o atraso limitado à primeira
+                                    // tela: voltar, rolar, filtrar e buscar
+                                    // não repetem.
+                                    return TabernaculoEntrada(
+                                      chaveDeEntrada: 'biblioteca-${obra.slug}',
+                                      indice: posicao > 6 ? 0 : posicao,
+                                      child: TabernaculoCartaoDaObra(
+                                        obra: obra,
+                                        capaQueVoa: true,
+                                        aoAbrir: () => context.push(
+                                          '/biblioteca/${obra.slug}',
+                                        ),
+                                        aoCompartilhar: () =>
+                                            compartilharBiblioteca(obra),
                                       ),
                                     );
-                                  }
-                                  if (tema != null && indice == 0) {
-                                    return TabernaculoTemaEscolhido(
-                                      tema: tema,
-                                      // O total do tema, não o que sobrou da
-                                      // busca: a linha é uma região viva, e a
-                                      // contagem filtrada a faria reanunciar a
-                                      // cada tecla digitada.
-                                      quantos: doTema.length,
-                                      aoVerTodos: () =>
-                                          setState(() => _tema = null),
-                                    );
-                                  }
-                                  if (semResultados && indice == cabeca) {
-                                    // A busca que zera a estante precisa ser
-                                    // ouvida por quem digita, mas o rótulo é
-                                    // fixo: com o termo dentro dele, a região
-                                    // viva repetiria a frase a cada letra.
-                                    return Semantics(
-                                      liveRegion: true,
-                                      label: 'Nenhum livro encontrado',
-                                      excludeSemantics: true,
-                                      child: Text(
-                                        tema == null
-                                            ? 'Nenhum livro com "$termo"'
-                                            : 'Nenhum livro com "$termo" em '
-                                                  '${tema.nome}',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodyMedium,
-                                      ),
-                                    );
-                                  }
-                                  final obra = obras[indice - cabeca];
-                                  return TabernaculoCartaoDaObra(
-                                    obra: obra,
-                                    aoAbrir: () => context.push(
-                                      '/biblioteca/${obra.slug}',
-                                    ),
-                                    aoCompartilhar: () =>
-                                        compartilharBiblioteca(obra),
-                                  );
-                                },
+                                  },
+                                ),
                               ),
                             ),
                           ],

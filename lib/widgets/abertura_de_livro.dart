@@ -1,18 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
+import '../dados/biblioteca.dart';
 import '../dados/canon.dart';
 import '../dados/conteudo.dart';
 import '../dados/modelos.dart';
 import '../dados/voz.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/capa_biblia.dart';
+import '../funcoes/datas.dart';
 import '../estilo/espacamento.dart';
 import 'area_de_selecao.dart';
 import 'caixa_de_citacao.dart';
 import 'botao_de_voz.dart';
 import 'carrega_uma_vez.dart';
 import 'filete.dart';
+import 'movimento.dart';
 
 /// Abertura de um livro: a introdução de Spurgeon, recolhida por padrão.
 ///
@@ -72,6 +76,25 @@ class _AberturaDeLivroState extends State<TabernaculoAberturaDeLivro> {
                               fit: BoxFit.cover,
                               // Decorativa: o título ao lado já nomeia a obra.
                               excludeFromSemantics: true,
+                              // Fade só quando a capa ainda não estava em
+                              // cache; em cache nasce pronta.
+                              frameBuilder:
+                                  (
+                                    context,
+                                    child,
+                                    frame,
+                                    wasSynchronouslyLoaded,
+                                  ) => wasSynchronouslyLoaded
+                                  ? child
+                                  : AnimatedOpacity(
+                                      opacity: frame == null ? 0 : 1,
+                                      duration: duracaoDoMovimento(
+                                        context,
+                                        200,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                      child: child,
+                                    ),
                             ),
                           ),
                           const SizedBox(width: TabernaculoEspacamento.sp14),
@@ -104,19 +127,34 @@ class _AberturaDeLivroState extends State<TabernaculoAberturaDeLivro> {
                               ],
                             ),
                           ),
-                          FaIcon(
-                            _aberta
-                                ? FontAwesomeIcons.chevronUp
-                                : FontAwesomeIcons.chevronDown,
-                            color: cor.primary,
+                          AnimatedRotation(
+                            turns: _aberta ? 0.5 : 0,
+                            duration: duracaoDoMovimento(context, 220),
+                            curve: Curves.easeOutCubic,
+                            child: FaIcon(
+                              FontAwesomeIcons.chevronDown,
+                              color: cor.primary,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                if (_aberta)
-                  _IntroducaoAberta(slug: widget.slug, introducao: introducao),
+                // A introdução abre e recolhe com altura e fade, sem
+                // empurrar o capítulo de uma vez.
+                TabernaculoAltura(
+                  milissegundos: 250,
+                  child: _aberta
+                      ? _IntroducaoAberta(
+                          key: const ValueKey('introducao-aberta'),
+                          slug: widget.slug,
+                          introducao: introducao,
+                        )
+                      : const SizedBox.shrink(
+                          key: ValueKey('introducao-fechada'),
+                        ),
+                ),
               ],
             ),
           ),
@@ -133,14 +171,17 @@ class _AberturaDeLivroState extends State<TabernaculoAberturaDeLivro> {
 /// toque longo ali é a seleção de versículos, então o corpo carrega a própria
 /// [TabernaculoAreaDeSelecaoComCompartilhar].
 class _IntroducaoAberta extends StatelessWidget {
-  const _IntroducaoAberta({required this.slug, required this.introducao});
+  const _IntroducaoAberta({
+    super.key,
+    required this.slug,
+    required this.introducao,
+  });
 
   final String slug;
   final Introducao introducao;
 
   @override
   Widget build(BuildContext context) {
-    final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final dentroDeAreaDeSelecao = SelectionContainer.maybeOf(context) != null;
 
@@ -170,26 +211,7 @@ class _IntroducaoAberta extends StatelessWidget {
             ],
             const SizedBox(height: TabernaculoEspacamento.sp12),
           ],
-          if (introducao.frase.isNotEmpty)
-            TabernaculoCaixaDeCitacao(
-              expandir: true,
-              padding: const EdgeInsets.all(TabernaculoEspacamento.sp14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '"${introducao.frase}"',
-                    style: tema.bodyMedium?.copyWith(
-                      fontStyle: FontStyle.italic,
-                      color: cor.secondary,
-                      height: 1.6,
-                    ),
-                  ),
-                  const SizedBox(height: TabernaculoEspacamento.sp8),
-                  Text(introducao.atribuicao, style: tema.labelMedium),
-                ],
-              ),
-            ),
+          if (introducao.frase.isNotEmpty) _CartaoDaFrase(introducao),
         ],
       ),
     );
@@ -199,6 +221,148 @@ class _IntroducaoAberta extends StatelessWidget {
       referencia: 'Introdução de ${introducao.livro}',
       link: linkDoCapitulo(slug, 1),
       child: conteudo,
+    );
+  }
+}
+
+/// Para onde o toque no cartão da frase leva, já resolvido.
+class _DestinoDaFrase {
+  const _DestinoDaFrase({
+    required this.caminho,
+    required this.aviso,
+    required this.rotulo,
+  });
+
+  final String caminho;
+  final String aviso;
+  final String rotulo;
+}
+
+/// O cartão da frase final. Quando a frase mora num livro da Biblioteca que o
+/// app já traz, o cartão inteiro é o alvo de toque e abre o capítulo em modo
+/// consulta (a mesma rota que o chat usa), sem contar como leitura iniciada.
+/// Quando vem de uma leitura do devocional, abre essa leitura no dia. Sem
+/// destino que exista, o cartão fica só texto: prometer um toque que não leva
+/// a lugar nenhum seria pior que não prometer.
+class _CartaoDaFrase extends StatelessWidget {
+  const _CartaoDaFrase(this.introducao);
+
+  final Introducao introducao;
+
+  /// Para onde o cartão leva, se o asset declara um destino que existe: o
+  /// capítulo de uma obra da estante, ou a leitura de um dia do devocional.
+  _DestinoDaFrase? get _destino {
+    final obra = obraPorSlug(introducao.obraDaFrase ?? '');
+    final capitulo = introducao.capituloDaFrase;
+    if (obra != null && capitulo != null && capitulo >= 1) {
+      if (obra.totalDeCapitulos > 0 && capitulo > obra.totalDeCapitulos) {
+        return null;
+      }
+      return _DestinoDaFrase(
+        caminho: '/consultar/${obra.slug}/$capitulo',
+        aviso: 'Abre ${obra.titulo}, capítulo $capitulo, na Biblioteca',
+        rotulo: 'Abrir na Biblioteca',
+      );
+    }
+    final tipo = TipoDeDevocional.values
+        .where((t) => t.rota == introducao.leituraDaFrase)
+        .firstOrNull;
+    final partes = (introducao.diaDaFrase ?? '').split('-');
+    final dia = partes.length == 2 ? int.tryParse(partes[0]) : null;
+    final mes = partes.length == 2 ? int.tryParse(partes[1]) : null;
+    if (tipo == null || dia == null || mes == null) return null;
+    // 29 de fevereiro precisa de um ano bissexto; no ano corrente comum o
+    // DateTime rolaria para 1º de março e abriria o dia errado.
+    var ano = DateTime.now().year;
+    while (DateTime(ano, mes, dia).month != mes) {
+      ano++;
+    }
+    final data = DateTime(ano, mes, dia);
+    return _DestinoDaFrase(
+      caminho: '/devocional/${tipo.rota}?data=${parametroDeData(data)}',
+      aviso:
+          'Abre a leitura de $dia de ${meses[mes - 1].toLowerCase()} '
+          '(${tipo.nome}), no Devocional',
+      rotulo: 'Abrir no Devocional',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme;
+    final tema = Theme.of(context).textTheme;
+    final destino = _destino;
+
+    final texto = Padding(
+      padding: const EdgeInsets.all(TabernaculoEspacamento.sp14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '"${introducao.frase}"',
+            style: tema.bodyMedium?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: cor.secondary,
+              height: 1.6,
+            ),
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp8),
+          Text(introducao.atribuicao, style: tema.labelMedium),
+          if (destino != null) ...[
+            const SizedBox(height: TabernaculoEspacamento.sp8),
+            // Wrap, e não Row: com a fonte do sistema bem grande o rótulo não
+            // cabe ao lado da seta e precisa quebrar em vez de estourar.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: TabernaculoEspacamento.sp8,
+              children: [
+                Text(
+                  destino.rotulo,
+                  style: tema.labelMedium?.copyWith(
+                    color: cor.secondary,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+                FaIcon(
+                  FontAwesomeIcons.arrowRight,
+                  size: 12,
+                  color: cor.secondary,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return TabernaculoCaixaDeCitacao(
+      expandir: true,
+      padding: EdgeInsets.zero,
+      child: destino == null
+          ? texto
+          // O Material transparente fica dentro da caixa: ela pinta um fundo
+          // opaco, e o ripple e o foco da web ficariam escondidos atrás dele.
+          : Material(
+              type: MaterialType.transparency,
+              child: Semantics(
+                container: true,
+                button: true,
+                hint: destino.aviso,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  // O foco padrão do tema (preto a 12%) some sobre o pergaminho
+                  // e o couro; o dourado do tema deixa o Tab visível.
+                  focusColor: cor.primary.withValues(alpha: 0.2),
+                  hoverColor: cor.primary.withValues(alpha: 0.08),
+                  onTap: () => context.push(destino.caminho),
+                  // Um alvo de toque que cobre o cartão inteiro não convive com
+                  // a seleção de texto: o primeiro clique já navegaria, e o
+                  // duplo clique nunca selecionaria a palavra. A frase continua
+                  // no capítulo que o cartão abre, de onde se copia.
+                  child: SelectionContainer.disabled(child: texto),
+                ),
+              ),
+            ),
     );
   }
 }

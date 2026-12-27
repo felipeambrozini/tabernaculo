@@ -12,9 +12,18 @@ import 'link_no_texto.dart';
 /// É desenhada pela tela, não gravada na conversa: não é resposta da IA (não
 /// tem denúncia nem volta ao modelo) e some sozinha se a conta ganhar convite.
 class TabernaculoMensagemGratisUsada extends StatelessWidget {
-  const TabernaculoMensagemGratisUsada({super.key, required this.persona});
+  const TabernaculoMensagemGratisUsada({
+    super.key,
+    required this.persona,
+    this.anunciar = true,
+  });
 
   final Persona persona;
+
+  /// Se a fala se anuncia sozinha ao leitor de tela. No chat ela entra
+  /// trocando de lugar com o campo, e o anúncio mora fora da troca para não
+  /// duplicar; aqui dentro ele fica desligado nesse caso.
+  final bool anunciar;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +35,7 @@ class TabernaculoMensagemGratisUsada extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      liveRegion: true,
+      liveRegion: anunciar,
       child: TabernaculoFalaDaPersona(
         persona: persona,
         child: Column(

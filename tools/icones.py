@@ -18,7 +18,11 @@ Rodar da raiz do repositorio, nesta ordem:
     python tools/icones.py --marcas
 
 O --marcas gera o que nenhum gerador cobre: os icones de notificacao (web e
-barra de status do Android) e a imagem de previa de link, web/og.png.
+barra de status do Android), a imagem de previa de link, web/og.png, e o
+web/icons/Icon-vazio-512.png e Icon-vazio-claro-512.png (solidos na cor do
+fundo de cada manifesto, para a splash do PWA no Android nascer vazia) e o
+web/icons/Icon-claro-192.png da escolha do icone na instalacao; ver
+README.md, "Icone, splash e fontes".
 
 O passo --corrigir e' obrigatorio: o gerador copia o icone normal nos
 Icon-maskable-*, e o Chrome recorta o maskable em circulo. Ele tambem gera o
@@ -300,7 +304,26 @@ def corrigir() -> None:
 
 
 def marcas() -> None:
-    """O resto da marca: notificacoes e a imagem de previa de link."""
+    """O resto da marca: notificacoes, previa de link e icone vazio."""
+    # Icone vazio da splash do PWA: solido na cor do background_color do
+    # manifest. E' o unico 512 any do manifesto, entao a splash do Chrome
+    # (que procura icone grande) pega ele e nasce so na cor do tema, sem
+    # desenho; o lancador procura icone menor e pega o Icon-192 de verdade.
+    destino = RAIZ / 'web/icons/Icon-vazio-512.png'
+    Image.new('RGB', (512, 512), FUNDO_ESCURO[:3]).save(destino)
+    print(f'{destino.relative_to(RAIZ)}: 512x512, solido no fundo escuro')
+
+    # A escolha do icone na instalacao (manifest-claro.json) repete o truque
+    # no claro: icone de verdade em 192, do mestre claro, e vazio em 512 na
+    # cor do background_color claro.
+    claro = Image.open(FONTES / 'icone_claro.png').convert('RGB')
+    claro.resize((192, 192), Image.LANCZOS).save(
+        RAIZ / 'web/icons/Icon-claro-192.png')
+    print('web/icons/Icon-claro-192.png: 192x192, do icone_claro.png')
+    destino = RAIZ / 'web/icons/Icon-vazio-claro-512.png'
+    Image.new('RGB', (512, 512), FUNDO_CLARO[:3]).save(destino)
+    print(f'{destino.relative_to(RAIZ)}: 512x512, solido no fundo claro')
+
     # Notificacao na web: o navegador mostra o PNG em cor cheia, e o service
     # worker escolhe o do tema espelhado (web/firebase-messaging-sw.js).
     for cor, fundo, destino in (

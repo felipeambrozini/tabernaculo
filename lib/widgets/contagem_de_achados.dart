@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dados/conteudo.dart';
 import '../estilo/espacamento.dart';
+import 'movimento.dart';
 
 /// A linha acima dos resultados da busca: quantos são e, enquanto a busca
 /// corre, a roda ao lado.
@@ -29,24 +30,40 @@ class TabernaculoContagemDeAchados extends StatelessWidget {
         Expanded(
           child: Semantics(
             liveRegion: true,
-            child: Text(
-              comTeto && quantos >= Conteudo.limiteDeBusca
-                  ? 'Primeiros ${Conteudo.limiteDeBusca} resultados; há mais'
-                  : '$quantos ${quantos == 1 ? 'resultado' : 'resultados'}',
-              style: Theme.of(context).textTheme.titleSmall,
+            // A contagem cruza com fade a cada lote que chega, em vez de o
+            // número trocar seco; o que sai sai também da semântica, para o
+            // leitor não ouvir os dois números.
+            child: TabernaculoTroca(
+              milissegundos: 180,
+              deslocamento: Offset.zero,
+              child: Text(
+                comTeto && quantos >= Conteudo.limiteDeBusca
+                    ? 'Primeiros ${Conteudo.limiteDeBusca} resultados; há mais'
+                    : '$quantos ${quantos == 1 ? 'resultado' : 'resultados'}',
+                key: ValueKey(quantos),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
           ),
         ),
         const SizedBox(width: TabernaculoEspacamento.sp10),
-        if (buscando)
-          const SizedBox(
-            width: 13,
-            height: 13,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              semanticsLabel: 'Carregando',
-            ),
+        // O lugar da roda fica reservado: ela entra e sai com fade sem a
+        // contagem andar para o lado.
+        SizedBox(
+          width: 13,
+          height: 13,
+          child: TabernaculoTroca(
+            milissegundos: 150,
+            deslocamento: Offset.zero,
+            child: buscando
+                ? const CircularProgressIndicator(
+                    key: ValueKey('buscando'),
+                    strokeWidth: 2,
+                    semanticsLabel: 'Carregando',
+                  )
+                : const SizedBox.shrink(key: ValueKey('parado')),
           ),
+        ),
       ],
     );
   }

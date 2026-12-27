@@ -137,10 +137,17 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
     return ListenableBuilder(
       listenable: Nuvem.instancia,
       builder: (context, _) {
-        if (Nuvem.instancia.carregandoConta) {
-          return const TabernaculoVerificandoConta();
-        }
-        return _cronograma(context, logado: Nuvem.instancia.logado);
+        // A verificação sai com fade quando a conta resolve.
+        return TabernaculoTroca(
+          milissegundos: 200,
+          deslocamento: Offset.zero,
+          child: Nuvem.instancia.carregandoConta
+              ? const TabernaculoVerificandoConta(key: ValueKey('verificando'))
+              : KeyedSubtree(
+                  key: const ValueKey('cronograma'),
+                  child: _cronograma(context, logado: Nuvem.instancia.logado),
+                ),
+        );
       },
     );
   }
@@ -196,11 +203,8 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
                   return TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo);
                 }
                 if (snap.connectionState != ConnectionState.done) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      semanticsLabel: 'Carregando',
-                    ),
-                  );
+                  // Espera de página inteira: a candeia, não o anel.
+                  return const Center(child: TabernaculoCandeia());
                 }
                 final dias = snap.data!.where((d) => d.mes == _mes).toList();
                 String chaveDe(DiaDoPlano dia) =>
@@ -210,73 +214,110 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
                 final lidosNoMes = dias.where(lidoNoDia).length;
                 _rolarAteHoje();
 
-                return ListView.separated(
-                  controller: _rolagem,
-                  padding: const EdgeInsets.fromLTRB(
-                    TabernaculoEspacamento.sp16,
-                    TabernaculoEspacamento.sp12,
-                    TabernaculoEspacamento.sp16,
-                    TabernaculoEspacamento.sp32,
-                  ),
-                  // Monta o mês inteiro de uma vez em vez de só o visível.
-                  // São no máximo 31 cartões leves, e é o que faz o cartão de hoje já
-                  // existir na árvore quando _rolarAteHoje procura por ele; sem isso o
-                  // GlobalKey de um dia lá embaixo ainda não tem contexto. 1000px
-                  // por dia é folga que nenhum cartão alcança: a altura real
-                  // depende da largura, da fonte do sistema e da escala de
-                  // leitura (a 360px já passa de 240px), e qualquer estimativa
-                  // justa deixava o dia 29 de fora. Se um dia a lista crescer, o
-                  // caminho é scrollable_positioned_list.
-                  scrollCacheExtent: ScrollCacheExtent.pixels(
-                    dias.length * 1000.0,
-                  ),
-                  itemCount: dias.length + 1,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: TabernaculoEspacamento.sp10),
-                  itemBuilder: (context, i) {
-                    if (i == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: TabernaculoEspacamento.sp6,
-                        ),
-                        child: Text(
-                          '$lidosNoMes de ${dias.length} dias concluídos em '
-                          '${meses[_mes - 1]}',
-                          style: Theme.of(context).textTheme.titleSmall,
+                // Trocar de mês esmaece a lista nova (fade só de entrada:
+                // cruzar duas listas ligaria o mesmo controlador de
+                // rolagem em duas vistas).
+                return TweenAnimationBuilder<double>(
+                  key: ValueKey(_mes),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: duracaoDoMovimento(context, 200),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, opacidade, filho) =>
+                      Opacity(opacity: opacidade, child: filho),
+                  child: ListView.separated(
+                    controller: _rolagem,
+                    padding: const EdgeInsets.fromLTRB(
+                      TabernaculoEspacamento.sp16,
+                      TabernaculoEspacamento.sp12,
+                      TabernaculoEspacamento.sp16,
+                      TabernaculoEspacamento.sp32,
+                    ),
+                    // Monta o mês inteiro de uma vez em vez de só o visível.
+                    // São no máximo 31 cartões leves, e é o que faz o cartão de hoje já
+                    // existir na árvore quando _rolarAteHoje procura por ele; sem isso o
+                    // GlobalKey de um dia lá embaixo ainda não tem contexto. 1000px
+                    // por dia é folga que nenhum cartão alcança: a altura real
+                    // depende da largura, da fonte do sistema e da escala de
+                    // leitura (a 360px já passa de 240px), e qualquer estimativa
+                    // justa deixava o dia 29 de fora. Se um dia a lista crescer, o
+                    // caminho é scrollable_positioned_list.
+                    scrollCacheExtent: ScrollCacheExtent.pixels(
+                      dias.length * 1000.0,
+                    ),
+                    itemCount: dias.length + 1,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: TabernaculoEspacamento.sp10),
+                    itemBuilder: (context, i) {
+                      if (i == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: TabernaculoEspacamento.sp6,
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: duracaoDoMovimento(context, 180),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeOutCubic,
+                            layoutBuilder: (child, anteriores) => Stack(
+                              alignment: Alignment.centerLeft,
+                              children: [...anteriores, ?child],
+                            ),
+                            transitionBuilder: (child, animation) =>
+                                ExcludeSemantics(
+                                  excluding:
+                                      animation.status ==
+                                      AnimationStatus.reverse,
+                                  child: FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                                ),
+                            child: Text(
+                              '$lidosNoMes de ${dias.length} dias concluídos em '
+                              '${meses[_mes - 1]}',
+                              key: ValueKey(lidosNoMes),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                          ),
+                        );
+                      }
+                      final dia = dias[i - 1];
+                      final ehHoje =
+                          widget.ano == null &&
+                          dia.mes == hoje.month &&
+                          dia.dia == hoje.day;
+                      return TabernaculoEntrada(
+                        chaveDeEntrada: 'cronograma:$ano:${dia.mes}:${dia.dia}',
+                        indice: i - 1,
+                        child: TabernaculoCartaoDeDia(
+                          key: ehHoje ? _chaveDeHoje : null,
+                          numero: dia.dia,
+                          rotulo: dia.rotulo,
+                          itens: [
+                            for (final f in dia.faixas) ItemDeCapitulo(f),
+                          ],
+                          // Sem o dia, abrir a leitura não registra nem marca nada.
+                          dia: widget.somenteLeitura
+                              ? null
+                              : DiaDaLeitura.doCronograma(chaveDe(dia), [
+                                  for (final f in dia.faixas) ItemDeCapitulo(f),
+                                ]),
+                          lido: lidoNoDia(dia),
+                          destacar: ehHoje,
+                          // O mesmo "Desfazer" da Hoje: um toque errado num
+                          // dia lido não pode custar o registro sem aviso.
+                          somenteLeitura: widget.somenteLeitura,
+                          pedeConta: !logado,
+                          aoAlternar: widget.somenteLeitura
+                              ? () {}
+                              : () => alternarLidoOuConvidar(
+                                  context,
+                                  estado,
+                                  chaveDe(dia),
+                                ),
                         ),
                       );
-                    }
-                    final dia = dias[i - 1];
-                    final ehHoje =
-                        widget.ano == null &&
-                        dia.mes == hoje.month &&
-                        dia.dia == hoje.day;
-                    return TabernaculoCartaoDeDia(
-                      key: ehHoje ? _chaveDeHoje : null,
-                      numero: dia.dia,
-                      rotulo: dia.rotulo,
-                      itens: [for (final f in dia.faixas) ItemDeCapitulo(f)],
-                      // Sem o dia, abrir a leitura não registra nem marca nada.
-                      dia: widget.somenteLeitura
-                          ? null
-                          : DiaDaLeitura.doCronograma(chaveDe(dia), [
-                              for (final f in dia.faixas) ItemDeCapitulo(f),
-                            ]),
-                      lido: lidoNoDia(dia),
-                      destacar: ehHoje,
-                      // O mesmo "Desfazer" da Hoje: um toque errado num
-                      // dia lido não pode custar o registro sem aviso.
-                      somenteLeitura: widget.somenteLeitura,
-                      pedeConta: !logado,
-                      aoAlternar: widget.somenteLeitura
-                          ? () {}
-                          : () => alternarLidoOuConvidar(
-                              context,
-                              estado,
-                              chaveDe(dia),
-                            ),
-                    );
-                  },
+                    },
+                  ),
                 );
               },
             ),

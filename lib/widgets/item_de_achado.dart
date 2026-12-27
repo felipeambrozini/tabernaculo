@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../estilo/espacamento.dart';
 import '../telas/busca.dart';
+import 'movimento.dart';
 
 /// Um resultado da busca: de onde é ([titulo], e o [subtitulo] quando há),
 /// e o trecho com o [termo] destacado. Serve às três abas da busca, Bíblia,
@@ -30,39 +31,49 @@ class TabernaculoItemDeAchado extends StatelessWidget {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final subtitulo = this.subtitulo;
-    return InkWell(
-      onTap: aoAbrir,
-      // 12 como no destaque de versículo: 8 está fora da escala do DESIGN.md.
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: TabernaculoEspacamento.sp4,
-          horizontal: TabernaculoEspacamento.sp4,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              titulo,
-              style: tema.titleSmall?.copyWith(color: cor.secondary),
+    // Lote novo entra com fade e subida, uma vez por achado nesta busca:
+    // rolar de volta, filtrar ou repetir o termo não repete a entrada,
+    // porque a chave já foi vista.
+    return TabernaculoEntrada(
+      chaveDeEntrada: 'achado:$termo|$titulo|${subtitulo ?? ''}',
+      milissegundos: 200,
+      child: TabernaculoHoverMetal(
+        raio: 12,
+        child: InkWell(
+          onTap: aoAbrir,
+          // 12 como no destaque de versículo: 8 está fora da escala do DESIGN.md.
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: TabernaculoEspacamento.sp4,
+              horizontal: TabernaculoEspacamento.sp4,
             ),
-            if (subtitulo != null && subtitulo.isNotEmpty) ...[
-              const SizedBox(height: TabernaculoEspacamento.sp2),
-              Text(
-                subtitulo,
-                style: tema.bodySmall?.copyWith(
-                  fontStyle: FontStyle.italic,
-                  color: cor.onSurfaceVariant,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: tema.titleSmall?.copyWith(color: cor.secondary),
                 ),
-              ),
-            ],
-            const SizedBox(height: TabernaculoEspacamento.sp4),
-            Text.rich(
-              destacar(texto, termo, tema, cor),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
+                if (subtitulo != null && subtitulo.isNotEmpty) ...[
+                  const SizedBox(height: TabernaculoEspacamento.sp2),
+                  Text(
+                    subtitulo,
+                    style: tema.bodySmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: cor.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: TabernaculoEspacamento.sp4),
+                Text.rich(
+                  destacar(texto, termo, tema, cor),
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

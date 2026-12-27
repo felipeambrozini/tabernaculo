@@ -110,13 +110,16 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (capa != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: Image.asset(
-                      capa!,
-                      height: alturaCapa(context, 130),
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
+                  // A capa inclina de leve seguindo o mouse, como na estante.
+                  TabernaculoInclinaNoHover(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Image.asset(
+                        capa!,
+                        height: alturaCapa(context, 130),
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                      ),
                     ),
                   ),
                   const SizedBox(width: TabernaculoEspacamento.sp14),
@@ -210,6 +213,7 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
 
     final compartilhar = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: estiloDoMovimento(context),
       builder: (folha) => SafeArea(
         child: SingleChildScrollView(
           child: Column(

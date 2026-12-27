@@ -6,11 +6,12 @@ import '../dados/nuvem.dart';
 import '../estilo/espacamento.dart';
 import '../estilo/toque.dart';
 import '../funcoes/itens_de_lista.dart';
+import 'movimento.dart';
 
 /// Um parágrafo do livro. Grifado, ganha o fundo de citação e o fio do metal à
 /// esquerda; com nota, a nota aparece embaixo. A faixa à esquerda existe sempre
 /// (transparente) para o texto não pular de lugar quando o grifo liga.
-class TabernaculoParagrafoDeLivro extends StatelessWidget {
+class TabernaculoParagrafoDeLivro extends StatefulWidget {
   const TabernaculoParagrafoDeLivro({
     super.key,
     required this.texto,
@@ -47,6 +48,26 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
   final String outrasAcoesSemConta;
 
   @override
+  State<TabernaculoParagrafoDeLivro> createState() => _ParagrafoDeLivroState();
+}
+
+class _ParagrafoDeLivroState extends State<TabernaculoParagrafoDeLivro> {
+  /// Como o destaque estava no quadro anterior: grifo e nota nascem com
+  /// fade só ao salvar, desfavoritar é na hora e o que já abre grifado
+  /// nasce pronto (DESIGN.md, Movimento).
+  bool? _tinhaDestaque;
+  bool? _tinhaNota;
+
+  String get texto => widget.texto;
+  DestaqueDeLivro? get destaque => widget.destaque;
+  VoidCallback get aoTocar => widget.aoTocar;
+  FocusNode? get foco => widget.foco;
+  TextStyle? get estilo => widget.estilo;
+  bool get comEstrofes => widget.comEstrofes;
+  String get outrasAcoes => widget.outrasAcoes;
+  String get outrasAcoesSemConta => widget.outrasAcoesSemConta;
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(listenable: Nuvem.instancia, builder: _construir);
   }
@@ -56,6 +77,11 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
     final tema = Theme.of(context).textTheme;
     final grifado = destaque != null;
     final nota = destaque?.nota ?? '';
+    final notaNasceu = _tinhaNota == false && nota.isNotEmpty;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tinhaDestaque = grifado;
+      _tinhaNota = nota.isNotEmpty;
+    });
     // A dica acompanha o estado, para não anunciar "Favorito... toque para
     // favoritar": com nota, a folha nem oferece desfavoritar (a nota prende
     // o favorito, ver `LeituraDeLivros.alternarDestaque`).
@@ -105,17 +131,37 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
                 child: InkWell(
                   focusNode: foco,
                   onTap: aoTocar,
+                  hoverColor: cor.primary.withValues(alpha: 0.04),
                   // Ink e não Container: o fundo do grifo é opaco e, pintado
                   // por cima do InkWell, escondia o splash e o foco do teclado.
-                  child: Ink(
-                    decoration: BoxDecoration(
-                      color: grifado ? cor.surfaceContainerHighest : null,
-                      border: Border(
-                        left: BorderSide(
-                          color: grifado ? cor.secondary : Colors.transparent,
-                          width: 3,
+                  // O tween mora no Ink pelo mesmo motivo: fundo e fio do
+                  // grifo chegam com fade ao favoritar e somem na hora ao
+                  // desfavoritar.
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: grifado ? 1 : 0),
+                    duration: grifado && _tinhaDestaque != true
+                        ? duracaoDoMovimento(context, 180)
+                        : Duration.zero,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, t, filho) => Ink(
+                      decoration: BoxDecoration(
+                        color: Color.lerp(
+                          Colors.transparent,
+                          cor.surfaceContainerHighest,
+                          t,
+                        ),
+                        border: Border(
+                          left: BorderSide(
+                            color: Color.lerp(
+                              Colors.transparent,
+                              cor.secondary,
+                              t,
+                            )!,
+                            width: 3,
+                          ),
                         ),
                       ),
+                      child: filho,
                     ),
                     child: Container(
                       width: double.infinity,
@@ -155,18 +201,39 @@ class TabernaculoParagrafoDeLivro extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            if (nota.isNotEmpty) ...[
-                              const SizedBox(
-                                height: TabernaculoEspacamento.sp8,
+                            // A nota nasce com altura e fade só ao salvar;
+                            // apagar recolhe na hora.
+                            AnimatedSize(
+                              duration: notaNasceu
+                                  ? duracaoDoMovimento(context, 220)
+                                  : Duration.zero,
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topLeft,
+                              child: AnimatedSwitcher(
+                                duration: notaNasceu
+                                    ? duracaoDoMovimento(context, 220)
+                                    : Duration.zero,
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeOutCubic,
+                                child: nota.isNotEmpty
+                                    ? Padding(
+                                        key: const ValueKey('nota'),
+                                        padding: const EdgeInsets.only(
+                                          top: TabernaculoEspacamento.sp8,
+                                        ),
+                                        child: Text(
+                                          nota,
+                                          style: tema.bodyMedium?.copyWith(
+                                            fontStyle: FontStyle.italic,
+                                            color: cor.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(
+                                        key: ValueKey('sem-nota'),
+                                      ),
                               ),
-                              Text(
-                                nota,
-                                style: tema.bodyMedium?.copyWith(
-                                  fontStyle: FontStyle.italic,
-                                  color: cor.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                            ),
                           ],
                         ),
                       ),

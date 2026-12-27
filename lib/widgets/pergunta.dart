@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../estilo/espacamento.dart';
+import 'movimento.dart';
 
 class TabernaculoPergunta extends StatelessWidget {
   const TabernaculoPergunta(this.item, {super.key});
@@ -11,6 +12,7 @@ class TabernaculoPergunta extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     return ExpansionTile(
+      expansionAnimationStyle: estiloDoMovimento(context),
       tilePadding: EdgeInsets.zero,
       childrenPadding: EdgeInsets.zero,
       title: Text(item.$1, style: tema.titleMedium),

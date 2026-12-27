@@ -64,6 +64,41 @@ class _TelaChatState extends State<TelaChat> {
     conversaId: widget.conversaId,
   );
 
+  /// Se a conversa já existia ao abrir: a primeira lista dela é histórico e
+  /// nasce pronta. Numa conversa nova, tudo o que aparece chegou agora.
+  late final _abriuExistente = widget.conversaId != null;
+
+  /// Ids do histórico (nascem prontos) e das falas que chegaram nesta
+  /// visita (entram animando, e a resposta se revela). Uma vez classificada,
+  /// a fala não muda de lado: reconstruir a tela não repete nem cancela a
+  /// entrada de quem já chegou.
+  final _idsDoHistorico = <String>{};
+  final _idsNovas = <String>{};
+  bool _historicoSemeado = false;
+
+  void _classificar(List<Mensagem> mensagens) {
+    if (!_historicoSemeado) {
+      _historicoSemeado = true;
+      if (_abriuExistente) {
+        _idsDoHistorico.addAll(mensagens.map((m) => m.id));
+        return;
+      }
+    }
+    final chegadas = [
+      for (final m in mensagens)
+        if (!_idsDoHistorico.contains(m.id) && !_idsNovas.contains(m.id)) m,
+    ];
+    if (chegadas.length == 1 && mensagens.last.id == chegadas.single.id) {
+      // Uma fala de cada vez, no fim da lista, é chegada: a pergunta
+      // enviada ou a resposta que veio. Ela entra animando.
+      _idsNovas.add(chegadas.single.id);
+    } else {
+      // Várias de uma vez é sincronização ou histórico que apareceu junto:
+      // nasce pronto, sem cascata nem typewriter em lote.
+      _idsDoHistorico.addAll(chegadas.map((m) => m.id));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -180,6 +215,7 @@ class _TelaChatState extends State<TelaChat> {
                       final mensagens = conversaId == null
                           ? const <Mensagem>[]
                           : estado.mensagensDe(widget.persona.id, conversaId);
+                      _classificar(mensagens);
                       if (mensagens.isEmpty) {
                         return TabernaculoBoasVindas(persona: widget.persona);
                       }
@@ -215,8 +251,13 @@ class _TelaChatState extends State<TelaChat> {
                           final indice = i - 1 - (cortada ? 1 : 0);
                           final mensagem = mensagens[indice];
                           return TabernaculoBalcaoDeMensagem(
+                            // A chave pelo id mantém o estado da fala (a
+                            // revelação em curso) quando o cabeçalho ou o
+                            // aviso de corte deslocam os índices.
+                            key: ValueKey(mensagem.id),
                             mensagem: mensagem,
                             persona: widget.persona,
+                            nova: _idsNovas.contains(mensagem.id),
                             // A resposta do Spurgeon pode remeter aos livros da
                             // Biblioteca: o toque abre o capítulo em modo
                             // consulta, que não conta como leitura iniciada.
@@ -241,53 +282,97 @@ class _TelaChatState extends State<TelaChat> {
                     },
                   ),
                 ),
-                if (respondendo)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      TabernaculoEspacamento.sp16,
-                      TabernaculoEspacamento.sp4,
-                      TabernaculoEspacamento.sp16,
-                      0,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      // A espera é anunciada, não só desenhada: sem rótulo, o
-                      // leitor de tela passa segundos de geração paga em silêncio.
-                      child: Semantics(
-                        label: '${widget.persona.nome} está respondendo',
-                        liveRegion: true,
-                        child: TabernaculoFalaDaPersona(
-                          persona: widget.persona,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: TabernaculoEspacamento.sp14,
-                            vertical: TabernaculoEspacamento.sp12,
-                          ),
-                          child: SizedBox(
-                            width: TabernaculoEspacamento.sp18,
-                            height: TabernaculoEspacamento.sp18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              semanticsLabel: 'Carregando',
+                // O "pensando": os pontinhos na fala da persona, com a
+                // altura acompanhando a chegada e a saída. O anúncio mora
+                // fora da troca — dentro, a cópia que sai e a que entra
+                // anunciariam a espera duas vezes.
+                Semantics(
+                  label: respondendo
+                      ? '${widget.persona.nome} está respondendo'
+                      : null,
+                  liveRegion: respondendo,
+                  child: TabernaculoAltura(
+                    child: respondendo
+                        ? Padding(
+                            key: const ValueKey('pensando'),
+                            padding: const EdgeInsets.fromLTRB(
+                              TabernaculoEspacamento.sp16,
+                              TabernaculoEspacamento.sp4,
+                              TabernaculoEspacamento.sp16,
+                              0,
                             ),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: TabernaculoFalaDaPersona(
+                                persona: widget.persona,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: TabernaculoEspacamento.sp14,
+                                  vertical: TabernaculoEspacamento.sp12,
+                                ),
+                                // Os pontinhos são só desenho aqui: quem
+                                // anuncia a espera é o Semantics de fora.
+                                child: const ExcludeSemantics(
+                                  child: SizedBox(
+                                    height: TabernaculoEspacamento.sp18,
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TabernaculoPontinhos(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox(
+                            key: ValueKey('sem-pensando'),
+                            width: double.infinity,
+                            height: 0,
                           ),
-                        ),
-                      ),
-                    ),
                   ),
+                ),
                 // Flexível e rolável: com fonte grande ou teclado aberto, o
                 // cartão não pode empurrar o campo de mensagem para fora.
+                // Só fade, sem deslize nem altura animada: o cartão de crise
+                // é interativo desde o primeiro quadro.
                 if (conversador?.apoioEmCrise ?? false)
                   const Flexible(
                     child: SingleChildScrollView(
-                      child: TabernaculoApoioEmCrise(),
+                      child: TabernaculoEntrada(
+                        milissegundos: 200,
+                        deslocamento: 0,
+                        child: TabernaculoApoioEmCrise(),
+                      ),
                     ),
                   ),
-                if (conversador?.erro != null && !esgotada)
-                  TabernaculoErroDeResposta(
-                    persona: widget.persona,
-                    mensagem: conversador!.erro!,
-                    aoTentarDeNovo: conversador.repetir,
+                // O erro entra com altura e fade; o anúncio fica fora da
+                // animação, num nó só. Na saída o texto some na hora e só a
+                // altura recolhe: um erro que já acabou não fica legível
+                // (nem tocável) durante o esmaecimento.
+                Semantics(
+                  container: true,
+                  liveRegion: conversador?.erro != null && !esgotada,
+                  child: AnimatedSize(
+                    duration: duracaoDoMovimento(context, 200),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: conversador?.erro != null && !esgotada
+                        ? TabernaculoEntrada(
+                            key: ValueKey('erro:${conversador!.erro}'),
+                            milissegundos: 200,
+                            deslocamento: 0,
+                            child: TabernaculoErroDeResposta(
+                              persona: widget.persona,
+                              mensagem: conversador.erro!,
+                              aoTentarDeNovo: conversador.repetir,
+                            ),
+                          )
+                        : const SizedBox(
+                            key: ValueKey('sem-erro'),
+                            width: double.infinity,
+                            height: 0,
+                          ),
                   ),
+                ),
                 SafeArea(
                   top: false,
                   child: Padding(
@@ -302,96 +387,156 @@ class _TelaChatState extends State<TelaChat> {
                       children: [
                         Text(avisoDeIa, style: tema.labelMedium),
                         const SizedBox(height: TabernaculoEspacamento.sp6),
-                        if (esgotada)
-                          // Com fonte grande o convite rola dentro do próprio
-                          // espaço, em vez de empurrar a resposta da tela.
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight:
-                                  MediaQuery.sizeOf(context).height * 0.4,
-                            ),
-                            child: SingleChildScrollView(
-                              child: TabernaculoMensagemGratisUsada(
-                                persona: widget.persona,
-                              ),
-                            ),
-                          )
-                        else ...[
-                          if (comLimite && !respondendo) ...[
-                            Text(
-                              '1 mensagem grátis para '
-                              '${widget.persona.nomeCurto}',
-                              style: tema.labelLarge?.copyWith(
-                                color: cor.secondary,
-                              ),
-                            ),
-                            const SizedBox(height: TabernaculoEspacamento.sp6),
-                          ],
-                          TextField(
-                            controller: _controller.controle,
-                            minLines: 1,
-                            maxLines: 4,
-                            maxLength: widget.persona.maxCaracteresDaPergunta,
-                            // Sem contador até bater no teto: aí o aviso
-                            // aparece e o leitor de tela o anuncia, em vez de
-                            // o campo parar de aceitar texto em silêncio.
-                            buildCounter:
-                                (
-                                  context, {
-                                  required currentLength,
-                                  required isFocused,
-                                  required maxLength,
-                                }) =>
-                                    currentLength <
-                                        widget.persona.maxCaracteresDaPergunta
-                                    ? null
-                                    : Semantics(
-                                        liveRegion: true,
-                                        // Um texto colado acima do teto é
-                                        // cortado: o aviso diz que o resto
-                                        // não entrou, senão a transcrição
-                                        // segue incompleta sem ninguém saber.
-                                        child: Text(
-                                          'Limite de '
-                                          '${_comMilhar(widget.persona.maxCaracteresDaPergunta)} '
-                                          'caracteres atingido. O texto além '
-                                          'disso não entrou.',
-                                          style: tema.labelMedium,
+                        // Ao esgotar, o campo vira a fala da persona com
+                        // altura e fade, em vez de trocar seco. O anúncio
+                        // mora fora da troca: dentro, a fala que sai e o
+                        // campo que volta disputariam o leitor de tela.
+                        Semantics(
+                          container: true,
+                          explicitChildNodes: true,
+                          liveRegion: esgotada,
+                          child: TabernaculoAltura(
+                            child: esgotada
+                                ? SizedBox(
+                                    key: const ValueKey('fala-do-limite'),
+                                    width: double.infinity,
+                                    // Com fonte grande o convite rola dentro
+                                    // do próprio espaço, em vez de empurrar
+                                    // a resposta da tela.
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxHeight:
+                                            MediaQuery.sizeOf(context).height *
+                                            0.4,
+                                      ),
+                                      child: SingleChildScrollView(
+                                        child: TabernaculoMensagemGratisUsada(
+                                          persona: widget.persona,
+                                          anunciar: false,
                                         ),
                                       ),
-                            textInputAction: TextInputAction.send,
-                            onSubmitted: (_) => _controller.enviar(),
-                            decoration: InputDecoration(
-                              // Enquanto a resposta vem, o campo diz o estado em vez de
-                              // engolir o envio em silêncio; o rascunho continua lá.
-                              labelText: 'Mensagem para ${widget.persona.nome}',
-                              hintText: respondendo
-                                  ? 'aguarde a resposta...'
-                                  : 'Escreva para ${widget.persona.nome}...',
-                              suffixIcon: respondendo
-                                  // Parar no meio da geração: sem isto, a espera
-                                  // (paga, por resposta) não tem saída, e o toque
-                                  // ansioso reenvia ou abandona a tela. A pergunta
-                                  // fica pendente para o "Tentar de novo".
-                                  ? IconButton(
-                                      tooltip: 'Parar resposta',
-                                      icon: FaIcon(
-                                        FontAwesomeIcons.stop,
-                                        color: cor.primary,
-                                      ),
-                                      onPressed: _controller.interromper,
-                                    )
-                                  : IconButton(
-                                      tooltip: 'Enviar',
-                                      icon: FaIcon(
-                                        FontAwesomeIcons.paperPlane,
-                                        color: cor.primary,
-                                      ),
-                                      onPressed: _controller.enviar,
                                     ),
-                            ),
+                                  )
+                                : SizedBox(
+                                    key: const ValueKey('campo-de-mensagem'),
+                                    width: double.infinity,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // O rótulo some enquanto a resposta
+                                        // vem; a altura acompanha, sem o
+                                        // campo pular.
+                                        TabernaculoAltura(
+                                          child: comLimite && !respondendo
+                                              ? Padding(
+                                                  key: const ValueKey(
+                                                    'rotulo-da-gratis',
+                                                  ),
+                                                  padding: const EdgeInsets.only(
+                                                    bottom:
+                                                        TabernaculoEspacamento
+                                                            .sp6,
+                                                  ),
+                                                  child: Text(
+                                                    '1 mensagem grátis para '
+                                                    '${widget.persona.nomeCurto}',
+                                                    style: tema.labelLarge
+                                                        ?.copyWith(
+                                                          color: cor.secondary,
+                                                        ),
+                                                  ),
+                                                )
+                                              : const SizedBox.shrink(
+                                                  key: ValueKey(
+                                                    'sem-rotulo-da-gratis',
+                                                  ),
+                                                ),
+                                        ),
+                                        TextField(
+                                          controller: _controller.controle,
+                                          minLines: 1,
+                                          maxLines: 4,
+                                          maxLength: widget
+                                              .persona
+                                              .maxCaracteresDaPergunta,
+                                          // Sem contador até bater no teto: aí o aviso
+                                          // aparece e o leitor de tela o anuncia, em vez de
+                                          // o campo parar de aceitar texto em silêncio.
+                                          buildCounter:
+                                              (
+                                                context, {
+                                                required currentLength,
+                                                required isFocused,
+                                                required maxLength,
+                                              }) =>
+                                                  currentLength <
+                                                      widget
+                                                          .persona
+                                                          .maxCaracteresDaPergunta
+                                                  ? null
+                                                  : Semantics(
+                                                      liveRegion: true,
+                                                      // Um texto colado acima do teto é
+                                                      // cortado: o aviso diz que o resto
+                                                      // não entrou, senão a transcrição
+                                                      // segue incompleta sem ninguém saber.
+                                                      child: Text(
+                                                        'Limite de '
+                                                        '${_comMilhar(widget.persona.maxCaracteresDaPergunta)} '
+                                                        'caracteres atingido. O texto além '
+                                                        'disso não entrou.',
+                                                        style: tema.labelMedium,
+                                                      ),
+                                                    ),
+                                          textInputAction: TextInputAction.send,
+                                          onSubmitted: (_) =>
+                                              _controller.enviar(),
+                                          decoration: InputDecoration(
+                                            // Enquanto a resposta vem, o campo diz o estado em vez de
+                                            // engolir o envio em silêncio; o rascunho continua lá.
+                                            labelText:
+                                                'Mensagem para ${widget.persona.nome}',
+                                            hintText: respondendo
+                                                ? 'aguarde a resposta...'
+                                                : 'Escreva para ${widget.persona.nome}...',
+                                            // Parar no meio da geração: sem isto, a espera
+                                            // (paga, por resposta) não tem saída, e o toque
+                                            // ansioso reenvia ou abandona a tela. A pergunta
+                                            // fica pendente para o "Tentar de novo". Um
+                                            // botão só nos dois estados — o que cruza é o
+                                            // ícone, para o alvo e o rótulo não duplicarem
+                                            // durante a troca.
+                                            suffixIcon: IconButton(
+                                              tooltip: respondendo
+                                                  ? 'Parar resposta'
+                                                  : 'Enviar',
+                                              icon: TabernaculoTroca(
+                                                milissegundos: 150,
+                                                deslocamento: Offset.zero,
+                                                child: FaIcon(
+                                                  respondendo
+                                                      ? FontAwesomeIcons.stop
+                                                      : FontAwesomeIcons
+                                                            .paperPlane,
+                                                  key: ValueKey(
+                                                    respondendo
+                                                        ? 'parar'
+                                                        : 'enviar',
+                                                  ),
+                                                  color: cor.primary,
+                                                ),
+                                              ),
+                                              onPressed: respondendo
+                                                  ? _controller.interromper
+                                                  : _controller.enviar,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),

@@ -147,10 +147,38 @@ await caso('manifest PWA tem escopo, idioma e ícones', async () => {
   conferir(manifest.lang === 'pt-BR', 'lang ausente ou diferente de pt-BR');
   conferir(typeof manifest.scope === 'string', 'falta scope');
   conferir(manifest.display === 'standalone', 'display não é standalone');
+  // Dois ícones de propósito: o de verdade em 192 (lançador) e o vazio em
+  // 512 (splash do Android nasce só na cor do tema). Sem maskable, para a
+  // splash não preferir o desenho. Ver README, "Ícone, splash e fontes".
+  const icones = Array.isArray(manifest.icons) ? manifest.icons : [];
   conferir(
-    Array.isArray(manifest.icons) && manifest.icons.length >= 4,
-    'faltam os ícones',
+    icones.some((i) => i.src === 'icons/Icon-192.png') &&
+      icones.some((i) => i.src === 'icons/Icon-vazio-512.png'),
+    'faltam o ícone do lançador ou o vazio da splash',
   );
+  // A escolha do ícone na instalação: um manifesto por desenho, mesmo id e
+  // escopo, cada um com o seu vazio de splash na cor do fundo.
+  for (const [arquivo, lancador, vazio, fundo] of [
+    ['manifest-escuro.json', 'icons/Icon-192.png',
+      'icons/Icon-vazio-512.png', '#2E1B10'],
+    ['manifest-claro.json', 'icons/Icon-claro-192.png',
+      'icons/Icon-vazio-claro-512.png', '#F7F1E3'],
+  ]) {
+    const r = await pedir(`${APP}/${arquivo}`);
+    conferir(r.status === 200, `${arquivo}: status ${r.status}`);
+    const m = await r.json();
+    conferir(m.id === manifest.id && m.scope === manifest.scope,
+      `${arquivo}: id ou escopo diferente do manifest.json`);
+    conferir(m.background_color === fundo,
+      `${arquivo}: background_color ${m.background_color}`);
+    const lista = Array.isArray(m.icons) ? m.icons : [];
+    conferir(
+      lista.some((i) => i.src === lancador) &&
+        lista.some((i) => i.src === vazio) &&
+        !lista.some((i) => (i.purpose || '').includes('maskable')),
+      `${arquivo}: ícones fora do esperado`,
+    );
+  }
 });
 
 await caso('precache_manifest.json lista o build com hash', async () => {
