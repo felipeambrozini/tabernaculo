@@ -115,11 +115,18 @@ List<(String, String)> _perguntas(bool chat) => [
   ),
   (
     'Preciso de uma conta para usar?',
-    'Para ler, não. A Bíblia, os devocionais, a Biblioteca e a leitura do '
-        'dia no cronograma abrem sem conta. Para guardar, sim: marcar os dias '
-        'lidos, criar ou participar de um plano, guardar o progresso dos '
-        'livros, os favoritos e as notas${chat ? ' e conversar no chat' : ''} '
-        'exigem uma conta, que guarda tudo isso na nuvem.',
+    chat
+        ? 'Para ler, não. A Bíblia, os devocionais, a Biblioteca e a leitura '
+              'do dia no cronograma abrem sem conta. Para guardar, sim: '
+              'marcar os dias lidos, criar ou participar de um plano, '
+              'guardar o progresso dos livros, os favoritos e as notas e '
+              'conversar no chat exigem uma conta, que guarda tudo isso na '
+              'nuvem.'
+        : 'Para ler, não. A Bíblia, os devocionais, a Biblioteca e a leitura '
+              'do dia no cronograma abrem sem conta. Para guardar, sim: '
+              'marcar os dias lidos, criar ou participar de um plano, '
+              'guardar o progresso dos livros, os favoritos e as notas '
+              'exigem uma conta, que guarda tudo isso na nuvem.',
   ),
   (
     'O aplicativo tem anúncio ou rastreia meu uso?',
