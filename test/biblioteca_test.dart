@@ -104,7 +104,7 @@ void main() {
           'o_consolador_dos_aflitos': 8,
           'memorias_de_stambourne': 13,
           'mensagens_a_multidao': 14,
-          'a_biblia_e_o_jornal': 44,
+          'a_biblia_e_o_jornal': 46,
           'esbocos_de_sermoes': 264,
           'a_hora_livre': 13,
           'o_fio_do_labirinto': 68,
@@ -114,7 +114,7 @@ void main() {
           'flechas_farpadas': 23,
           'pescadores_de_criancas': 23,
           'cristo_no_antigo_testamento': 61,
-          'o_santo_e_o_seu_salvador': 13,
+          'o_santo_e_o_seu_salvador': 14,
           'pedras_lisas_tiradas_de_antigos_riachos': 41,
           'tesouro_de_davi': 149,
           'respigas_entre_os_feixes': 146,
@@ -123,7 +123,7 @@ void main() {
           'um_ministerio_completo': 12,
           'sermoes_em_velas': 2,
           'penas_para_flechas': 24,
-          'flores_de_um_jardim_puritano': 378,
+          'flores_de_um_jardim_puritano': 379,
           'pregadores_excentricos': 5,
           'a_arte_de_ilustrar': 5,
           'os_saleiros': 1,
@@ -659,6 +659,77 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Capítulo 1 de 20'), findsOneWidget);
       await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a página do livro acompanha o dedo e a próxima entra pelo '
+        'outro lado, no começo do capítulo', (tester) async {
+      await abrir(tester, '/biblioteca');
+      final roteador = GoRouter.of(tester.element(find.byType(TelaBiblioteca)))
+        ..go('/biblioteca/$slug/1');
+      await tester.pumpAndSettle();
+      final texto = find.byType(SingleChildScrollView);
+      double esquerda() => tester.getTopLeft(texto).dx;
+      double rolado() =>
+          tester.widget<SingleChildScrollView>(texto).controller!.offset;
+      final lugar = esquerda();
+
+      await tester.drag(texto, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(rolado(), greaterThan(0));
+
+      final dedo = await tester.startGesture(const Offset(700, 300));
+      for (var i = 0; i < 10; i++) {
+        await dedo.moveBy(const Offset(-45, 0));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(esquerda(), lessThan(lugar - 300));
+      expect(find.text('Capítulo 1 de 20'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+      await dedo.up();
+
+      // Quadro a quadro: o capítulo que saiu não volta à vista, e o novo vem
+      // da direita.
+      var entrou = false;
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        if (find.text('Capítulo 2 de 20').evaluate().isEmpty) {
+          expect(entrou, isFalse);
+          expect(esquerda(), lessThan(lugar - 300));
+        } else {
+          if (!entrou) expect(esquerda(), greaterThan(lugar + 300));
+          entrou = true;
+          expect(find.text('Capítulo 1 de 20'), findsNothing);
+          expect(esquerda(), greaterThanOrEqualTo(lugar));
+        }
+      }
+      expect(entrou, isTrue);
+      await tester.pumpAndSettle();
+      expect(esquerda(), lugar);
+      expect(rolado(), 0);
+
+      // O teclado e o voltar continuam valendo depois do deslize.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.text('Capítulo 3 de 20'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      roteador.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(TelaDoLivro), findsOneWidget);
+    });
+
+    testWidgets('deslizar no último capítulo pergunta se terminou, com a '
+        'página no lugar', (tester) async {
+      await abrir(tester, '/biblioteca/$slug/20');
+      final texto = find.byType(SingleChildScrollView).first;
+      final lugar = tester.getTopLeft(texto);
+      await tester.fling(texto, const Offset(-300, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Terminar a leitura?'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Capítulo 20 de 20'), findsOneWidget);
+      expect(tester.getTopLeft(texto), lugar);
     });
 
     testWidgets('no primeiro capítulo, voltar não faz nada', (tester) async {

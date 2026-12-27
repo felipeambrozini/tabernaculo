@@ -29,7 +29,7 @@ const obrasDaBiblioteca = [
     titulo: 'O Santo e o Seu Salvador',
     subtitulo: 'O progresso da alma no conhecimento de Jesus',
     capa: 'assets/imagens/capa_o_santo_e_o_seu_salvador.webp',
-    totalDeCapitulos: 13,
+    totalDeCapitulos: 14,
   ),
   ObraDaBiblioteca(
     slug: 'pedras_lisas_tiradas_de_antigos_riachos',
@@ -118,7 +118,7 @@ const obrasDaBiblioteca = [
     titulo: 'A Bíblia e o Jornal',
     subtitulo: 'Notícias de 1878 lidas à luz da Escritura',
     capa: 'assets/imagens/capa_a_biblia_e_o_jornal.webp',
-    totalDeCapitulos: 44,
+    totalDeCapitulos: 46,
   ),
   ObraDaBiblioteca(
     slug: 'o_consolador_dos_aflitos',
@@ -160,7 +160,7 @@ const obrasDaBiblioteca = [
     titulo: 'Flores de um Jardim Puritano',
     subtitulo: 'Ilustrações de Thomas Manton, com meditações de Spurgeon',
     capa: 'assets/imagens/capa_flores_de_um_jardim_puritano.webp',
-    totalDeCapitulos: 378,
+    totalDeCapitulos: 379,
   ),
   ObraDaBiblioteca(
     slug: 'esbocos_de_sermoes',

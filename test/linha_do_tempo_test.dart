@@ -23,7 +23,7 @@ void main() {
 
     // As que o texto dá de outro jeito, ou noutro capítulo.
     const provas = {
-      'Nascimento em Kelvedon': (106, 'nascido em kelvedon, 19 de junho'),
+      'Nascimento em Kelvedon': (106, '19 de junho de 1834'),
       'Primeiro sermão, em Teversham': (18, 'cambridge, 1850-1851'),
       'O Orfanato de Stockwell': (71, 'em janeiro seguinte, comprou-se'),
     };
