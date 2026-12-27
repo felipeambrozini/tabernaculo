@@ -47,70 +47,74 @@ class _PreviaDoInterpreteState extends State<TabernaculoPreviaDoInterprete> {
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
-    return TabernaculoCartao(
-      titulo: LivroDoDevocional.interprete.titulo,
-      acessorio: FaIcon(
-        LivroDoDevocional.interprete.icone,
-        color: cor.primary,
-        size: 20,
-      ),
-      child: TabernaculoCarregaUmaVez<LeituraDoInterprete?>(
-        chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}/$_tentativa',
-        carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
-        construir: (context, snap) {
-          // Carregando, erro e leitura trocam com altura e fade; o que já
-          // está em cache nasce pronto, sem passar pelo esqueleto.
-          if (snap.connectionState != ConnectionState.done) {
-            return TabernaculoAltura(
-              child: Semantics(
-                key: const ValueKey('interprete-carregando'),
-                label: 'Carregando...',
-                child: const TabernaculoEsqueleto(linhas: 3),
-              ),
-            );
-          }
-          final texto = snap.data;
-          if (texto == null) {
-            return TabernaculoAltura(
-              child: TabernaculoFalhaNoCartao(
-                key: const ValueKey('interprete-falha'),
-                mensagem: 'Não foi possível carregar esta leitura',
-                aoTentarDeNovo: _tentarDeNovo,
-              ),
-            );
-          }
-          return TabernaculoAltura(
-            child: Column(
-              key: const ValueKey('interprete-leitura'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  texto.titulo,
-                  style: tema.titleMedium?.copyWith(color: cor.primary),
+    return TabernaculoHoverMetal(
+      child: TabernaculoCartao(
+        titulo: LivroDoDevocional.interprete.titulo,
+        acessorio: FaIcon(
+          LivroDoDevocional.interprete.icone,
+          color: cor.primary,
+          size: 20,
+        ),
+        child: TabernaculoCarregaUmaVez<LeituraDoInterprete?>(
+          chave: '${leitura.name}/${Conteudo.chaveDoDia(data)}/$_tentativa',
+          carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
+          construir: (context, snap) {
+            // Carregando, erro e leitura trocam com altura e fade; o que já
+            // está em cache nasce pronto, sem passar pelo esqueleto.
+            if (snap.connectionState != ConnectionState.done) {
+              return TabernaculoAltura(
+                child: Semantics(
+                  key: const ValueKey('interprete-carregando'),
+                  label: 'Carregando...',
+                  child: const TabernaculoEsqueleto(linhas: 3),
                 ),
-                const SizedBox(height: TabernaculoEspacamento.sp8),
-                Text(
-                  texto.referencia,
-                  style: tema.bodyMedium?.copyWith(color: cor.onSurfaceVariant),
+              );
+            }
+            final texto = snap.data;
+            if (texto == null) {
+              return TabernaculoAltura(
+                child: TabernaculoFalhaNoCartao(
+                  key: const ValueKey('interprete-falha'),
+                  mensagem: 'Não foi possível carregar esta leitura',
+                  aoTentarDeNovo: _tentarDeNovo,
                 ),
-                const SizedBox(height: TabernaculoEspacamento.sp10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TabernaculoBotaoTerciario.icon(
-                    onPressed: () => abrirLeituraDoDevocional(
-                      context,
-                      leitura,
-                      data,
-                      livro: LivroDoDevocional.interprete,
-                    ),
-                    icon: const FaIcon(FontAwesomeIcons.arrowRight, size: 16),
-                    label: const Text('Ler tudo'),
+              );
+            }
+            return TabernaculoAltura(
+              child: Column(
+                key: const ValueKey('interprete-leitura'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    texto.titulo,
+                    style: tema.titleMedium?.copyWith(color: cor.primary),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                  const SizedBox(height: TabernaculoEspacamento.sp8),
+                  Text(
+                    texto.referencia,
+                    style: tema.bodyMedium?.copyWith(
+                      color: cor.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: TabernaculoEspacamento.sp10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TabernaculoBotaoTerciario.icon(
+                      onPressed: () => abrirLeituraDoDevocional(
+                        context,
+                        leitura,
+                        data,
+                        livro: LivroDoDevocional.interprete,
+                      ),
+                      icon: const FaIcon(FontAwesomeIcons.arrowRight, size: 16),
+                      label: const Text('Ler tudo'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
