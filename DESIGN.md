@@ -500,7 +500,9 @@ do metal nos estados certos.
 - **Barras ao rolar:** nas abas Bíblia, Devocional e Biblioteca, e no sumário e
   nos capítulos de cada livro, a barra de cima
   e a barra de baixo somem juntas ao rolar o conteúdo para o fim (200 ms,
-  easeOutCubic) e voltam ao chegar ao topo ou ao fim; o corpo ganha a
+  easeOutCubic) e voltam ao chegar ao topo ou ao fim; já no fim, um gesto
+  novo para o fim as esconde de novo, e elas só voltam ao sair do fim e
+  chegar outra vez, ou ao topo. O corpo ganha a
   altura que elas ocupavam, sem invadir a faixa da status bar nem o recorte de
   baixo do sistema. Em tela larga o trilho lateral fica e só a barra de cima
   some. Com as animações desligadas do sistema a troca é imediata; escondidas,

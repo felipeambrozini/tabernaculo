@@ -94,7 +94,9 @@ class ObservadorDasBarras extends NavigatorObserver with ChangeNotifier {
 /// barras do [EscopoDasBarras] conforme o gesto.
 ///
 /// Rolar para o fim esconde; só chegar ao topo ou ao fim mostra de novo,
-/// arrastar para cima no meio da página não. Dedo,
+/// arrastar para cima no meio da página não. Já no fim, um gesto novo para
+/// o fim esconde outra vez, e elas só voltam ao sair do fim e chegar de
+/// novo, ou ao topo. Dedo,
 /// roleta do mouse e teclado contam como rolagem da pessoa; saltos feitos pelo
 /// próprio app (`jumpTo`, como o capítulo novo da Bíblia) não mexem nas barras.
 /// Com leitor de tela no celular (`accessibleNavigation`) elas não somem, e
@@ -135,6 +137,12 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
   /// Há uma rolagem vertical começada e ainda não terminada: uma tecla solta
   /// no meio dela ainda pertence à rolagem que ela disparou.
   bool _rolagemEmCurso = false;
+
+  /// A pessoa, já no fim, gesticulou de novo para o fim e escondeu as
+  /// barras ali. Enquanto seguir no fim, nem a métrica que muda com a
+  /// altura das barras nem a chegada ao fim as trazem de volta; sair do
+  /// fim (ou chegar ao topo) desliga a trava e o comportamento normal volta.
+  bool _escondidasNoFim = false;
 
   /// A rolagem que a pessoa está tocando (dedo, roda, teclado ou leitor de
   /// tela). As notificações de métricas só contam para ela: listas menores
@@ -222,6 +230,7 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
       _rolagemEmCurso = false;
       _direcaoDoUsuario = ScrollDirection.idle;
       _rolagemAtiva = null;
+      _escondidasNoFim = false;
     }
   }
 
@@ -292,7 +301,10 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
       // Trocar de aba deslizando na Biblioteca (o PageView do TabBarView) pode
       // cair numa aba que nem rola; as barras voltam à vista como ao trocar
       // de aba pela barra de baixo.
-      if (aviso is ScrollEndNotification) escopo.mostrar();
+      if (aviso is ScrollEndNotification) {
+        _escondidasNoFim = false;
+        escopo.mostrar();
+      }
       return false;
     }
     if (aviso.metrics.axis != Axis.vertical) return false;
@@ -305,6 +317,19 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     final aVista = escopo.visivel.status == AnimationStatus.completed;
     if (aviso is UserScrollNotification) {
       _direcaoDoUsuario = aviso.direction;
+      // Já no fim não há delta para esconder as barras: o gesto novo para
+      // o fim (direção reverse, dedo para cima) é o sinal. O gesto que
+      // chegou ao fim não conta, porque a direção dele nasceu no meio da
+      // página; só o que começa com o fim já à vista esconde.
+      if (aviso.direction == ScrollDirection.reverse &&
+          aVista &&
+          metricas.maxScrollExtent > 0 &&
+          metricas.extentAfter <= 1 &&
+          !_leitorDeTela() &&
+          (widget.podeEsconder?.call() ?? true)) {
+        _escondidasNoFim = true;
+        escopo.esconder();
+      }
       return false;
     }
     if (aviso is ScrollStartNotification) {
@@ -318,12 +343,20 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     }
     if (aviso is! ScrollUpdateNotification) return false;
     if (metricas.maxScrollExtent <= 0) return false;
+    // Saiu do fim: a trava do gesto no fim cai e chegar ao fim de novo
+    // volta a mostrar as barras.
+    if (_escondidasNoFim && metricas.extentAfter > _respiroNoFim) {
+      _escondidasNoFim = false;
+    }
     // Chegou ao fim: as barras voltam, mesmo que o último gesto tenha sido
     // para baixo. Olhar o status, e não só o valor, importa quando o mesmo
     // gesto esconde e já chega ao fim antes do primeiro quadro: o valor ainda
-    // é 1, mas a animação já está indo embora.
+    // é 1, mas a animação já está indo embora. Escondidas pelo gesto já no
+    // fim, não: seguir no fim não as traz de volta, só o topo traz.
     if (!aVista &&
-        (metricas.extentBefore <= 1 || _chegouAoFim(metricas, visivel))) {
+        (metricas.extentBefore <= 1 ||
+            (!_escondidasNoFim && _chegouAoFim(metricas, visivel)))) {
+      _escondidasNoFim = false;
       escopo.mostrar();
       return false;
     }
@@ -365,9 +398,16 @@ class _TabernaculoBarrasAoRolarState extends State<TabernaculoBarrasAoRolar> {
     _medir(rolagem, metricas, escopo);
     if (escopo.visivel.status == AnimationStatus.completed) return false;
     final visivel = escopo.visivel.value;
+    // Escondidas pelo gesto já no fim, o corpo crescer não as traz de
+    // volta: é a própria saída delas que muda a métrica. Só sair do fim,
+    // chegar ao topo ou o conteúdo passar a caber inteiro mostra de novo.
+    if (_escondidasNoFim && metricas.extentAfter > _respiroNoFim) {
+      _escondidasNoFim = false;
+    }
     if (metricas.maxScrollExtent <= 0 ||
         metricas.extentBefore <= 1 ||
-        _chegouAoFim(metricas, visivel)) {
+        (!_escondidasNoFim && _chegouAoFim(metricas, visivel))) {
+      _escondidasNoFim = false;
       escopo.mostrar();
     }
     return false;

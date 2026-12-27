@@ -697,8 +697,19 @@ void main() {
     expect(posicao.extentAfter, lessThanOrEqualTo(1));
     _esperarBarrasVisiveis(tester);
 
-    // Continuar puxando no fim (o que só faz overscroll) não esconde de novo.
+    // Um gesto novo já no fim esconde de novo, e elas não voltam sozinhas
+    // enquanto a pessoa segue no fim.
     await _arrastar(tester, -200);
+    _esperarBarrasEscondidas(tester);
+    await tester.pump(const Duration(seconds: 1));
+    _esperarBarrasEscondidas(tester);
+
+    // Sair do fim e chegar de novo mostra as barras, como sempre.
+    await _arrastar(tester, 300);
+    for (var i = 0; i < 10 && posicao.extentAfter > 1; i++) {
+      await _arrastar(tester, -600);
+    }
+    expect(posicao.extentAfter, lessThanOrEqualTo(1));
     _esperarBarrasVisiveis(tester);
   });
 

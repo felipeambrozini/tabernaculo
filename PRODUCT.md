@@ -309,7 +309,9 @@ vitoriana dele, tratando o leitor por "tu".
   no sumário e nos capítulos de cada livro, a
   barra de cima e a barra de baixo somem juntas ao rolar o conteúdo para o fim
   e voltam ao chegar ao topo ou ao fim do conteúdo ou ao trocar de
-  tela; o corpo ganha a altura que elas ocupavam. Em tela larga o trilho fica e
+  tela; já no fim, um gesto novo para o fim as esconde de novo, e elas só
+  voltam ao sair do fim e chegar outra vez, ou ao topo. O corpo ganha a
+  altura que elas ocupavam. Em tela larga o trilho fica e
   só a barra de cima some. Hoje, Plano, Conversas e as rotas abertas por cima das
   abas (leitura, busca e o devocional aberto por um resultado dela) mantêm as
   barras à vista. Também ficam com leitor de tela no celular e, na Bíblia e nos
