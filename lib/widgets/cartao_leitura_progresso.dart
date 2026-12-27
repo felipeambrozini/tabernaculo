@@ -27,8 +27,10 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
   final Estado estado;
   final int ano;
 
-  /// Sem conta, o dia nunca aparece como lido, o progresso do ano some e o
-  /// botão de marcar abre o convite para entrar.
+  /// Sem conta, o dia nunca aparece como lido, o botão de marcar abre o
+  /// convite para entrar e o progresso do ano não aparece, porque ele vem
+  /// da conta. O espaço dele fica reservado, invisível, para o cartão ter
+  /// a mesma altura de quem tem conta.
   final bool logado;
 
   /// A sessão ainda está voltando (`Nuvem.carregandoConta`, até 10 s no
@@ -45,13 +47,12 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
     final chave = Estado.chaveDeLeitura(ano, dia.data);
     final lido = logado && estado.foiLido(chave);
     final total = Conteudo.diasDoAno(ano);
-    final progresso = estado.progressoDoAno(ano, total);
-
-    // Quem sai da conta tem os dados pessoais apagados do aparelho: dias lidos
-    // guardados aqui são de uma sessão que deve voltar, então o progresso do
-    // ano ganha a vaga já na espera. Sem eles, a espera não reserva o bloco,
-    // e quem não tem conta não vê o cartão encolher.
-    final esperaProgresso = verificandoConta && estado.diasLidosNoAno(ano) > 0;
+    // O progresso vem da conta: sem ela confirmada ele não aparece, e o
+    // bloco só guarda a altura. Na espera da sessão ele fica atrás dos
+    // blocos de espera, como o botão de marcar.
+    final mostraProgresso = logado || verificandoConta;
+    final diasLidos = mostraProgresso ? estado.diasLidosNoAno(ano) : 0;
+    final progresso = mostraProgresso ? estado.progressoDoAno(ano, total) : 0.0;
 
     // Concluir o dia celebra uma vez, no gesto de marcar; abrir a Hoje com
     // o dia já lido não celebra.
@@ -113,60 +114,86 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
                       alternarLidoOuConvidar(context, estado, chave),
                 ),
               ),
-              if (logado || esperaProgresso) ...[
-                const SizedBox(height: TabernaculoEspacamento.sp14),
-                const TabernaculoFilete(),
-                const SizedBox(height: TabernaculoEspacamento.sp14),
-                // Progresso do ano. Wrap, não Row com Spacer: em largura curta
-                // (ou fonte grande, ver a escala de leitura) o contador cai para a
-                // linha de baixo em vez de estourar a linha — o Row exigia que
-                // rótulo + número + total coubessem lado a lado sempre.
-                // Na espera, fora da semântica por inteiro: anunciar "de 366 dias"
-                // sem o número que o acompanha não diria nada.
-                Semantics(
-                  container: true,
-                  child: ExcludeSemantics(
-                    excluding: verificandoConta,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: TabernaculoEspacamento.sp8,
-                      runSpacing: TabernaculoEspacamento.sp4,
+              // Sem conta, invisível mas com o tamanho guardado: nada se
+              // anuncia, nada recebe toque ou foco, e o cartão não encolhe.
+              Visibility(
+                visible: mostraProgresso,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: ExcludeSemantics(
+                  excluding: !mostraProgresso,
+                  child: IgnorePointer(
+                    ignoring: !mostraProgresso,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Progresso do ano', style: tema.labelMedium),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            _EmEspera(
-                              esperando: verificandoConta,
-                              child: TabernaculoNumeroQueConta(
-                                valor: estado.diasLidosNoAno(ano),
-                                estilo: tema.titleMedium?.copyWith(
-                                  color: cor.primary,
+                        const SizedBox(height: TabernaculoEspacamento.sp14),
+                        const TabernaculoFilete(),
+                        const SizedBox(height: TabernaculoEspacamento.sp14),
+                        // Progresso do ano. Wrap, não Row com Spacer: em largura curta
+                        // (ou fonte grande, ver a escala de leitura) o contador cai para a
+                        // linha de baixo em vez de estourar a linha — o Row exigia que
+                        // rótulo + número + total coubessem lado a lado sempre.
+                        // Na espera, fora da semântica por inteiro: anunciar "de 366 dias"
+                        // sem o número que o acompanha não diria nada.
+                        Semantics(
+                          container: true,
+                          child: ExcludeSemantics(
+                            excluding: verificandoConta,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: TabernaculoEspacamento.sp8,
+                              runSpacing: TabernaculoEspacamento.sp4,
+                              children: [
+                                Text(
+                                  'Progresso do ano',
+                                  style: tema.labelMedium,
                                 ),
-                              ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    _EmEspera(
+                                      esperando: verificandoConta,
+                                      child: TabernaculoNumeroQueConta(
+                                        valor: diasLidos,
+                                        estilo: tema.titleMedium?.copyWith(
+                                          color: cor.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: TabernaculoEspacamento.sp6,
+                                    ),
+                                    Text(
+                                      'de $total dias',
+                                      style: tema.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: TabernaculoEspacamento.sp6),
-                            Text('de $total dias', style: tema.bodySmall),
-                          ],
+                          ),
+                        ),
+                        const SizedBox(height: TabernaculoEspacamento.sp8),
+                        // Trilho do tema, fio do metal por cima: o mesmo TabernaculoProgressoFino do
+                        // plano e do cronograma. O `outline` que vivia aqui era papel de
+                        // borda, não de trilho. Na espera, só o trilho.
+                        _EmEspera(
+                          esperando: verificandoConta,
+                          child: TabernaculoProgressoFino(
+                            valor: progresso.clamp(0.0, 1.0),
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: TabernaculoEspacamento.sp8),
-                // Trilho do tema, fio do metal por cima: o mesmo TabernaculoProgressoFino do
-                // plano e do cronograma. O `outline` que vivia aqui era papel de
-                // borda, não de trilho. Na espera, só o trilho.
-                _EmEspera(
-                  esperando: verificandoConta,
-                  child: TabernaculoProgressoFino(
-                    valor: progresso.clamp(0.0, 1.0),
-                  ),
-                ),
-              ],
+              ),
             ],
           ),
         ),

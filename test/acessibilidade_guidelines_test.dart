@@ -1300,15 +1300,24 @@ void main() {
       expect(find.text('Progresso do ano'), findsOneWidget);
     });
 
-    testWidgets('sem conta, mostra o botão de marcar e esconde o progresso', (
+    testWidgets('sem conta, esconde o progresso e reserva o espaço dele', (
       tester,
     ) async {
+      await montar(tester, Brightness.light, logado: true);
+      final alturaComConta = tester
+          .getSize(find.byType(TabernaculoCartaoLeituraProgresso))
+          .height;
       await montar(tester, Brightness.light, logado: false);
       expect(find.text('Marcar como lido').hitTestable(), findsOneWidget);
-      expect(find.text('Progresso do ano'), findsNothing);
+      // O bloco existe só guardando o tamanho: não se vê nem se toca nele.
+      expect(find.text('Progresso do ano').hitTestable(), findsNothing);
+      expect(
+        tester.getSize(find.byType(TabernaculoCartaoLeituraProgresso)).height,
+        alturaComConta,
+      );
     });
 
-    testWidgets('verificando a conta sem dias lidos, não reserva o progresso', (
+    testWidgets('verificando a conta sem dias lidos, reserva o progresso', (
       tester,
     ) async {
       await montar(
@@ -1318,7 +1327,7 @@ void main() {
         verificandoConta: true,
       );
       expect(find.text('Marcar como lido').hitTestable(), findsNothing);
-      expect(find.text('Progresso do ano'), findsNothing);
+      expect(find.text('Progresso do ano'), findsOneWidget);
     });
 
     testWidgets(

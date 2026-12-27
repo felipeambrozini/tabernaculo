@@ -35,8 +35,9 @@ class _LeituraDeHojeState extends State<TabernaculoLeituraDeHoje> {
     // padrão do BotaoDeVoz com `ouvirTextos`. A Hoje já ouve o ConfigAdmin
     // (ver TelaHoje), então desligar reflete na hora, sem trocar de tela.
     if (!Recursos.cronograma) return const SizedBox.shrink();
-    // A leitura do dia aparece com ou sem conta; só marcar e o progresso do
-    // ano são pessoais. Na restauração da sessão o cartão já entra com as
+    // A leitura do dia aparece com ou sem conta, no cartão do mesmo
+    // tamanho; marcar e o progresso do ano são pessoais, e sem conta o
+    // espaço do progresso fica reservado, invisível. Na restauração da sessão o cartão já entra com as
     // leituras, e só a parte pessoal fica em espera (ver
     // [TabernaculoCartaoLeituraProgresso.verificandoConta]): esconder o
     // cartão inteiro deixava a Hoje sem a leitura do dia por até 10 s, e ele

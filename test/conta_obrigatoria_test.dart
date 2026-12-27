@@ -167,8 +167,9 @@ void main() {
     expect(find.byType(TabernaculoCartaoLeituraProgresso), findsOneWidget);
     expect(find.text('Leitura de hoje'), findsOneWidget);
     expect(find.byType(TabernaculoBotaoDeFaixa), findsWidgets);
-    expect(find.text('Progresso do ano'), findsNothing);
-    expect(find.byType(TabernaculoProgressoFino), findsNothing);
+    // O bloco do progresso só guarda o espaço: invisível e intocável.
+    expect(find.text('Progresso do ano').hitTestable(), findsNothing);
+    expect(find.byType(TabernaculoProgressoFino).hitTestable(), findsNothing);
     // O leitor de tela sabe, antes do toque, que marcar pede a conta.
     expect(
       find.byTooltip(RegExp('^Entre na conta para marcar ')),
