@@ -37,7 +37,8 @@ class _LeituraDeHojeState extends State<TabernaculoLeituraDeHoje> {
     if (!Recursos.cronograma) return const SizedBox.shrink();
     // A leitura do dia aparece com ou sem conta, no cartão do mesmo
     // tamanho; marcar e o progresso do ano são pessoais, e sem conta o
-    // espaço do progresso fica reservado, invisível. Na restauração da sessão o cartão já entra com as
+    // cartão espalha os blocos pela mesma altura, sem o progresso. Na
+    // restauração da sessão o cartão já entra com as
     // leituras, e só a parte pessoal fica em espera (ver
     // [TabernaculoCartaoLeituraProgresso.verificandoConta]): esconder o
     // cartão inteiro deixava a Hoje sem a leitura do dia por até 10 s, e ele

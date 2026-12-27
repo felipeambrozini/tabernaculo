@@ -45,7 +45,7 @@ vitoriana dele, tratando o leitor por "tu".
   progresso é do ano (os dias lidos guardam o ano) e recomeça em 1º de janeiro;
   o histórico dos anos anteriores fica guardado. O calendário e a leitura de
   hoje aparecem sem conta, sem nenhum dia lido nem progresso do ano, mas
-  com o espaço dele reservado para o cartão manter a altura; marcar um
+  com os blocos do cartão espalhados pela mesma altura; marcar um
   dia pede conta: o toque em "Marcar como lido" mostra um aviso curto
   ("Entre para marcar a leitura") com a ação "Entrar", que marca o dia se o
   login der certo. O botão de marcar tem texto ("Marcar como lido" / "Dia

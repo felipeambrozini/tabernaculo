@@ -33,8 +33,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Cronograma de leitura anual**, 365 dias (366 em ano bissexto), agrupado por
   mês, com marcação de lido e barra de progresso do ano. Sem conta, o
   calendário e a leitura de hoje aparecem sem nada pessoal (nenhum dia lido,
-  sem a linha "Progresso do ano", com o espaço dela reservado para o
-  cartão manter a altura); marcar pede conta, e o toque em "Marcar como
+  sem a linha "Progresso do ano", com os blocos do cartão espalhados
+  pela mesma altura); marcar pede conta, e o toque em "Marcar como
   lido" abre o convite de `lib/funcoes/convite_para_marcar.dart`, que
   marca o dia se o login der certo. O botão de marcar é um só
   (`TabernaculoBotaoDeLido`, com texto) na Hoje e nas listas de dias. Na
