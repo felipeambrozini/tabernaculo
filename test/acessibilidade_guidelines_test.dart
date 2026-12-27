@@ -1258,8 +1258,11 @@ void main() {
       required bool logado,
       bool verificandoConta = false,
       bool comDiasLidosNoAparelho = false,
+      double largura = 400,
+      double escalaDaFonte = 1,
     }) async {
       _telaDeCelular(tester);
+      tester.view.physicalSize = Size(largura, 1400);
       Nuvem.instancia.logadoForcado = logado;
       // O cronograma sai de um asset: a leitura de arquivo é real, e o
       // relógio falso do teste não a espera.
@@ -1273,18 +1276,21 @@ void main() {
         _app(
           brilho,
           estado,
-          Scaffold(
-            body: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                TabernaculoCartaoLeituraProgresso(
-                  dia: dia!,
-                  estado: estado,
-                  ano: 2026,
-                  logado: logado,
-                  verificandoConta: verificandoConta,
-                ),
-              ],
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(escalaDaFonte)),
+            child: Scaffold(
+              body: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  TabernaculoCartaoLeituraProgresso(
+                    dia: dia!,
+                    estado: estado,
+                    ano: 2026,
+                    logado: logado,
+                    verificandoConta: verificandoConta,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1326,6 +1332,44 @@ void main() {
       );
       expect(marcar.top - faixa.bottom, greaterThan(10));
     });
+
+    // No celular estreito o cartão sem conta encolhia: a altura vinha de
+    // uma conta espelhada do bloco do progresso, que errava na largura
+    // curta. Agora quem mede é o conteúdo completo invisível, e a altura
+    // é a mesma por construção, também com a fonte grande.
+    for (final escala in [1.0, 1.6]) {
+      testWidgets(
+        'sem conta em 360dp e fonte $escala, mesma altura de quem tem conta',
+        (tester) async {
+          await montar(
+            tester,
+            Brightness.dark,
+            logado: true,
+            largura: 360,
+            escalaDaFonte: escala,
+          );
+          final alturaComConta = tester
+              .getSize(find.byType(TabernaculoCartaoLeituraProgresso))
+              .height;
+          await montar(
+            tester,
+            Brightness.dark,
+            logado: false,
+            largura: 360,
+            escalaDaFonte: escala,
+          );
+          final cartao = tester.getRect(
+            find.byType(TabernaculoCartaoLeituraProgresso),
+          );
+          expect(cartao.height, alturaComConta);
+          expect(find.text('Progresso do ano').hitTestable(), findsNothing);
+          final marcar = tester.getRect(
+            find.byType(TabernaculoBotaoDeLido).hitTestable(),
+          );
+          expect(cartao.bottom - marcar.bottom, closeTo(20, 1));
+        },
+      );
+    }
 
     testWidgets('verificando a conta sem dias lidos, reserva o progresso', (
       tester,

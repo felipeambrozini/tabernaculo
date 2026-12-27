@@ -165,14 +165,15 @@ void main() {
 
     expect(find.byType(TabernaculoCartaoDeEntrar), findsNothing);
     expect(find.byType(TabernaculoCartaoLeituraProgresso), findsOneWidget);
-    expect(find.text('Leitura de hoje'), findsOneWidget);
+    // A camada de medição repete o título invisível: vale o tocável.
+    expect(find.text('Leitura de hoje').hitTestable(), findsOneWidget);
     expect(find.byType(TabernaculoBotaoDeFaixa), findsWidgets);
     // O bloco do progresso só guarda o espaço: invisível e intocável.
     expect(find.text('Progresso do ano').hitTestable(), findsNothing);
     expect(find.byType(TabernaculoProgressoFino).hitTestable(), findsNothing);
     // O leitor de tela sabe, antes do toque, que marcar pede a conta.
     expect(
-      find.byTooltip(RegExp('^Entre na conta para marcar ')),
+      find.byTooltip(RegExp('^Entre na conta para marcar ')).hitTestable(),
       findsOneWidget,
     );
   });
@@ -200,7 +201,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(TabernaculoBotaoDeLido));
+    await tester.tap(find.byType(TabernaculoBotaoDeLido).hitTestable());
     await tester.pumpAndSettle();
 
     expect(find.text('Entre para marcar a leitura'), findsOneWidget);
@@ -245,7 +246,7 @@ void main() {
       TabernaculoLeituraDeHoje(data: DateTime(2026, 3, 1)),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(TabernaculoBotaoDeLido));
+    await tester.tap(find.byType(TabernaculoBotaoDeLido).hitTestable());
     await tester.pumpAndSettle();
 
     // O Firebase não existe no teste: o login falha com aviso, e aqui a conta
@@ -276,7 +277,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(TabernaculoBotaoDeLido));
+    await tester.tap(find.byType(TabernaculoBotaoDeLido).hitTestable());
     await tester.pumpAndSettle();
 
     expect(find.text('Entre para marcar a leitura'), findsNothing);

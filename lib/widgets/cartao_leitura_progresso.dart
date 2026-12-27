@@ -184,24 +184,51 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
       ),
     );
 
-    // A coluna do cartão. Sem conta, a altura que o progresso ocuparia
-    // ([respiro], medida em [_alturaDoProgresso]) se reparte entre os
-    // blocos, metade antes das leituras e metade antes da marca: mesma
-    // altura de quem tem conta, sem vazio morto embaixo e sem duplicar
-    // bloco nenhum.
-    Widget coluna(double respiro) => Column(
+    // A coluna completa, a de quem tem conta: cabeçalho, leituras, marca
+    // e progresso, com os respiros de sempre entre eles.
+    Widget colunaCompleta() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         cabecalho(),
-        SizedBox(
-          height: TabernaculoEspacamento.sp12 + (semConta ? respiro / 2 : 0),
-        ),
+        const SizedBox(height: TabernaculoEspacamento.sp12),
         faixas(),
-        SizedBox(
-          height: TabernaculoEspacamento.sp10 + (semConta ? respiro / 2 : 0),
-        ),
+        const SizedBox(height: TabernaculoEspacamento.sp10),
         marcar(),
-        if (!semConta) progresso(),
+        progresso(),
+      ],
+    );
+
+    // Sem conta, a mesma coluna completa entra invisível só para medir:
+    // é ela quem define a altura do cartão, por construção, em qualquer
+    // largura e escala de fonte, sem conta espelhada que erre na tela
+    // estreita. Por cima, os blocos visíveis se espalham por essa altura
+    // com respiros iguais, sem o progresso e sem vazio morto embaixo. A
+    // camada de medição não se anuncia, não recebe foco nem toque.
+    Widget semContaDistribuido() => Stack(
+      children: [
+        Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: ExcludeSemantics(
+            child: ExcludeFocus(child: IgnorePointer(child: colunaCompleta())),
+          ),
+        ),
+        Positioned.fill(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              cabecalho(),
+              const SizedBox(height: TabernaculoEspacamento.sp12),
+              const Spacer(),
+              faixas(),
+              const SizedBox(height: TabernaculoEspacamento.sp10),
+              const Spacer(),
+              marcar(),
+            ],
+          ),
+        ),
       ],
     );
 
@@ -213,58 +240,11 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
       child: TabernaculoHoverMetal(
         child: TabernaculoCartao(
           padding: const EdgeInsets.all(TabernaculoEspacamento.sp20),
-          child: LayoutBuilder(
-            builder: (context, limites) => coluna(
-              semConta
-                  ? _alturaDoProgresso(
-                      context,
-                      limites.maxWidth - TabernaculoEspacamento.sp20 * 2,
-                      total,
-                    )
-                  : 0,
-            ),
-          ),
+          child: semConta ? semContaDistribuido() : colunaCompleta(),
         ),
       ),
     );
   }
-}
-
-/// A altura que o bloco do progresso do ano ocuparia na [largura] dada,
-/// para repartir esse respiro entre os blocos de quem não tem conta. A
-/// conta espelha o bloco: respiros, filete, a linha do contador (que cai
-/// para duas linhas em largura curta ou fonte grande, como o Wrap dela)
-/// e a faixa fina.
-double _alturaDoProgresso(BuildContext context, double largura, int total) {
-  final tema = Theme.of(context).textTheme;
-  final escala = MediaQuery.textScalerOf(context);
-  Size medir(String texto, TextStyle? estilo) {
-    final pintor = TextPainter(
-      text: TextSpan(text: texto, style: estilo),
-      textDirection: Directionality.of(context),
-      textScaler: escala,
-    )..layout();
-    return pintor.size;
-  }
-
-  final rotulo = medir('Progresso do ano', tema.labelMedium);
-  final numero = medir('0', tema.titleMedium);
-  final dias = medir('de $total dias', tema.bodySmall);
-  final contadorLargura =
-      numero.width + TabernaculoEspacamento.sp6 + dias.width;
-  final contadorAltura = numero.height > dias.height
-      ? numero.height
-      : dias.height;
-  final linha =
-      rotulo.width + TabernaculoEspacamento.sp8 + contadorLargura <= largura
-      ? (rotulo.height > contadorAltura ? rotulo.height : contadorAltura)
-      : rotulo.height + TabernaculoEspacamento.sp4 + contadorAltura;
-  return TabernaculoEspacamento.sp14 +
-      2 +
-      TabernaculoEspacamento.sp14 +
-      linha +
-      TabernaculoEspacamento.sp8 +
-      6;
 }
 
 /// Na espera da conta, [child] fica invisível e só guarda o lugar, e um bloco
