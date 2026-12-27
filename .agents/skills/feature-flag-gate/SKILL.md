@@ -11,27 +11,30 @@ Este projeto tem um único mecanismo de feature flag: `Recursos` em
 esconda algo por e-mail, conta ou "grupo de teste", **leia esse arquivo
 primeiro** — o padrão já existente é:
 
-1. Um `static const` booleano simples para recursos que são ligados/desligados
-   por reimplantação (ex.: `planoPersonalizado`, `ouvirTextos`).
-2. Para recursos restritos por conta: uma allowlist de e-mails vinda de
-   `String.fromEnvironment('EMAILS_COM_ALGO')` (passada via `--dart-define`,
-   nunca versionada), parseada por `allowlistDeEmails` e exposta como um
-   getter estático (`static bool get conversas`) que compara com
-   `Nuvem.instancia.email`.
+1. Um interruptor no Firestore (`config/recursos`, ver
+   `lib/dados/config_admin.dart`), lido por `ConfigAdmin` e exposto como getter
+   estático em `Recursos` (ex.: `conversasNoAr`), editável no painel `/admin`
+   sem reimplantar.
+2. Para recursos restritos por conta: um documento por e-mail em
+   `convidados/{email}` (id = e-mail em minúsculas), lido só pela própria
+   conta (`ConfigAdmin.ouvirConvite`) e exposto por `Recursos` (ex.:
+   `conversasSemLimite`), ou um registro no próprio documento da conta
+   (`usoDasConversas` em `usuarios/{uid}`). O dono é `Recursos.ehAdmin`.
 3. Um campo `*Forcado` (`static bool? xForcado`) só para testes poderem
    sobrescrever o resultado sem precisar de login real — sempre `null` em
    produção.
 
 ## O que fazer
 
-- **Recurso novo com allowlist de e-mail**: adicione um novo par
-  `_emailsComX` / `_allowlistDeX` seguindo exatamente o padrão de
-  `_emailsComConversas` / `_allowlistDeConversas`, e um getter `Recursos.x`.
-- **Recurso novo ligado por reimplantação**: adicione um `static const bool`
-  em `Recursos`, com um comentário curto do porquê (igual aos existentes).
+- **Recurso novo ligado/desligado no painel**: adicione o campo em
+  `ConfigAdmin`, o interruptor em `lib/telas/admin.dart`, o getter em
+  `Recursos` e o `*Forcado` correspondente.
+- **Recurso novo restrito por conta**: siga o padrão de `convidados/{email}`
+  (sem lista de e-mails no repositório nem em `config/recursos`, que é
+  público) ou de `UsoDasConversas` (estado na conta).
 - **Nunca**: comparar e-mail diretamente no widget/tela, hardcodar lista de
   e-mails fora de `recursos.dart`, ou usar `firebase_remote_config`/outro
-  serviço externo para isso — o projeto decidiu deliberadamente não ter
-  servidor de configuração (app de usuário único).
+  serviço externo para isso — o Firestore que o app já usa é o servidor de
+  configuração.
 - Se o recurso precisar de teste, adicione o campo `*Forcado` correspondente
   e resete em `tearDown`, como em `recursos_test.dart`.

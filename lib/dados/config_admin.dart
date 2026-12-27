@@ -33,6 +33,8 @@ class ConfigAdmin extends ChangeNotifier {
   bool _conversasAtivas = true;
   List<String> _emailsLegados = const [];
   bool _souConvidado = false;
+  bool _conviteConferido = false;
+  bool _falhou = false;
   bool _planoPersonalizadoAtivo = true;
   bool _cronogramaAtivo = true;
   bool _manhaAtivo = true;
@@ -57,6 +59,15 @@ class ConfigAdmin extends ChangeNotifier {
 
   /// Se a conta aberta tem convite para o chat (ver [ouvirConvite]).
   bool get souConvidado => _souConvidado;
+
+  /// Se já se sabe se a conta aberta tem convite. Antes da resposta,
+  /// [souConvidado] vale false por falta dela, e um convidado passaria um
+  /// instante por conta limitada.
+  bool get conviteConferido => _conviteConferido;
+
+  /// A configuração não chegou por erro, e não por demora: quem espera
+  /// [carregado] mostra o motivo em vez de esperar para sempre.
+  bool get falhou => _falhou;
   bool get planoPersonalizadoAtivo => _planoPersonalizadoAtivo;
   bool get cronogramaAtivo => _cronogramaAtivo;
   bool get manhaAtivo => _manhaAtivo;
@@ -86,17 +97,28 @@ class ConfigAdmin extends ChangeNotifier {
           .snapshots()
           .listen(
             (doc) => aplicarMapa(doc.data()),
-            onError: (Object erro, StackTrace pilha) =>
-                Registro.erro('ConfigAdmin.ouvir', erro, pilha),
+            onError: (Object erro, StackTrace pilha) {
+              Registro.erro('ConfigAdmin.ouvir', erro, pilha);
+              _marcarFalha();
+            },
           );
     } catch (erro, pilha) {
       Registro.erro('ConfigAdmin.iniciar', erro, pilha);
+      _marcarFalha();
     }
+  }
+
+  void _marcarFalha() {
+    _falhou = true;
+    notifyListeners();
   }
 
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
   _assinaturaDoConvite;
   String? _emailDoConvite;
+
+  /// A última conta cujo convite já teve resposta, inclusive de erro.
+  String? _emailConferido;
 
   CollectionReference<Map<String, dynamic>> get _convidados =>
       FirebaseFirestore.instance.collection(colecaoDeConvidados);
@@ -111,27 +133,37 @@ class ConfigAdmin extends ChangeNotifier {
     _emailDoConvite = email;
     unawaited(_assinaturaDoConvite?.cancel());
     _assinaturaDoConvite = null;
-    _definirConvidado(false);
+    // Refazer a escuta da mesma conta (depois de um erro) não volta a "não
+    // sei": fecharia o chat aberto a cada nova tentativa.
+    _definirConvidado(
+      false,
+      conferido: email != null && email == _emailConferido,
+    );
     if (email == null || Firebase.apps.isEmpty) return;
     _assinaturaDoConvite = _convidados
         .doc(email)
         .snapshots()
         .listen(
-          (doc) => _definirConvidado(doc.exists),
+          (doc) {
+            _emailConferido = email;
+            _definirConvidado(doc.exists);
+          },
           onError: (Object erro, StackTrace pilha) {
             Registro.erro('ConfigAdmin.ouvirConvite', erro, pilha);
             // O erro encerra a escuta. Esquecer o e-mail faz a próxima
             // chamada assinar de novo, em vez de deixar a conta sem chat
             // até reabrir o app.
             _emailDoConvite = null;
+            _emailConferido = email;
             _definirConvidado(false);
           },
         );
   }
 
-  void _definirConvidado(bool valor) {
-    if (_souConvidado == valor) return;
+  void _definirConvidado(bool valor, {bool conferido = true}) {
+    if (_souConvidado == valor && _conviteConferido == conferido) return;
     _souConvidado = valor;
+    _conviteConferido = conferido;
     notifyListeners();
   }
 
@@ -219,6 +251,7 @@ class ConfigAdmin extends ChangeNotifier {
     bool? interpreteAtivo,
     bool? recursosExtrasAtivo,
     bool carregado = true,
+    bool conviteConferido = true,
   }) {
     if (conversasAtivas != null) _conversasAtivas = conversasAtivas;
     if (souConvidado != null) _souConvidado = souConvidado;
@@ -240,6 +273,7 @@ class ConfigAdmin extends ChangeNotifier {
       _recursosExtrasAtivo = recursosExtrasAtivo;
     }
     _carregado = carregado;
+    _conviteConferido = conviteConferido;
     notifyListeners();
   }
 
@@ -249,6 +283,9 @@ class ConfigAdmin extends ChangeNotifier {
     _conversasAtivas = true;
     _emailsLegados = const [];
     _souConvidado = false;
+    _conviteConferido = false;
+    _falhou = false;
+    _emailConferido = null;
     _planoPersonalizadoAtivo = true;
     _cronogramaAtivo = true;
     _manhaAtivo = true;

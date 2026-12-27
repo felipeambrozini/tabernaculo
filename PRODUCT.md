@@ -73,10 +73,13 @@ vitoriana dele, tratando o leitor por "tu".
 - Cópia de segurança de favoritos, notas, progresso e última leitura da Bíblia
   por exportar/importar (folha de compartilhar); conta Google ou Apple em todas
   as plataformas, que guarda o que é pessoal: dias lidos do cronograma, planos,
-  progresso dos livros, favoritos, notas e o capítulo onde a Bíblia parou.
+  progresso dos livros, favoritos, notas, o capítulo onde a Bíblia parou, o
+  histórico das conversas e quais mensagens grátis do chat já foram usadas.
   O botão Entrar abre uma folha com as duas opções de login. Ler continua
   livre, sem conta.
-- Navegação: abas Hoje, Bíblia, Devocional, Biblioteca, Plano e Conversas; Sobre
+- Navegação: abas Hoje, Bíblia, Devocional, Biblioteca, Plano e Conversas; a
+  aba Conversas pode sair do menu depois das duas mensagens grátis usadas e
+  volta pelos Ajustes ou pela própria aba; Sobre
   (créditos, canais e ajuda), Perguntas frequentes e Política de privacidade
   moram na folha de ajustes; os Termos de serviço abrem de dentro de Sobre. Na
   web cada aba tem URL própria;
@@ -102,7 +105,19 @@ vitoriana dele, tratando o leitor por "tu".
 - Conversas com IA (Gemini, plano pago por uso; só para maiores de 18 anos,
   como exigem os termos da Gemini): duas personas, Charles Spurgeon e Felipe
   Ambrozini, com histórico salvo por conversa, numa aba própria em todas as
-  plataformas e larguras. Mensagem com sinal de crise (suicídio, se ferir)
+  plataformas e larguras. Toda conta tem uma mensagem grátis para cada persona,
+  mostrada nas cartas da aba e no rodapé do chat. A mensagem só é gasta quando
+  a resposta da IA chega; depois disso, o campo de mensagem é trocado por "Sua
+  mensagem grátis foi usada. Para continuar, fale com o Felipe" (ou "comigo",
+  na persona dele), com o link "Falar no WhatsApp"
+  (`WHATSAPP_NUMERO`, vazio esconde o link). O dono e os convidados do chat
+  (`convidados/{email}`, os "E-mails com conversas sem limite" do painel)
+  conversam sem limite. Sem conta, a aba mostra o cartão de entrar, como Meus
+  planos. Com as duas mensagens grátis usadas, a aba oferece tirar Conversas do
+  menu (e devolvê-la); o registro (`usoDasConversas` em `usuarios/{uid}`) é
+  sincronizado entre os aparelhos e relido do servidor antes de cada pergunta,
+  para não render outra mensagem grátis em outro aparelho. Mensagem com sinal
+  de crise (suicídio, se ferir)
   mostra um cartão fixo com o CVV (188, cvv.org.br) e o 192, e toda persona
   recebe no sistema a orientação de indicar essa ajuda. Cada persona só trata
   do próprio tema (Spurgeon: fé, Bíblia e a vida dele; Felipe: fé, conteúdo
@@ -119,7 +134,8 @@ vitoriana dele, tratando o leitor por "tu".
   do devocional, ouvir textos, Biblioteca, comentário no capítulo e o login com
   Apple, que nasce desligado) e edita os
   convidados do chat, um e-mail por
-  convite (os planos próprios não têm lista: basta ter conta).
+  convite, que passam a conversar sem limite (os planos próprios não têm
+  lista: basta ter conta).
   Ferramenta de operação, não parte da leitura diária — por isso é a única
   exceção à regra de "um app só em todas as plataformas".
 - *O Intérprete*: a leitura bíblica em família de Spurgeon, 366 dias, manhã e
@@ -359,7 +375,9 @@ vitoriana dele, tratando o leitor por "tu".
 - Tela de abertura (splash): o mesmo desenho, sem texto, dourado no escuro e
   em bronze no claro; montada por
   `tools/icones.py --splash` e gerada nas plataformas por
-  `flutter_native_splash`.
+  `flutter_native_splash`. Na web e no PWA o desenho se ergue peça por peça
+  enquanto o app carrega, com o nome embaixo (`web/index.html`); no Android e
+  no iOS a tela é parada.
 - Fontes empacotadas localmente: Cinzel (títulos) e Montserrat (corpo),
   variáveis, pesadas via `fontVariations` em `lib/estilo/tema.dart`.
 - Duas paletas fixas: marrom e dourado no escuro, pergaminho e bronze no
@@ -410,7 +428,10 @@ vitoriana dele, tratando o leitor por "tu".
 - Movimento: `prefers-reduced-motion` na web força
   `MediaQuery.disableAnimations`
   na raiz, e as rolagens que animam leem isso (Android/iOS já sinalizam pelo
-  próprio MediaQuery quando o usuário liga "reduzir animações").
+  próprio MediaQuery quando o usuário liga "reduzir animações"). A abertura da
+  web, que roda antes do Flutter, lê a mesma preferência no CSS e mostra o
+  desenho parado. A marca de lido, a faixa de progresso, a página que vira na
+  Bíblia e nos livros e a candeia da espera também param.
 
 - Contraste WCAG garantido por teste (`test/tema_test.dart` falha se
   clarearem o bronze ou piorarem os pares anotados).

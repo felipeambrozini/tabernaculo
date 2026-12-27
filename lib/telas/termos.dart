@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
+import '../dados/config_admin.dart';
 import '../dados/contato.dart';
-import '../dados/nuvem.dart';
 import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../widgets/widgets.dart';
@@ -59,14 +59,13 @@ class _TelaTermosState extends State<TelaTermos> {
         voltarPara: '/hoje',
       ),
       body: TabernaculoLarguraDeLeitura(
-        // O chat só existe para quem tem acesso à função (ver
-        // Recursos.conversas); os termos não citam o que essa conta não
-        // consegue usar. Selecionável para o leitor poder copiar o e-mail.
+        // Com o chat fora do ar no painel (ver Recursos.conversasNoAr), os
+        // termos não falam dele. Selecionável para o leitor poder copiar o e-mail.
         child: SelectionArea(
           child: ListenableBuilder(
-            listenable: Nuvem.instancia,
+            listenable: ConfigAdmin.instancia,
             builder: (context, _) {
-              final chat = Recursos.conversas;
+              final chat = Recursos.conversasNoAr;
               const indice = <String>[
                 'O serviço',
                 'Conta e conteúdo do usuário',

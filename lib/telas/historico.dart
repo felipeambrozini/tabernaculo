@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../dados/config_admin.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/personas.dart';
+import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/datas.dart';
@@ -79,10 +81,19 @@ class TelaHistorico extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // O convite pode chegar com a tela aberta e tirar o limite.
+    listenable: ConfigAdmin.instancia,
+    builder: (context, _) => _tela(context),
+  );
+
+  Widget _tela(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final estado = EscopoDoEstado.de(context);
+    final esgotada =
+        !Recursos.conversasSemLimite &&
+        estado.usoDasConversas.gratisUsada(persona.id);
 
     return Scaffold(
       appBar: TabernaculoAppBar(
@@ -116,11 +127,12 @@ class TelaHistorico extends StatelessWidget {
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: 'Nova conversa',
-            icon: const FaIcon(FontAwesomeIcons.commentDots),
-            onPressed: () => _abrirNova(context),
-          ),
+          if (!esgotada)
+            IconButton(
+              tooltip: 'Nova conversa',
+              icon: const FaIcon(FontAwesomeIcons.commentDots),
+              onPressed: () => _abrirNova(context),
+            ),
           // O apagar-tudo fica reservado mesmo sem conversas: sem isto, apagar
           // a última da lista troca AppBar e corpo no mesmo quadro.
           ListenableBuilder(
@@ -146,6 +158,14 @@ class TelaHistorico extends StatelessWidget {
           listenable: estado,
           builder: (context, _) {
             final conversas = estado.conversasDe(persona.id);
+            if (conversas.isEmpty && esgotada) {
+              return Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
+                  child: TabernaculoMensagemGratisUsada(persona: persona),
+                ),
+              );
+            }
             if (conversas.isEmpty) {
               return TabernaculoSemConversas(
                 persona: persona,

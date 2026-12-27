@@ -23,9 +23,8 @@ class TelaFAQ extends StatelessWidget {
         voltarPara: '/hoje',
       ),
       body: TabernaculoLarguraDeLeitura(
-        // O chat só existe para quem tem acesso à função (ver
-        // Recursos.conversas); as perguntas sobre ele não fazem sentido
-        // para quem não pode usá-lo.
+        // Com o chat fora do ar no painel (ver Recursos.conversasNoAr), as
+        // perguntas sobre ele saem.
         child: ListenableBuilder(
           listenable: Listenable.merge([
             Nuvem.instancia,
@@ -46,7 +45,7 @@ class TelaFAQ extends StatelessWidget {
               const SizedBox(height: TabernaculoEspacamento.sp8),
               const TabernaculoFilete(largura: 64),
               const SizedBox(height: TabernaculoEspacamento.sp16),
-              for (final pergunta in _perguntas(Recursos.conversas))
+              for (final pergunta in _perguntas(Recursos.conversasNoAr))
                 TabernaculoPergunta(pergunta),
               const SizedBox(height: TabernaculoEspacamento.sp16),
               ListTile(
@@ -81,15 +80,16 @@ const _semInternet =
     'introduções e os devocionais nos Ajustes, e cada livro da Biblioteca na '
     'página dele.';
 
-/// [chat] é [Recursos.conversas]: só quem tem acesso à função vê as
-/// perguntas que falam dela.
+/// [chat] é [Recursos.conversasNoAr]: com o chat desligado no painel, saem as
+/// perguntas que falam dele.
 List<(String, String)> _perguntas(bool chat) => [
   (
     'O aplicativo é gratuito?',
     chat
-        ? 'Sim, por completo. A Bíblia, os dois devocionais de Spurgeon, a '
-              'Biblioteca, o cronograma de leitura, a leitura em voz alta e '
-              'o chat com IA não têm custo nem anúncio.'
+        ? 'Sim. A Bíblia, os dois devocionais de Spurgeon, a Biblioteca, o '
+              'cronograma de leitura e a leitura em voz alta não têm custo '
+              'nem anúncio. O chat com IA dá a cada conta uma mensagem '
+              'grátis para cada persona.'
         : 'Sim, por completo. A Bíblia, os dois devocionais de Spurgeon, a '
               'Biblioteca, o cronograma de leitura e a leitura em voz alta '
               'não têm custo nem anúncio.',
@@ -112,8 +112,8 @@ List<(String, String)> _perguntas(bool chat) => [
     'Para ler, não. A Bíblia, os devocionais, a Biblioteca e a leitura do '
         'dia no cronograma abrem sem conta. Para guardar, sim: marcar os dias '
         'lidos, criar ou participar de um plano, guardar o progresso dos '
-        'livros, os favoritos e as notas exigem uma conta, que guarda tudo '
-        'isso na nuvem.',
+        'livros, os favoritos e as notas${chat ? ' e conversar no chat' : ''} '
+        'exigem uma conta, que guarda tudo isso na nuvem.',
   ),
   (
     'O aplicativo tem anúncio ou rastreia meu uso?',
@@ -134,8 +134,10 @@ List<(String, String)> _perguntas(bool chat) => [
       'Como funciona o chat com inteligência artificial?',
       'São duas personas: Charles Spurgeon e Felipe Ambrozini, o criador do '
           'aplicativo. As respostas são geradas por inteligência artificial, '
-          'e o histórico de cada conversa fica salvo para quem quiser '
-          'retomá-la depois. O chat é só para maiores de 18 anos.',
+          'e o histórico fica salvo para reler depois. Cada conta tem uma '
+          'mensagem grátis para cada persona. Para continuar, fale com o '
+          'Felipe pelo link que aparece no fim da conversa. O chat é só para '
+          'maiores de 18 anos.',
     ),
   (
     'Posso apagar meus dados?',

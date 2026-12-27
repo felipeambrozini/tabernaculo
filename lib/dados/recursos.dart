@@ -132,26 +132,43 @@ class Recursos {
   /// Override para teste, mesmo padrão de [conversasForcado].
   static bool? promessasForcado;
 
-  /// Override para teste: os testes do chat não fazem login de
-  /// verdade (`Nuvem.iniciar` nunca roda neles), então sem isto a allowlist
-  /// vazia recusaria sempre e nenhum deles veria o recurso. Em produção fica
-  /// `null` e vale a allowlist real.
+  /// Override para teste: os testes do chat não fazem login de verdade
+  /// (`Nuvem.iniciar` nunca roda neles), então sem isto nenhum deles veria o
+  /// recurso. `true` abre o chat sem limite; para a conta com uma mensagem
+  /// grátis, some [conversasSemLimiteForcado] `false`.
   static bool? conversasForcado;
 
-  /// Se a conta aberta pode usar Conversas (chat com as personas na aba).
-  /// Em teste: o chat chama a API Gemini (paga por uso, com cota diária), e
-  /// abrir para todo mundo antes da hora esgotaria a cota e o orçamento.
+  /// O interruptor geral do chat. É o que decide se os textos do app (FAQ,
+  /// termos, privacidade, Sobre) falam dele: toda conta pode usá-lo, e quem
+  /// ainda não entrou precisa ler as regras antes de entrar.
+  static bool get conversasNoAr =>
+      conversasForcado ?? ConfigAdmin.instancia.conversasAtivas;
+
+  /// Se a conta aberta pode abrir o chat com as personas: basta estar logada.
+  /// Quantas mensagens ela tem é com [conversasSemLimite].
   ///
-  /// Os convites moram no Firestore (`convidados/{email}`, um documento por
-  /// conta) e o painel admin edita sem reimplantar, sem versionar e-mail
-  /// nenhum no repositório. Antes de a configuração e o convite da conta
-  /// carregarem ninguém entra: o router reavalia o redirect quando o
-  /// ConfigAdmin notifica (ver `main.dart`).
+  /// Antes de a configuração e o convite da conta carregarem ninguém entra: o
+  /// router reavalia o redirect quando o ConfigAdmin notifica (ver
+  /// `main.dart`).
   static bool get conversas {
     final forcado = conversasForcado;
     if (forcado != null) return forcado;
-    if (!ConfigAdmin.instancia.conversasAtivas) return false;
-    if (!ConfigAdmin.instancia.carregado) return false;
-    return ConfigAdmin.instancia.souConvidado;
+    final config = ConfigAdmin.instancia;
+    return config.conversasAtivas &&
+        config.carregado &&
+        config.conviteConferido &&
+        Nuvem.instancia.logado;
   }
+
+  /// Se a conta aberta conversa sem limite: o dono e quem tem convite
+  /// (`convidados/{email}`, editado no painel). As outras têm uma mensagem
+  /// grátis por persona (ver `UsoDasConversas`), porque o chat chama a API
+  /// Gemini, paga por uso.
+  static bool get conversasSemLimite =>
+      conversasSemLimiteForcado ??
+      conversasForcado ??
+      (ehAdmin || ConfigAdmin.instancia.souConvidado);
+
+  /// Override para teste, mesmo padrão de [conversasForcado].
+  static bool? conversasSemLimiteForcado;
 }

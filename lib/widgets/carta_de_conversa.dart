@@ -13,10 +13,14 @@ class TabernaculoCartaDeConversa extends StatelessWidget {
     super.key,
     required this.persona,
     required this.sobre,
+    this.situacao,
   });
 
   final Persona persona;
   final String sobre;
+
+  /// Se a mensagem grátis ainda está de pé. null para quem não tem limite.
+  final String? situacao;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,13 @@ class TabernaculoCartaDeConversa extends StatelessWidget {
                         color: cor.onSurfaceVariant,
                       ),
                     ),
+                    if (situacao != null) ...[
+                      const SizedBox(height: TabernaculoEspacamento.sp4),
+                      Text(
+                        situacao!,
+                        style: tema.labelLarge?.copyWith(color: cor.secondary),
+                      ),
+                    ],
                   ],
                 ),
               ),

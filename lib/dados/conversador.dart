@@ -7,6 +7,7 @@ import 'estado.dart';
 import 'ia.dart';
 import 'modelos.dart';
 import 'personas.dart';
+import 'registro.dart';
 
 /// Um turno de conversa com a persona: registra a pergunta no [Estado],
 /// chama a inteligência artificial, grava a resposta e cuida do estado de
@@ -24,6 +25,8 @@ class Conversador extends ChangeNotifier {
     required this.estado,
     required this.chamar,
     this.conversaId,
+    this.semLimite = _sempreSemLimite,
+    this.conferirUso = _semConferencia,
     this.duracaoDoErro = const Duration(seconds: 2),
     this.intervaloMinimo = const Duration(seconds: 3),
   });
@@ -36,6 +39,21 @@ class Conversador extends ChangeNotifier {
     required String pergunta,
   })
   chamar;
+
+  static bool _sempreSemLimite() => true;
+  static Future<void> _semConferencia() async {}
+
+  /// Se a conta conversa sem limite (`Recursos.conversasSemLimite`). Lido a
+  /// cada turno: o convite pode chegar com o chat aberto.
+  final bool Function() semLimite;
+
+  /// Traz da conta o que ela já usou, antes de gastar a mensagem grátis: outro
+  /// aparelho pode tê-la usado. Lança se não conseguir, e aí nada é perguntado.
+  final Future<void> Function() conferirUso;
+
+  /// Se a conta já usou a mensagem grátis desta persona.
+  bool get esgotada =>
+      !semLimite() && estado.usoDasConversas.gratisUsada(persona.id);
 
   /// A conversa em que este turno escreve. null enquanto é uma conversa nova
   /// que ainda não tem a primeira mensagem: o id nasce na primeira pergunta
@@ -102,6 +120,7 @@ class Conversador extends ChangeNotifier {
   /// então só se chega aqui de novo por um toque logo depois de uma resposta
   /// chegar — o intervalo é a defesa contra isso virar spam de verdade.
   Future<void> enviar(String pergunta) async {
+    if (esgotada) return;
     final agora = DateTime.now();
     final ultimoEnvio = _ultimoEnvio;
     if (ultimoEnvio != null &&
@@ -141,7 +160,7 @@ class Conversador extends ChangeNotifier {
   /// Refaz a última pergunta. Com uma resposta já a caminho não faz nada: um
   /// segundo toque no "Tentar de novo" abriria outra chamada paga.
   Future<void> repetir() async {
-    if (_respondendo) return;
+    if (_respondendo || esgotada) return;
     await _perguntar(_ultimaPergunta);
   }
 
@@ -161,7 +180,7 @@ class Conversador extends ChangeNotifier {
   /// respondida pelo silêncio.
   void retomarInterrompida() {
     final id = this.id;
-    if (id == null) return;
+    if (id == null || esgotada) return;
     final mensagens = estado.mensagensDe(persona.id, id);
     final ultima = mensagens.isEmpty ? null : mensagens.last;
     if (ultima == null || !ultima.doUsuario || !ultima.pendente) return;
@@ -196,6 +215,12 @@ class Conversador extends ChangeNotifier {
     if (pedeApoioEmCrise(pergunta)) _apoioEmCrise = true;
     notifyListeners();
     try {
+      if (!semLimite()) {
+        await _conferirUso();
+        // Usada noutro aparelho: a pergunta fica no histórico, e a tela troca
+        // o campo pelo convite do WhatsApp.
+        if (geracao != _geracao || esgotada) return;
+      }
       // A pergunta atual já está no histórico como mensagem pendente (foi
       // gravada em `enviar` antes de chamar `_perguntar`) e vai também no
       // parâmetro `pergunta`: sem excluir esse último item, `ia.dart` recebe
@@ -225,6 +250,9 @@ class Conversador extends ChangeNotifier {
           momento: DateTime.now().millisecondsSinceEpoch,
         ),
       );
+      // A resposta chegou: a mensagem grátis está gasta, mesmo que a tela já
+      // tenha fechado. Uma falha não chega aqui, e a pessoa tenta de novo.
+      if (!semLimite()) await estado.usoDasConversas.usarGratis(persona.id);
       await estado.marcarRespondidas(persona.id, id);
     } on IaExcecao catch (erro) {
       if (geracao != _geracao) return;
@@ -236,6 +264,18 @@ class Conversador extends ChangeNotifier {
         _respondendo = false;
         notifyListeners();
       }
+    }
+  }
+
+  Future<void> _conferirUso() async {
+    try {
+      await conferirUso();
+    } catch (erro, pilha) {
+      Registro.erro('Conversador.conferirUso', erro, pilha);
+      throw const IaExcecao(
+        'Não foi possível conferir sua mensagem grátis. Verifique a conexão e '
+        'tente de novo.',
+      );
     }
   }
 

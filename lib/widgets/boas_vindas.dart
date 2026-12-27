@@ -16,10 +16,12 @@ class TabernaculoBoasVindas extends StatelessWidget {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
+      // Com fonte grande ou teclado aberto, a boas-vindas rola em vez de
+      // estourar o espaço que sobra acima do campo de mensagem.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(TabernaculoEspacamento.sp32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             TabernaculoRetratoDePersona(
               persona: persona,

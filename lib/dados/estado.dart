@@ -15,6 +15,7 @@ import 'planos.dart';
 import 'progresso_dos_dias.dart';
 import 'protecao_das_notas.dart';
 import 'registro.dart';
+import 'uso_das_conversas.dart';
 
 /// Estado persistido do app: progresso de leitura, favoritos, notas e preferências.
 ///
@@ -25,6 +26,7 @@ import 'registro.dart';
 class Estado extends ChangeNotifier {
   Estado(this._prefs) {
     conversas = Conversas.ler(_prefs, notifyListeners);
+    usoDasConversas = UsoDasConversas.ler(_prefs, notifyListeners);
     leituraDeLivros = LeituraDeLivros.ler(_prefs, notifyListeners);
     // Sem avisar os ouvintes: o andamento é só local e nenhuma tela o
     // mostra; avisar faria a sincronia com a nuvem acordar à toa.
@@ -216,6 +218,9 @@ class Estado extends ChangeNotifier {
   /// no fim da classe), para que a notificação e a sincronia com a nuvem
   /// continuem ouvindo um único ChangeNotifier.
   late final Conversas conversas;
+
+  /// A mensagem grátis de cada persona e se a aba Conversas saiu do menu.
+  late final UsoDasConversas usoDasConversas;
 
   /// Posição, capítulos lidos e destaques dos livros da biblioteca. Mora em
   /// `lib/dados/leitura_de_livros.dart`; as telas falam com ele por aqui para
@@ -1640,6 +1645,7 @@ class Estado extends ChangeNotifier {
     // primeira espera, e as gravações terminam no fim.
     final outros = [
       conversas.limpar(),
+      usoDasConversas.limpar(),
       leituraDeLivros.limpar(),
       progressoDosDias.limpar(),
     ];

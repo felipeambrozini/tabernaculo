@@ -102,9 +102,10 @@ Flutter (Android, iOS e web a partir do mesmo código).
   entra com a própria conta (Google ou Apple) e o progresso de todos aparece
   junto (Meus Planos). O cartão do plano em Meus Planos ganha o ícone de grupo
   quando mais alguém, além de quem criou, entrou nele. Quem criou pode excluir
-  o plano (some para todos os participantes,
-  com o progresso de cada um); quem só participa pode sair, e some só o
-   próprio progresso. Quem criou também edita o plano depois — nome, livros,
+  o plano (some para todos os participantes, com o progresso de cada um) ou,
+  quando já há outros participantes, sair só ele e deixar o plano para os
+  outros; quem só participa pode sair, e some só o próprio progresso. Quem
+  criou também edita o plano depois — nome, livros,
   ordem de leitura, dias e a inclusão/posição dos devocionais — pelo menu de
   opções; mudar livros (inclusive só a ordem) ou dias pede confirmação e
   reinicia o progresso marcado. Os planos personalizados exigem conta Google
@@ -135,9 +136,14 @@ Flutter (Android, iOS e web a partir do mesmo código).
   de cima mostra os controles, como na Bíblia.
 - **Conversas com IA**: duas personas para conversar, Charles Spurgeon e
   Felipe Ambrozini, cada uma com o próprio jeito de falar (Gemini). Histórico
-  salvo por conversa, numa aba própria em todas as plataformas. A aba é de
-  todos, mas o chat só abre para contas convidadas (`convidados/{email}`, ver
-  o painel admin abaixo); sem convite, a aba mostra o contato pelo WhatsApp. A
+  salvo por conversa, numa aba própria em todas as plataformas. Toda conta
+  tem uma mensagem grátis para cada persona, marcada nas cartas da aba e no
+  rodapé do chat; depois de usada, o chat oferece falar com o Felipe pelo
+  WhatsApp (`WHATSAPP_NUMERO`, vazio esconde o link). O dono e os convidados
+  em `convidados/{email}` (ver o painel admin abaixo) conversam sem limite.
+  Sem conta, a aba mostra o cartão de entrar, como Meus planos; com as duas
+  mensagens grátis usadas, dá para tirar a aba Conversas do menu e devolvê-la
+  depois, pela própria aba ou pelos Ajustes. A
   persona do
   Spurgeon leva no sistema uma ficha de fatos verificados da vida dele, os
   limites do que ele nunca fez nem poderia saber (anacronismos, viagens,
@@ -187,12 +193,14 @@ Flutter (Android, iOS e web a partir do mesmo código).
   de não deixar áudio tocando sem o botão à vista da troca de aba e de
   capítulo.
 - **Conta Google ou Apple (Web, Android e iOS)**: ler é livre (Bíblia,
-  devocionais, Biblioteca, busca, chat dos convidados), mas o que é pessoal
+  devocionais, Biblioteca, busca), mas o que é pessoal
   exige a conta: os dias lidos do cronograma, os planos, o progresso dos livros,
-  os favoritos, as notas e o capítulo onde a Bíblia parou. Sem conta, essas
+  os favoritos, as notas, o capítulo onde a Bíblia parou e o chat com as
+  personas. Sem conta, essas
   telas mostram o convite de entrar (o cronograma e a leitura de hoje aparecem,
   e o convite abre ao marcar um dia) e a folha do versículo só oferece Copiar (e
-  Compartilhar). Favoritos, notas, progresso, conversas, horários dos lembretes,
+  Compartilhar). Favoritos, notas, progresso, conversas, o registro das
+  mensagens grátis e da aba Conversas no menu, horários dos lembretes,
   planos (com a data de conclusão de cada um), a leitura dos livros da
   Biblioteca e a última leitura da Bíblia sobem sozinhos para a conta de quem
   entrar (depois do consentimento da LGPD neste aparelho), para não perder nada
@@ -341,7 +349,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
 | Devocional | Manhã, Noite e Promessas de Deus, com calendário |
 | Biblioteca | Os livros de Spurgeon: estante, sumário e leitor por capítulo |
 | Plano | Cronograma anual por mês, com marcação de lido (marcar pede conta); Meus Planos (personalizados e compartilhados) |
-| Conversas | Chat com Spurgeon e Felipe (IA, só para contas convidadas), numa aba própria em todas as plataformas; cada persona abre o histórico de conversas (`lib/telas/historico.dart`) |
+| Conversas | Chat com Spurgeon e Felipe (IA, 1 mensagem grátis por persona; dono e convidados sem limite), numa aba própria em todas as plataformas; cada persona abre o histórico de conversas (`lib/telas/historico.dart`); a aba pode sair do menu depois das duas mensagens grátis |
 
 Notas não é aba: abre pelo ícone de marcador na barra de cima do Devocional,
 da Bíblia e da Biblioteca (na estante, no sumário e no capítulo de cada
@@ -357,7 +365,7 @@ Montserrat, que não vêm do pub, entram com a OFL de `assets/licencas/OFL.txt`
 por `registrarLicencasDasFontes` (`lib/dados/licencas.dart`). Na mesma
 seção, só na web e só para a conta do dono, aparece
 "Administração": o painel `/admin` (`lib/telas/admin.dart`), que liga e
-desliga recursos e cuida dos convites do chat.
+desliga recursos e libera contas do chat sem limite (os convidados).
 
 Na web, cada aba tem a própria URL (`/hoje`, `/biblia`, `/devocional`,
 `/biblioteca`, `/plano`, `/conversas`) — dá para abrir, atualizar ou
@@ -557,6 +565,17 @@ Candidatos a revisão manual, se algum dia houver versão editorial.
   uma traz `quoteOriginal` e `quoteUrl` (spurgeon.org, ccel.org), e a fonte
   traduzida no formato "Sermão N: Título traduzido". Frase sem original
   conferido não pode ir com `quoteAttributed: true`.
+- O **cartão da frase** é um link para a obra de onde ela vem. Com `quoteWork`
+  e `quoteChapter` abre o capítulo da Biblioteca em modo consulta
+  (`/consultar/<slug>/<capítulo>`, o mesmo do chat); com `quoteReading`
+  (`manha`, `noite` ou `promessas`) e `quoteDay` (`dd-mm`) abre a leitura do
+  devocional nesse dia, no ano corrente. Sem destino que exista na estante, o
+  cartão é só texto. A frase com link vem copiada da tradução do app, e o link
+  é a prova dela: o `checar_intro.py` confere o trecho no capítulo, e a
+  frase com link dispensa `quoteOriginal` e `quoteUrl`. Hoje têm link Salmos
+  (*O Tesouro de Davi*) e Eclesiastes (*Manhã e Noite*); os Púlpitos entram
+  quando forem traduzidos. A reescrita das 66 está em
+  `tools/introducoes/REESCRITA.md`.
 - Os **fatos** (autoria tradicional, capítulos, episódios bíblicos e da vida de
   Spurgeon) foram revisados contra `tools/introducoes/spurgeon_fontes.md`; a
   seção "Spurgeon em [Livro]" só conta episódio com fonte.
@@ -619,7 +638,11 @@ para um livro volta para a estante.
   data e fato tirados da *Autobiografia* do app
   (`test/linha_do_tempo_test.dart` confere as datas no texto).
 - **Trocar de capítulo**: o mesmo comportamento da Bíblia. No celular, arrastar
-  na horizontal (com "Desfazer" e a alça de deslize na borda); no teclado, as
+  na horizontal, com a página acompanhando o dedo
+  (`lib/widgets/pagina_que_vira.dart`), "Desfazer" e a alça na borda. Nos
+  livros esse deslize usa o `replace` do go_router, e não o `pushReplacement`
+  dos botões: a tela continua a mesma, e a página que saiu por um lado entra
+  pelo outro sem a transição de rota por cima. No teclado, as
   setas esquerda e direita; na web, a barra de setas no rodapé quando a opção
   "Setas para virar o capítulo" dos ajustes está ligada. No computador o texto
   não é selecionável (a seleção por arrasto brigaria com o gesto), e "Copiar"
@@ -854,6 +877,11 @@ motivo novo.
   própria participação, para quem só entrou no plano de outra pessoa. Os dois
   ficam disponíveis pela lixeira no cartão de "Meus Planos" e pelo menu
   dentro do plano.
+- **O criador escolhe entre excluir para todos e sair só ele** (24/12/2026):
+  quando o plano compartilhado já tem outros participantes, `excluirPlano`
+  mostra um diálogo com "Sair do plano" (apaga só a própria participação, como
+  `sairDoPlano`) e "Excluir para todos" (apaga o documento da nuvem). Sem
+  outros participantes, a confirmação única de exclusão continua igual.
 - **Plano excluído voltava** (25/12/2026): `Estado.fundirPlanos` só somava os
   planos dos dois lados, então a exclusão se perdia: outro aparelho que ainda
   tinha o plano o devolvia à conta, e fechar o app antes de a exclusão subir
@@ -925,41 +953,60 @@ motivo novo.
   (só web e só a conta do dono, com entrada na folha de ajustes) os edita na
   hora; sem o documento, cada campo vale o padrão ligado, exceto o Apple e os
   recursos extras.
-  `conversas` exige o
-  convite da conta aberta: um documento `convidados/{email}` (id = e-mail em
-  minúsculas), porque o chat chama a API paga do Gemini e abrir
-  para todo mundo antes da hora custaria sem controle — convidar alguém é
-  adicionar o e-mail no painel, sem versionar e-mail nenhum no repositório e
-  sem trocar secret de build (o `--dart-define=EMAILS_COM_CONVERSAS` antigo
-   saiu de vez; antes de a configuração e o convite carregarem o chat fica
-   fechado). Os convites ficam fora de `config/recursos` porque esse
-   documento é público: a lista que morava nele (`emailsComConversas`)
-   entregava o e-mail de todos os convidados a qualquer pessoa. Cada conta lê
-   só o próprio convite (`ConfigAdmin.ouvirConvite`); só o dono lista e
-   escreve. Enquanto o campo antigo existir, o painel mostra "Migrar
-   convidados", que cria os convites e apaga a lista num lote só. Sem
-   `firebase_remote_config`: o Firestore que
-   o app já usa é o servidor de configuração. Cada interruptor tem o seu
-   `*Forcado` (mesmo padrão de `Lembretes.instancia`, mutável) só para teste —
-   o login de verdade nunca roda no ambiente de teste, e sem o override os
-   testes de Conversas não veriam o recurso.
+  `conversas` (`Recursos.conversasNoAr` é o interruptor) é de toda conta
+  logada: `Recursos.conversas` exige o interruptor ligado, a configuração
+  carregada, o convite da conta conferido e `Nuvem.logado`, porque o chat
+  chama a API paga do Gemini. Toda conta tem uma mensagem grátis para cada
+  persona; o dono (`ehAdmin`) e os convidados em `convidados/{email}` (id =
+  e-mail em minúsculas) conversam sem limite (`Recursos.conversasSemLimite`),
+  e é por isso que esperar o convite importa: antes de ele ser conferido, um
+  convidado passaria um instante pelo limite. Os convites ficam fora de
+  `config/recursos` porque esse documento é público: a lista que morava nele
+  (`emailsComConversas`) entregava o e-mail de todos os convidados a qualquer
+  pessoa. Cada conta lê só o próprio convite (`ConfigAdmin.ouvirConvite`); só
+  o dono lista e escreve. Convite agora é conversar sem limite, não mais a
+  única forma de entrar; o `--dart-define=EMAILS_COM_CONVERSAS` antigo saiu
+  de vez. Enquanto o campo antigo existir, o painel mostra "Migrar
+  convidados", que cria os convites e apaga a lista num lote só. Sem
+  `firebase_remote_config`: o Firestore que
+  o app já usa é o servidor de configuração. Cada interruptor tem o seu
+  `*Forcado` (mesmo padrão de `Lembretes.instancia`, mutável) só para teste —
+  o login de verdade nunca roda no ambiente de teste, e sem o override os
+  testes de Conversas não veriam o recurso.
+- **Conversas abertas a toda conta, com uma mensagem grátis por persona**
+  (27/12/2026): antes o chat dependia de convite; agora toda conta logada
+  entra com uma mensagem grátis para Spurgeon e outra para Felipe, marcadas
+  nas cartas da aba e no rodapé do chat antes do envio. O registro mora em
+  `lib/dados/uso_das_conversas.dart`, no campo `usoDasConversas` de
+  `usuarios/{uid}` (`{usadas, foraDoMenu, foraDoMenuEm}`), fora do histórico
+  do chat: apagar a conversa não devolve a mensagem, e uma versão antiga do
+  app, que regrava o campo `conversas` inteiro, não apaga este registro. A
+  mensagem só é gasta quando a resposta da IA chega (`Conversador`); falha ou
+  interrupção não conta. A fusão soma as usadas sem nunca removê-las (as
+  regras do Firestore também barram a remoção) e mantém a escolha de menu
+  mais nova entre aparelhos. Antes de perguntar, o chat lê esse campo direto
+  do servidor (`Nuvem.conferirUsoDasConversas`), para um segundo aparelho não
+  ganhar outra mensagem. Depois da grátis usada, o campo de mensagem dá lugar
+  a "Sua mensagem grátis foi usada. Para continuar, fale com o Felipe" (ou
+  "comigo", na persona dele), com o link "Falar no WhatsApp" montado por
+  `lib/funcoes/abrir_whatsapp.dart` a partir de
+  `--dart-define=WHATSAPP_NUMERO` (mesmo padrão do `EMAIL_DE_CONTATO`, vazio
+  esconde o link); um número brasileiro de 10 ou 11 dígitos ganha o 55. Com as
+  duas grátis usadas, a aba oferece "Tirar Conversas do menu" (ou "Devolver
+  Conversas ao menu", e a mesma ação nos Ajustes): a escolha fica em
+  `usoDasConversas` e em `_destinosNoMenu` (`lib/main.dart`), que tira a aba
+  da barra e do trilho menos enquanto ela está aberta, para um link direto
+  ainda levar à aba. Sem conta, `TelaConversas` (`lib/telas/conversas.dart`)
+  mostra o cartão de entrar, como Meus planos, e o `redirect` do `GoRouter`
+  (`lib/main.dart`) devolve `/charles-spurgeon` e `/felipe-ambrozini` para
+  `/conversas`. A aba Conversas é a única porta de entrada em todas as
+  larguras, sem atalho flutuante duplicado.
 - **Planos próprios não têm allowlist** (`Recursos.planos`): basta a conta
-   Google ou Apple logada e o interruptor global `planoPersonalizadoAtivo`
-   ligado —
-   quem entra vê a aba e cria planos. A seção de e-mails dos planos saiu do
-   painel; só a allowlist do chat continua por e-mail.
-- **A aba Conversas é visível para todo mundo; só o chat em si é que
-  continua trancado pela allowlist** (04/09/2026): antes, `Recursos.conversas`
-  também escondia a aba inteira (barra, trilho e a rota `/conversas`) —
-  monetizar o único gasto real do app (a API do Gemini) exige que quem não
-  está na allowlist veja a aba e saiba que ela existe, para pedir acesso.
-  `TelaConversas` (`lib/telas/conversas.dart`) troca as cartas de cada
-  persona pelo convite ao WhatsApp quando `Recursos.conversas` é falso, com
-  o número vindo de `--dart-define=WHATSAPP_NUMERO` (mesmo padrão do
-  `EMAIL_DE_CONTATO`, vazio esconde o botão). O `redirect` do `GoRouter`
-  (`lib/main.dart`) só trava mais `/charles-spurgeon` e `/felipe-ambrozini` —
-  o chat de fato —, não mais `/conversas`. A aba Conversas é a única porta de
-  entrada em todas as larguras, sem atalho flutuante duplicado.
+  Google ou Apple logada e o interruptor global `planoPersonalizadoAtivo`
+  ligado —
+  quem entra vê a aba e cria planos. A seção de e-mails dos planos saiu do
+  painel; os e-mails do chat agora são os convidados que conversam sem
+  limite.
 - **`web/index.html` tem fundo marrom e um marcador de carregamento**, retirado
   no evento `flutter-first-frame` (o Flutter acrescenta a `flutter-view` ao
   body em vez de limpar). As duas cores do fundo são por
@@ -1672,6 +1719,14 @@ que está funcionando.
   21/08/2026). As artes ficam em `assets/icone/` (`splash.png`/
   `splash_escuro.png` e as variantes `_android12`, recuadas para caber no
   círculo que o Android 12+ recorta), montadas por `tools/icones.py --splash`.
+- **Na web e no PWA o Tabernáculo se ergue enquanto o app carrega**
+  (27/12/2026): um SVG com CSS no `web/index.html`, uma peça por `path`, com as
+  coordenadas de `_formas` (`tools/icones.py`) copiadas à mão: mudou o desenho
+  lá, mude aqui. O app nunca espera a animação, e o `flutter-first-frame` a
+  corta com um esmaecer de 200 ms. O nome é Cinzel convertida em traço, porque
+  o `--web-content-hash` muda o nome do arquivo da fonte. No PWA instalado no
+  Android, o sistema ainda mostra antes a tela dele, parada, com o ícone e o
+  `background_color` do `manifest.json`.
 - **Tela de abertura e ícone do lançador são coisas diferentes, e só uma delas
   acompanha o tema em todo lugar.** A **splash** troca por tema nas duas
   plataformas (`image`/`image_dark` do `flutter_native_splash`, configurado no

@@ -4,8 +4,8 @@ import '../dados/recursos.dart';
 /// porque quem dispensou o cartão na primeira visita não tem como vê-lo de
 /// novo — e o caminho para a ajuda não pode depender só do primeiro dia.
 ///
-/// As linhas de Conversas e de Ouvir só entram para quem vê a função (ver
-/// [Recursos.conversas] e [Recursos.ouvirTextos]): sem o filtro, quem abre
+/// As linhas de Conversas e de Ouvir só entram com a função no ar (ver
+/// [Recursos.conversasNoAr] e [Recursos.ouvirTextos]): sem o filtro, quem abre
 /// "Ver tudo" em Sobre lia uma instrução para algo que não existe para ele.
 ///
 /// Cada linha descreve o app como ele é hoje: uma ajuda que ensina um atalho
@@ -17,7 +17,7 @@ List<String> get linhasDeAjuda => [
   'O Devocional tem Manhã, Noite e Promessas de Deus. Até as 18h ele abre na '
       'Manhã, e depois na Noite.',
   'Na Hoje, toque em "Ler tudo" para abrir o texto inteiro no Devocional.',
-  if (Recursos.conversas)
+  if (Recursos.conversasNoAr)
     'Na aba Conversas, o chat com Spurgeon e com Felipe: pergunte sobre a '
         'Palavra, peça uma aplicação, desabafe.',
   if (Recursos.ouvirTextos)

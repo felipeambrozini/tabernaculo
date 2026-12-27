@@ -75,7 +75,7 @@ class Sincronia {
 
   /// Identifica esta sincronia na marca de envio pendente
   /// (`sincronia_pendente_<nome>`): `copia`, `conversas`, `lembretes`,
-  /// `planos` ou `livros`. O padrão serve aos testes de uma sincronia só.
+  /// `planos`, `livros` ou `usoDasConversas`. O padrão serve aos testes de uma sincronia só.
   final String nome;
   final Future<String?> Function() puxar;
   final Future<void> Function(String copia) empurrar;
@@ -507,8 +507,8 @@ Future<void> sairSemConsentimento({
   await limparAparelho();
 }
 
-/// As cinco sincronias de uma conta, na ordem cópia, conversas, lembretes,
-/// planos e livros, sem Firebase: [Nuvem] passa a leitura e a escrita do
+/// As seis sincronias de uma conta, na ordem cópia, conversas, lembretes,
+/// planos, livros e uso das conversas, sem Firebase: [Nuvem] passa a leitura e a escrita do
 /// documento `usuarios/{uid}`, e os testes passam closures.
 ///
 /// Toda puxada espera [conferirDono] antes de ler (ver
@@ -516,8 +516,8 @@ Future<void> sairSemConsentimento({
 /// de qualquer fusão. Nada sobe sem uma puxada antes (`Sincronia._puxou`),
 /// então nada sobe antes da conferência também.
 ///
-/// Uma leitura só do documento para as cinco na primeira tentativa: cada uma
-/// pega o próprio campo dela, em vez de cinco idas ao Firestore por login.
+/// Uma leitura só do documento para as seis na primeira tentativa: cada uma
+/// pega o próprio campo dela, em vez de seis idas ao Firestore por login.
 /// Quem precisa tentar de novo (o puxar falhou) lê o documento outra vez, sem
 /// herdar o erro da leitura compartilhada. O Sair
 /// (`Sincronia.garantirNaNuvem`) lê só do servidor ([lerDocumento] com
@@ -583,8 +583,16 @@ List<Sincronia> sincroniasDaConta({
       serializar: estado.serializarLeituraDeLivros,
       fundir: estado.fundirLeituraDeLivros,
     ),
+    criar(
+      campoDoUsoDasConversas,
+      serializar: estado.usoDasConversas.serializar,
+      fundir: estado.usoDasConversas.fundir,
+    ),
   ];
 }
+
+/// O campo de `usuarios/{uid}` com o [UsoDasConversas] da conta.
+const campoDoUsoDasConversas = 'usoDasConversas';
 
 /// O [campo] do documento como JSON, ou null se a conta ainda não o tem.
 /// Guardado como mapa no Firestore, não como string: assim a cópia se lê
@@ -615,7 +623,7 @@ class SairDaContaFalhou implements Exception {
 /// lança: o Sair não pode limpar o que não subiu.
 Future<void> _garantirTodas(List<Sincronia?> sincronias) async {
   if (sincronias.contains(null)) {
-    // Com consentimento e conta aberta, as cinco sempre estão ligadas (ver
+    // Com consentimento e conta aberta, as seis sempre estão ligadas (ver
     // `Nuvem._iniciarSincronias`); faltar uma é não ter como garantir.
     throw StateError('Sincronias da conta desligadas');
   }
@@ -632,7 +640,7 @@ Future<void> _garantirTodas(List<Sincronia?> sincronias) async {
 }
 
 /// O Sair com as sincronias de verdade, sem Firebase: [Nuvem.sair] passa as
-/// cinco dela, o `_pararSincronias`, a limpeza do aparelho e o `signOut`.
+/// seis dela, o `_pararSincronias`, a limpeza do aparelho e o `signOut`.
 ///
 /// Logo antes de parar as sincronias, sem nenhum `await` no meio, confere de
 /// novo que todas seguem em dia: se algo mudou depois da última confirmação,
@@ -734,7 +742,7 @@ Future<void> fundirLembretesDaConta(Estado estado, String remota) async {
 /// termos. Ao mudar qualquer um dos três de um jeito que peça aceite novo,
 /// atualize esta data junto: é ela que fica gravada no registro de quem
 /// consentir depois, e é por ela que se sabe quem aceitou qual texto.
-const versaoDoConsentimentoDaNuvem = '2026-12-19';
+const versaoDoConsentimentoDaNuvem = '2026-12-27';
 
 /// A finalidade aceita no diálogo de consentimento, como ela fica gravada
 /// no registro: sincronizar os dados sensíveis entre os aparelhos da conta,
@@ -810,6 +818,10 @@ class Nuvem extends ChangeNotifier {
   /// biblioteca, no campo `livros` do mesmo documento: a leitura é da conta, e
   /// celular e web logados mostram a mesma coisa.
   Sincronia? _sincroniaDeLivros;
+
+  /// A mensagem grátis de cada persona e se a aba Conversas saiu do menu (ver
+  /// `UsoDasConversas`), no campo `usoDasConversas` do mesmo documento.
+  Sincronia? _sincroniaDoUsoDasConversas;
 
   /// O Estado passado a [iniciar], para religar as sincronias quando o
   /// apagar da conta é desfeito.
@@ -1205,6 +1217,8 @@ class Nuvem extends ChangeNotifier {
     _sincroniaDePlanos = null;
     _sincroniaDeLivros?.parar();
     _sincroniaDeLivros = null;
+    _sincroniaDoUsoDasConversas?.parar();
+    _sincroniaDoUsoDasConversas = null;
   }
 
   void _iniciarSincronias(Estado estado, String uid) {
@@ -1221,6 +1235,7 @@ class Nuvem extends ChangeNotifier {
     _sincroniaDeLembretes = sincronias[2];
     _sincroniaDePlanos = sincronias[3];
     _sincroniaDeLivros = sincronias[4];
+    _sincroniaDoUsoDasConversas = sincronias[5];
     for (final sincronia in sincronias) {
       unawaited(sincronia.comecar());
     }
@@ -1282,7 +1297,7 @@ class Nuvem extends ChangeNotifier {
     _registroDoConsentimento = registro;
   }
 
-  /// O uid da conferência de dono em [_conferenciaDoDono], que as cinco
+  /// O uid da conferência de dono em [_conferenciaDoDono], que as seis
   /// sincronias e `PlanosNaNuvem` dividem.
   String? _uidDoDono;
   Future<void>? _conferenciaDoDono;
@@ -1293,7 +1308,7 @@ class Nuvem extends ChangeNotifier {
 
   /// Confere de quem são os dados pessoais do aparelho antes de a conta
   /// [uid] puxar qualquer coisa (ver [assegurarDonoDosDados]). Uma vez por
-  /// entrada na conta: as cinco sincronias e `PlanosNaNuvem` esperam a mesma
+  /// entrada na conta: as seis sincronias e `PlanosNaNuvem` esperam a mesma
   /// conferência, e nenhuma funde antes de ela terminar. Se falha (a
   /// preferência não abriu), lança, nada é fundido, e a próxima puxada
   /// confere de novo.
@@ -1375,6 +1390,7 @@ class Nuvem extends ChangeNotifier {
     _sincroniaDeLembretes?.parar();
     _sincroniaDePlanos?.parar();
     _sincroniaDeLivros?.parar();
+    _sincroniaDoUsoDasConversas?.parar();
     super.dispose();
   }
 
@@ -1389,22 +1405,50 @@ class Nuvem extends ChangeNotifier {
     return doc.data();
   }
 
-  Future<void> _empurrarCampo(String uid, String campo, String copiaJson) =>
-      FirebaseFirestore.instance.collection(_colecao).doc(uid).set(
-        {
-          campo: json.decode(copiaJson),
-          'atualizadoEm': FieldValue.serverTimestamp(),
-        },
-        // `mergeFields`, e não `merge: true`: o documento é compartilhado
-        // pelos domínios (cópia, conversas, lembretes, planos e livros), então
-        // o `set` sem opções apagaria os outros; mas `merge: true` também
-        // mescla os mapas POR DENTRO, e uma chave que a cópia nova deixou de
-        // ter continuava na nuvem. Foi o "Terminar a leitura": a cópia sem
-        // `posicao` não apagava a `posicao` antiga, e o livro reaparecia na
-        // posição do último capítulo ao abrir o app. Com `mergeFields` cada
-        // campo da lista é substituído por inteiro, e os demais ficam.
-        SetOptions(mergeFields: [campo, 'atualizadoEm']),
-      );
+  /// Traz da conta, direto do servidor, o que ela já usou das Conversas, e
+  /// funde no aparelho. O chat chama antes de gastar a mensagem grátis: o
+  /// cache local não sabe o que outro aparelho usou. Lança sem rede, sem
+  /// Firebase ou se a conta trocar no meio.
+  Future<void> conferirUsoDasConversas() async {
+    final forcado = conferirUsoForcado;
+    if (forcado != null) return forcado();
+    final estado = _estado;
+    final uid = this.uid;
+    if (estado == null || uid == null || !_pronta) {
+      throw StateError('Conta indisponível');
+    }
+    await conferirDono(estado, uid);
+    final remota = await _campoDe(
+      _lerDocumento(uid, soServidor: true).timeout(const Duration(seconds: 15)),
+      campoDoUsoDasConversas,
+    );
+    if (this.uid != uid) throw StateError('A conta trocou');
+    if (remota != null) await estado.usoDasConversas.fundir(remota);
+  }
+
+  /// Só para testes: troca a ida ao Firestore de [conferirUsoDasConversas].
+  @visibleForTesting
+  Future<void> Function()? conferirUsoForcado;
+
+  Future<void> _empurrarCampo(
+    String uid,
+    String campo,
+    String copiaJson,
+  ) => FirebaseFirestore.instance.collection(_colecao).doc(uid).set(
+    {
+      campo: json.decode(copiaJson),
+      'atualizadoEm': FieldValue.serverTimestamp(),
+    },
+    // `mergeFields`, e não `merge: true`: o documento é compartilhado
+    // pelos domínios (cópia, conversas, lembretes, planos, livros e uso das
+    // conversas), então o `set` sem opções apagaria os outros; mas `merge: true` também
+    // mescla os mapas POR DENTRO, e uma chave que a cópia nova deixou de
+    // ter continuava na nuvem. Foi o "Terminar a leitura": a cópia sem
+    // `posicao` não apagava a `posicao` antiga, e o livro reaparecia na
+    // posição do último capítulo ao abrir o app. Com `mergeFields` cada
+    // campo da lista é substituído por inteiro, e os demais ficam.
+    SetOptions(mergeFields: [campo, 'atualizadoEm']),
+  );
 
   /// Chamar como tearoff no `onTap`, nunca dentro de `() async { ... }`: o
   /// navegador só deixa abrir a janela de login dentro do gesto do usuário, e
@@ -1478,6 +1522,7 @@ class Nuvem extends ChangeNotifier {
     await _sincroniaDeLembretes?.despejar();
     await _sincroniaDePlanos?.despejar();
     await _sincroniaDeLivros?.despejar();
+    await _sincroniaDoUsoDasConversas?.despejar();
   }
 
   /// Reenvia o que ficou pendente em cada sincronia (ver
@@ -1501,6 +1546,7 @@ class Nuvem extends ChangeNotifier {
       _sincroniaDeLembretes,
       _sincroniaDePlanos,
       _sincroniaDeLivros,
+      _sincroniaDoUsoDasConversas,
     ];
     for (final sincronia in sincronias) {
       if (sincronia == null || _saindo) continue;
@@ -1513,7 +1559,7 @@ class Nuvem extends ChangeNotifier {
   }
 
   /// Sai da conta só depois de tudo salvo nela (ver [sairEmOrdem]): garante
-  /// as cinco sincronias na nuvem, para de ouvir, limpa o pessoal do aparelho
+  /// as seis sincronias na nuvem, para de ouvir, limpa o pessoal do aparelho
   /// e então desloga. Qualquer falha ao garantir lança [SairDaContaFalhou] e
   /// deixa tudo como estava, com a sessão aberta.
   ///
@@ -1560,6 +1606,7 @@ class Nuvem extends ChangeNotifier {
           _sincroniaDeLembretes,
           _sincroniaDePlanos,
           _sincroniaDeLivros,
+          _sincroniaDoUsoDasConversas,
         ],
         // Para ANTES de limpar: senão a limpeza notificaria as sincronias e
         // subiria uma cópia vazia por cima do que acabou de ser garantido.

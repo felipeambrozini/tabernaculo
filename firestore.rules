@@ -20,6 +20,10 @@ rules_version = '2';
 //               planos_apagados: map
 //   livros      mapa — leitura dos livros da biblioteca, com {versao: int,
 //               livros: map, destaques: list}
+//   usoDasConversas mapa — a mensagem grátis de cada persona e a aba no
+//               menu, com {usadas: list de id de persona, foraDoMenu: bool,
+//               foraDoMenuEm: int}; o que entra em `usadas` não sai mais (só
+//               some com o documento, no Apagar conta)
 //   consentimento mapa — a prova do aceite da LGPD, gravada uma vez só,
 //               com {em: timestamp do servidor, versao: string,
 //               finalidade: string}; depois de gravada não muda nem sai
@@ -88,8 +92,8 @@ service cloud.firestore {
     //                            áudios existirem)
     //   atualizadoEm             timestamp do servidor, gravado em toda escrita
     //
-    // Leitura pública: o gating precisa funcionar sem login (quem não tem
-    // acesso vê o convite do WhatsApp, não um erro). Escrita só do dono, pelo
+    // Leitura pública: o gating precisa funcionar sem login (quem não
+    // entrou vê o convite de entrar, não um erro). Escrita só do dono, pelo
     // e-mail da conta Google — sem ele, qualquer logado desligaria o app
     // inteiro. Campo ausente vale ligado, exceto loginAppleAtivo e
     // recursosExtrasAtivo (ver aplicarMapa), por isso a regra aceita documento
@@ -132,11 +136,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Convites do chat: um documento por conta, com o e-mail em minúsculas
+    // Convites do chat sem limite: um documento por conta, com o e-mail em minúsculas
     // como id (ver lib/dados/config_admin.dart). Fora de config/recursos de
     // propósito: aquele documento é público, e a lista dentro dele entregava
     // o e-mail de todos os convidados a qualquer pessoa. Aqui cada conta lê
-    // só o próprio convite (existir é ter acesso), e só o dono lista e
+    // só o próprio convite (existir é conversar sem limite), e só o dono lista e
     // escreve. O convite é por e-mail, não por conta: vale para Google e para
     // Apple, que também verifica o endereço. Quem escolhe esconder o e-mail na
     // Apple entra com o endereço de relay
@@ -262,6 +266,29 @@ service cloud.firestore {
             l.destaques is list && l.destaques.size() < 5000;
       }
 
+      // Uso das Conversas (ver lib/dados/uso_das_conversas.dart). A mensagem
+      // grátis gasta não volta: a lista nova contém a antiga, e o campo não
+      // sai do documento. Limita o próprio app, não quem fala direto com a
+      // API da Gemini por fora dele.
+      function usoDasConversasValido() {
+        let u = request.resource.data.usoDasConversas;
+        return u is map &&
+            u.keys().hasOnly(['usadas', 'foraDoMenu', 'foraDoMenuEm']) &&
+            u.keys().hasAll(['usadas', 'foraDoMenu', 'foraDoMenuEm']) &&
+            u.usadas is list &&
+            u.usadas.hasOnly(['felipe', 'spurgeon']) &&
+            u.usadas.size() <= 2 &&
+            u.foraDoMenu is bool &&
+            u.foraDoMenuEm is int && u.foraDoMenuEm >= 0;
+      }
+
+      function usoDasConversasPreservado() {
+        return resource == null || !('usoDasConversas' in resource.data) ||
+            ('usoDasConversas' in request.resource.data &&
+                request.resource.data.usoDasConversas.usadas.hasAll(
+                    resource.data.usoDasConversas.usadas));
+      }
+
       // O registro de consentimento já gravado fica como está: nem troca,
       // nem sai do documento. É a prova do aceite; um cliente torto não
       // pode reescrever a data nem apagar o registro e gravar outro depois.
@@ -291,12 +318,14 @@ service cloud.firestore {
       // próprio documento nem inflar o projeto com campos fora do contrato.
       function valido() {
         let dados = request.resource.data;
-        let soOsCampos = dados.keys().hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'consentimento', 'atualizadoEm']);
+        let soOsCampos = dados.keys().hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'usoDasConversas', 'consentimento', 'atualizadoEm']);
         let copiaOk = !('copia' in dados) || copiaValida();
         let conversasOk = !('conversas' in dados) || conversasValidas();
         let lembretesOk = !('lembretes' in dados) || lembretesValidos();
         let planosOk = !('planos' in dados) || planosValidos();
         let livrosOk = !('livros' in dados) || livrosValidos();
+        let usoOk = usoDasConversasPreservado() &&
+            (!('usoDasConversas' in dados) || usoDasConversasValido());
         // Sem registro, nada a validar; com o registro de sempre, basta ele
         // estar preservado; registro que aparece agora passa pela forma e
         // pela hora do servidor.
@@ -305,6 +334,7 @@ service cloud.firestore {
                 (resource != null && 'consentimento' in resource.data) ||
                 consentimentoNovoValido());
         return soOsCampos && copiaOk && conversasOk && lembretesOk && planosOk && livrosOk &&
+            usoOk &&
             consentimentoOk && dados.atualizadoEm is timestamp;
       }
 
@@ -314,7 +344,7 @@ service cloud.firestore {
       allow create: if dono() && valido();
       allow update: if dono() && valido() &&
           request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'consentimento', 'atualizadoEm']);
+              .hasOnly(['copia', 'conversas', 'lembretes', 'planos', 'livros', 'usoDasConversas', 'consentimento', 'atualizadoEm']);
       allow delete: if dono();
       allow read: if dono();
     }

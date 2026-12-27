@@ -3,10 +3,12 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../controladores/chat_controlador.dart';
+import '../dados/config_admin.dart';
 import '../dados/conversas.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/personas.dart';
+import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
 import '../widgets/widgets.dart';
@@ -83,10 +85,18 @@ class _TelaChatState extends State<TelaChat> {
     final estado = EscopoDoEstado.de(context);
 
     return ListenableBuilder(
-      listenable: _controller,
+      // O convite pode chegar com o chat aberto e tirar o limite.
+      listenable: Listenable.merge([
+        _controller,
+        estado,
+        ConfigAdmin.instancia,
+      ]),
       builder: (context, _) {
         final conversador = _controller.conversador;
         final respondendo = conversador?.respondendo ?? false;
+        final comLimite = !Recursos.conversasSemLimite;
+        final esgotada =
+            comLimite && estado.usoDasConversas.gratisUsada(widget.persona.id);
         // A conversa aberta: a que veio na rota (existe antes do conversador
         // nascer) ou a que nasceu na primeira pergunta de uma conversa nova.
         final conversaId = conversador?.id ?? widget.conversaId;
@@ -272,7 +282,7 @@ class _TelaChatState extends State<TelaChat> {
                       child: TabernaculoApoioEmCrise(),
                     ),
                   ),
-                if (conversador?.erro != null)
+                if (conversador?.erro != null && !esgotada)
                   TabernaculoErroDeResposta(
                     persona: widget.persona,
                     mensagem: conversador!.erro!,
@@ -292,70 +302,96 @@ class _TelaChatState extends State<TelaChat> {
                       children: [
                         Text(avisoDeIa, style: tema.labelMedium),
                         const SizedBox(height: TabernaculoEspacamento.sp6),
-                        TextField(
-                          controller: _controller.controle,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: widget.persona.maxCaracteresDaPergunta,
-                          // Sem contador até bater no teto: aí o aviso
-                          // aparece e o leitor de tela o anuncia, em vez de
-                          // o campo parar de aceitar texto em silêncio.
-                          buildCounter:
-                              (
-                                context, {
-                                required currentLength,
-                                required isFocused,
-                                required maxLength,
-                              }) =>
-                                  currentLength <
-                                      widget.persona.maxCaracteresDaPergunta
-                                  ? null
-                                  : Semantics(
-                                      liveRegion: true,
-                                      // Um texto colado acima do teto é
-                                      // cortado: o aviso diz que o resto
-                                      // não entrou, senão a transcrição
-                                      // segue incompleta sem ninguém saber.
-                                      child: Text(
-                                        'Limite de '
-                                        '${_comMilhar(widget.persona.maxCaracteresDaPergunta)} '
-                                        'caracteres atingido. O texto além '
-                                        'disso não entrou.',
-                                        style: tema.labelMedium,
+                        if (esgotada)
+                          // Com fonte grande o convite rola dentro do próprio
+                          // espaço, em vez de empurrar a resposta da tela.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight:
+                                  MediaQuery.sizeOf(context).height * 0.4,
+                            ),
+                            child: SingleChildScrollView(
+                              child: TabernaculoMensagemGratisUsada(
+                                persona: widget.persona,
+                              ),
+                            ),
+                          )
+                        else ...[
+                          if (comLimite && !respondendo) ...[
+                            Text(
+                              '1 mensagem grátis para '
+                              '${widget.persona.nomeCurto}',
+                              style: tema.labelLarge?.copyWith(
+                                color: cor.secondary,
+                              ),
+                            ),
+                            const SizedBox(height: TabernaculoEspacamento.sp6),
+                          ],
+                          TextField(
+                            controller: _controller.controle,
+                            minLines: 1,
+                            maxLines: 4,
+                            maxLength: widget.persona.maxCaracteresDaPergunta,
+                            // Sem contador até bater no teto: aí o aviso
+                            // aparece e o leitor de tela o anuncia, em vez de
+                            // o campo parar de aceitar texto em silêncio.
+                            buildCounter:
+                                (
+                                  context, {
+                                  required currentLength,
+                                  required isFocused,
+                                  required maxLength,
+                                }) =>
+                                    currentLength <
+                                        widget.persona.maxCaracteresDaPergunta
+                                    ? null
+                                    : Semantics(
+                                        liveRegion: true,
+                                        // Um texto colado acima do teto é
+                                        // cortado: o aviso diz que o resto
+                                        // não entrou, senão a transcrição
+                                        // segue incompleta sem ninguém saber.
+                                        child: Text(
+                                          'Limite de '
+                                          '${_comMilhar(widget.persona.maxCaracteresDaPergunta)} '
+                                          'caracteres atingido. O texto além '
+                                          'disso não entrou.',
+                                          style: tema.labelMedium,
+                                        ),
                                       ),
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => _controller.enviar(),
+                            decoration: InputDecoration(
+                              // Enquanto a resposta vem, o campo diz o estado em vez de
+                              // engolir o envio em silêncio; o rascunho continua lá.
+                              labelText: 'Mensagem para ${widget.persona.nome}',
+                              hintText: respondendo
+                                  ? 'aguarde a resposta...'
+                                  : 'Escreva para ${widget.persona.nome}...',
+                              suffixIcon: respondendo
+                                  // Parar no meio da geração: sem isto, a espera
+                                  // (paga, por resposta) não tem saída, e o toque
+                                  // ansioso reenvia ou abandona a tela. A pergunta
+                                  // fica pendente para o "Tentar de novo".
+                                  ? IconButton(
+                                      tooltip: 'Parar resposta',
+                                      icon: FaIcon(
+                                        FontAwesomeIcons.stop,
+                                        color: cor.primary,
+                                      ),
+                                      onPressed: _controller.interromper,
+                                    )
+                                  : IconButton(
+                                      tooltip: 'Enviar',
+                                      icon: FaIcon(
+                                        FontAwesomeIcons.paperPlane,
+                                        color: cor.primary,
+                                      ),
+                                      onPressed: _controller.enviar,
                                     ),
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _controller.enviar(),
-                          decoration: InputDecoration(
-                            // Enquanto a resposta vem, o campo diz o estado em vez de
-                            // engolir o envio em silêncio; o rascunho continua lá.
-                            labelText: 'Mensagem para ${widget.persona.nome}',
-                            hintText: respondendo
-                                ? 'aguarde a resposta...'
-                                : 'Escreva para ${widget.persona.nome}...',
-                            suffixIcon: respondendo
-                                // Parar no meio da geração: sem isto, a espera
-                                // (paga, por resposta) não tem saída, e o toque
-                                // ansioso reenvia ou abandona a tela. A pergunta
-                                // fica pendente para o "Tentar de novo".
-                                ? IconButton(
-                                    tooltip: 'Parar resposta',
-                                    icon: FaIcon(
-                                      FontAwesomeIcons.stop,
-                                      color: cor.primary,
-                                    ),
-                                    onPressed: _controller.interromper,
-                                  )
-                                : IconButton(
-                                    tooltip: 'Enviar',
-                                    icon: FaIcon(
-                                      FontAwesomeIcons.paperPlane,
-                                      color: cor.primary,
-                                    ),
-                                    onPressed: _controller.enviar,
-                                  ),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

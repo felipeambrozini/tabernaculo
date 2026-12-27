@@ -75,8 +75,9 @@ lembrete apaga o documento.
   vez da aba original. Reautenticação na web usa `reauthenticateWithPopup`,
   escolhendo o provedor da sessão.
 - **Segurança no Firestore:** Os dados da conta (cópia de favoritos, notas,
-  progresso e última leitura da Bíblia, conversas, horários do lembrete, planos
-  e leitura da Biblioteca) ficam num único documento por usuário,
+  progresso e última leitura da Bíblia, conversas, horários do lembrete, planos,
+  leitura da Biblioteca e uso das Conversas) ficam num único documento por
+  usuário,
   `usuarios/{uid}`. Os planos compartilhados e o cadastro do lembrete moram em
   coleções à parte, com regras
   próprias (abaixo).
@@ -88,8 +89,13 @@ lembrete apaga o documento.
     Apple (`sign_in_provider in ['google.com', 'apple.com']`). Toda escrita
     passa ainda por validação de esquema: só os campos do contrato (`copia`,
     `conversas`, `lembretes`,
-    `planos`, `livros`, `consentimento`, `atualizadoEm`), com tipos e tetos de
-    tamanho. O `consentimento` é a prova do aceite da LGPD (hora do servidor,
+    `planos`, `livros`, `usoDasConversas`, `consentimento`, `atualizadoEm`),
+    com tipos e tetos de
+    tamanho. O `usoDasConversas` guarda as personas cuja mensagem grátis já
+    foi usada e a preferência de menu, com ids conhecidos e lista de usadas
+    que só cresce: as regras recusam a remoção de uma persona da lista e a
+    saída do campo do documento. O `consentimento` é a prova do aceite da
+    LGPD (hora do servidor,
     versão dos textos e finalidade), gravado uma vez só: as regras exigem a
     hora do servidor na gravação e não deixam trocar nem apagar o campo, que
     só some com o documento no Apagar conta.
@@ -105,10 +111,11 @@ lembrete apaga o documento.
     é negado; só o dono (e-mail da conta Google mais provedor Google) escreve,
     com esquema validado. Não guarda dado de usuário. A Apple fica fora de
     propósito: o painel é a conta do dono.
-  - `convidados/{email}` (convites do chat): cada conta lê só o próprio
-    convite, por Google ou Apple (o convite é o e-mail verificado, inclusive o
-    de relay de quem esconde o endereço na Apple); só o dono lista, cria e
-    apaga.
+  - `convidados/{email}` (convidados do chat sem limite): cada conta lê só o
+    próprio convite, por Google ou Apple (o convite é o e-mail verificado,
+    inclusive o de relay de quem esconde o endereço na Apple); só o dono
+    lista, cria e apaga. Ter o convite dispensa a mensagem grátis; sem ele, a
+    conta tem uma mensagem grátis por persona.
   - `lembretes/{fid}` (cadastro do lembrete diário): **sem login**, porque o
     lembrete não pede conta. O id é o FID da instalação (documentos legados usam
     o token FCM). O app grava só `fid` (ou `token`), `minutosManha`,
@@ -169,8 +176,8 @@ web, em arquivo no aparelho.
 
 ### 2.5 Conversas com IA (Gemini)
 
-Quando o chat está ligado para a conta (interruptor `conversasAtivas` em
-`config/recursos` mais um convite em `convidados/{email}`, ver
+Quando o chat está ligado (`conversasAtivas` em `config/recursos`) e a conta
+está logada e com o convite conferido (ver
 `lib/dados/recursos.dart`), cada mensagem vai do próprio aparelho direto à API
 Gemini do Google (`generativelanguage.googleapis.com`, em `lib/dados/ia.dart`),
 com a chave Gemini da plataforma no cabeçalho `x-goog-api-key`. Junto com a
@@ -179,6 +186,17 @@ sistema da persona. Não há servidor próprio no meio: o processamento da respo
 é do Google, nos termos da Gemini API (plano pago por uso). Fora o Firebase da
 própria conta (2.3), esse é o único serviço que recebe texto escrito pelo
 leitor; quem não usa o chat não envia nada a ele.
+
+Toda conta tem uma mensagem grátis para cada persona; o dono e os convidados
+em `convidados/{email}` conversam sem limite. O registro das mensagens grátis
+usadas (`usoDasConversas` em `usuarios/{uid}`, ver 2.3) sobe para a conta como
+o histórico e é relido do servidor antes de cada pergunta, para um segundo
+aparelho não render outra mensagem grátis. Quem esgota a mensagem grátis vê o
+link "Falar no WhatsApp" para o número do Felipe (`WHATSAPP_NUMERO`); o número
+vem de `--dart-define`, nunca do repositório, e sem ele o link não aparece. O
+limite é aplicado pelo próprio app: quem chama a API da Gemini direto com a
+chave web pública não passa por ele, e o teto de cota no console (ver
+LAUNCH.md) é o limite real contra esse uso.
 
 O chat é restrito a maiores de 18 anos: `TelaChat` não monta histórico nem
 campo de mensagem sem `Estado.maiorDeIdade == true`, declarado uma vez por
@@ -239,19 +257,21 @@ Variáveis lidas pelo Dart:
 - `RECAPTCHA_V3_SITE_KEY` (App Check na web, ver 3.3)
 - `EMAIL_DE_CONTATO` (destino de "Relatar um problema" em Sobre; vazio esconde o
   item)
-- `WHATSAPP_NUMERO` (destino do botão "Falar no WhatsApp" em Conversas, para
-  quem pede acesso fora da allowlist; vazio esconde o botão)
+- `WHATSAPP_NUMERO` (destino do link "Falar no WhatsApp" em Conversas, depois
+  de a mensagem grátis acabar; vazio esconde o link)
 
 Não há mais chave de Text-to-Speech: o áudio virou MP3 pré-gerado (ver
 `lib/dados/voz.dart`), e as antigas `TTS_API_KEY_*` devem ser revogadas no
 Google Cloud Console, já que nenhum `String.fromEnvironment` no código as lê
-mais. Também não há mais `EMAILS_COM_CONVERSAS`: os convidados do chat moram no
-Firestore, um documento por conta em `convidados/{email}`, e o painel admin
-(`/admin`, só web e só o dono) os edita sem reimplantar — nenhum e-mail fica
-versionado no repositório. Cada conta lê apenas o próprio convite, e só o dono
-lista a coleção: a lista não fica em `config/recursos` porque esse documento tem
-leitura pública. Se o secret antigo ainda existir no GitHub, pode ser apagado;
-antes de a configuração e o convite carregarem, o chat fica fechado.
+mais. Também não há mais `EMAILS_COM_CONVERSAS`: os convidados do chat sem
+limite moram no Firestore, um documento por conta em `convidados/{email}`, e o
+painel
+admin (`/admin`, só web e só o dono) os edita sem reimplantar — nenhum e-mail
+fica versionado no repositório. Cada conta lê apenas o próprio convite, e só o
+dono lista a coleção: a lista não fica em `config/recursos` porque esse
+documento tem leitura pública. Se o secret antigo ainda existir no GitHub, pode
+ser apagado; antes de a configuração carregar e de a conta estar logada com o
+convite conferido, o chat fica fechado.
 
 ### 3.2 Proteção de Chaves Públicas
 

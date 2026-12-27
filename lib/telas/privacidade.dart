@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
+import '../dados/config_admin.dart';
 import '../dados/contato.dart';
-import '../dados/nuvem.dart';
 import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../widgets/widgets.dart';
@@ -67,15 +67,14 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
         voltarPara: '/hoje',
       ),
       body: TabernaculoLarguraDeLeitura(
-        // O chat só existe para quem tem acesso à função (ver
-        // Recursos.conversas); as seções que falam dele ficam de fora da
-        // política para quem não pode usá-lo. Selecionável para o leitor
+        // Com o chat fora do ar no painel (ver Recursos.conversasNoAr), as
+        // seções que falam dele ficam de fora. Selecionável para o leitor
         // poder copiar o e-mail de contato.
         child: SelectionArea(
           child: ListenableBuilder(
-            listenable: Nuvem.instancia,
+            listenable: ConfigAdmin.instancia,
             builder: (context, _) {
-              final chat = Recursos.conversas;
+              final chat = Recursos.conversasNoAr;
               final indice = <String, GlobalKey>{
                 'Sem conta': _semConta,
                 'Com conta': _comConta,
@@ -164,8 +163,10 @@ class _TelaPrivacidadeState extends State<TelaPrivacidade> {
                                 'da conta: favoritos, anotações, o cronograma, '
                                 'os planos, o progresso dos livros da '
                                 'Biblioteca, o capítulo onde a Bíblia parou, '
-                                'os horários dos lembretes e o histórico das '
-                                'conversas do chat com IA.\n\n'
+                                'os horários dos lembretes, o histórico das '
+                                'conversas do chat com IA, quais mensagens '
+                                'grátis você já usou e se tirou a aba '
+                                'Conversas do menu.\n\n'
                                 'O avatar mostra a foto que o provedor envia '
                                 'ou a inicial do nome, sem upload próprio. '
                                 'Nunca sobe o texto da Bíblia '

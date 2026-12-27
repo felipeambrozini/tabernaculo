@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../controladores/sobre_controlador.dart';
+import '../dados/config_admin.dart';
 import '../dados/contato.dart';
 import '../dados/conteudo.dart';
 import '../dados/estado.dart';
@@ -129,12 +130,11 @@ class _TelaSobreState extends State<TelaSobre> {
               ),
               const SizedBox(height: TabernaculoEspacamento.sp10),
               ListenableBuilder(
-                listenable: Nuvem.instancia,
-                // O histórico do chat só existe para quem tem acesso à
-                // função (ver Recursos.conversas); citá-lo para quem não
-                // pode usar o chat só confundiria.
+                listenable: ConfigAdmin.instancia,
+                // Com o chat fora do ar no painel, o histórico dele não
+                // entra na lista.
                 builder: (context, _) => Text(
-                  Recursos.conversas
+                  Recursos.conversasNoAr
                       ? 'Quem entra guarda na nuvem os favoritos, as '
                             'anotações, os dias lidos, os planos, o progresso '
                             'dos livros, o capítulo onde a Bíblia parou, os '

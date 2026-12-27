@@ -157,9 +157,7 @@ class _TelaAdminState extends State<TelaAdmin> {
             padding: EdgeInsets.symmetric(
               vertical: TabernaculoEspacamento.sp24,
             ),
-            child: Center(
-              child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
-            ),
+            child: Center(child: TabernaculoCandeia()),
           ),
         if (config.carregado)
           TabernaculoInterruptor(
@@ -310,14 +308,15 @@ class _TelaAdminState extends State<TelaAdmin> {
               );
             }
             return TabernaculoSecaoDeEmails(
-              titulo: 'E-mails com conversas',
+              titulo: 'E-mails com conversas sem limite',
               legendaVazia: convidados.hasData
                   ? 'Ninguém liberado ainda.'
                   : 'Carregando os convidados...',
               legendaCheia: (n) =>
                   '$n ${n == 1 ? 'conta liberada' : 'contas liberadas'}.',
               emails: convidados.data ?? const [],
-              textoDeRemocao: (email) => '$email perde o chat na hora.',
+              textoDeRemocao: (email) =>
+                  '$email volta a ter só as mensagens grátis.',
               aoAdicionar: ConfigAdmin.instancia.adicionarEmail,
               aoRemover: ConfigAdmin.instancia.removerEmail,
               contextoDeErro: 'Admin.convidados',

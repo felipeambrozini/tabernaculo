@@ -269,6 +269,18 @@ const _destinos = <DestinoDaMoldura>[
   ),
 ];
 
+/// As abas da barra. Conversas sai para quem a tirou do menu (ver
+/// `TabernaculoCartasDeConversa`), menos enquanto está aberta (um link direto
+/// ainda chega nela) e para quem ganhou convite depois. É a última, então os
+/// índices das outras seguem iguais aos dos ramos do shell, que não mudam.
+List<DestinoDaMoldura> _destinosNoMenu(Estado estado, int abaAtual) {
+  final semConversas =
+      estado.usoDasConversas.foraDoMenu &&
+      !Recursos.conversasSemLimite &&
+      abaAtual != _destinos.length - 1;
+  return semConversas ? _destinos.sublist(0, _destinos.length - 1) : _destinos;
+}
+
 /// Um nó de foco por aba, criados uma vez para o app inteiro, não por
 /// instância da TabernaculoMoldura: as rotas de cada aba são estáticas em [_router], e
 /// tanto o `builder` da rota quanto o toque na barra de navegação (em
@@ -309,7 +321,7 @@ final _router = GoRouter(
   // Reavalia o redirect quando a configuração remota chega ou quando a
   // Nuvem fica pronta: sem a Nuvem aqui, um link de chat aberto antes do App
   // Check terminar (`Nuvem.email` some até `_pronta` virar true) seria
-  // devolvido para /hoje mesmo com o e-mail já na allowlist, e o `notifyListeners`
+  // devolvido para /conversas mesmo com a conta aberta, e o `notifyListeners`
   // de `authStateChanges` que chega depois não reavaliaria a rota.
   refreshListenable: Listenable.merge([ConfigAdmin.instancia, Nuvem.instancia]),
   redirect: (context, state) {
@@ -331,13 +343,11 @@ final _router = GoRouter(
         !Recursos.biblioteca) {
       return '/biblioteca';
     }
-    // A aba Conversas é livre para todo mundo (ver TelaConversas, que troca
-    // as cartas pelo convite ao WhatsApp sem o recurso). Só o chat de cada
-    // persona continua trancado por link direto — é ele que chama a API
-    // paga.
+    // O chat de cada persona pede conta: sem ela (ou antes de ela carregar),
+    // o link direto cai na aba Conversas, que mostra o convite de entrar.
     if (!Recursos.conversas &&
         todasAsPersonas.any((p) => state.uri.path.startsWith('/${p.slug}'))) {
-      return '/hoje';
+      return '/conversas';
     }
     return null;
   },
@@ -475,10 +485,16 @@ final _router = GoRouter(
       ),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => TabernaculoMoldura(
-        navigationShell: navigationShell,
-        destinos: _destinos,
-        escoposDasAbas: _escoposDasAbas,
+      builder: (context, state, navigationShell) => ListenableBuilder(
+        listenable: ConfigAdmin.instancia,
+        builder: (context, _) => TabernaculoMoldura(
+          navigationShell: navigationShell,
+          destinos: _destinosNoMenu(
+            EscopoDoEstado.de(context),
+            navigationShell.currentIndex,
+          ),
+          escoposDasAbas: _escoposDasAbas,
+        ),
       ),
       branches: [
         for (final (i, d) in _destinos.indexed)

@@ -224,6 +224,21 @@ Future<void> ajustesDeLeitura(BuildContext context, Estado estado) {
                   ),
                 // Só na web: no app instalado todos os textos já vêm dentro.
                 TabernaculoTextosOffline(textos: TextosOffline.instancia),
+                // O caminho de volta de quem tirou a aba do menu (ver
+                // `TabernaculoCartasDeConversa`).
+                if (estado.usoDasConversas.foraDoMenu &&
+                    !Recursos.conversasSemLimite)
+                  ListTile(
+                    leading: FaIcon(
+                      FontAwesomeIcons.comments,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    title: const Text('Devolver Conversas ao menu'),
+                    onTap: () {
+                      Navigator.pop(folha);
+                      estado.usoDasConversas.definirForaDoMenu(false);
+                    },
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     TabernaculoEspacamento.sp20,

@@ -6,7 +6,9 @@ import '../dados/denuncias.dart';
 import '../dados/estado.dart';
 import '../dados/ia.dart';
 import '../dados/modelos.dart';
+import '../dados/nuvem.dart';
 import '../dados/personas.dart';
+import '../dados/recursos.dart';
 import '../dados/registro.dart';
 import '../funcoes/aviso.dart';
 import '../telas/chat.dart';
@@ -55,6 +57,8 @@ class ChatControlador extends ChangeNotifier {
       estado: EscopoDoEstado.de(context),
       chamar: perguntar,
       conversaId: conversaId,
+      semLimite: () => Recursos.conversasSemLimite,
+      conferirUso: () => Nuvem.instancia.conferirUsoDasConversas(),
     );
     conversador = conversadorNovo;
     _ouvinteConversador = () => aoMudarConversador(context);
