@@ -67,6 +67,7 @@ export 'faixa.dart';
 export 'fala_da_persona.dart';
 export 'assinatura_de_spurgeon.dart';
 export 'filete.dart';
+export 'filtro_da_revista.dart';
 export 'filtro_por_livro_da_biblia.dart';
 export 'folha_de_ajustes.dart';
 export 'folha_de_entrar.dart';

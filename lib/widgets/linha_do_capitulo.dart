@@ -11,6 +11,7 @@ class TabernaculoLinhaDoCapitulo extends StatelessWidget {
     required this.lido,
     required this.parouAqui,
     required this.aoAbrir,
+    this.detalhe,
   });
 
   final int numero;
@@ -18,6 +19,10 @@ class TabernaculoLinhaDoCapitulo extends StatelessWidget {
   final bool lido;
   final bool parouAqui;
   final VoidCallback aoAbrir;
+
+  /// Linha menor sob o título, como o ano e o tema de um texto da
+  /// revista. Nula nos livros comuns.
+  final String? detalhe;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,7 @@ class TabernaculoLinhaDoCapitulo extends StatelessWidget {
       onTap: aoAbrir,
       label:
           'Capítulo $numero, $titulo'
+          '${detalhe == null ? '' : ', $detalhe'}'
           '${lido ? ', lido' : ''}'
           '${parouAqui ? ', parei aqui' : ''}',
       child: ListTile(
@@ -60,6 +66,9 @@ class TabernaculoLinhaDoCapitulo extends StatelessWidget {
           ),
         ),
         title: Text(titulo, style: tema.bodyLarge),
+        subtitle: detalhe == null
+            ? null
+            : Text(detalhe!, style: tema.labelMedium),
         trailing: parouAqui
             ? Text('Parei aqui', style: tema.labelMedium)
             : null,
