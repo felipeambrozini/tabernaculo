@@ -90,7 +90,13 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
         if (capitulos == null || capitulos.isEmpty) {
           return aviso(
             '',
-            TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo),
+            TabernaculoAvisoDeErro(
+              aoTentarDeNovo: _tentarDeNovo,
+              detalhe: obra.textoEmIngles
+                  ? 'O texto em inglês é local e não está neste build. '
+                        'Reinicie o app por completo para ele entrar'
+                  : 'Verifique a conexão e tente de novo',
+            ),
           );
         }
         final indice = widget.capitulo - 1;

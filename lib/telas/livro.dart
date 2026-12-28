@@ -108,6 +108,16 @@ class _TelaDoLivroState extends State<TelaDoLivro> {
                     if (capitulos == null || capitulos.isEmpty) {
                       return TabernaculoAvisoDeErro(
                         aoTentarDeNovo: _tentarDeNovo,
+                        // O _en é arquivo local fora do git: num build
+                        // anterior à entrada dele, ou publicado, o asset
+                        // não existe e não é a conexão. Asset novo só
+                        // entra reiniciando o app por completo, hot reload
+                        // não basta.
+                        detalhe: obra.textoEmIngles
+                            ? 'O texto em inglês é local e não está neste '
+                                  'build. Reinicie o app por completo para '
+                                  'ele entrar'
+                            : 'Verifique a conexão e tente de novo',
                       );
                     }
                     return TabernaculoSumarioDoLivro(
