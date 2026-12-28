@@ -257,11 +257,11 @@ void main() {
     test('o áudio fica em pasta própria, por período', () {
       expect(
         caminhoRelativoParaChave(chaveDeDevocional('interprete_manha', 5, 3)),
-        'devocionais/o_interprete/manha/05-03.mp3',
+        'devocionais/o_interprete/manha/5-3.mp3',
       );
       expect(
         caminhoRelativoParaChave(chaveDeDevocional('manha', 5, 3)),
-        'devocionais/manha_e_noite/manha/05-03.mp3',
+        'devocionais/manha_e_noite/manha/5-3.mp3',
       );
     });
   });

@@ -57,16 +57,13 @@ String chaveDoCapituloDoLivro(String slug, int numero) => 'livro:$slug.$numero';
 String chaveDoComentario(String livro, int capitulo, int versiculo) =>
     'comentario:$livro.$capitulo.$versiculo';
 
-/// A chave da voz para um devocional ("devocional:manha:19-08",
-/// "devocional:promessas:01-01"): [dia] e [mes] sempre com dois dígitos, na
-/// ordem DD-MM — o mesmo formato que `audio_gen` grava os mp3 (ver
-/// gerar_manha_noite.py / gerar_promessas.py). Um formato feito à mão aqui
-/// (ex: "$mes/$dia" sem zero à esquerda) já causou o botão de ouvir nunca
-/// achar o arquivo. *O Intérprete* usa "interprete_manha" e
-/// "interprete_noite" (gerar_interprete.py).
+/// A chave da voz para um devocional ("devocional:manha:19-8",
+/// "devocional:promessas:1-1"): [dia] e [mes] sem zero à esquerda, na
+/// ordem D-M — o mesmo formato dos JSON divididos e dos mp3 depois da
+/// renomeação no Storage em 28/12/2026. *O Intérprete* usa
+/// "interprete_manha" e "interprete_noite" (gerar_interprete.py).
 String chaveDeDevocional(String leitura, int dia, int mes) =>
-    'devocional:$leitura:'
-    '${dia.toString().padLeft(2, '0')}-${mes.toString().padLeft(2, '0')}';
+    'devocional:$leitura:$dia-$mes';
 
 /// Se o áudio já mora no Storage na estrutura dos assets: Biblioteca por
 /// seção (`biblioteca/livros/<slug>/`, `biblioteca/sermoes/<slug>/`,
@@ -157,6 +154,16 @@ String? caminhoLegadoParaChave(String chave) {
     final partes = chave.substring('comentario:'.length).split('.');
     if (partes.length != 3) return null;
     return 'comentarios/${partes[0]}/${partes[1]}-${partes[2]}.mp3';
+  }
+  if (chave.startsWith('devocional:')) {
+    // Antes da renomeação, o mp3 do devocional tinha zero à esquerda
+    // (01-01.mp3); o cache offline antigo continua reconhecido.
+    final atual = caminhoRelativoParaChave(chave);
+    if (atual == null) return null;
+    return atual.replaceAllMapped(
+      RegExp(r'/(\d+)-(\d+)\.mp3$'),
+      (m) => '/${m[1]!.padLeft(2, '0')}-${m[2]!.padLeft(2, '0')}.mp3',
+    );
   }
   if (!chave.startsWith('livro:')) return null;
   final partes = chave.substring('livro:'.length).split('.');
