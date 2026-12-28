@@ -49,6 +49,14 @@ class _CarregaUmaVezState<T> extends State<TabernaculoCarregaUmaVez<T>> {
   /// conteúdo que já estava na tela.
   bool? _comFade;
 
+  /// O último quadro da espera (esqueleto, candeia), guardado para ficar
+  /// atrás do conteúdo enquanto ele esmaece para dentro. Sem isto, o fade
+  /// começava do zero sobre fundo vazio: no sumário do Metropolitano, o
+  /// shimmer sumia, a tela ficava vazia e só depois filtro e lista
+  /// apareciam. Com a espera atrás, ela só sai quando o conteúdo já está
+  /// opaco por cima dela.
+  Widget? _espera;
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +70,7 @@ class _CarregaUmaVezState<T> extends State<TabernaculoCarregaUmaVez<T>> {
       _futuro = widget.carregar();
       _inicio = DateTime.now();
       _comFade = null;
+      _espera = null;
     }
   }
 
@@ -70,19 +79,38 @@ class _CarregaUmaVezState<T> extends State<TabernaculoCarregaUmaVez<T>> {
     future: _futuro,
     builder: (context, snap) {
       final filho = widget.construir(context, snap);
-      // A espera em si não esmaece: o fade é só do conteúdo que chega (ou do
-      // erro), e curto, para não brigar com a página que vira por cima dele.
-      if (snap.connectionState != ConnectionState.done) return filho;
+      if (snap.connectionState != ConnectionState.done) {
+        _espera = filho;
+        return filho;
+      }
       _comFade ??=
           DateTime.now().difference(_inicio) >
           const Duration(milliseconds: 300);
-      if (!_comFade!) return filho;
+      if (!_comFade! || _espera == null) return filho;
+      // O conteúdo esmaece para dentro por cima da espera, que continua
+      // visível até ele ficar opaco: nenhum quadro vazio no meio. A espera
+      // sai da árvore quando o fade termina. HeroMode desligado nela para
+      // a capa do esqueleto não duplicar a tag da capa do conteúdo.
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
         duration: duracaoDoMovimento(context, 180),
         curve: Curves.easeOutCubic,
-        builder: (context, opacidade, filho) =>
+        onEnd: () {
+          if (mounted && _espera != null) setState(() => _espera = null);
+        },
+        builder: (context, opacidade, filho) => Stack(
+          children: [
+            if (_espera != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: HeroMode(enabled: false, child: _espera!),
+                  ),
+                ),
+              ),
             Opacity(opacity: opacidade, child: filho),
+          ],
+        ),
         child: filho,
       );
     },

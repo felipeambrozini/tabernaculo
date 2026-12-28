@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,5 +120,45 @@ void main() {
       reason: 'girar é promessa de que algo vai chegar; aqui não vai',
     );
     expect(find.text('Não foi possível carregar'), findsOneWidget);
+  });
+
+  // No sumário do Metropolitano, o shimmer sumia, a tela ficava vazia e só
+  // depois filtro e lista apareciam: o fade do conteúdo começava do zero
+  // sobre fundo vazio. A espera tem que ficar atrás até o conteúdo ficar
+  // opaco, sem quadro vazio no meio.
+  testWidgets('a espera fica atrás do conteúdo até o fade terminar', (
+    tester,
+  ) async {
+    final pedido = Completer<String>();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TabernaculoCarregaUmaVez<String>(
+          chave: 'lenta',
+          carregar: () => pedido.future,
+          construir: (context, snap) =>
+              Text(snap.data ?? 'esperando', textDirection: TextDirection.ltr),
+        ),
+      ),
+    );
+    expect(find.text('esperando'), findsOneWidget);
+
+    // Espera perceptível de verdade, para o fade entrar.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 350)),
+    );
+    pedido.complete('conteúdo');
+    await tester.pump();
+
+    expect(
+      find.text('esperando'),
+      findsOneWidget,
+      reason: 'a espera não pode sumir antes do conteúdo aparecer',
+    );
+    expect(find.text('conteúdo'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.text('esperando'), findsNothing);
+    expect(find.text('conteúdo'), findsOneWidget);
   });
 }
