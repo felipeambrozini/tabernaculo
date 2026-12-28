@@ -90,6 +90,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'Dezesseis sermões sobre figuras da Escritura',
     capa: 'assets/imagens/capa_tipos_e_emblemas.webp',
     totalDeCapitulos: 17,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'comentando_e_comentarios',
@@ -112,6 +113,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'O que Cristo realizou por nós',
     capa: 'assets/imagens/capa_as_gloriosas_realizacoes_de_cristo.webp',
     totalDeCapitulos: 8,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'a_biblia_e_o_jornal',
@@ -126,6 +128,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'Sete discursos sobre Isaías 61 para os que choram',
     capa: 'assets/imagens/capa_o_consolador_dos_aflitos.webp',
     totalDeCapitulos: 8,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'pregadores_excentricos',
@@ -154,6 +157,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'Sermões do campo: arado, semente, ceifa e celeiro',
     capa: 'assets/imagens/capa_conversas_com_lavradores.webp',
     totalDeCapitulos: 19,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'flores_de_um_jardim_puritano',
@@ -168,6 +172,7 @@ const obrasDaBiblioteca = [
     subtitulo: '264 esboços sobre textos bíblicos',
     capa: 'assets/imagens/capa_esbocos_de_sermoes.webp',
     totalDeCapitulos: 264,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'somente_pela_graca',
@@ -232,6 +237,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'Doze sermões escolhidos pelo próprio Spurgeon',
     capa: 'assets/imagens/capa_mensagens_a_multidao.webp',
     totalDeCapitulos: 14,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'o_fio_do_labirinto',
@@ -274,6 +280,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'Meditações e discursos para a Ceia do Senhor',
     capa: 'assets/imagens/capa_ate_que_ele_venha.webp',
     totalDeCapitulos: 21,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'conselhos_aos_obreiros_cristaos',
@@ -316,6 +323,7 @@ const obrasDaBiblioteca = [
     subtitulo: 'Sessenta sermões sobre os tipos e as profecias do Messias',
     capa: 'assets/imagens/capa_cristo_no_antigo_testamento.webp',
     totalDeCapitulos: 61,
+    deSermoes: true,
   ),
   ObraDaBiblioteca(
     slug: 'um_ministerio_completo',

@@ -7,6 +7,7 @@ class ObraDaBiblioteca {
     required this.subtitulo,
     required this.capa,
     this.totalDeCapitulos = 0,
+    this.deSermoes = false,
   });
 
   /// Nome do arquivo em `assets/livros/` e trecho da URL.
@@ -21,6 +22,12 @@ class ObraDaBiblioteca {
   /// Número de capítulos no asset `assets/livros/<slug>.json`. 0 quando não
   /// declarado; quem precisa do total carrega os capítulos por `Biblioteca`.
   final int totalDeCapitulos;
+
+  /// Livro de sermões com texto-base identificável em cada capítulo: o
+  /// sumário ganha o filtro pelos 66 livros da Bíblia (ver
+  /// `livroDoTextoBase`). Declarar aqui é o que basta para um livro novo de
+  /// sermões, como os Púlpitos, nascer com o filtro.
+  final bool deSermoes;
 }
 
 class CapituloDoLivro {

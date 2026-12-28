@@ -6,12 +6,14 @@ import '../dados/audio_offline.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
+import '../dados/texto_base.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/compartilhar_biblioteca.dart';
 import '../funcoes/terminar_leitura.dart';
 import 'baixar_livro.dart';
 import 'botao.dart';
 import 'cartao_da_obra.dart';
+import 'filtro_por_livro_da_biblia.dart';
 import 'linha_do_capitulo.dart';
 import 'movimento.dart';
 
@@ -38,6 +40,11 @@ class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
   /// Muda só quando a leitura termina aqui, para a celebração curta do
   /// metal disparar uma vez. Abrir o sumário já concluído não celebra.
   Object? _celebracao;
+
+  /// Slug do livro da Bíblia filtrado no sumário de um livro de sermões, ou
+  /// `null` para todos. Mora no estado: abrir um capítulo e voltar mantém o
+  /// filtro, como a pessoa deixou.
+  String? _livroFiltrado;
 
   @override
   Widget build(BuildContext context) {
@@ -127,15 +134,35 @@ class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
           livro: LivroParaBaixar.daBiblioteca(obra, capitulos.length),
         ),
         const SizedBox(height: TabernaculoEspacamento.sp20),
-        for (final (indice, capitulo) in capitulos.indexed)
-          TabernaculoLinhaDoCapitulo(
-            numero: indice + 1,
-            titulo: capitulo.titulo,
-            lido: logado && leitura.foiLido(obra.slug, indice),
-            parouAqui: posicao?.capitulo == indice,
-            aoAbrir: () =>
-                context.push('/biblioteca/${obra.slug}/${indice + 1}'),
+        if (obra.deSermoes) ...[
+          TabernaculoFiltroPorLivroDaBiblia(
+            contagem: contagemPorLivroDaBiblia(capitulos),
+            escolhido: _livroFiltrado,
+            aoEscolher: (slug) => setState(() => _livroFiltrado = slug),
           ),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+        ],
+        // Filtrar troca a lista com fade e deslize curto, como toda troca
+        // de conteúdo no mesmo lugar; a chave é o filtro.
+        TabernaculoTroca(
+          milissegundos: 200,
+          child: Column(
+            key: ValueKey('capitulos-${_livroFiltrado ?? 'todos'}'),
+            children: [
+              for (final (indice, capitulo) in capitulos.indexed)
+                if (_livroFiltrado == null ||
+                    livroDoTextoBase(capitulo)?.slug == _livroFiltrado)
+                  TabernaculoLinhaDoCapitulo(
+                    numero: indice + 1,
+                    titulo: capitulo.titulo,
+                    lido: logado && leitura.foiLido(obra.slug, indice),
+                    parouAqui: posicao?.capitulo == indice,
+                    aoAbrir: () =>
+                        context.push('/biblioteca/${obra.slug}/${indice + 1}'),
+                  ),
+            ],
+          ),
+        ),
       ],
     );
   }

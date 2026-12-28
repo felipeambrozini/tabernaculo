@@ -11,11 +11,10 @@ import 'botao_de_voz.dart';
 import 'comentarios_do_capitulo.dart';
 import 'filete.dart';
 import 'linha_de_versiculo.dart';
-import 'textos_da_biblioteca.dart';
 
 /// A lista rolável de um capítulo: o cabeçalho (abertura do livro, título e
-/// voz), um [TabernaculoLinhaDeVersiculo] por versículo e, no fim, os textos de
-/// Spurgeon sobre o capítulo e o botão do próximo.
+/// voz), um [TabernaculoLinhaDeVersiculo] por versículo e, no fim, o botão do
+/// próximo.
 class TabernaculoLeitorDaBiblia extends StatelessWidget {
   const TabernaculoLeitorDaBiblia({
     super.key,
@@ -137,7 +136,6 @@ class TabernaculoLeitorDaBiblia extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TabernaculoTextosDaBiblioteca(capitulo: capitulo),
               if (proximo != null && aoAvancar != null)
                 Padding(
                   padding: const EdgeInsets.only(
