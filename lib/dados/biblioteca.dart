@@ -91,6 +91,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_tipos_e_emblemas.webp',
     totalDeCapitulos: 17,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'comentando_e_comentarios',
@@ -114,6 +115,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_as_gloriosas_realizacoes_de_cristo.webp',
     totalDeCapitulos: 8,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'a_biblia_e_o_jornal',
@@ -129,6 +131,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_o_consolador_dos_aflitos.webp',
     totalDeCapitulos: 8,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'pregadores_excentricos',
@@ -158,6 +161,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_conversas_com_lavradores.webp',
     totalDeCapitulos: 19,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'flores_de_um_jardim_puritano',
@@ -173,6 +177,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_esbocos_de_sermoes.webp',
     totalDeCapitulos: 264,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'somente_pela_graca',
@@ -238,6 +243,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_mensagens_a_multidao.webp',
     totalDeCapitulos: 14,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'o_fio_do_labirinto',
@@ -281,6 +287,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_ate_que_ele_venha.webp',
     totalDeCapitulos: 21,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'conselhos_aos_obreiros_cristaos',
@@ -324,6 +331,7 @@ const obrasDaBiblioteca = [
     capa: 'assets/imagens/capa_cristo_no_antigo_testamento.webp',
     totalDeCapitulos: 61,
     deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
   ),
   ObraDaBiblioteca(
     slug: 'um_ministerio_completo',
@@ -361,6 +369,19 @@ const obrasDaBiblioteca = [
     totalDeCapitulos: 28,
   ),
 ];
+
+/// A revista *A Espada e a Colher de Pedreiro*, ainda sem texto no app:
+/// mora fora de [obrasDaBiblioteca] para não entrar na estante de sempre, na
+/// busca nem nos planos antes da hora. Na Biblioteca dividida ela já ocupa a
+/// seção Revistas com a capa dela, sem capítulos inventados; quando o
+/// texto entrar, ela passa para [obrasDaBiblioteca] como as outras obras.
+const obraDaRevista = ObraDaBiblioteca(
+  slug: 'a_espada_e_a_colher_de_pedreiro',
+  titulo: 'A Espada e a Colher de Pedreiro',
+  subtitulo: 'A revista mensal de Spurgeon, desde 1865 · em preparação',
+  capa: 'assets/imagens/capa_a_espada_e_a_colher_de_pedreiro.webp',
+  secao: SecaoDaBiblioteca.revistas,
+);
 
 ObraDaBiblioteca? obraPorSlug(String slug) {
   for (final obra in obrasDaBiblioteca) {

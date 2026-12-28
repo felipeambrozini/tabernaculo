@@ -1,3 +1,16 @@
+/// A seção da Biblioteca dividida onde a obra mora: Livros, Revistas ou
+/// Sermões. Só aparece com a Biblioteca dividida ligada (ver
+/// `Recursos.bibliotecaDividida`); a estante de sempre ignora a seção.
+enum SecaoDaBiblioteca {
+  livros('Livros'),
+  revistas('Revistas'),
+  sermoes('Sermões');
+
+  const SecaoDaBiblioteca(this.nome);
+
+  final String nome;
+}
+
 /// Um livro de Spurgeon da biblioteca. Distinto do `Livro` do canon (os 66
 /// livros da Bíblia): aqui é uma obra traduzida, lida por capítulo.
 class ObraDaBiblioteca {
@@ -8,6 +21,7 @@ class ObraDaBiblioteca {
     required this.capa,
     this.totalDeCapitulos = 0,
     this.deSermoes = false,
+    this.secao,
   });
 
   /// Nome do arquivo em `assets/livros/` e trecho da URL.
@@ -28,6 +42,16 @@ class ObraDaBiblioteca {
   /// `livroDoTextoBase`). Declarar aqui é o que basta para um livro novo de
   /// sermões, como os Púlpitos, nascer com o filtro.
   final bool deSermoes;
+
+  /// A seção declarada na Biblioteca dividida. Nula vale o padrão de
+  /// [secaoEfetiva]: sermões para [deSermoes], livros para o resto. A
+  /// revista declara [SecaoDaBiblioteca.revistas] aqui.
+  final SecaoDaBiblioteca? secao;
+
+  /// Onde a obra aparece na Biblioteca dividida.
+  SecaoDaBiblioteca get secaoEfetiva =>
+      secao ??
+      (deSermoes ? SecaoDaBiblioteca.sermoes : SecaoDaBiblioteca.livros);
 }
 
 class CapituloDoLivro {

@@ -268,6 +268,20 @@ class _TelaAdminState extends State<TelaAdmin> {
           ),
         if (config.carregado)
           TabernaculoInterruptor(
+            titulo: 'Biblioteca dividida',
+            subtitulo:
+                'Livros, Revistas e Sermões em abas. Desligado, só a sua '
+                'conta vê a dividida; os demais veem a Biblioteca de sempre.',
+            valor: config.bibliotecaDivididaAtivo,
+            salvando: _salvando.contains('bibliotecaDivididaAtivo'),
+            aoMudar: (novo) => _alternar(
+              'bibliotecaDivididaAtivo',
+              'Biblioteca dividida',
+              novo,
+            ),
+          ),
+        if (config.carregado)
+          TabernaculoInterruptor(
             titulo: 'Recursos extras',
             subtitulo:
                 'A revista e os sermões, quando entrarem no app. Desligado, '

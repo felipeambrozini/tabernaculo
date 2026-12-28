@@ -13,7 +13,9 @@ import 'registro.dart';
 /// cada recurso. Sem ele (primeiro deploy, sem rede, teste) vale o padrão de
 /// cada campo: ligado, exceto `loginAppleAtivo`, que começa desligado porque
 /// o provedor Apple só existe depois da assinatura paga e da configuração no
-/// Firebase, e `recursosExtrasAtivo`, desligado até os áudios existirem.
+/// Firebase, `recursosExtrasAtivo`, desligado até os áudios existirem, e
+/// `bibliotecaDivididaAtivo`, desligado até a Biblioteca dividida abrir a
+/// todos (o dono a vê mesmo desligado, ver `Recursos.bibliotecaDividida`).
 ///
 /// Os convidados do chat ficam fora dele, um documento por e-mail em
 /// `convidados/{email}`: o documento de configuração é público, e a lista
@@ -46,6 +48,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool _loginAppleAtivo = false;
   bool _interpreteAtivo = true;
   bool _recursosExtrasAtivo = false;
+  bool _bibliotecaDivididaAtivo = false;
 
   /// Se algum snapshot (ou mapa de teste) já foi aplicado. Antes disso os
   /// getters valem os padrões acima, e `Recursos.conversas` não libera ninguém.
@@ -79,6 +82,7 @@ class ConfigAdmin extends ChangeNotifier {
   bool get loginAppleAtivo => _loginAppleAtivo;
   bool get interpreteAtivo => _interpreteAtivo;
   bool get recursosExtrasAtivo => _recursosExtrasAtivo;
+  bool get bibliotecaDivididaAtivo => _bibliotecaDivididaAtivo;
   bool get carregado => _carregado;
 
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _assinatura;
@@ -182,8 +186,8 @@ class ConfigAdmin extends ChangeNotifier {
 
   /// Aplica um mapa do Firestore (ou null, documento ainda inexistente) aos
   /// campos. Campo ausente ou fora do tipo mantém o padrão do campo (ligado,
-  /// exceto `loginAppleAtivo` e `recursosExtrasAtivo`, que começam
-  /// desligados) — um documento velho nunca desliga um recurso novo por
+  /// exceto `loginAppleAtivo`, `recursosExtrasAtivo` e
+  /// `bibliotecaDivididaAtivo`, que começam desligados) — um documento velho nunca desliga um recurso novo por
   /// acidente, nem abre os extras antes da hora.
   @visibleForTesting
   void aplicarMapa(Map<String, dynamic>? mapa) {
@@ -210,6 +214,7 @@ class ConfigAdmin extends ChangeNotifier {
     _loginAppleAtivo = ligado('loginAppleAtivo', padrao: false);
     _interpreteAtivo = ligado('interpreteAtivo');
     _recursosExtrasAtivo = ligado('recursosExtrasAtivo', padrao: false);
+    _bibliotecaDivididaAtivo = ligado('bibliotecaDivididaAtivo', padrao: false);
     _carregado = true;
     notifyListeners();
   }
@@ -250,6 +255,7 @@ class ConfigAdmin extends ChangeNotifier {
     bool? loginAppleAtivo,
     bool? interpreteAtivo,
     bool? recursosExtrasAtivo,
+    bool? bibliotecaDivididaAtivo,
     bool carregado = true,
     bool conviteConferido = true,
   }) {
@@ -271,6 +277,9 @@ class ConfigAdmin extends ChangeNotifier {
     if (interpreteAtivo != null) _interpreteAtivo = interpreteAtivo;
     if (recursosExtrasAtivo != null) {
       _recursosExtrasAtivo = recursosExtrasAtivo;
+    }
+    if (bibliotecaDivididaAtivo != null) {
+      _bibliotecaDivididaAtivo = bibliotecaDivididaAtivo;
     }
     _carregado = carregado;
     _conviteConferido = conviteConferido;
@@ -297,6 +306,7 @@ class ConfigAdmin extends ChangeNotifier {
     _loginAppleAtivo = false;
     _interpreteAtivo = true;
     _recursosExtrasAtivo = false;
+    _bibliotecaDivididaAtivo = false;
     _carregado = false;
     notifyListeners();
   }
@@ -323,6 +333,7 @@ class ConfigAdmin extends ChangeNotifier {
       'loginAppleAtivo',
       'interpreteAtivo',
       'recursosExtrasAtivo',
+      'bibliotecaDivididaAtivo',
     };
     if (!conhecidos.contains(campo)) {
       throw ArgumentError('Campo desconhecido: $campo');

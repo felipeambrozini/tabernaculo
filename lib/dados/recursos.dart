@@ -105,6 +105,17 @@ class Recursos {
   /// Override para teste, mesmo padrão de [conversasForcado].
   static bool? recursosExtrasForcado;
 
+  /// A Biblioteca dividida em Livros, Revistas e Sermões. Desligado por
+  /// padrão: a conta do dono vê a dividida mesmo com ele desligado, para
+  /// conferir antes de abrir a todos, como nos [recursosExtras]; os demais
+  /// veem a Biblioteca de sempre até o painel ligar.
+  static bool get bibliotecaDividida =>
+      bibliotecaDivididaForcado ??
+      (ConfigAdmin.instancia.bibliotecaDivididaAtivo || ehAdmin);
+
+  /// Override para teste, mesmo padrão de [conversasForcado].
+  static bool? bibliotecaDivididaForcado;
+
   /// Cronograma anual (aba "Cronograma" dentro do Plano).
   static bool get cronograma =>
       cronogramaForcado ?? ConfigAdmin.instancia.cronogramaAtivo;
