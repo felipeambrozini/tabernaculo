@@ -9,6 +9,11 @@ void main() {
         expect(TipoDeDevocional.manha.rota, 'manha');
         expect(TipoDeDevocional.noite.rota, 'noite');
         expect(TipoDeDevocional.promessa.rota, 'promessas');
+        // O Intérprete divide a rota do período e se marca à parte.
+        expect(TipoDeDevocional.interpreteManha.rota, 'manha');
+        expect(TipoDeDevocional.interpreteNoite.rota, 'noite');
+        expect(TipoDeDevocional.interpreteManha.interprete, isTrue);
+        expect(TipoDeDevocional.manha.interprete, isFalse);
       },
     );
   });

@@ -220,7 +220,8 @@ class TabernaculoOpcaoDeDevocionais extends StatelessWidget {
           title: const Text('Incluir devocionais dos livros'),
           subtitle: const Text(
             'Junto de cada capítulo, os devocionais de Manhã, '
-            'Noite e Promessas de Deus que citam aquele texto.',
+            'Noite, Promessas de Deus e O Intérprete que citam '
+            'aquele texto.',
           ),
           value: incluir,
           onChanged: aoMudarIncluir,

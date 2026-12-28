@@ -13,8 +13,9 @@ import '../widgets/widgets.dart';
 ///
 /// Os achados da Bíblia chegam por stream e aparecem conforme os livros são
 /// lidos, então a tela mostra Gênesis enquanto o resto ainda carrega, em vez
-/// de travar até o fim. Os devocionais são só 366+366 registros já cacheados
-/// por completo depois da primeira leitura (`Conteudo.buscarDevocionais`,
+/// de travar até o fim. Os devocionais são só 732+366+732 registros já
+/// cacheados por completo depois da primeira leitura
+/// (`Conteudo.buscarDevocionais`,
 /// bem mais barato que varrer a Bíblia), então essa aba não precisa de
 /// stream nem de teto de resultados. Os livros somam 25 MB: chegam por stream,
 /// um lote por livro, e só com a aba Biblioteca aberta.

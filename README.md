@@ -240,9 +240,9 @@ Flutter (Android, iOS e web a partir do mesmo código).
   três abas. A lupa na barra da Bíblia, do Devocional e da Biblioteca abre a
   busca na aba correspondente, e o resultado de um livro abre o capítulo no
   parágrafo achado.
-- **Spurgeon sobre o capítulo**: no fim de cada capítulo da Bíblia, os textos
-  da Biblioteca que tratam dele (*Tesouro de Davi* nos Salmos, *O Evangelho do
-  Reino* em Mateus, os esboços e os sermões pelo texto-base).
+- **Filtro por livro da Bíblia**: no sumário de um livro de sermões
+  (*Esboços de Sermões* e os outros declarados `deSermoes`), um filtro pelos
+  66 livros mostra só os sermões com texto-base naquele livro.
 - **Linha do tempo** da vida de Spurgeon, de 1834 a 1892, no topo da estante:
   cada marco abre o capítulo da *Autobiografia* que o conta.
 - **Palavras de Deus em vermelho**: na Bíblia, as falas de Deus Pai, de Jesus
@@ -622,16 +622,16 @@ para um livro volta para a estante.
   instalado. O texto e o link saem de
   `lib/funcoes/compartilhar_biblioteca.dart`.
 - **Consulta**: quem chega a um capítulo por fora da leitura (a resposta do
-  chat, o fim do capítulo da Bíblia, a busca, a linha do tempo) o abre por
+  chat, a busca, a linha do tempo) o abre por
   `/consultar/<slug>/<n>`, que não grava posição nem marca leitura. Com
   `?paragrafo=<p>` (a partir de 1), abre rolado até o parágrafo. As telas usam
   `abrirNaBiblioteca` (`lib/funcoes/abrir_na_biblioteca.dart`).
-- **Da Bíblia para a Biblioteca**: o índice `lib/dados/ligacoes_da_biblia.dart`
-  é gerado por `tools/biblioteca/ligacoes_da_biblia.py`, para o leitor da
-  Bíblia não carregar livro nenhum. Rode-o de novo quando mudar capítulo ou
-  título de *Tesouro de Davi*, *Alfabeto de Ouro*, *O Evangelho do Reino*,
-  *Esboços de Sermões* ou *Cristo no Antigo Testamento*:
-  `test/ligacoes_da_biblia_test.dart` falha se um destino não bater.
+- **Filtro de sermões por livro da Bíblia**: `lib/dados/texto_base.dart`
+  reconhece o texto-base nos primeiros parágrafos de cada capítulo (abrindo
+  o parágrafo ou fechando a citação). Livro de sermões novo entra no filtro
+  declarando `deSermoes: true` em `obrasDaBiblioteca`, sem código por slug:
+  é assim que o Púlpito de New Park Street e o Púlpito do Tabernáculo
+  Metropolitano vão nascer com o filtro.
 - **Busca no texto**: `lib/dados/busca_na_biblioteca.dart` lê um livro por vez
   e entrega os achados conforme chegam. Só começa com a aba Biblioteca aberta,
   para quem busca na Bíblia não baixar os 25 MB da estante na web.
@@ -1090,7 +1090,8 @@ motivo novo.
 
 - **Devocionais dentro do plano personalizado** (31/08/2026): `Conteudo` ganhou
   `aquecerIndiceDeDevocionais()`/`devocionaisDoCapitulo(livro, capítulo)`, um
-  índice livro+capítulo → devocionais (Manhã, Noite, Promessas de Deus)
+  índice livro+capítulo → devocionais (Manhã, Noite, Promessas de Deus e
+  *O Intérprete* da manhã e da noite)
   construído reaproveitando `faixasDaReferencia()` sobre a citação já existente
   de cada devocional. `DiaDePlanoDoUsuario` trocou `faixas: List<Faixa>` por
   `itens: List<ItemDoDia>` (`lib/dados/modelos/cronograma.dart`), um sealed

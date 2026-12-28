@@ -188,6 +188,20 @@ void main() {
               .having((i) => i.chaveDoDia, 'chaveDoDia', '05-01'),
         ),
       );
+      // O Intérprete também entra: 01-01, manhã e noite, cita Gênesis 1.
+      expect(
+        antes.itens.whereType<ItemDeDevocional>(),
+        containsAll([
+          const ItemDeDevocional(
+            tipo: TipoDeDevocional.interpreteManha,
+            chaveDoDia: '01-01',
+          ),
+          const ItemDeDevocional(
+            tipo: TipoDeDevocional.interpreteNoite,
+            chaveDoDia: '01-01',
+          ),
+        ]),
+      );
 
       final depois = montarPlanoDeLeitura(
         livros: ['genesis'],

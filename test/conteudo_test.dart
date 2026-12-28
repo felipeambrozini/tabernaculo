@@ -250,6 +250,19 @@ void main() {
       expect(achados.single.data, '01-01');
     });
 
+    test(
+      'acha um termo só de O Intérprete, com período e bloco certos',
+      () async {
+        final achados = await Conteudo.instancia.buscarDevocionais(
+          'leitura em família deste ano',
+        );
+        expect(achados, hasLength(1));
+        expect(achados.single.leitura, 'manha');
+        expect(achados.single.interprete, isTrue);
+        expect(achados.single.data, '01-01');
+      },
+    );
+
     test('ignora acento e caixa, igual à busca da Bíblia', () async {
       final achados = await Conteudo.instancia.buscarDevocionais(
         'FATIGANTES PEREGRINACOES',
@@ -409,6 +422,15 @@ void main() {
             const ItemDeDevocional(
               tipo: TipoDeDevocional.noite,
               chaveDoDia: '05-01',
+            ),
+            // O Intérprete abre o ano em Gênesis 1, manhã e noite.
+            const ItemDeDevocional(
+              tipo: TipoDeDevocional.interpreteManha,
+              chaveDoDia: '01-01',
+            ),
+            const ItemDeDevocional(
+              tipo: TipoDeDevocional.interpreteNoite,
+              chaveDoDia: '01-01',
             ),
           ]),
         );

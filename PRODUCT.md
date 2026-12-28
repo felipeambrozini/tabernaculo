@@ -188,8 +188,9 @@ vitoriana dele, tratando o leitor por "tu".
   o plano para os outros; quem só participa pode sair, afetando só o próprio
   progresso. Ao criar o
   plano, uma caixa de marcar (desmarcada por padrão) inclui junto os devocionais
-  (Manhã, Noite, Promessas de Deus) cujo versículo citado cai no capítulo do
-  dia, antes ou depois dele, à escolha de quem cria; a prévia do plano já mostra
+  (Manhã, Noite, Promessas de Deus e *O Intérprete*) cujo versículo citado
+  cai no capítulo do dia, antes ou depois dele, à escolha de quem cria; a
+  prévia do plano já mostra
   o resultado. Depois de criado, quem criou pode editar tudo isso de novo pelo
   menu de opções do plano — nome, livros, ordem de leitura, dias e a
   inclusão/posição dos devocionais; mudar livros (inclusive só a ordem) ou dias
@@ -237,8 +238,9 @@ vitoriana dele, tratando o leitor por "tu".
   (Bíblia, devocionais e o texto dos livros da Biblioteca); a busca das
   marcações filtra referência e nota, não o corpo do versículo (deliberado). A
   aba de devocionais da busca tem filtro por data ("25/12", "25-12" ou "5/1") e
-  por leitura (Manhã, Noite, Promessas). O devocional aberto por um resultado
-  oferece "Voltar para a busca" no lugar de "Voltar para hoje", e trocar de
+  por leitura (Manhã, Noite, Promessas, O Intérprete). O devocional aberto
+  por um resultado oferece "Voltar para a busca" no lugar de "Voltar para
+  hoje", e trocar de
   leitura ou de data ali muda só aquela tela.
 - A referência da epígrafe do devocional (na Hoje e no Devocional) é um alvo
   de toque: abre a Bíblia no capítulo citado, com os versículos destacados.
@@ -298,10 +300,11 @@ vitoriana dele, tratando o leitor por "tu".
   Biblioteca depois de abrir outra aba. A busca no topo da estante filtra a
   lista pelo título enquanto se digita (sem acento e sem caixa), dentro do
   tema escolhido, e também é limpa ao voltar para a aba.
-- O fim de cada capítulo da Bíblia traz "Spurgeon sobre", a lista dos textos
-  da Biblioteca que tratam dele; capítulo sem texto não mostra nada. No topo da
-  estante, a linha do tempo da vida de Spurgeon leva aos capítulos da
-  *Autobiografia*. Os três caminhos somem com a Biblioteca desligada.
+- No sumário de um livro de sermões, o filtro pelos 66 livros da Bíblia
+  mostra só os sermões com texto-base naquele livro, com a contagem de cada
+  um; "Ver todos" limpa. No topo da estante, a linha do tempo da vida de
+  Spurgeon leva aos capítulos da *Autobiografia* e some com a Biblioteca
+  desligada.
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
   720px; na barra inferior, deslizar o dedo para a direita passa para a próxima
   aba e para a esquerda volta para a anterior, sem dar a volta nas pontas;

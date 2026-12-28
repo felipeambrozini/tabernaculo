@@ -41,7 +41,8 @@ class TabernaculoBotaoDeFaixa extends StatelessWidget {
   }
 }
 
-/// Botão que abre o devocional (Manhã, Noite ou Promessas) citado por um
+/// Botão que abre o devocional (Manhã, Noite, Promessas ou *O Intérprete*)
+/// citado por um
 /// capítulo do plano, na data em que foi publicado — o conteúdo não depende
 /// do ano, só do dia-mês (ver `Conteudo.chaveDoDia`).
 class TabernaculoBotaoDeDevocional extends StatelessWidget {
@@ -58,6 +59,8 @@ class TabernaculoBotaoDeDevocional extends StatelessWidget {
     TipoDeDevocional.manha => FontAwesomeIcons.sun,
     TipoDeDevocional.noite => FontAwesomeIcons.moon,
     TipoDeDevocional.promessa => FontAwesomeIcons.dove,
+    TipoDeDevocional.interpreteManha ||
+    TipoDeDevocional.interpreteNoite => FontAwesomeIcons.bookOpen,
   };
 
   /// Para Manhã e Noite, o nome do tipo. Para Promessas, o título da
@@ -84,7 +87,10 @@ class TabernaculoBotaoDeDevocional extends StatelessWidget {
         // o plano (TabernaculoAppBar esconde a seta quando não há o que
         // desempilhar). O push empilha por cima do plano, então voltar
         // (seta no app e na web) retorna ao plano personalizado.
-        GoRouter.of(context).push('/devocional/${tipo.rota}?data=$data');
+        GoRouter.of(context).push(
+          '/devocional/${tipo.rota}?data=$data'
+          '${tipo.interprete ? '&livro=interprete' : ''}',
+        );
       },
     );
   }

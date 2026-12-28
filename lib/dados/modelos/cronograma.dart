@@ -87,19 +87,29 @@ class DiaDoPlano {
   int get dia => int.parse(data.substring(0, 2));
 }
 
-/// As três leituras diárias que podem ser citadas por um capítulo do plano.
+/// As leituras diárias que podem ser citadas por um capítulo do plano.
 /// `rota` bate com o fim do path que `main.dart` declara para cada uma
 /// (`/devocional/manha`, `/devocional/noite`, `/devocional/promessas`) e com
-/// `Leitura.name` em `lib/telas/devocional.dart`.
+/// `Leitura.name` em `lib/telas/devocional.dart`. *O Intérprete* mora dentro
+/// de Manhã e Noite, então divide a rota do período e se distingue pelo
+/// `?livro=interprete` (ver [interprete]).
 enum TipoDeDevocional {
   manha('manha', 'Manhã'),
   noite('noite', 'Noite'),
-  promessa('promessas', 'Promessa');
+  promessa('promessas', 'Promessa'),
+  interpreteManha('manha', 'Intérprete da manhã'),
+  interpreteNoite('noite', 'Intérprete da noite');
 
   const TipoDeDevocional(this.rota, this.nome);
 
   final String rota;
   final String nome;
+
+  /// Se a leitura é de *O Intérprete*, que abre no bloco dele dentro da
+  /// leitura do período.
+  bool get interprete =>
+      this == TipoDeDevocional.interpreteManha ||
+      this == TipoDeDevocional.interpreteNoite;
 }
 
 /// Um item do dia de um plano do usuário: um capítulo, ou um devocional cujo

@@ -299,6 +299,11 @@ class Conteudo {
 
   Map<String, dynamic>? _interprete;
 
+  Future<Map<String, dynamic>> _carregarInterprete() async =>
+      _interprete ??= await _decodificarGrande(
+        await lerAsset('assets/devocionais/o_interprete.json'),
+      );
+
   /// A leitura de *O Intérprete* de uma data e período, com o texto de cada
   /// versículo já buscado na tradução interna. O bloco com `e` traz o texto que
   /// o livro imprime noutra forma, e esse vale no lugar do da Bíblia.
@@ -306,9 +311,7 @@ class Conteudo {
     DateTime data,
     Periodo periodo,
   ) async {
-    final dados = _interprete ??= await _decodificarGrande(
-      await lerAsset('assets/devocionais/o_interprete.json'),
-    );
+    final dados = await _carregarInterprete();
     final entrada =
         (dados[chaveDoDia(data)] as Map<String, dynamic>?)?[periodo.chave]
             as Map<String, dynamic>?;
@@ -446,6 +449,24 @@ class Conteudo {
       }
     }
 
+    final interprete = await _carregarInterprete();
+    for (final MapEntry(key: chave, value: dia) in interprete.entries) {
+      for (final periodo in Periodo.values) {
+        final entrada =
+            (dia as Map<String, dynamic>)[periodo.chave]
+                as Map<String, dynamic>?;
+        if (entrada == null) continue;
+        _indexarReferencia(
+          indice,
+          entrada['referencia'] as String? ?? '',
+          periodo == Periodo.manha
+              ? TipoDeDevocional.interpreteManha
+              : TipoDeDevocional.interpreteNoite,
+          chave,
+        );
+      }
+    }
+
     _indiceDeDevocionais = indice;
   }
 
@@ -463,7 +484,8 @@ class Conteudo {
     }
   }
 
-  /// Os devocionais (Manhã, Noite, Promessas) cuja referência cita este
+  /// Os devocionais (Manhã, Noite, Promessas e *O Intérprete* da manhã e da
+  /// noite) cuja referência cita este
   /// capítulo. Vazio se [aquecerIndiceDeDevocionais] ainda não terminou, ou
   /// se nenhum devocional cita este capítulo — os dois casos são o mesmo
   /// "nada a mostrar" para quem monta um plano (ver [montarPlanoDeLeitura]).
@@ -472,12 +494,14 @@ class Conteudo {
     int capitulo,
   ) => _indiceDeDevocionais?['$livroSlug-$capitulo'] ?? const [];
 
-  /// Busca nos devocionais de Spurgeon (Manhã, Noite e Promessas de Deus).
+  /// Busca nos devocionais de Spurgeon (Manhã, Noite, Promessas de Deus e
+  /// *O Intérprete* da manhã e da noite).
   ///
-  /// Diferente de [buscar]: sem stream e sem teto. Os dois corpora somam
-  /// 366 + 366 registros — 2 MB, não os 4,7 MB da Bíblia inteira — então uma
-  /// varredura completa não precisa de stream nem de limite de resultados,
-  /// desde que o texto já venha normalizado (ver [_devocionaisParaBusca]).
+  /// Diferente de [buscar]: sem stream e sem teto. Os corpora somam
+  /// 732 + 366 + 732 registros — 3,7 MB, não os 4,7 MB da Bíblia inteira —
+  /// então uma varredura completa não precisa de stream nem de limite de
+  /// resultados, desde que o texto já venha normalizado (ver
+  /// [_devocionaisParaBusca]).
   Future<List<AchadoDevocional>> buscarDevocionais(String termo) async {
     final alvo = _normalizar(termo);
     if (alvo.length < 3) return const [];
@@ -490,10 +514,11 @@ class Conteudo {
   }
 
   /// Cada devocional com título e texto já normalizados, montado na primeira
-  /// busca. Normalizar os 2 MB de novo a cada busca custava umas 25 vezes a
-  /// varredura em si (medido na VM: ~120 ms contra 5 ms), num bloco único
-  /// que trava a interface — a busca da Bíblia não precisa disto porque vem
-  /// em stream, e a pausa entre um livro e outro deixa a tela respirar.
+  /// busca. Normalizar os corpora de novo a cada busca custava umas 25 vezes
+  /// a varredura em si (medido na VM: ~120 ms contra 5 ms, antes de
+  /// *O Intérprete* entrar), num bloco único que trava a interface — a busca
+  /// da Bíblia não precisa disto porque vem em stream, e a pausa entre um
+  /// livro e outro deixa a tela respirar.
   List<({AchadoDevocional achado, String titulo, String texto})>? _paraBusca;
 
   Future<List<({AchadoDevocional achado, String titulo, String texto})>>
@@ -502,35 +527,74 @@ class Conteudo {
     if (pronto != null) return pronto;
     final devocionais = await _carregarDevocionais();
     final promessas = await _carregarPromessas();
+    // O mesmo carregamento cacheado que o índice do plano usa: o corpus de
+    // O Intérprete não é lido nem decodificado duas vezes.
+    final interprete = await _carregarInterprete();
     final itens = <({AchadoDevocional achado, String titulo, String texto})>[];
 
-    void incluir(String leitura, String data, Map<String, dynamic> entrada) {
-      final devocional = Devocional.doJson(entrada);
-      final titulo = devocional.titulo;
-      // Sem as quebras das estrofes: a frase buscada pode ir de um verso ao
-      // outro.
-      final texto = devocional.textoCorrido;
+    void incluir(
+      String leitura,
+      String data,
+      String titulo,
+      String texto, {
+      bool interprete = false,
+    }) {
       itens.add((
         achado: AchadoDevocional(
           leitura: leitura,
           data: data,
           titulo: titulo,
           texto: texto,
+          interprete: interprete,
         ),
         titulo: _normalizar(titulo),
         texto: _normalizar(texto),
       ));
     }
 
+    void incluirDevocional(
+      String leitura,
+      String data,
+      Map<String, dynamic> entrada,
+    ) {
+      final devocional = Devocional.doJson(entrada);
+      // Sem as quebras das estrofes: a frase buscada pode ir de um verso ao
+      // outro.
+      incluir(leitura, data, devocional.titulo, devocional.textoCorrido);
+    }
+
     for (final MapEntry(key: data, value: dia) in devocionais.entries) {
       for (final periodo in Periodo.values) {
         final entrada = dia[periodo.chave] as Map<String, dynamic>?;
-        if (entrada != null) incluir(periodo.chave, data, entrada);
+        if (entrada != null) incluirDevocional(periodo.chave, data, entrada);
       }
     }
     if (promessas != null) {
       for (final MapEntry(key: data, value: entrada) in promessas.entries) {
-        incluir('promessas', data, entrada);
+        incluirDevocional('promessas', data, entrada);
+      }
+    }
+    for (final MapEntry(key: data, value: dia) in interprete.entries) {
+      for (final periodo in Periodo.values) {
+        final entrada =
+            (dia as Map<String, dynamic>)[periodo.chave]
+                as Map<String, dynamic>?;
+        if (entrada == null) continue;
+        // O texto buscável é o comentário e a Escritura na tradução do
+        // próprio livro (blocos `c` e `e`); o versículo numerado (`v`) não
+        // traz texto no JSON, ele vem da Bíblia ao abrir a leitura.
+        final texto = [
+          for (final cru in entrada['blocos'] as List)
+            if (cru is Map<String, dynamic>)
+              ...[cru['c'] as String?, cru['e'] as String?].nonNulls,
+        ].join(' ');
+        incluir(
+          periodo.chave,
+          data,
+          entrada['titulo'] as String? ?? '',
+          texto,
+          interprete: true,
+        );
       }
     }
     return _paraBusca = itens;

@@ -41,7 +41,12 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
 
   List<AchadoDevocional> get _filtrados {
     return widget.achados.where((a) {
-      if (_filtroDeLeitura != null && a.leitura != _filtroDeLeitura) {
+      // O Intérprete filtra à parte: a leitura dele é a do período, mas quem
+      // toca em Manhã quer Manhã e Noite, não os dois livros misturados.
+      if (_filtroDeLeitura == 'interprete') {
+        if (!a.interprete) return false;
+      } else if (_filtroDeLeitura != null &&
+          (a.interprete || a.leitura != _filtroDeLeitura)) {
         return false;
       }
       if (_data.isNotEmpty && !_casaComData(a.data, _data)) return false;
@@ -61,7 +66,9 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
       return const TabernaculoAvisoVazio(
         icone: FontAwesomeIcons.bookOpen,
         titulo: 'Busque nos devocionais',
-        detalhe: 'Manhã e Noite e Promessas de Deus, na voz de Spurgeon',
+        detalhe:
+            'Manhã e Noite, Promessas de Deus e O Intérprete, '
+            'na voz de Spurgeon',
       );
     }
     final lista = _filtrados;
@@ -145,6 +152,16 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
                       onSelected: (_) =>
                           setState(() => _filtroDeLeitura = l.name),
                     ),
+                  ChoiceChip(
+                    label: const Text(
+                      'O Intérprete',
+                      softWrap: true,
+                      maxLines: 2,
+                    ),
+                    selected: _filtroDeLeitura == 'interprete',
+                    onSelected: (_) =>
+                        setState(() => _filtroDeLeitura = 'interprete'),
+                  ),
                 ],
               ),
             ),
@@ -186,7 +203,9 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
               itemBuilder: (context, i) => i < 8
                   ? TabernaculoEntrada(
                       chaveDeEntrada:
-                          'devocionais-${lista[i].leitura}-${lista[i].data}',
+                          'devocionais-${lista[i].leitura}'
+                          '${lista[i].interprete ? '-interprete' : ''}'
+                          '-${lista[i].data}',
                       indice: i,
                       child: _item(context, lista[i]),
                     )
@@ -201,8 +220,11 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
     final leitura = Leitura.values.byName(achado.leitura);
     final (dia, mes) = _diaEMes(achado.data);
     final data = diaNoAnoCorrente(dia, mes)!;
+    final nome = achado.interprete
+        ? 'O Intérprete da ${leitura == Leitura.manha ? 'manhã' : 'noite'}'
+        : leitura.rotulo;
     return TabernaculoItemDeAchado(
-      titulo: '${leitura.rotulo} · ${dataLonga(data)}',
+      titulo: '$nome · ${dataLonga(data)}',
       subtitulo: achado.titulo,
       texto: achado.texto,
       termo: widget.termoBuscado,
@@ -212,6 +234,9 @@ class _TabernaculoAbaDevocionaisState extends State<TabernaculoAbaDevocionais> {
           builder: (_) => TelaDevocional(
             dataInicial: data,
             leituraInicial: leitura,
+            livroInicial: achado.interprete
+                ? LivroDoDevocional.interprete
+                : null,
             daBusca: true,
           ),
         ),

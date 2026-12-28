@@ -64,7 +64,13 @@ void main() {
       tester,
     ) async {
       await montar(tester);
-      for (final rotulo in ['Todas', 'Manhã', 'Promessas de Deus', 'Noite']) {
+      for (final rotulo in [
+        'Todas',
+        'Manhã',
+        'Promessas de Deus',
+        'Noite',
+        'O Intérprete',
+      ]) {
         expect(chip(rotulo), findsOneWidget, reason: rotulo);
       }
       expect(escolhido(tester, 'Todas'), isTrue);
@@ -92,6 +98,40 @@ void main() {
       await tester.pump();
       expect(find.text('1 resultado'), findsOneWidget);
       expect(find.text('A graça da noite'), findsOneWidget);
+      expect(find.text('A graça da manhã'), findsNothing);
+    });
+
+    testWidgets('O Intérprete filtra à parte e diz o período no título', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        achados: const [
+          ...achados,
+          AchadoDevocional(
+            leitura: 'manha',
+            data: '01-01',
+            titulo: 'A graça do Intérprete',
+            texto: 'Graça comentada verso a verso.',
+            interprete: true,
+          ),
+        ],
+      );
+      expect(chip('O Intérprete'), findsOneWidget);
+      expect(find.text('5 resultados'), findsOneWidget);
+      expect(find.textContaining('O Intérprete da manhã'), findsOneWidget);
+
+      // Manhã é só Manhã e Noite: o achado do Intérprete não entra nela.
+      await tester.tap(chip('Manhã'));
+      await tester.pump();
+      expect(find.text('2 resultados'), findsOneWidget);
+      expect(find.text('A graça do Intérprete'), findsNothing);
+
+      await tester.tap(chip('O Intérprete'));
+      await tester.pump();
+      expect(escolhido(tester, 'O Intérprete'), isTrue);
+      expect(find.text('1 resultado'), findsOneWidget);
+      expect(find.text('A graça do Intérprete'), findsOneWidget);
       expect(find.text('A graça da manhã'), findsNothing);
     });
 
