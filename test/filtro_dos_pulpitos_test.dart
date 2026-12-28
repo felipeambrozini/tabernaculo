@@ -246,6 +246,29 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
+    testWidgets('sumário enorme monta só as linhas à vista', (tester) async {
+      // O Metropolitano tem 3.225 sermões: montar todos de uma vez numa
+      // Column travava a rolagem no PWA. A lista é virtualizada.
+      await montar(
+        tester,
+        textos: [
+          for (var i = 1; i <= 3225; i++)
+            CapituloDoLivro(
+              titulo: 'Sermão de exemplo $i',
+              paragrafos: const ['Gênesis 1:1: "No princípio."'],
+              numero: i,
+              ano: 1855,
+            ),
+        ],
+      );
+      expect(find.text('Sermão de exemplo 1'), findsOneWidget);
+      expect(find.text('Sermão de exemplo 3225'), findsNothing);
+      expect(
+        find.byType(TabernaculoLinhaDoCapitulo).evaluate().length,
+        lessThan(100),
+      );
+    });
+
     testWidgets('sem textos, mostra em preparação e nenhum filtro', (
       tester,
     ) async {
