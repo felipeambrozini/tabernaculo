@@ -60,11 +60,9 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     _busca.clear();
   }
 
-  /// Uma aba da Biblioteca: o rótulo encolhe para caber na largura da aba
-  /// em vez de cortar, como o título da barra.
-  Tab _aba(String rotulo) => Tab(
-    child: FittedBox(fit: BoxFit.scaleDown, child: Text(rotulo)),
-  );
+  /// Uma aba da Biblioteca, na largura natural do rótulo: é o respiro igual
+  /// dos dois lados, na [TabBar], que dá o mesmo espaço entre as seções.
+  Tab _aba(String rotulo) => Tab(text: rotulo);
 
   @override
   void dispose() {
@@ -259,13 +257,17 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
               ],
               bottom: Recursos.biblioteca
                   ? TabBar(
-                      // Com quatro abas num celular estreito, o respiro
-                      // lateral padrão de cada aba (16 de cada lado) come o
-                      // espaço do rótulo e corta "Meus planos". Respiro
-                      // curto e rótulo que encolhe só se faltar espaço:
-                      // as quatro cabem sem cortar, e as três do público
-                      // seguem como estavam.
-                      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      // Rolável, com cada aba na largura do rótulo e o mesmo
+                      // respiro dos dois lados: o espaço entre uma seção e
+                      // outra é sempre igual, sem depender do tamanho do
+                      // nome. Quando o conjunto passa da largura da tela,
+                      // rola na horizontal em vez de cortar "Meus planos";
+                      // quando cabe, fica centrado.
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.center,
+                      labelPadding: const EdgeInsets.symmetric(
+                        horizontal: TabernaculoEspacamento.sp16,
+                      ),
                       tabs: [
                         _aba('Livros'),
                         if (dividida && extras) _aba('Revistas'),

@@ -172,32 +172,50 @@ void main() {
       expect(find.text(obraDaRevista.titulo), findsNothing);
     });
 
-    testWidgets('as quatro abas cabem num celular estreito, sem cortar', (
-      tester,
-    ) async {
-      ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
-      Nuvem.instancia.emailForcado = Recursos.emailDoAdmin;
-      await montar(tester, Brightness.light, largura: 320);
-      for (final rotulo in ['Livros', 'Revistas', 'Sermões', 'Meus planos']) {
-        final aba = tester.getRect(find.widgetWithText(Tab, rotulo));
-        final texto = tester.getRect(find.text(rotulo));
-        expect(aba.left, greaterThanOrEqualTo(0), reason: rotulo);
-        expect(aba.right, lessThanOrEqualTo(320), reason: rotulo);
-        expect(texto.left, greaterThanOrEqualTo(aba.left), reason: rotulo);
-        expect(texto.right, lessThanOrEqualTo(aba.right), reason: rotulo);
-      }
-    });
+    testWidgets(
+      'as quatro abas têm o mesmo espaço entre si e rolam se não couberem',
+      (tester) async {
+        ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
+        Nuvem.instancia.emailForcado = Recursos.emailDoAdmin;
+        await montar(tester, Brightness.light, largura: 320);
+        const rotulos = ['Livros', 'Revistas', 'Sermões', 'Meus planos'];
+        final textos = [
+          for (final rotulo in rotulos) tester.getRect(find.text(rotulo)),
+        ];
+        // O respiro é o mesmo dos dois lados de cada rótulo, então o vão
+        // entre uma seção e outra não muda com o tamanho do nome.
+        for (var i = 1; i < textos.length; i++) {
+          expect(
+            textos[i].left - textos[i - 1].right,
+            closeTo(32, 0.1),
+            reason: '${rotulos[i - 1]} para ${rotulos[i]}',
+          );
+        }
+        // Num celular estreito o conjunto passa da tela: rola na horizontal
+        // e "Meus planos" aparece inteiro, sem cortar nem encolher.
+        await tester.drag(find.byType(TabBar), const Offset(-600, 0));
+        await tester.pumpAndSettle();
+        final ultima = tester.getRect(find.text('Meus planos'));
+        expect(ultima.left, greaterThanOrEqualTo(0));
+        expect(ultima.right, lessThanOrEqualTo(320));
+      },
+    );
 
-    testWidgets('as três abas do público cabem num celular estreito', (
+    testWidgets('as três abas do público têm o mesmo espaço entre si', (
       tester,
     ) async {
       ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
       await montar(tester, Brightness.light, largura: 320);
-      for (final rotulo in ['Livros', 'Sermões', 'Meus planos']) {
-        final aba = tester.getRect(find.widgetWithText(Tab, rotulo));
-        final texto = tester.getRect(find.text(rotulo));
-        expect(aba.right, lessThanOrEqualTo(320), reason: rotulo);
-        expect(texto.right, lessThanOrEqualTo(aba.right), reason: rotulo);
+      const rotulos = ['Livros', 'Sermões', 'Meus planos'];
+      final textos = [
+        for (final rotulo in rotulos) tester.getRect(find.text(rotulo)),
+      ];
+      for (var i = 1; i < textos.length; i++) {
+        expect(
+          textos[i].left - textos[i - 1].right,
+          closeTo(32, 0.1),
+          reason: '${rotulos[i - 1]} para ${rotulos[i]}',
+        );
       }
     });
 
