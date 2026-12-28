@@ -589,9 +589,12 @@ Candidatos a revisão manual, se algum dia houver versão editorial.
   devocional nesse dia, no ano corrente. Sem destino que exista na estante, o
   cartão é só texto. A frase com link vem copiada da tradução do app, e o link
   é a prova dela: o `checar_intro.py` confere o trecho no capítulo, e a
-  frase com link dispensa `quoteOriginal` e `quoteUrl`. Hoje têm link Salmos
-  (*O Tesouro de Davi*) e Eclesiastes (*Manhã e Noite*); os Púlpitos entram
-  quando forem traduzidos. A reescrita das 66 está em
+  frase com link dispensa `quoteOriginal` e `quoteUrl`. As 66 têm destino:
+  Salmos (*O Tesouro de Davi*), Eclesiastes (*Manhã e Noite*) e as outras
+  64 nos dois Púlpitos, ainda em inglês atrás da Biblioteca dividida, com
+  `quoteOriginal` e `quoteUrl` mantidos até a tradução substituir o `_en`
+  pelo `.json`; fora da dividida, e no pacote publicado sem o `_en`, o
+  cartão dessas 64 é só texto. A reescrita das 66 está em
   `tools/introducoes/REESCRITA.md`.
 - Os **fatos** (autoria tradicional, capítulos, episódios bíblicos e da vida de
   Spurgeon) foram revisados contra `tools/introducoes/spurgeon_fontes.md`; a

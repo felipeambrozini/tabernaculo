@@ -1,7 +1,8 @@
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,13 +148,30 @@ void main() {
     semantica.dispose();
   });
 
-  testWidgets('sem obra declarada, o cartão é só texto', (tester) async {
-    final abertos = await _montar(tester, 'rute', Brightness.light);
+  testWidgets('frase de púlpito em inglês só vira link na dividida', (
+    tester,
+  ) async {
+    // A frase de Rute mora no sermão 2680, ainda em inglês atrás da
+    // Biblioteca dividida: sem ela o cartão é só texto, com ela abre o
+    // capítulo do púlpito.
+    Recursos.bibliotecaDivididaForcado = false;
+    addTearDown(() => Recursos.bibliotecaDivididaForcado = null);
+    var abertos = await _montar(tester, 'rute', Brightness.light);
     expect(find.text('Abrir na Biblioteca'), findsNothing);
-
     await tester.tap(find.textContaining('Charles H. Spurgeon,'));
     await tester.pumpAndSettle();
     expect(abertos, isEmpty);
+
+    Recursos.bibliotecaDivididaForcado = true;
+    abertos = await _montar(tester, 'rute', Brightness.light);
+    expect(find.text('Abrir na Biblioteca'), findsOneWidget);
+    await tester.tap(find.textContaining('Charles H. Spurgeon,'));
+    await tester.pumpAndSettle();
+    expect(abertos, hasLength(1));
+    expect(
+      abertos.single,
+      startsWith('/consultar/o_pulpito_do_tabernaculo_metropolitano/'),
+    );
   });
 
   for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {

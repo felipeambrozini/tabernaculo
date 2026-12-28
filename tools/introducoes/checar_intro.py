@@ -42,8 +42,48 @@ for i, sec in enumerate(secoes):
 fonte = intro.get('quoteSource', '').strip()
 if intro.get('quoteAttributed'):
     if not fonte: erros.append('[FRASE] quoteAttributed sem quoteSource')
-    if not intro.get('quoteOriginal', '').strip() or not intro.get('quoteUrl', '').strip():
-        erros.append('[FRASE] frase atribuída sem quoteOriginal (texto em inglês) e quoteUrl (onde foi conferida)')
+    # Frase com destino no app é conferida no capítulo ou na leitura que o
+    # cartão abre, byte a byte. Destino ainda em inglês (os púlpitos, cujo
+    # _en é local e fora do git): a prova é o quoteOriginal dentro do
+    # capítulo do _en, com pontuação e aspas normalizadas, e o
+    # quoteOriginal/quoteUrl ficam até a tradução substituir o _en pelo
+    # .json, quando a frase em português passa a ser conferida nele. Sem
+    # destino, a prova é o original e a URL.
+    frase = intro.get('quote', '').strip()
+    if intro.get('quoteWork') and intro.get('quoteChapter'):
+        caminho = RAIZ / 'assets' / 'livros' / f"{intro['quoteWork']}.json"
+        ingles = RAIZ / 'assets' / 'livros' / f"{intro['quoteWork']}_en.json"
+        if not caminho.exists() and not ingles.exists():
+            erros.append(f"[FRASE] quoteWork {intro['quoteWork']} não está em assets/livros nem como _en local")
+        else:
+            capitulos = json.load(open(caminho if caminho.exists() else ingles, encoding='utf-8'))['capitulos']
+            n = intro['quoteChapter']
+            if not 1 <= n <= len(capitulos):
+                erros.append(f'[FRASE] quoteChapter {n} fora de 1..{len(capitulos)}')
+            elif caminho.exists():
+                if frase not in ' '.join(capitulos[n - 1].get('paragrafos', [])):
+                    erros.append('[FRASE] a frase não é byte a byte o capítulo do destino')
+            else:
+                def palavras(texto):
+                    return ' '.join(re.findall(r"[a-z0-9']+", texto.lower().replace('’', "'")))
+                original = intro.get('quoteOriginal', '').strip()
+                if not original or not intro.get('quoteUrl', '').strip():
+                    erros.append('[FRASE] destino em inglês sem quoteOriginal e quoteUrl')
+                elif palavras(original) not in palavras(' '.join(capitulos[n - 1].get('paragrafos', []))):
+                    erros.append('[FRASE] o quoteOriginal não está no capítulo em inglês do destino')
+    elif intro.get('quoteReading') and intro.get('quoteDay'):
+        arquivos = {'manha': 'manha_e_noite', 'noite': 'manha_e_noite',
+                    'promessas': 'promessas_de_deus'}
+        arquivo = arquivos.get(intro['quoteReading'])
+        if not arquivo:
+            erros.append(f"[FRASE] quoteReading {intro['quoteReading']} desconhecida")
+        else:
+            dias = json.load(open(RAIZ / 'assets' / 'devocionais' / f'{arquivo}.json', encoding='utf-8'))
+            leitura = dias.get(intro['quoteDay'], {}).get(intro['quoteReading'], {})
+            if frase not in leitura.get('devocional', ''):
+                erros.append('[FRASE] a frase não é byte a byte a leitura do destino')
+    elif not intro.get('quoteOriginal', '').strip() or not intro.get('quoteUrl', '').strip():
+        erros.append('[FRASE] frase atribuída sem destino e sem quoteOriginal (texto em inglês) e quoteUrl (onde foi conferida)')
     if re.search(r'\b(The|the|of|and|Sermon|Morning and Evening)\b', fonte):
         erros.append(f'[FONTE] "{fonte}" tem título em inglês; traduza (sermão: "Sermão N: Título traduzido"; obra: "O Tesouro de Davi, Salmo 4")')
     if 'Sermão' in fonte and not re.match(r'Sermão \d+(-\d+)?: \S', fonte):

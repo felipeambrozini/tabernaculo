@@ -117,10 +117,13 @@ void main() {
         );
       });
 
-      test('o link da frase aponta para um capítulo que existe na estante', () {
+      test('o link da frase aponta para um capítulo que existe', () {
         // `quoteWork` e `quoteChapter` andam juntos; o cartão só vira link se a
-        // obra estiver em `obrasDaBiblioteca`, então um slug errado deixaria o
-        // cartão mudo sem nenhum aviso.
+        // obra existir na estante ou atrás da Biblioteca dividida (os
+        // púlpitos ainda em inglês), então um slug errado deixaria o cartão
+        // mudo sem nenhum aviso. Toda introdução tem destino: a frase mora
+        // num sermão dos púlpitos, numa obra da estante ou numa leitura do
+        // devocional.
         expect(
           introducao.obraDaFrase == null,
           introducao.capituloDaFrase == null,
@@ -144,9 +147,13 @@ void main() {
           return;
         }
         final slugDaObra = introducao.obraDaFrase;
-        if (slugDaObra == null) return;
-        final obra = obraPorSlug(slugDaObra);
-        expect(obra, isNotNull, reason: '$slugDaObra não está na estante');
+        expect(
+          slugDaObra,
+          isNotNull,
+          reason: 'toda introdução leva a frase à obra de onde ela saiu',
+        );
+        final obra = obraParaAbrir(slugDaObra!);
+        expect(obra, isNotNull, reason: '$slugDaObra não existe no app');
         expect(introducao.capituloDaFrase, greaterThanOrEqualTo(1));
         if (obra!.totalDeCapitulos > 0) {
           expect(

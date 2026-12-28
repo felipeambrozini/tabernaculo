@@ -6,6 +6,7 @@ import '../dados/biblioteca.dart';
 import '../dados/canon.dart';
 import '../dados/conteudo.dart';
 import '../dados/modelos.dart';
+import '../dados/recursos.dart';
 import '../dados/voz.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/capa_biblia.dart';
@@ -252,7 +253,15 @@ class _CartaoDaFrase extends StatelessWidget {
   /// Para onde o cartão leva, se o asset declara um destino que existe: o
   /// capítulo de uma obra da estante, ou a leitura de um dia do devocional.
   _DestinoDaFrase? get _destino {
-    final obra = obraPorSlug(introducao.obraDaFrase ?? '');
+    // A frase pode morar numa obra ainda em inglês (os púlpitos): ela só
+    // vira link atrás da Biblioteca dividida, como a obra mesma. Fora
+    // dela, e no pacote publicado sem o `_en`, o cartão fica só texto.
+    final encontrada = obraParaAbrir(introducao.obraDaFrase ?? '');
+    final obra =
+        encontrada != null &&
+            (!encontrada.textoEmIngles || Recursos.bibliotecaDividida)
+        ? encontrada
+        : null;
     final capitulo = introducao.capituloDaFrase;
     if (obra != null && capitulo != null && capitulo >= 1) {
       if (obra.totalDeCapitulos > 0 && capitulo > obra.totalDeCapitulos) {

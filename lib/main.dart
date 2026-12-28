@@ -474,10 +474,15 @@ final _router = GoRouter(
     // automática de leitura; abrir por aqui não conta como livro iniciado.
     GoRoute(
       path: '/consultar/:slug/:capitulo',
-      redirect: (context, state) =>
-          obraPorSlug(state.pathParameters['slug'] ?? '') == null
-          ? '/biblioteca'
-          : null,
+      redirect: (context, state) {
+        // Obra ainda em inglês só abre atrás da Biblioteca dividida, como
+        // na estante; fora dela a consulta cai na Biblioteca.
+        final obra = obraParaAbrir(state.pathParameters['slug'] ?? '');
+        return obra == null ||
+                (obra.textoEmIngles && !Recursos.bibliotecaDividida)
+            ? '/biblioteca'
+            : null;
+      },
       builder: (context, state) => TelaLeitorDeLivro(
         slug: state.pathParameters['slug']!,
         capitulo: int.tryParse(state.pathParameters['capitulo'] ?? '') ?? 0,
