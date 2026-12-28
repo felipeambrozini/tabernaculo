@@ -576,6 +576,13 @@ tema, indicador de aba, chip, expansão): na web, o `prefers-reduced-motion`
 precisa alcançar esses padrões, e não só as animações autorais que leem o
 `MediaQuery`.
 
+Esta lista é permanente: tela, aba ou cartão novo nasce com o movimento
+que couber nele, reusando os blocos de `lib/widgets/movimento.dart`, sem
+precisar pedir de novo. Vale para a futura divisão da Biblioteca em
+Livros, Revistas e Sermões: cada parte entra com cascata na primeira
+aparição, troca de conteúdo, hover nas capas e cartões, esqueleto
+enquanto baixa e o resto que a lista mandar para o caso.
+
 - **Abertura da web:** o Tabernáculo se ergue peça por peça enquanto o app
   carrega. É a assinatura do movimento do app e tem que ter: foi o motivo de
   colocar animações no Tabernáculo. Não atrasa nada, some no primeiro quadro
