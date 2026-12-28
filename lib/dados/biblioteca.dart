@@ -383,6 +383,31 @@ const obraDaRevista = ObraDaBiblioteca(
   secao: SecaoDaBiblioteca.revistas,
 );
 
+/// Os dois púlpitos, ainda sem texto no app: como a revista, moram fora de
+/// [obrasDaBiblioteca] e só ocupam a seção Sermões da Biblioteca dividida,
+/// com a capa de cada um e sem sermões inventados. Quando os textos
+/// entrarem, passam para [obrasDaBiblioteca] como as outras obras, e o
+/// sumário ganha busca por nome e número e filtros por tema, livro da
+/// Bíblia e ano pelos metadados de cada capítulo (ver `sermoes.dart`).
+const obrasDosPulpitos = [
+  ObraDaBiblioteca(
+    slug: 'o_pulpito_de_new_park_street',
+    titulo: 'O Púlpito de New Park Street',
+    subtitulo: 'Sermões 1 a 347 · em preparação',
+    capa: 'assets/imagens/capa_o_pulpito_de_new_park_street.webp',
+    deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
+  ),
+  ObraDaBiblioteca(
+    slug: 'o_pulpito_do_tabernaculo_metropolitano',
+    titulo: 'O Púlpito do Tabernáculo Metropolitano',
+    subtitulo: 'Sermões 348 a 3563 · em preparação',
+    capa: 'assets/imagens/capa_o_pulpito_do_tabernaculo_metropolitano.webp',
+    deSermoes: true,
+    secao: SecaoDaBiblioteca.sermoes,
+  ),
+];
+
 ObraDaBiblioteca? obraPorSlug(String slug) {
   for (final obra in obrasDaBiblioteca) {
     if (obra.slug == slug) return obra;

@@ -243,8 +243,19 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Filtro por livro da Bíblia**: no sumário de um livro de sermões
   (*Esboços de Sermões* e os outros declarados `deSermoes`), um filtro pelos
   66 livros mostra só os sermões com texto-base naquele livro.
-- **Linha do tempo** da vida de Spurgeon, de 1834 a 1892, no topo da estante:
-  cada marco abre o capítulo da *Autobiografia* que o conta.
+- **Revista e púlpitos**: *A Espada e a Colher de Pedreiro*, *O Púlpito de
+  New Park Street* (sermões 1 a 347) e *O Púlpito do Tabernáculo
+  Metropolitano* (348 a 3563) ainda estão em preparação, sem texto no app,
+  ocupando as seções Revistas e Sermões da Biblioteca dividida. Quando os
+  textos entrarem (um por capítulo; na revista, só os de Spurgeon, de 1865
+  a 1892), o sumário da revista tem busca pelo título e filtros por tema e
+  por ano, e o dos púlpitos, busca pelo nome ou pelo número do sermão e
+  filtros por tema, livro da Bíblia e ano, todos combináveis, com a
+  contagem de cada opção dentro do recorte. Cada capítulo do JSON traz os
+  metadados ao lado de `titulo` e `paragrafos`: `ano` e `tema` na revista,
+  e `numero`, `ano` e `tema` nos púlpitos.
+- **Linha do tempo** da vida de Spurgeon, de 1834 a 1892, no sumário da
+  *Autobiografia*: cada marco abre o capítulo dela que o conta.
 - **Palavras de Deus em vermelho**: na Bíblia, as falas de Deus Pai, de Jesus
   e do Espírito Santo saem em vermelho (carmim no claro, vermelho claro no
   escuro), ligado por padrão e desligável nos Ajustes ("Palavras de Deus em

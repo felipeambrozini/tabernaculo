@@ -17,8 +17,8 @@ import '../widgets/widgets.dart';
 import 'busca.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com a busca no texto e o filtro por tema na barra de cima, a busca no topo da lista e a entrada
-/// da linha do tempo, e os planos de leitura próprios.
+/// com a busca no texto e o filtro por tema na barra de cima, a busca no
+/// topo da lista e os planos de leitura próprios.
 ///
 /// Com a Biblioteca dividida visível para a conta (ver
 /// `Recursos.bibliotecaDividida`), a estante ganha as abas Livros, Revistas
@@ -66,8 +66,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   }
 
   /// A estante de uma [secao] da Biblioteca dividida, ou a de sempre com
-  /// [secao] nula. A revista só entra na dividida: fora dela a estante é a
-  /// de sempre, sem a obra ainda sem texto.
+  /// [secao] nula. A revista e os púlpitos só entram na dividida: fora
+  /// dela a estante é a de sempre, sem as obras ainda sem texto.
   Widget _estante(BuildContext context, SecaoDaBiblioteca? secao) {
     final tema = _tema;
     final termo = _termo;
@@ -78,6 +78,7 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
       for (final obra in [
         ...obrasDaBiblioteca,
         if (secao != null) obraDaRevista,
+        if (secao != null) ...obrasDosPulpitos,
       ])
         if (secao == null || obra.secaoEfetiva == secao) obra,
     ];
@@ -91,13 +92,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
           obra,
     ];
     final semResultados = obras.isEmpty && termo.isNotEmpty;
-    // A primeira linha da lista diz o tema escolhido; na estante inteira, sem
-    // busca, é a entrada da linha do tempo. Na dividida ela mora em Livros.
-    final comLinhaDoTempo =
-        tema == null &&
-        termo.isEmpty &&
-        (secao == null || secao == SecaoDaBiblioteca.livros);
-    final cabeca = tema != null || comLinhaDoTempo ? 1 : 0;
+    // A primeira linha da lista diz o tema escolhido, quando há um.
+    final cabeca = tema != null ? 1 : 0;
     final nomeDaBusca = switch (secao) {
       SecaoDaBiblioteca.revistas => 'Buscar revista',
       SecaoDaBiblioteca.sermoes => 'Buscar sermão',
@@ -146,16 +142,6 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: TabernaculoEspacamento.sp12),
                 itemBuilder: (context, indice) {
-                  if (comLinhaDoTempo && indice == 0) {
-                    return TabernaculoEntrada(
-                      chaveDeEntrada: 'biblioteca-linha-do-tempo',
-                      indice: 0,
-                      child: TabernaculoCartaoDaLinhaDoTempo(
-                        aoAbrir: () =>
-                            context.push('/biblioteca/linha-do-tempo'),
-                      ),
-                    );
-                  }
                   if (tema != null && indice == 0) {
                     return TabernaculoTemaEscolhido(
                       tema: tema,
@@ -184,8 +170,9 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                   }
                   final posicao = indice - cabeca;
                   final obra = obras[posicao];
-                  // A revista ainda não tem texto: o cartão ocupa a seção sem
-                  // abrir sumário nem compartilhar link que não existe.
+                  // A revista e os púlpitos ainda não têm texto: o cartão
+                  // ocupa a seção sem abrir sumário nem compartilhar link
+                  // que não existe.
                   final semTexto = obra.totalDeCapitulos == 0;
                   // Cascata só na primeira aparição de cada cartão, com o
                   // atraso limitado à primeira tela: voltar, rolar, filtrar e

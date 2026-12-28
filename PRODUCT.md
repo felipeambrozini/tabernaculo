@@ -302,9 +302,18 @@ vitoriana dele, tratando o leitor por "tu".
   tema escolhido, e também é limpa ao voltar para a aba.
 - No sumário de um livro de sermões, o filtro pelos 66 livros da Bíblia
   mostra só os sermões com texto-base naquele livro, com a contagem de cada
-  um; "Ver todos" limpa. No topo da estante, a linha do tempo da vida de
-  Spurgeon leva aos capítulos da *Autobiografia* e some com a Biblioteca
-  desligada.
+  um; "Ver todos" limpa. No sumário da revista *A Espada e a Colher de
+  Pedreiro*, quando os textos entrarem, a busca pelo título e os filtros
+  por tema e por ano (1865 a 1892) combinam entre si, com a contagem de
+  cada opção dentro do recorte de agora e "Ver todos" limpando tema e ano.
+  No sumário dos púlpitos, quando os textos entrarem, a busca pelo nome ou
+  pelo número do sermão e os filtros por tema, livro da Bíblia e ano
+  combinam entre si do mesmo jeito, com um "Ver todos" só limpando tudo;
+  livro de sermões sem metadados fica só com o filtro pelos 66 livros. Sem
+  texto, revista e púlpitos mostram só a capa e o "em preparação", sem
+  filtros, e só na Biblioteca dividida. A linha do tempo da vida de
+  Spurgeon mora só no sumário da *Autobiografia*, de onde os marcos
+  saem, e some com a Biblioteca desligada.
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de
   720px; na barra inferior, deslizar o dedo para a direita passa para a próxima
   aba e para a esquerda volta para a anterior, sem dar a volta nas pontas;

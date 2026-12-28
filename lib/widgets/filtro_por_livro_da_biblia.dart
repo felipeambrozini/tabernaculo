@@ -18,6 +18,7 @@ class TabernaculoFiltroPorLivroDaBiblia extends StatelessWidget {
     required this.contagem,
     required this.escolhido,
     required this.aoEscolher,
+    this.mostrarLimpar = true,
   });
 
   /// Sermões por slug de livro da Bíblia (ver `contagemPorLivroDaBiblia`).
@@ -27,6 +28,10 @@ class TabernaculoFiltroPorLivroDaBiblia extends StatelessWidget {
   final String? escolhido;
 
   final ValueChanged<String?> aoEscolher;
+
+  /// Falso quando outro "Ver todos" ao lado já limpa tudo, como no
+  /// sumário dos púlpitos, para não haver dois botões iguais.
+  final bool mostrarLimpar;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +52,7 @@ class TabernaculoFiltroPorLivroDaBiblia extends StatelessWidget {
         ),
         // Limpar mora ao lado do botão, e não só dentro da folha: quem
         // filtrou precisa do caminho de volta sem reabrir a folha.
-        if (livro != null)
+        if (livro != null && mostrarLimpar)
           TabernaculoBotaoTerciario.icon(
             onPressed: () => aoEscolher(null),
             icon: const FaIcon(FontAwesomeIcons.xmark, size: 14),

@@ -54,16 +54,49 @@ class ObraDaBiblioteca {
       (deSermoes ? SecaoDaBiblioteca.sermoes : SecaoDaBiblioteca.livros);
 }
 
+/// Um capítulo de uma obra da Biblioteca. No JSON do livro
+/// (`assets/livros/<slug>.json`, lista `capitulos`), cada capítulo traz
+/// `titulo` e `paragrafos`. A revista *A Espada e a Colher de Pedreiro*
+/// traz também os metadados do texto, um por capítulo:
+///
+/// ```json
+/// {"titulo": "...", "ano": 1865, "tema": "Oração", "paragrafos": ["..."]}
+/// ```
+///
+/// `ano` é o ano da revista em que o texto saiu (1865 a 1892) e `tema` é
+/// o tema do texto, um só por texto, como nomeia quem traduz. São eles que
+/// alimentam os filtros por ano e por tema do sumário da revista (ver
+/// `filtro_da_revista.dart`). Nos outros livros os dois ficam nulos e nada
+/// muda.
 class CapituloDoLivro {
-  const CapituloDoLivro({required this.titulo, required this.paragrafos});
+  const CapituloDoLivro({
+    required this.titulo,
+    required this.paragrafos,
+    this.numero,
+    this.ano,
+    this.tema,
+  });
 
   factory CapituloDoLivro.doJson(Map<String, dynamic> json) => CapituloDoLivro(
     titulo: json['titulo'] as String,
     paragrafos: [for (final p in json['paragrafos'] as List) p as String],
+    numero: json['numero'] as int?,
+    ano: json['ano'] as int?,
+    tema: json['tema'] as String?,
   );
 
   final String titulo;
   final List<String> paragrafos;
+
+  /// Número do sermão na coleção, nos púlpitos. Nulo nos outros livros.
+  final int? numero;
+
+  /// Ano de publicação do texto, na revista e nos púlpitos. Nulo nos
+  /// outros livros.
+  final int? ano;
+
+  /// Tema do texto, na revista e nos púlpitos. Nulo nos outros livros.
+  final String? tema;
 }
 
 /// Onde a leitura de um livro parou: o capítulo (a partir de 0) e quanto dele

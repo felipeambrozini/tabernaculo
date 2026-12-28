@@ -6,13 +6,18 @@ import '../dados/audio_offline.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
+import '../dados/revista.dart';
+import '../dados/sermoes.dart';
 import '../dados/texto_base.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/compartilhar_biblioteca.dart';
 import '../funcoes/terminar_leitura.dart';
 import 'baixar_livro.dart';
+import 'cartao_da_linha_do_tempo.dart';
 import 'botao.dart';
+import 'busca.dart';
 import 'cartao_da_obra.dart';
+import 'filtro_da_revista.dart';
 import 'filtro_por_livro_da_biblia.dart';
 import 'linha_do_capitulo.dart';
 import 'movimento.dart';
@@ -46,6 +51,68 @@ class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
   /// filtro, como a pessoa deixou.
   String? _livroFiltrado;
 
+  /// Busca e filtros do sumário da revista: título, tema e ano combinam.
+  /// Moram no estado pelo mesmo motivo do filtro dos sermões.
+  final _buscaDaRevista = TextEditingController();
+  String? _temaDaRevista;
+  int? _anoDaRevista;
+
+  /// Busca e filtros do sumário de um livro de sermões com metadados, como
+  /// os púlpitos: nome ou número, tema e ano, combinando com o livro da
+  /// Bíblia de [_livroFiltrado].
+  final _buscaDosSermoes = TextEditingController();
+  String? _temaDosSermoes;
+  int? _anoDosSermoes;
+
+  @override
+  void dispose() {
+    _buscaDaRevista.dispose();
+    _buscaDosSermoes.dispose();
+    super.dispose();
+  }
+
+  /// Livro de sermões cujos capítulos trazem número, ano ou tema: ganha
+  /// busca e filtros além do livro da Bíblia. Sem metadados, como os
+  /// livros de sermões de hoje, fica só o filtro pelos 66.
+  bool get _sermoesComMetadados =>
+      obra.deSermoes && temMetadadosDeSermoes(capitulos);
+
+  bool get _filtrandoSermoes =>
+      _buscaDosSermoes.text.isNotEmpty ||
+      _temaDosSermoes != null ||
+      _anoDosSermoes != null ||
+      _livroFiltrado != null;
+
+  void _limparFiltrosDosSermoes() => setState(() {
+    _buscaDosSermoes.clear();
+    _temaDosSermoes = null;
+    _anoDosSermoes = null;
+    _livroFiltrado = null;
+  });
+
+  /// "Sermão 35 · 1855 · Oração" sob o título, com o que houver de
+  /// metadado; sem nenhum, nenhuma linha menor.
+  String? _detalheDoSermao(CapituloDoLivro capitulo) {
+    final partes = [
+      if (capitulo.numero != null) 'Sermão ${capitulo.numero}',
+      if (capitulo.ano != null) '${capitulo.ano}',
+      if (capitulo.tema != null && capitulo.tema!.isNotEmpty) capitulo.tema!,
+    ];
+    return partes.isEmpty ? null : partes.join(' · ');
+  }
+
+  bool get _ehRevista => obra.secaoEfetiva == SecaoDaBiblioteca.revistas;
+
+  /// "1865 · Oração" sob o título do texto da revista, com o que houver
+  /// de metadado; sem nenhum, nenhuma linha menor.
+  String? _detalheDaRevista(CapituloDoLivro capitulo) {
+    final partes = [
+      if (capitulo.ano != null) '${capitulo.ano}',
+      if (capitulo.tema != null && capitulo.tema!.isNotEmpty) capitulo.tema!,
+    ];
+    return partes.isEmpty ? null : partes.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -55,6 +122,29 @@ class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
   }
 
   Widget _corpo(BuildContext context) {
+    // A revista ainda sem texto ocupa a seção com a capa e o "em
+    // preparação", sem busca nem filtros vazios. Quando os textos
+    // entrarem, o sumário de sempre assume, com busca e filtros.
+    if (capitulos.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(
+          TabernaculoEspacamento.sp16,
+          TabernaculoEspacamento.sp8,
+          TabernaculoEspacamento.sp16,
+          TabernaculoEspacamento.sp32,
+        ),
+        children: [
+          TabernaculoCartaoDaObra(
+            obra: obra,
+            aoAbrir: null,
+            capaQueVoa: false,
+            aoCompartilhar: null,
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp20),
+          Text('Em preparação', style: Theme.of(context).textTheme.titleMedium),
+        ],
+      );
+    }
     final estado = EscopoDoEstado.de(context);
     final leitura = estado.leituraDeLivros;
     // O progresso só existe com conta: sem ela, o livro abre sempre no começo
@@ -133,12 +223,109 @@ class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
         TabernaculoBaixarLivro(
           livro: LivroParaBaixar.daBiblioteca(obra, capitulos.length),
         ),
+        // A linha do tempo de Spurgeon mora só na Autobiografia, de onde
+        // os marcos saem.
+        if (obra.slug == 'autobiografia') ...[
+          const SizedBox(height: TabernaculoEspacamento.sp16),
+          TabernaculoCartaoDaLinhaDoTempo(
+            aoAbrir: () => context.push('/biblioteca/linha-do-tempo'),
+          ),
+        ],
         const SizedBox(height: TabernaculoEspacamento.sp20),
-        if (obra.deSermoes) ...[
+        if (obra.deSermoes && !_sermoesComMetadados) ...[
           TabernaculoFiltroPorLivroDaBiblia(
             contagem: contagemPorLivroDaBiblia(capitulos),
             escolhido: _livroFiltrado,
             aoEscolher: (slug) => setState(() => _livroFiltrado = slug),
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+        ],
+        if (_sermoesComMetadados) ...[
+          TabernaculoBusca(
+            controller: _buscaDosSermoes,
+            hintText: 'Buscar pelo nome ou número',
+            onChanged: (_) => setState(() {}),
+            aoLimpar: () {
+              _buscaDosSermoes.clear();
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+          Wrap(
+            spacing: TabernaculoEspacamento.sp8,
+            runSpacing: TabernaculoEspacamento.sp8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TabernaculoFiltroPorLivroDaBiblia(
+                contagem: contagemDeSermoesPorLivroDaBiblia(
+                  capitulos,
+                  busca: _buscaDosSermoes.text,
+                  tema: _temaDosSermoes,
+                  ano: _anoDosSermoes,
+                ),
+                escolhido: _livroFiltrado,
+                aoEscolher: (slug) => setState(() => _livroFiltrado = slug),
+                mostrarLimpar: false,
+              ),
+              TabernaculoFiltroPorTemaEAno(
+                temas: temasDosSermoes(capitulos),
+                anos: anosDosSermoes(capitulos),
+                contagemPorTema: contagemDeSermoesPorTema(
+                  capitulos,
+                  busca: _buscaDosSermoes.text,
+                  ano: _anoDosSermoes,
+                  livroDaBiblia: _livroFiltrado,
+                ),
+                contagemPorAno: contagemDeSermoesPorAno(
+                  capitulos,
+                  busca: _buscaDosSermoes.text,
+                  tema: _temaDosSermoes,
+                  livroDaBiblia: _livroFiltrado,
+                ),
+                temaEscolhido: _temaDosSermoes,
+                anoEscolhido: _anoDosSermoes,
+                aoEscolherTema: (tema) =>
+                    setState(() => _temaDosSermoes = tema),
+                aoEscolherAno: (ano) => setState(() => _anoDosSermoes = ano),
+                aoLimpar: _limparFiltrosDosSermoes,
+                limparVisivel: _filtrandoSermoes,
+              ),
+            ],
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+        ],
+        if (_ehRevista) ...[
+          TabernaculoBusca(
+            controller: _buscaDaRevista,
+            hintText: 'Buscar pelo título',
+            onChanged: (_) => setState(() {}),
+            aoLimpar: () {
+              _buscaDaRevista.clear();
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: TabernaculoEspacamento.sp12),
+          TabernaculoFiltroPorTemaEAno(
+            temas: temasDaRevista(capitulos),
+            anos: anosDaRevista,
+            contagemPorTema: contagemDaRevistaPorTema(
+              capitulos,
+              busca: _buscaDaRevista.text,
+              ano: _anoDaRevista,
+            ),
+            contagemPorAno: contagemDaRevistaPorAno(
+              capitulos,
+              busca: _buscaDaRevista.text,
+              tema: _temaDaRevista,
+            ),
+            temaEscolhido: _temaDaRevista,
+            anoEscolhido: _anoDaRevista,
+            aoEscolherTema: (tema) => setState(() => _temaDaRevista = tema),
+            aoEscolherAno: (ano) => setState(() => _anoDaRevista = ano),
+            aoLimpar: () => setState(() {
+              _temaDaRevista = null;
+              _anoDaRevista = null;
+            }),
           ),
           const SizedBox(height: TabernaculoEspacamento.sp12),
         ],
@@ -147,14 +334,41 @@ class _SumarioDoLivroState extends State<TabernaculoSumarioDoLivro> {
         TabernaculoTroca(
           milissegundos: 200,
           child: Column(
-            key: ValueKey('capitulos-${_livroFiltrado ?? 'todos'}'),
+            key: ValueKey(
+              'capitulos-${_livroFiltrado ?? 'todos'}-'
+              '${_temaDaRevista ?? 'todos'}-${_anoDaRevista ?? 'todos'}-'
+              '${_buscaDaRevista.text}-'
+              '${_temaDosSermoes ?? 'todos'}-${_anoDosSermoes ?? 'todos'}-'
+              '${_buscaDosSermoes.text}',
+            ),
             children: [
               for (final (indice, capitulo) in capitulos.indexed)
-                if (_livroFiltrado == null ||
-                    livroDoTextoBase(capitulo)?.slug == _livroFiltrado)
+                if ((_sermoesComMetadados
+                        ? sermaoPassa(
+                            capitulo,
+                            busca: _buscaDosSermoes.text,
+                            tema: _temaDosSermoes,
+                            ano: _anoDosSermoes,
+                            livroDaBiblia: _livroFiltrado,
+                          )
+                        : _livroFiltrado == null ||
+                              livroDoTextoBase(capitulo)?.slug ==
+                                  _livroFiltrado) &&
+                    (!_ehRevista ||
+                        textoDaRevistaPassa(
+                          capitulo,
+                          busca: _buscaDaRevista.text,
+                          tema: _temaDaRevista,
+                          ano: _anoDaRevista,
+                        )))
                   TabernaculoLinhaDoCapitulo(
                     numero: indice + 1,
                     titulo: capitulo.titulo,
+                    detalhe: _ehRevista
+                        ? _detalheDaRevista(capitulo)
+                        : _sermoesComMetadados
+                        ? _detalheDoSermao(capitulo)
+                        : null,
                     lido: logado && leitura.foiLido(obra.slug, indice),
                     parouAqui: posicao?.capitulo == indice,
                     aoAbrir: () =>
