@@ -133,16 +133,23 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   `inicio` com os 4 primeiros parágrafos, para o sumário e os filtros sem
   ler os 3.225 arquivos; o app lê o índice no sumário e um sermão por vez no
   leitor, `Biblioteca.capitulo`). Enquanto está em inglês, os arquivos levam
-  `_en` (`indice_en.json`, `0001_en.json`...) e ficam fora do git, como os
-  outros `_en`. Criados os JSON por sermão a partir do `_en` completo,
-  conferir a contagem (3.225 sermões mais o índice) e o carregamento no app,
-  e o `_en` completo sai de `assets/` e volta para `tools/biblioteca/`, fora
-  de `assets/`: ele é só a fonte da divisão, não o formato de trabalho.
-  Nada se traduz na divisão. Quando a tradução do *Metropolitano* começar,
-  ela é por JSON de sermão, um arquivo de cada vez
+  `_en` (`indice_en.json`, `0001_en.json`...). Os divididos do
+  *Metropolitano* sobem no git, porque são recurso extra e só o usuário tem
+  acesso, e nenhum arquivo chega perto do limite do GitHub; o `_en`
+  completo continua fora. Criados os JSON por sermão a partir do `_en`
+  completo, conferir a contagem (3.225 sermões mais o índice) e o
+  carregamento no app, e o `_en` completo sai de `assets/` e volta para
+  `tools/biblioteca/`, fora de `assets/`: ele é só a fonte da divisão, não
+  o formato de trabalho. Nada se traduz na divisão.
+- Tradução de obra dividida (decisão do usuário em 28/12/2026): a tradução
+  é feita nesses JSON divididos, um arquivo por sermão ou texto, e não no
+  `_en` completo. Vale para o *Tabernáculo Metropolitano*, já dividido, e
+  para qualquer obra que dividir depois, como o *New Park Street* e a
+  revista. Cada arquivo em inglês é a tarefa e a fonte da conferência
   (`0001_en.json` vira `0001.json` traduzido, com `tema` classificado, e a
-  entrada dele no `indice.json` acompanha), não pelo `_en` completo; sermão
-  traduzido entra no git sozinho, nenhum arquivo perto do limite do GitHub.
+  entrada dele no `indice.json` acompanha); não se traduz, revisa nem monta
+  a obra a partir do `_en` completo, que fica em `tools/biblioteca/` só
+  como fonte da divisão. Sermão ou texto traduzido entra no git sozinho.
 - *Farm Sermons* já está na estante como *Conversas com Lavradores*.
 - *The Interpreter; or, Scripture for Family Worship* não vai para a
   Biblioteca: as 732 leituras (366 dias, manhã e noite) vão para a aba
@@ -357,13 +364,17 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
     `assets/biblioteca/<seção>/<slug>.json` primeiro e, sem ele, cai para
     `assets/biblioteca/<seção>/<slug>_en.json` (o *Tabernáculo
     Metropolitano*, dividido, lê `indice_en.json` e um `NNNN_en.json` por
-    sermão na pasta dele, em `assets/biblioteca/sermoes/`). Os `_en` são
-    locais, fora do git (`assets/biblioteca/**/*_en.json` no `.gitignore`),
-    e nada deles vaza no pacote
-    publicado. Quando a tradução de cada obra terminar e passar pela
-    revisão, o `.json` traduzido substitui o `_en` (o app passa a ler o
-    traduzido sozinho), e a obra só entra para todos quando o usuário
-    liberar no painel.
+    sermão na pasta dele, em `assets/biblioteca/sermoes/`). Os `_en`
+    inteiros são locais, fora do git
+    (`assets/biblioteca/**/*_en.json` no `.gitignore`), e nada deles vaza
+    no pacote publicado; a exceção são os JSON divididos do
+    *Metropolitano*, que sobem no git como recurso extra. A tradução é
+    feita nesses JSON divididos, um por sermão ou texto, e não no `_en`
+    completo, no *Metropolitano* e em qualquer obra que dividir depois.
+    Quando a tradução de cada obra terminar e passar pela revisão, o
+    `.json` traduzido substitui o `_en` (o app passa a ler o traduzido
+    sozinho), e a obra só entra para todos quando o usuário liberar no
+    painel.
 - Recursos do app que esperam os sermões e a revista (os que não dependem
   deles foram feitos em 24/12/2026; ver "A Biblioteca" no README):
   - a seção "Spurgeon sobre" no fim do capítulo da Bíblia foi apagada em
