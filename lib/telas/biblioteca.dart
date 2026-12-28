@@ -60,6 +60,12 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     _busca.clear();
   }
 
+  /// Uma aba da Biblioteca: o rótulo encolhe para caber na largura da aba
+  /// em vez de cortar, como o título da barra.
+  Tab _aba(String rotulo) => Tab(
+    child: FittedBox(fit: BoxFit.scaleDown, child: Text(rotulo)),
+  );
+
   @override
   void dispose() {
     _busca.dispose();
@@ -253,11 +259,18 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
               ],
               bottom: Recursos.biblioteca
                   ? TabBar(
+                      // Com quatro abas num celular estreito, o respiro
+                      // lateral padrão de cada aba (16 de cada lado) come o
+                      // espaço do rótulo e corta "Meus planos". Respiro
+                      // curto e rótulo que encolhe só se faltar espaço:
+                      // as quatro cabem sem cortar, e as três do público
+                      // seguem como estavam.
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                       tabs: [
-                        const Tab(text: 'Livros'),
-                        if (dividida && extras) const Tab(text: 'Revistas'),
-                        if (dividida) const Tab(text: 'Sermões'),
-                        const Tab(text: 'Meus planos'),
+                        _aba('Livros'),
+                        if (dividida && extras) _aba('Revistas'),
+                        if (dividida) _aba('Sermões'),
+                        _aba('Meus planos'),
                       ],
                     )
                   : null,

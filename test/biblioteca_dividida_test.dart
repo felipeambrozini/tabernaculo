@@ -82,8 +82,12 @@ void main() {
       ConfigAdmin.instancia.redefinirParaTeste();
     });
 
-    Future<void> montar(WidgetTester tester, Brightness brilho) async {
-      tester.view.physicalSize = const Size(400, 1400);
+    Future<void> montar(
+      WidgetTester tester,
+      Brightness brilho, {
+      double largura = 400,
+    }) async {
+      tester.view.physicalSize = Size(largura, 1400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -166,6 +170,35 @@ void main() {
       await tester.tap(find.widgetWithText(Tab, 'Sermões'));
       await tester.pumpAndSettle();
       expect(find.text(obraDaRevista.titulo), findsNothing);
+    });
+
+    testWidgets('as quatro abas cabem num celular estreito, sem cortar', (
+      tester,
+    ) async {
+      ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
+      Nuvem.instancia.emailForcado = Recursos.emailDoAdmin;
+      await montar(tester, Brightness.light, largura: 320);
+      for (final rotulo in ['Livros', 'Revistas', 'Sermões', 'Meus planos']) {
+        final aba = tester.getRect(find.widgetWithText(Tab, rotulo));
+        final texto = tester.getRect(find.text(rotulo));
+        expect(aba.left, greaterThanOrEqualTo(0), reason: rotulo);
+        expect(aba.right, lessThanOrEqualTo(320), reason: rotulo);
+        expect(texto.left, greaterThanOrEqualTo(aba.left), reason: rotulo);
+        expect(texto.right, lessThanOrEqualTo(aba.right), reason: rotulo);
+      }
+    });
+
+    testWidgets('as três abas do público cabem num celular estreito', (
+      tester,
+    ) async {
+      ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
+      await montar(tester, Brightness.light, largura: 320);
+      for (final rotulo in ['Livros', 'Sermões', 'Meus planos']) {
+        final aba = tester.getRect(find.widgetWithText(Tab, rotulo));
+        final texto = tester.getRect(find.text(rotulo));
+        expect(aba.right, lessThanOrEqualTo(320), reason: rotulo);
+        expect(texto.right, lessThanOrEqualTo(aba.right), reason: rotulo);
+      }
     });
 
     for (final MapEntry(key: nomeDoTema, value: brilho) in {
