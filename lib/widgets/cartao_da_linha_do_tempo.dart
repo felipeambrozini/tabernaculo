@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-/// A entrada da linha do tempo de Spurgeon, no topo da estante.
+/// A entrada da linha do tempo de Spurgeon, no sumário da Autobiografia.
 class TabernaculoCartaoDaLinhaDoTempo extends StatelessWidget {
   const TabernaculoCartaoDaLinhaDoTempo({super.key, required this.aoAbrir});
 

@@ -1,5 +1,6 @@
 import 'package:devocional/dados/biblioteca.dart';
 import 'package:devocional/dados/estado.dart';
+import 'package:devocional/dados/modelos.dart';
 import 'package:devocional/dados/linha_do_tempo.dart';
 import 'package:devocional/estilo/tema.dart';
 import 'package:devocional/telas/biblioteca.dart';
@@ -55,6 +56,23 @@ void main() {
               path: 'linha-do-tempo',
               builder: (_, _) => const TelaLinhaDoTempo(),
             ),
+            GoRoute(
+              path: ':slug',
+              builder: (_, state) {
+                final slug = state.pathParameters['slug']!;
+                final obra = obrasDaBiblioteca.firstWhere(
+                  (o) => o.slug == slug,
+                );
+                return Scaffold(
+                  body: TabernaculoSumarioDoLivro(
+                    obra: obra,
+                    capitulos: const [
+                      CapituloDoLivro(titulo: 'Capítulo', paragrafos: ['x']),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
         GoRoute(
@@ -91,22 +109,30 @@ void main() {
     expect(abertos, ['/consultar/autobiografia/11']);
   });
 
-  testWidgets('a estante leva à linha do tempo, que some com a busca', (
-    tester,
-  ) async {
+  testWidgets('a estante não tem mais a linha do tempo', (tester) async {
     await montar(tester, inicio: '/biblioteca');
-    await tester.enterText(find.byType(TextField), 'tesouro');
-    await tester.pumpAndSettle();
+    expect(find.byType(TabernaculoCartaoDaLinhaDoTempo), findsNothing);
     expect(find.text('Linha do tempo'), findsNothing);
-    await tester.enterText(find.byType(TextField), '');
-    await tester.pumpAndSettle();
+  });
+
+  testWidgets('só a Autobiografia leva à linha do tempo', (tester) async {
+    await montar(tester, inicio: '/biblioteca/autobiografia');
+    expect(find.byType(TabernaculoCartaoDaLinhaDoTempo), findsOneWidget);
     await tester.tap(find.text('Linha do tempo'));
     await tester.pumpAndSettle();
     expect(find.byType(TelaLinhaDoTempo), findsOneWidget);
   });
 
+  testWidgets('outro livro não tem a linha do tempo', (tester) async {
+    await montar(tester, inicio: '/biblioteca/tesouro_de_davi');
+    expect(find.byType(TabernaculoCartaoDaLinhaDoTempo), findsNothing);
+  });
+
   for (final brilho in Brightness.values) {
-    for (final tela in ['/biblioteca', '/biblioteca/linha-do-tempo']) {
+    for (final tela in [
+      '/biblioteca/autobiografia',
+      '/biblioteca/linha-do-tempo',
+    ]) {
       testWidgets('$tela atende às diretrizes ($brilho)', (tester) async {
         final semantica = tester.ensureSemantics();
         await montar(tester, inicio: tela, brilho: brilho);
