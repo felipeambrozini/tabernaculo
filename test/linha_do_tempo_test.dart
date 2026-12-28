@@ -16,10 +16,11 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('cada data está no capítulo que o marco abre', () async {
-    final capitulos = await Biblioteca.instancia.capitulos('autobiografia');
-    String texto(int n) {
-      final c = capitulos![n - 1];
-      return '${c.titulo}\n${c.paragrafos.join('\n')}'.toLowerCase();
+    // O capítulo inteiro, não o índice: na obra dividida o índice traz
+    // só o início de cada capítulo, e a data pode morar no meio dele.
+    Future<String> texto(int n) async {
+      final c = await Biblioteca.instancia.capitulo('autobiografia', n - 1);
+      return '${c!.titulo}\n${c.paragrafos.join('\n')}'.toLowerCase();
     }
 
     // As que o texto dá de outro jeito, ou noutro capítulo.
@@ -32,7 +33,7 @@ void main() {
       if (marco.quando == 'Infância') continue;
       final (n, prova) =
           provas[marco.titulo] ?? (marco.capitulo, marco.quando.toLowerCase());
-      expect(texto(n), contains(prova), reason: marco.titulo);
+      expect(await texto(n), contains(prova), reason: marco.titulo);
     }
   });
 

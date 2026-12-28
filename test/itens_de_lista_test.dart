@@ -144,17 +144,10 @@ void main() {
     });
 
     test('a Confissão de 1689: artigo numerado com prova bíblica', () {
-      final confissao =
-          jsonDecode(
-                File(
-                  'assets/biblioteca/livros/confissao_de_fe_batista_de_1689.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
-      for (final capitulo in confissao['capitulos'] as List) {
-        for (final paragrafo in (capitulo as Map)['paragrafos'] as List) {
-          expect(itensDeLista(paragrafo as String), [paragrafo]);
-        }
+      for (final paragrafo in _paragrafosDaObra(
+        'assets/biblioteca/livros/confissao_de_fe_batista_de_1689',
+      )) {
+        expect(itensDeLista(paragrafo), [paragrafo]);
       }
     });
   });
@@ -170,18 +163,13 @@ void main() {
       for (final arquivo in Directory(
         'assets/biblioteca',
       ).listSync(recursive: true).whereType<File>())
-        // Só o nível da seção: a obra dividida (um JSON por sermão mais o
-        // índice, sem `paragrafos`) fica fora desta varredura.
+        // A obra de um JSON só e os capítulos da dividida, sem o índice
+        // (só o início de cada capítulo) e sem o inglês ainda por
+        // traduzir, que não é o texto que a tela mostra.
         if (arquivo.path.endsWith('.json') &&
-            const {'livros', 'sermoes', 'revista'}.contains(
-              arquivo.parent.uri.pathSegments.where((s) => s.isNotEmpty).last,
-            ))
-          for (final capitulo
-              in (jsonDecode(arquivo.readAsStringSync())
-                      as Map<String, dynamic>)['capitulos']
-                  as List)
-            for (final paragrafo in (capitulo as Map)['paragrafos'] as List)
-              paragrafo as String,
+            !arquivo.path.endsWith('_en.json') &&
+            !arquivo.uri.pathSegments.last.startsWith('indice'))
+          ..._paragrafosDoArquivo(arquivo),
     ];
     var divididos = 0;
     for (final texto in textos) {
@@ -203,9 +191,13 @@ Map<String, dynamic> _diaDoDevocional(
   String antigo,
   String chave,
 ) {
-  final dividido = File('assets/devocionais/$pasta/$chave.json');
-  if (dividido.existsSync()) {
-    return jsonDecode(dividido.readAsStringSync()) as Map<String, dynamic>;
+  // O arquivo do dia é sem zero (`1-1.json`); a chave do índice e a
+  // divisão antiga são com zero (`01-01.json`). Aceita os dois.
+  for (final nome in {chave, _semZero(chave)}) {
+    final dividido = File('assets/devocionais/$pasta/$nome.json');
+    if (dividido.existsSync()) {
+      return jsonDecode(dividido.readAsStringSync()) as Map<String, dynamic>;
+    }
   }
   final dados =
       jsonDecode(File('assets/devocionais/$pasta/$antigo').readAsStringSync())
@@ -224,7 +216,13 @@ Iterable<String> _textosDeDevocionais(String pasta, String antigo) sync* {
             _diaDoDevocional(
               pasta,
               antigo,
-              (cru as Map<String, dynamic>)['data'] as String,
+              // O nome do arquivo do dia; a data do índice é com zero
+              // e o arquivo, sem.
+              ((cru as Map<String, dynamic>)['arquivo'] as String?)?.replaceAll(
+                    '.json',
+                    '',
+                  ) ??
+                  cru['data'] as String,
             ),
         ]
       : [
@@ -247,4 +245,37 @@ Iterable<String> _textosDeDevocionais(String pasta, String antigo) sync* {
       if (periodo case {'devocional': final String texto}) yield texto;
     }
   }
+}
+
+String _semZero(String chave) => chave
+    .split('-')
+    .map((parte) => int.tryParse(parte)?.toString() ?? parte)
+    .join('-');
+
+/// Os parágrafos de uma obra da Biblioteca, dividida (pasta com um JSON
+/// por capítulo) ou ainda de um JSON só, na transição.
+Iterable<String> _paragrafosDaObra(String caminho) {
+  final pasta = Directory(caminho);
+  if (pasta.existsSync()) {
+    return [
+      for (final arquivo in pasta.listSync().whereType<File>())
+        if (arquivo.path.endsWith('.json') &&
+            !arquivo.uri.pathSegments.last.startsWith('indice'))
+          ..._paragrafosDoArquivo(arquivo),
+    ];
+  }
+  return _paragrafosDoArquivo(File('$caminho.json'));
+}
+
+/// Os parágrafos de um arquivo: o capítulo dividido traz `paragrafos`
+/// direto; o JSON único traz a lista de capítulos.
+Iterable<String> _paragrafosDoArquivo(File arquivo) {
+  final dados = jsonDecode(arquivo.readAsStringSync()) as Map<String, dynamic>;
+  if (dados['paragrafos'] case final List paragrafos) {
+    return [for (final p in paragrafos) p as String];
+  }
+  return [
+    for (final capitulo in dados['capitulos'] as List)
+      for (final p in (capitulo as Map)['paragrafos'] as List) p as String,
+  ];
 }

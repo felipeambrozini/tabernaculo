@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:tabernaculo/dados/biblioteca.dart';
 import 'package:tabernaculo/dados/busca_na_biblioteca.dart';
 import 'package:tabernaculo/dados/canon.dart';
@@ -130,7 +133,22 @@ void main() {
       Biblioteca.instancia.esquecer(quebrado);
       final mensageiro =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      mensageiro.setMockMessageHandler('flutter/assets', (_) async => null);
+      // Só o livro quebrado falha: no formato dividido a busca lê o
+      // arquivo de cada capítulo, então derrubar o canal inteiro
+      // derrubaria a estante toda, e não um livro só. Os outros assets
+      // vêm do disco, como o canal de verdade os serve no teste.
+      mensageiro.setMockMessageHandler('flutter/assets', (mensagem) async {
+        final chave = utf8.decode(
+          mensagem!.buffer.asUint8List(
+            mensagem.offsetInBytes,
+            mensagem.lengthInBytes,
+          ),
+        );
+        if (chave.contains(quebrado)) return null;
+        final arquivo = File(chave);
+        if (!arquivo.existsSync()) return null;
+        return ByteData.sublistView(arquivo.readAsBytesSync());
+      });
       addTearDown(
         () => mensageiro.setMockMessageHandler('flutter/assets', null),
       );
@@ -144,6 +162,7 @@ void main() {
 
       // A falha não fica guardada: com a rede de volta, o livro abre.
       mensageiro.setMockMessageHandler('flutter/assets', null);
+      rootBundle.evict('assets/biblioteca/livros/$quebrado/indice.json');
       rootBundle.evict('assets/biblioteca/livros/$quebrado.json');
       expect(await Biblioteca.instancia.capitulos(quebrado), isNotNull);
     });
