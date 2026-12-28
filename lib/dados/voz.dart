@@ -68,27 +68,22 @@ String chaveDeDevocional(String leitura, int dia, int mes) =>
     'devocional:$leitura:'
     '${dia.toString().padLeft(2, '0')}-${mes.toString().padLeft(2, '0')}';
 
-/// Se o áudio da Biblioteca já mora no Storage na estrutura dos assets
-/// (`biblioteca/livros/<slug>/`, `biblioteca/sermoes/<slug>/`,
-/// `biblioteca/revista/<slug>/`, pela seção da obra) em vez da pasta única
-/// de sempre (`livros/<slug>/`).
+/// Se o áudio já mora no Storage na estrutura dos assets: Biblioteca por
+/// seção (`biblioteca/livros/<slug>/`, `biblioteca/sermoes/<slug>/`,
+/// `biblioteca/revista/<slug>/`) em vez da pasta única de sempre
+/// (`livros/<slug>/`), e introduções e comentários dentro da Bíblia
+/// (`biblia/introducoes/<livro>.mp3`, `biblia/comentarios/<livro>/`) em
+/// vez das pastas soltas (`introducoes/`, `comentarios/`).
 ///
-/// Falso enquanto o Storage não se mover: o app publicado continua pedindo
-/// `livros/<slug>/`, como hoje. Virar para `true` é a troca inteira do lado
-/// do app, e só junto com a mudança no Storage (mover `audio/livros/<slug>/`
-/// para `audio/biblioteca/<seção>/<slug>/` e apontar o `audio_gen` para a
-/// pasta nova): antes disso, todo HEAD e todo download da Biblioteca
-/// responderia 403/404 e o botão de ouvir sumiria. O cache offline de quem
-/// já baixou não se perde na virada: [caminhosRelativosParaChave] e
-/// [LivroParaBaixar.pastaLegada] reconhecem a pasta antiga no disco e na
-/// web. Ao virar, atualizar as expectativas de caminho em
-/// `test/voz_test.dart` e `test/audio_offline_test.dart`, que prendem o
-/// comportamento publicado de hoje.
-const audioDaBibliotecaPorSecao = false;
+/// Virada em 28/12/2026, com a cópia dos prefixos no Storage: o app pede
+/// os caminhos novos. O cache offline de quem já baixou não se perde:
+/// [caminhosRelativosParaChave] e [LivroParaBaixar.pastaLegada]
+/// reconhecem a pasta antiga no disco e na web.
+const audioDaBibliotecaPorSecao = true;
 
 /// O caminho relativo do mp3 pré-gerado para [chave] (sem base nem barra
-/// inicial): "biblia/joao/3.mp3", "introducoes/joao.mp3",
-/// "livros/somente_pela_graca/3.mp3",
+/// inicial): "biblia/joao/3.mp3", "biblia/introducoes/joao.mp3",
+/// "biblioteca/livros/somente_pela_graca/3.mp3",
 /// "devocionais/manha_e_noite/manha/8-19.mp3",
 /// "devocionais/promessas_de_deus/8-19.mp3". Null se a chave não tiver um
 /// desses formatos. Único lugar que conhece essa estrutura de pastas (a
@@ -106,7 +101,10 @@ String? caminhoRelativoParaChave(
     return 'biblia/${partes[0]}/${partes[1]}.mp3';
   }
   if (chave.startsWith('introducao:')) {
-    return 'introducoes/${chave.substring('introducao:'.length)}.mp3';
+    final livro = chave.substring('introducao:'.length);
+    return bibliotecaPorSecao
+        ? 'biblia/introducoes/$livro.mp3'
+        : 'introducoes/$livro.mp3';
   }
   if (chave.startsWith('livro:')) {
     final partes = chave.substring('livro:'.length).split('.');
@@ -120,7 +118,10 @@ String? caminhoRelativoParaChave(
   if (chave.startsWith('comentario:')) {
     final partes = chave.substring('comentario:'.length).split('.');
     if (partes.length != 3) return null;
-    return 'comentarios/${partes[0]}/${partes[1]}-${partes[2]}.mp3';
+    final arquivo = '${partes[0]}/${partes[1]}-${partes[2]}.mp3';
+    return bibliotecaPorSecao
+        ? 'biblia/comentarios/$arquivo'
+        : 'comentarios/$arquivo';
   }
   if (chave.startsWith('devocional:')) {
     final resto = chave.substring('devocional:'.length);
@@ -142,12 +143,21 @@ String? caminhoRelativoParaChave(
 }
 
 /// Onde o mp3 de [chave] morava antes de [audioDaBibliotecaPorSecao]:
-/// `livros/<slug>/<n>.mp3` para a Biblioteca, `null` para o resto, que não
-/// se move. É o caminho do cache offline de quem baixou antes da virada —
+/// `livros/<slug>/<n>.mp3` para a Biblioteca, `introducoes/<livro>.mp3` e
+/// `comentarios/<livro>/` para a Bíblia, `null` para o resto, que não se
+/// move. É o caminho do cache offline de quem baixou antes da virada —
 /// no disco, `audio_offline/livros/<slug>/`; na web, a URL antiga como
 /// chave do Cache Storage. Quem procura o arquivo guardado procura aqui
 /// também, para a virada não apagar o que a pessoa já baixou.
 String? caminhoLegadoParaChave(String chave) {
+  if (chave.startsWith('introducao:')) {
+    return 'introducoes/${chave.substring('introducao:'.length)}.mp3';
+  }
+  if (chave.startsWith('comentario:')) {
+    final partes = chave.substring('comentario:'.length).split('.');
+    if (partes.length != 3) return null;
+    return 'comentarios/${partes[0]}/${partes[1]}-${partes[2]}.mp3';
+  }
   if (!chave.startsWith('livro:')) return null;
   final partes = chave.substring('livro:'.length).split('.');
   if (partes.length != 2) return null;

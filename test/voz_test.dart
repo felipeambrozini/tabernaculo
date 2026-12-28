@@ -16,16 +16,16 @@ void main() {
       );
       expect(
         caminhoRelativoParaChave('livro:o_santo_e_o_seu_salvador.1'),
-        'livros/o_santo_e_o_seu_salvador/1.mp3',
+        'biblioteca/livros/o_santo_e_o_seu_salvador/1.mp3',
       );
       expect(caminhoRelativoParaChave('livro:somente_pela_graca'), isNull);
     });
 
-    // A estrutura nova do Storage está preparada atrás de
-    // audioDaBibliotecaPorSecao, ainda desligada: o caminho publicado
-    // continua livros/<slug>/ até o Storage se mover junto.
-    test('Biblioteca por seção: caminho novo atrás da constante', () {
-      expect(audioDaBibliotecaPorSecao, isFalse);
+    // A estrutura nova do Storage vale desde a virada de
+    // audioDaBibliotecaPorSecao (28/12/2026): o caminho publicado é
+    // biblioteca/<seção>/<slug>/, e o antigo fica como legado do cache.
+    test('Biblioteca por seção: caminho novo é o publicado', () {
+      expect(audioDaBibliotecaPorSecao, isTrue);
       String? novo(String chave) =>
           caminhoRelativoParaChave(chave, bibliotecaPorSecao: true);
       expect(
@@ -44,15 +44,28 @@ void main() {
         novo('livro:a_espada_e_a_colher_de_pedreiro.1'),
         'biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1.mp3',
       );
-      // O resto não se move, e o legado é a pasta única de sempre.
+      // Bíblia: capítulos ficam, introduções e comentários entram nela.
       expect(novo('capitulo:joao.3'), 'biblia/joao/3.mp3');
+      expect(novo('introducao:joao'), 'biblia/introducoes/joao.mp3');
+      expect(novo('comentario:joao.3.16'), 'biblia/comentarios/joao/3-16.mp3');
+      expect(
+        caminhoRelativoParaChave('introducao:joao'),
+        'biblia/introducoes/joao.mp3',
+      );
+      expect(caminhoLegadoParaChave('introducao:joao'), 'introducoes/joao.mp3');
+      expect(
+        caminhoLegadoParaChave('comentario:joao.3.16'),
+        'comentarios/joao/3-16.mp3',
+      );
       expect(
         caminhoLegadoParaChave('livro:tipos_e_emblemas.1'),
         'livros/tipos_e_emblemas/1.mp3',
       );
       expect(caminhoLegadoParaChave('capitulo:joao.3'), isNull);
-      // Cache guardado: hoje um caminho só; depois da virada, os dois.
+      // Cache guardado: o caminho de hoje e o legado, para quem baixou
+      // antes da virada continuar com o áudio.
       expect(caminhosRelativosParaChave('livro:tipos_e_emblemas.1'), [
+        'biblioteca/sermoes/tipos_e_emblemas/1.mp3',
         'livros/tipos_e_emblemas/1.mp3',
       ]);
       expect(

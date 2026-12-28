@@ -483,15 +483,16 @@ leitura do lembrete.
   HEAD a cada navegação nem travar sem rede), além de checar o cache offline.
   As chaves e o caminho de cada MP3 moram em `voz.dart`
   (`caminhoRelativoParaChave`): `biblia/<livro>/<n>.mp3`,
-  `introducoes/<livro>.mp3`, `comentarios/<livro>/<c>-<v>.mp3`,
-  `devocionais/...` e `livros/<slug>/<n>.mp3` (Biblioteca, `<n>` a partir
-  de 1, gerado por `audio_gen/gerar_livros.py`). A Biblioteca vai seguir a
-  estrutura dos assets no Storage (`biblioteca/livros/<slug>/`,
-  `biblioteca/sermoes/<slug>/`, `biblioteca/revista/<slug>/`, pela seção
-  da obra): o app já está preparado atrás da constante
-  `audioDaBibliotecaPorSecao` em `voz.dart`, ainda desligada, e o cache
-  offline reconhece a pasta antiga e a nova. Virar a constante só junto
-  com a mudança no Storage e no `audio_gen`; até lá vale `livros/<slug>/`.
+  `biblia/introducoes/<livro>.mp3`,
+  `biblia/comentarios/<livro>/<c>-<v>.mp3`, `devocionais/...` e
+  `biblioteca/livros/<slug>/<n>.mp3`,
+  `biblioteca/sermoes/<slug>/<n>.mp3` ou
+  `biblioteca/revista/<slug>/<n>.mp3` (Biblioteca pela seção da obra,
+  `<n>` a partir de 1, gerado pelos `audio_gen/gerar_*.py` da seção).
+  A virada da constante `audioDaBibliotecaPorSecao` em `voz.dart` foi em
+  28/12/2026, com a cópia dos prefixos no Storage; o cache offline
+  continua reconhecendo as pastas antigas (`livros/<slug>/`,
+  `introducoes/`, `comentarios/`) de quem baixou antes.
 - Fontes empacotadas localmente (Cinzel e Montserrat), sem depender de rede na
   primeira execução.
 - Conteúdo (Bíblia, comentários, falas divinas, introduções, devocionais,
