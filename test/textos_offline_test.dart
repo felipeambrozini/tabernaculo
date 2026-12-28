@@ -9,9 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _biblia = 'assets/assets/biblia/genesis.0a1b2c3d.json';
-const _devocional = 'assets/assets/devocionais/promessas_de_deus.1a2b3c4d.json';
-const _comentario = 'assets/assets/comentarios/genesis.2a2b3c4d.json';
-const _livro = 'assets/assets/livros/a_hora_livre.3a2b3c4d.json';
+const _devocional =
+    'assets/assets/devocionais/promessas/promessas_de_deus.1a2b3c4d.json';
+const _comentario = 'assets/assets/biblia/comentarios/genesis.2a2b3c4d.json';
+const _livro = 'assets/assets/biblioteca/livros/a_hora_livre.3a2b3c4d.json';
 
 class _ArmazemFalso implements ArmazemDeTextos {
   _ArmazemFalso({Set<String>? cache, this.vazio = false}) : cache = {...?cache};

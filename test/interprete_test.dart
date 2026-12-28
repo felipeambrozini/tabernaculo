@@ -184,7 +184,7 @@ void main() {
     test('o conteúdo da Function é o do asset, dia a dia', () {
       Map<String, dynamic> ler(String caminho) =>
           json.decode(File(caminho).readAsStringSync()) as Map<String, dynamic>;
-      final asset = ler('assets/devocionais/o_interprete.json');
+      final asset = ler('assets/devocionais/interprete/o_interprete.json');
       final push = ler('functions/src/assets/conteudo-lembretes.json');
       expect(push.keys.toSet(), asset.keys.toSet());
       for (final dia in asset.keys) {

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'audio_config.dart';
 import 'audio_offline.dart';
+import 'biblioteca.dart';
 import 'canon.dart';
 import 'registro.dart';
 
@@ -46,7 +47,7 @@ String chaveDaIntroducao(String slug) => 'introducao:$slug';
 
 /// A chave da voz para um capítulo de livro da Biblioteca
 /// ("livro:somente_pela_graca.3"): [slug] é o nome do JSON em
-/// `assets/livros/` e [numero] começa em 1, como na rota
+/// `assets/biblioteca/<seção>/` e [numero] começa em 1, como na rota
 /// `/biblioteca/<slug>/<n>` — não o índice da lista de capítulos.
 String chaveDoCapituloDoLivro(String slug, int numero) => 'livro:$slug.$numero';
 
@@ -67,16 +68,38 @@ String chaveDeDevocional(String leitura, int dia, int mes) =>
     'devocional:$leitura:'
     '${dia.toString().padLeft(2, '0')}-${mes.toString().padLeft(2, '0')}';
 
+/// Se o áudio da Biblioteca já mora no Storage na estrutura dos assets
+/// (`biblioteca/livros/<slug>/`, `biblioteca/sermoes/<slug>/`,
+/// `biblioteca/revista/<slug>/`, pela seção da obra) em vez da pasta única
+/// de sempre (`livros/<slug>/`).
+///
+/// Falso enquanto o Storage não se mover: o app publicado continua pedindo
+/// `livros/<slug>/`, como hoje. Virar para `true` é a troca inteira do lado
+/// do app, e só junto com a mudança no Storage (mover `audio/livros/<slug>/`
+/// para `audio/biblioteca/<seção>/<slug>/` e apontar o `audio_gen` para a
+/// pasta nova): antes disso, todo HEAD e todo download da Biblioteca
+/// responderia 403/404 e o botão de ouvir sumiria. O cache offline de quem
+/// já baixou não se perde na virada: [caminhosRelativosParaChave] e
+/// [LivroParaBaixar.pastaLegada] reconhecem a pasta antiga no disco e na
+/// web. Ao virar, atualizar as expectativas de caminho em
+/// `test/voz_test.dart` e `test/audio_offline_test.dart`, que prendem o
+/// comportamento publicado de hoje.
+const audioDaBibliotecaPorSecao = false;
+
 /// O caminho relativo do mp3 pré-gerado para [chave] (sem base nem barra
 /// inicial): "biblia/joao/3.mp3", "introducoes/joao.mp3",
 /// "livros/somente_pela_graca/3.mp3",
 /// "devocionais/manha_e_noite/manha/8-19.mp3",
-/// "devocionais/promessas_de_deus/8-19.mp3" — o mesmo nome dos arquivos em
-/// `assets/`. Null se a chave não tiver um desses formatos. Único
-/// lugar que conhece essa estrutura de pastas (a mesma que `audio_gen/*.py`
-/// escreve) — [Voz] (remoto) e [AudioOffline] (disco) só chamam, em vez de
-/// cada um adivinhar a estrutura por conta própria.
-String? caminhoRelativoParaChave(String chave) {
+/// "devocionais/promessas_de_deus/8-19.mp3". Null se a chave não tiver um
+/// desses formatos. Único lugar que conhece essa estrutura de pastas (a
+/// mesma que `audio_gen/*.py` escreve) — [Voz] (remoto) e [AudioOffline]
+/// (disco) só chamam, em vez de cada um adivinhar a estrutura por conta
+/// própria. [bibliotecaPorSecao] existe para o teste exercitar a estrutura
+/// nova sem virar [audioDaBibliotecaPorSecao].
+String? caminhoRelativoParaChave(
+  String chave, {
+  bool bibliotecaPorSecao = audioDaBibliotecaPorSecao,
+}) {
   if (chave.startsWith('capitulo:')) {
     final partes = chave.substring('capitulo:'.length).split('.');
     if (partes.length != 2) return null;
@@ -88,7 +111,11 @@ String? caminhoRelativoParaChave(String chave) {
   if (chave.startsWith('livro:')) {
     final partes = chave.substring('livro:'.length).split('.');
     if (partes.length != 2) return null;
-    return 'livros/${partes[0]}/${partes[1]}.mp3';
+    if (!bibliotecaPorSecao) return 'livros/${partes[0]}/${partes[1]}.mp3';
+    // A seção sai do catálogo (e das obras em inglês): a chave só traz o
+    // slug. Slug fora dos dois cai em livros, como no asset.
+    final secao = obraParaAbrir(partes[0])?.secaoEfetiva.pasta ?? 'livros';
+    return 'biblioteca/$secao/${partes[0]}/${partes[1]}.mp3';
   }
   if (chave.startsWith('comentario:')) {
     final partes = chave.substring('comentario:'.length).split('.');
@@ -112,6 +139,36 @@ String? caminhoRelativoParaChave(String chave) {
     return 'devocionais/manha_e_noite/$leitura/$data.mp3';
   }
   return null;
+}
+
+/// Onde o mp3 de [chave] morava antes de [audioDaBibliotecaPorSecao]:
+/// `livros/<slug>/<n>.mp3` para a Biblioteca, `null` para o resto, que não
+/// se move. É o caminho do cache offline de quem baixou antes da virada —
+/// no disco, `audio_offline/livros/<slug>/`; na web, a URL antiga como
+/// chave do Cache Storage. Quem procura o arquivo guardado procura aqui
+/// também, para a virada não apagar o que a pessoa já baixou.
+String? caminhoLegadoParaChave(String chave) {
+  if (!chave.startsWith('livro:')) return null;
+  final partes = chave.substring('livro:'.length).split('.');
+  if (partes.length != 2) return null;
+  return 'livros/${partes[0]}/${partes[1]}.mp3';
+}
+
+/// Todos os caminhos relativos onde o mp3 de [chave] pode estar guardado
+/// offline: o de hoje ([caminhoRelativoParaChave]) e o legado
+/// ([caminhoLegadoParaChave]), sem repetir quando são o mesmo. Vazio se a
+/// chave não tem áudio. Download novo grava sempre no primeiro.
+List<String> caminhosRelativosParaChave(
+  String chave, {
+  bool bibliotecaPorSecao = audioDaBibliotecaPorSecao,
+}) {
+  final atual = caminhoRelativoParaChave(
+    chave,
+    bibliotecaPorSecao: bibliotecaPorSecao,
+  );
+  if (atual == null) return const [];
+  final legado = caminhoLegadoParaChave(chave);
+  return [atual, if (legado != null && legado != atual) legado];
 }
 
 /// Mensagem da falha ao tocar (codec, player, rede no meio do caminho): não
@@ -569,8 +626,17 @@ class Voz extends ChangeNotifier {
     // player não lê: a URL marcada faz o service worker responder dali.
     if (kIsWeb) {
       try {
-        if (await AudioOffline.instancia.temOffline(chave)) {
-          return urlDoAudioGuardado(url);
+        // A chave do cache é a URL inteira: quem baixou antes da virada de
+        // [audioDaBibliotecaPorSecao] tem a URL antiga guardada, e é ela
+        // que vai marcada, para o service worker achar o arquivo.
+        final atual = caminhoRelativoParaChave(chave);
+        for (final relativo in caminhosRelativosParaChave(chave)) {
+          if (await AudioOffline.instancia.temRelativoOffline(relativo)) {
+            final guardada = atual != null && url.endsWith(atual)
+                ? '${url.substring(0, url.length - atual.length)}$relativo'
+                : url;
+            return urlDoAudioGuardado(guardada);
+          }
         }
       } catch (erro, pilha) {
         Registro.erro('Voz: áudio guardado de $chave', erro, pilha);
@@ -579,9 +645,10 @@ class Voz extends ChangeNotifier {
     }
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final local = _caminhoLocalParaChave(chave);
-      final f = File('${dir.path}/$local');
-      if (await f.exists()) return f.uri.toString();
+      for (final local in _caminhosLocaisParaChave(chave)) {
+        final f = File('${dir.path}/$local');
+        if (await f.exists()) return f.uri.toString();
+      }
     } catch (erro, pilha) {
       // Sem caminho local (path_provider sem registro, disco cheio): segue
       // pela URL, que é o comportamento de sempre. Registrado porque
@@ -591,10 +658,17 @@ class Voz extends ChangeNotifier {
     return url;
   }
 
-  String _caminhoLocalParaChave(String chave) {
-    final relativo = caminhoRelativoParaChave(chave);
-    if (relativo != null) return 'audio_offline/$relativo';
-    return 'audio_offline/${chave.replaceAll(':', '_').replaceAll('/', '-')}.mp3';
+  /// Onde o mp3 de [chave] pode estar no disco: o caminho de hoje e o
+  /// legado da Biblioteca ([caminhosRelativosParaChave]), dentro de
+  /// `audio_offline/`.
+  List<String> _caminhosLocaisParaChave(String chave) {
+    final relativos = caminhosRelativosParaChave(chave);
+    if (relativos.isNotEmpty) {
+      return [for (final r in relativos) 'audio_offline/$r'];
+    }
+    return [
+      'audio_offline/${chave.replaceAll(':', '_').replaceAll('/', '-')}.mp3',
+    ];
   }
 
   /// Inicia a leitura de uma URL (arquivo pré-gerado) preferindo offline local.
@@ -657,9 +731,14 @@ class Voz extends ChangeNotifier {
     } else if (!kIsWeb) {
       try {
         final dir = await getApplicationDocumentsDirectory();
-        final local = _caminhoLocalParaChave(chave);
-        final f = File('${dir.path}/$local');
-        if (!await f.exists()) return false;
+        var guardado = false;
+        for (final local in _caminhosLocaisParaChave(chave)) {
+          if (await File('${dir.path}/$local').exists()) {
+            guardado = true;
+            break;
+          }
+        }
+        if (!guardado) return false;
       } catch (_) {
         return false;
       }

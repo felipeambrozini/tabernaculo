@@ -39,7 +39,7 @@ void main() {
       final falas =
           json.decode(
                 File(
-                  'assets/falas_divinas/${livro.slug}.json',
+                  'assets/biblia/falas_divinas/${livro.slug}.json',
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
@@ -79,7 +79,9 @@ void main() {
           json.decode(arquivo.readAsStringSync()) as Map<String, dynamic>;
       final falas =
           json.decode(
-                File('assets/falas_divinas/$slug.json').readAsStringSync(),
+                File(
+                  'assets/biblia/falas_divinas/$slug.json',
+                ).readAsStringSync(),
               )
               as Map<String, dynamic>;
       final capitulos =

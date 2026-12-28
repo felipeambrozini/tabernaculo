@@ -248,7 +248,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
   New Park Street* (sermões 1 a 347) e *O Púlpito do Tabernáculo
   Metropolitano* (348 a 3563) ainda não têm tradução: ocupam as seções
   Revistas e Sermões da Biblioteca dividida e abrem pelo original em
-  inglês, de `assets/livros/<slug>_en.json`, arquivo local de trabalho
+  inglês, de `assets/biblioteca/<seção>/<slug>_en.json`, arquivo local de
+  trabalho
   fora do git e do pacote publicado (o maior, o do *Tabernáculo
   Metropolitano*, passa de 100 MB). Quando cada tradução fechar, o
   `<slug>.json` final substitui o `_en` e a obra entra no catálogo. Um
@@ -266,7 +267,7 @@ Flutter (Android, iOS e web a partir do mesmo código).
   escuro), ligado por padrão e desligável nos Ajustes ("Palavras de Deus em
   vermelho"). As edições comuns de letra vermelha marcam só Jesus; aqui segue
   as que marcam as três Pessoas, em toda a Bíblia (ver a regra abaixo). Os
-  trechos vêm de `assets/falas_divinas/<slug>.json`,
+  trechos vêm de `assets/biblia/falas_divinas/<slug>.json`,
   gerados por `tools/falas_divinas/gerar.py` a partir do MACULA Quotation and
   Speaker Data (Clear Bible, CC BY 4.0, crédito na tela Sobre). Como a King
   James não
@@ -484,7 +485,13 @@ leitura do lembrete.
   (`caminhoRelativoParaChave`): `biblia/<livro>/<n>.mp3`,
   `introducoes/<livro>.mp3`, `comentarios/<livro>/<c>-<v>.mp3`,
   `devocionais/...` e `livros/<slug>/<n>.mp3` (Biblioteca, `<n>` a partir
-  de 1, gerado por `audio_gen/gerar_livros.py`).
+  de 1, gerado por `audio_gen/gerar_livros.py`). A Biblioteca vai seguir a
+  estrutura dos assets no Storage (`biblioteca/livros/<slug>/`,
+  `biblioteca/sermoes/<slug>/`, `biblioteca/revista/<slug>/`, pela seção
+  da obra): o app já está preparado atrás da constante
+  `audioDaBibliotecaPorSecao` em `voz.dart`, ainda desligada, e o cache
+  offline reconhece a pasta antiga e a nova. Virar a constante só junto
+  com a mudança no Storage e no `audio_gen`; até lá vale `livros/<slug>/`.
 - Fontes empacotadas localmente (Cinzel e Montserrat), sem depender de rede na
   primeira execução.
 - Conteúdo (Bíblia, comentários, falas divinas, introduções, devocionais,
@@ -515,9 +522,11 @@ lib/
                bronze), espacamento.dart (ritmo de espaçamento), toque.dart
                (alvo mínimo de toque) e tema.dart (monta o ThemeData)
   main.dart    navegação (barra/trilho), rotas e ponto de entrada
-assets/        Bíblia interna, comentários, falas divinas, devocionais,
-               introduções, livros, cronograma, imagens, fontes e icone/
-               (fontes do ícone e da splash)
+assets/        biblia/ (66 livros, com introducoes/, comentarios/ e
+               falas_divinas/), devocionais/ (manha_noite/, promessas/,
+               interprete/), biblioteca/ (livros/, sermoes/, revista/),
+               cronograma, imagens, fontes e icone/ (fontes do ícone e da
+               splash)
 test/          testes de unidade e de widget
 test_regras/   testes das regras do Firestore e do Storage no emulador
 functions/     Cloud Function dos lembretes (TypeScript)
@@ -551,7 +560,7 @@ e não são versionadas aqui.
 | 66 introduções | Completas, revisadas em fatos e linguagem; a frase final de cada uma conferida no original |
 | Comentários por versículo | 31.102, um por versículo, escritos e validados livro a livro |
 
-Regras que valem para os assets anuais (`assets/devocionais/*.json` e
+Regras que valem para os assets anuais (`assets/devocionais/*/*.json` e
 `assets/planos/cronograma*.json`):
 
 - **Chave de data é DD-MM**, dia primeiro, como se escreve a data em português.
@@ -697,8 +706,21 @@ para um livro volta para a estante.
   não restaura a fração salva, não grava posição e não marca o capítulo como
   lido ao chegar ao fim; "Terminar a leitura" não aparece e o fim do livro só
   volta ao sumário. O livro continua com o progresso que já tinha.
-- **Asset**: `assets/livros/<slug>.json`, `{slug, capitulos: [{titulo,
-  paragrafos: []}]}`. Carregado sob demanda, um livro por vez.
+- **Asset**: `assets/biblioteca/<seção>/<slug>.json` (`livros/`, `sermoes/`
+  ou `revista/`, pela seção da obra), `{slug, capitulos: [{titulo,
+  paragrafos: []}]}`. Carregado sob demanda, um livro por vez. Exceção: o
+  *Púlpito do Tabernáculo Metropolitano* é dividido, um JSON por sermão em
+  `assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/`
+  (`0001.json` a `3225.json`, na ordem dos capítulos, cada um `{titulo,
+  numero, ano, tema, paragrafos}`), com `indice.json` ao lado
+  (`{slug, capitulos: [{titulo, numero, ano, tema, arquivo, inicio}]}`,
+  `inicio` com os 4 primeiros parágrafos, para o sumário e os filtros sem
+  ler os 3.225 arquivos). Enquanto está em inglês, os arquivos levam `_en`
+  (`indice_en.json`, `0001_en.json`...) e ficam fora do git, como os outros
+  `_en`; traduzido, cada sermão vai para o git sozinho, nenhum arquivo
+  perto do limite do GitHub. O leitor abre um sermão por vez
+  (`Biblioteca.capitulo`); a busca na Biblioteca ainda não lê obra dividida
+  por inteiro, só o índice.
 - **Capa**: `assets/imagens/capa_<slug>.webp`, 450x600, na família das capas
   de livro descrita em `DESIGN.md` (couro na cor da obra, pintura do tema,
   Spurgeon num medalhão). Sem o arquivo, aparece uma capa tipográfica.
@@ -752,7 +774,8 @@ para um livro volta para a estante.
      palavras ou frases que o original se refaz por inteiro.
   6. `livro.py --montar <slug>` valida e grava
      `tools/biblioteca/montados/<slug>.json`. O livro só passa para
-     `assets/livros/<slug>.json` depois da revisão, junto com a entrada no
+     `assets/biblioteca/<seção>/<slug>.json` depois da revisão, junto com a
+     entrada no
      catálogo: asset fora do catálogo quebra o teste da Biblioteca.
   Os JSON de trabalho (`<slug>_en.json` e `<slug>_pt/`) só existem enquanto o
   livro

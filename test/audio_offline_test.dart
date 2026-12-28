@@ -468,5 +468,44 @@ void main() {
       expect(off.contagemDoLivro(pastaDe('livros/livro_x')), 2);
       expect(off.contagemDoLivro(pastaDe('livros/livro_z')), 0);
     });
+
+    // Preparação para o Storage seguir a estrutura dos assets
+    // (audioDaBibliotecaPorSecao, ainda desligada): a pasta de hoje segue
+    // livros/<slug> sem legada, e contar/apagar já somam as duas pastas
+    // quando a virada acontecer.
+    test('pasta legada conta e apaga junto com a pasta nova', () async {
+      final off = AudioOffline.instancia;
+      expect(daBiblioteca('livro_x', 1).pastaLegada, isNull);
+      await gravar('biblioteca/livros/livro_x/1.mp3');
+      await gravar('livros/livro_x/2.mp3');
+      await gravar('livros/livro_y/1.mp3');
+      const livro = LivroParaBaixar(
+        titulo: 'Livro X',
+        pasta: 'biblioteca/livros/livro_x',
+        pastaLegada: 'livros/livro_x',
+        chaves: ['livro:livro_x.1', 'livro:livro_x.2'],
+      );
+
+      await off.contarLivro(livro);
+      expect(off.contagemDoLivro(livro), 2);
+
+      await off.apagarLivro(livro);
+      expect(await existe('biblioteca/livros/livro_x/1.mp3'), isFalse);
+      expect(await existe('livros/livro_x/2.mp3'), isFalse);
+      expect(await existe('livros/livro_y/1.mp3'), isTrue);
+    });
+
+    test('cache na estrutura nova conta para a pasta de hoje', () async {
+      final off = AudioOffline.instancia;
+      await gravar('biblioteca/sermoes/tipos_e_emblemas/1.mp3');
+      await gravar('livros/tipos_e_emblemas/2.mp3');
+
+      await off.atualizarContagens();
+
+      // Sem a virada, a pasta do livro é livros/<slug>: os dois arquivos,
+      // um em cada estrutura, contam para ela.
+      expect(off.contagemDoLivro(pastaDe('livros/tipos_e_emblemas')), 2);
+      expect(off.contagemPorCategoria['biblia'], 0);
+    });
   });
 }

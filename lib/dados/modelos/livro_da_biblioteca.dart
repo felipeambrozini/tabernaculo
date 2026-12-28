@@ -2,13 +2,16 @@
 /// Sermões. Só aparece com a Biblioteca dividida ligada (ver
 /// `Recursos.bibliotecaDividida`); a estante de sempre ignora a seção.
 enum SecaoDaBiblioteca {
-  livros('Livros'),
-  revistas('Revistas'),
-  sermoes('Sermões');
+  livros('Livros', 'livros'),
+  revistas('Revistas', 'revista'),
+  sermoes('Sermões', 'sermoes');
 
-  const SecaoDaBiblioteca(this.nome);
+  const SecaoDaBiblioteca(this.nome, this.pasta);
 
   final String nome;
+
+  /// A pasta da seção em `assets/biblioteca/`, onde mora o JSON da obra.
+  final String pasta;
 }
 
 /// Um livro de Spurgeon da biblioteca. Distinto do `Livro` do canon (os 66
@@ -23,9 +26,10 @@ class ObraDaBiblioteca {
     this.deSermoes = false,
     this.secao,
     this.textoEmIngles = false,
+    this.textoDividido = false,
   });
 
-  /// Nome do arquivo em `assets/livros/` e trecho da URL.
+  /// Nome do arquivo na pasta da seção ([pastaDoAsset]) e trecho da URL.
   final String slug;
   final String titulo;
   final String subtitulo;
@@ -34,7 +38,7 @@ class ObraDaBiblioteca {
   /// o arquivo ainda, a capa tipográfica ocupa o lugar.
   final String capa;
 
-  /// Número de capítulos no asset `assets/livros/<slug>.json`. 0 quando não
+  /// Número de capítulos no asset `<pastaDoAsset>/<slug>.json`. 0 quando não
   /// declarado; quem precisa do total carrega os capítulos por `Biblioteca`.
   final int totalDeCapitulos;
 
@@ -50,21 +54,38 @@ class ObraDaBiblioteca {
   final SecaoDaBiblioteca? secao;
 
   /// Obra ainda sem tradução, lida pelo original em inglês enquanto ela
-  /// não fecha: o texto mora em `assets/livros/<slug>_en.json`, arquivo
+  /// não fecha: o texto mora em `<pastaDoAsset>/<slug>_en.json`, arquivo
   /// local de trabalho que nunca vai para o git nem para o pacote
   /// publicado (ver `.gitignore`), e só abre atrás da Biblioteca dividida.
   /// Quando a tradução fechar, o `<slug>.json` final substitui o `_en` e
   /// a obra passa para o catálogo como as outras.
   final bool textoEmIngles;
 
+  /// Obra dividida em um JSON por capítulo, na pasta dela dentro da seção
+  /// (`<pastaDoAsset>/<slug>/`): `indice.json` com título, metadados,
+  /// `arquivo` e os primeiros parágrafos (`inicio`) de cada capítulo, e um
+  /// arquivo por capítulo (`0001.json`, `0002.json`..., na ordem), cada um
+  /// no formato de [CapituloDoLivro]. É o formato do *Púlpito do
+  /// Tabernáculo Metropolitano*, grande demais para um JSON só: traduzido,
+  /// cada sermão vai para o git sozinho, nenhum arquivo perto do limite do
+  /// GitHub. Em inglês os arquivos levam `_en` (`indice_en.json`,
+  /// `0001_en.json`...) e ficam fora do git, como o `_en` das outras obras.
+  /// O sumário lê só o índice; o capítulo inteiro vem de
+  /// `Biblioteca.capitulo`, um por vez.
+  final bool textoDividido;
+
   /// Onde a obra aparece na Biblioteca dividida.
   SecaoDaBiblioteca get secaoEfetiva =>
       secao ??
       (deSermoes ? SecaoDaBiblioteca.sermoes : SecaoDaBiblioteca.livros);
+
+  /// A pasta do JSON da obra: `assets/biblioteca/<seção>`, pela seção
+  /// efetiva. O `<slug>.json` final e o `<slug>_en.json` local moram aqui.
+  String get pastaDoAsset => 'assets/biblioteca/${secaoEfetiva.pasta}';
 }
 
 /// Um capítulo de uma obra da Biblioteca. No JSON do livro
-/// (`assets/livros/<slug>.json`, lista `capitulos`), cada capítulo traz
+/// (`assets/biblioteca/<seção>/<slug>.json`, lista `capitulos`), cada
 /// `titulo` e `paragrafos`. A revista *A Espada e a Colher de Pedreiro*
 /// traz também os metadados do texto, um por capítulo:
 ///
@@ -84,14 +105,21 @@ class CapituloDoLivro {
     this.numero,
     this.ano,
     this.tema,
+    this.arquivo,
   });
 
   factory CapituloDoLivro.doJson(Map<String, dynamic> json) => CapituloDoLivro(
     titulo: json['titulo'] as String,
-    paragrafos: [for (final p in json['paragrafos'] as List) p as String],
+    // No índice da obra dividida não há `paragrafos`, só `inicio` (os
+    // primeiros parágrafos): o texto inteiro mora no arquivo do capítulo.
+    paragrafos: [
+      for (final p in (json['paragrafos'] ?? json['inicio']) as List)
+        p as String,
+    ],
     numero: json['numero'] as int?,
     ano: json['ano'] as int?,
     tema: json['tema'] as String?,
+    arquivo: json['arquivo'] as String?,
   );
 
   final String titulo;
@@ -106,6 +134,12 @@ class CapituloDoLivro {
 
   /// Tema do texto, na revista e nos púlpitos. Nulo nos outros livros.
   final String? tema;
+
+  /// Na obra dividida ([ObraDaBiblioteca.textoDividido]), o nome do arquivo
+  /// deste capítulo dentro da pasta da obra (`0001.json` ou
+  /// `0001_en.json`). Vindo do índice, [paragrafos] traz só o início; o
+  /// capítulo inteiro é o arquivo. Nulo nas obras de um JSON só.
+  final String? arquivo;
 }
 
 /// Onde a leitura de um livro parou: o capítulo (a partir de 0) e quanto dele

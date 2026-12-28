@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-DIR_COMENTARIOS = RAIZ / "assets" / "comentarios"
+DIR_COMENTARIOS = RAIZ / "assets" / "biblia" / "comentarios"
 DIR_BIBLIA = RAIZ / "assets" / "biblia"
 
 PALAVRAS_MINIMAS_PADRAO = 12

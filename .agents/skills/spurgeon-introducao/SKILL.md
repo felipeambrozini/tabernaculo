@@ -1,6 +1,6 @@
 ---
 name: spurgeon-introducao
-description: Escreve ou reescreve, na voz de Charles Spurgeon, a introdução de um livro bíblico para a "Bíblia de Estudo Spurgeon" deste app (assets/introducoes/<slug>.json). Use quando o pedido for para escrever, revisar, auditar ou reescrever a introdução de um dos 66 livros, ou para checar se uma introdução já escrita soa autenticamente Spurgeon.
+description: Escreve ou reescreve, na voz de Charles Spurgeon, a introdução de um livro bíblico para a "Bíblia de Estudo Spurgeon" deste app (assets/biblia/introducoes/<slug>.json). Use quando o pedido for para escrever, revisar, auditar ou reescrever a introdução de um dos 66 livros, ou para checar se uma introdução já escrita soa autenticamente Spurgeon.
 ---
 
 # Introdução de livro na voz de Spurgeon
@@ -128,7 +128,7 @@ projeto, não uma medida da diferença de qualidade entre os modelos.
 ## Formato de saída
 
 Este projeto guarda cada introdução como um arquivo
-`assets/introducoes/<slug>.json` com este formato, lido por `Introducao.doJson`
+`assets/biblia/introducoes/<slug>.json` com este formato, lido por `Introducao.doJson`
 em `lib/dados/modelos.dart`:
 
 ```json
@@ -194,7 +194,7 @@ frase nem título, que vêm sempre da tradução do app.
 
 Os campos de destino, um só por introdução:
 
-- Biblioteca: `quoteWork` (o slug do livro em `assets/livros/<slug>.json`) e
+- Biblioteca: `quoteWork` (o slug do livro em `assets/biblioteca/<seção>/<slug>.json`) e
   `quoteChapter` (o capítulo a partir de 1, como a Biblioteca numera, não o
   número do sermão: alguns capítulos juntam dois sermões). O título do
   capítulo tem de bater com o `quoteSource`.

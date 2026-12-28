@@ -134,7 +134,7 @@ void main() {
 
       // A falha não fica guardada: com a rede de volta, o livro abre.
       mensageiro.setMockMessageHandler('flutter/assets', null);
-      rootBundle.evict('assets/livros/$quebrado.json');
+      rootBundle.evict('assets/biblioteca/livros/$quebrado.json');
       expect(await Biblioteca.instancia.capitulos(quebrado), isNotNull);
     });
   });

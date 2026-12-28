@@ -1,4 +1,4 @@
-/// Uma leitura de *O Intérprete* (`assets/devocionais/o_interprete.json`): o
+/// Uma leitura de *O Intérprete* (`assets/devocionais/interprete/o_interprete.json`): o
 /// trecho bíblico do dia com os comentários de Spurgeon entre os versículos.
 class LeituraDoInterprete {
   const LeituraDoInterprete({

@@ -7,7 +7,7 @@ Produz tools/biblioteca/<slug>_en.json com capitulos[{titulo, paragrafos[]}]. A
 traducao fica em tools/biblioteca/<slug>_pt/NN.json (um arquivo por capitulo, mesma
 quantidade de paragrafos que o ingles) e e feita fora deste script.
 --montar confere cada capitulo (checar_capitulo.py) e junta os arquivos em
-tools/biblioteca/montados/<slug>.json. O livro so passa para assets/livros/, o que
+tools/biblioteca/montados/<slug>.json. O livro so passa para assets/biblioteca/<secao>/, o que
 o app le, depois da revisao do Opus: um asset fora do catalogo quebra o teste da
 Biblioteca. As citacoes servem so a conferencia e nao vao para o asset.
 

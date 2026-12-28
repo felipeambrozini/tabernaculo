@@ -160,7 +160,7 @@ void main() {
       final dados =
           json.decode(
                 File(
-                  'assets/devocionais/manha_e_noite.json',
+                  'assets/devocionais/manha_noite/manha_e_noite.json',
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
@@ -199,7 +199,7 @@ void main() {
       final dados =
           json.decode(
                 File(
-                  'assets/devocionais/manha_e_noite.json',
+                  'assets/devocionais/manha_noite/manha_e_noite.json',
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
@@ -343,7 +343,9 @@ void main() {
       // Promessas de Deus agora também busca o versículo ao vivo, para a pessoa
       // resolver a referência; e ela às vezes é uma faixa de dois versículos
       // ("Salmos 102:13-14"), não só um único versículo.
-      final arquivo = File('assets/devocionais/promessas_de_deus.json');
+      final arquivo = File(
+        'assets/devocionais/promessas/promessas_de_deus.json',
+      );
       if (!arquivo.existsSync()) return;
       final dados =
           json.decode(arquivo.readAsStringSync()) as Map<String, dynamic>;

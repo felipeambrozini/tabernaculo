@@ -74,13 +74,35 @@ void main() {
   group('assets dos livros', () {
     test('cada livro do catálogo tem asset, e cada asset está no catálogo', () {
       final arquivos = {
-        for (final f in Directory('assets/livros').listSync().whereType<File>())
+        for (final f in Directory(
+          'assets/biblioteca',
+        ).listSync(recursive: true).whereType<File>())
           // O `_en` local das obras ainda sem tradução não é asset do
-          // catálogo: mora fora do git, só na máquina de quem traduz.
-          if (!f.uri.pathSegments.last.endsWith('_en.json'))
+          // catálogo: mora fora do git, só na máquina de quem traduz. A
+          // obra dividida mora numa subpasta (um JSON por capítulo mais o
+          // índice): só o nível da seção entra nesta conta.
+          if (f.path.endsWith('.json') &&
+              !f.uri.pathSegments.last.endsWith('_en.json') &&
+              const {'livros', 'sermoes', 'revista'}.contains(
+                f.parent.uri.pathSegments.where((s) => s.isNotEmpty).last,
+              ))
             f.uri.pathSegments.last.replaceAll('.json', ''),
       };
-      expect(arquivos, {for (final obra in obrasDaBiblioteca) obra.slug});
+      expect(arquivos, {
+        for (final obra in obrasDaBiblioteca)
+          if (!obra.textoDividido) obra.slug,
+      });
+      // Cada obra na pasta da sua seção: é de lá que o app lê o asset. A
+      // dividida tem a pasta dela dentro da seção.
+      for (final obra in obrasDaBiblioteca) {
+        expect(
+          obra.textoDividido
+              ? Directory('${obra.pastaDoAsset}/${obra.slug}').existsSync()
+              : File('${obra.pastaDoAsset}/${obra.slug}.json').existsSync(),
+          isTrue,
+          reason: obra.slug,
+        );
+      }
     });
 
     test(

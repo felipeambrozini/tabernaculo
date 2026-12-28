@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aplica as correcoes manuais da letra vermelha por cima de assets/falas_divinas.
+"""Aplica as correcoes manuais da letra vermelha por cima de assets/biblia/falas_divinas.
 
 O gerar.py corta a fala dentro do versiculo pela pontuacao e erra em dialogos
 (a fala de um homem pintada de vermelho, a pergunta de Deus em preto). Cada
@@ -25,7 +25,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 CORRECOES = Path(__file__).resolve().parent / 'correcoes'
-FALAS = RAIZ / 'assets/falas_divinas'
+FALAS = RAIZ / 'assets/biblia/falas_divinas'
 BIBLIA = RAIZ / 'assets/biblia'
 
 

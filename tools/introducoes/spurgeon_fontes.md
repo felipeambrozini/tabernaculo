@@ -1,7 +1,7 @@
 # Spurgeon: fontes para validar fatos nas introduções
 
 Arquivo de referência para os agentes revisores das introduções
-(`assets/introducoes/<slug>.json`). Serve para conferir se o que a introdução
+(`assets/biblia/introducoes/<slug>.json`). Serve para conferir se o que a introdução
 afirma sobre a vida de Spurgeon, sobre a relação dele com cada livro e sobre o
 contexto histórico do livro tem respaldo em fonte.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida os comentarios de Spurgeon (assets/comentarios/*.json) contra a skill.
+"""Valida os comentarios de Spurgeon (assets/biblia/comentarios/*.json) contra a skill.
 
 Uso:
   python tools/validar_comentarios.py              # valida tudo
@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-DIR_COM = RAIZ / "assets" / "comentarios"
+DIR_COM = RAIZ / "assets" / "biblia" / "comentarios"
 DIR_BIB = RAIZ / "assets" / "biblia"
 
 # Frases genericas de molde (lote template): qualquer uma ja desclassifica.

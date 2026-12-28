@@ -1,5 +1,5 @@
 """Uso: python checar_intro.py <slug>   (ex.: genesis)
-Confere assets/introducoes/<slug>.json: citações bíblicas byte a byte na King James,
+Confere assets/biblia/introducoes/<slug>.json: citações bíblicas byte a byte na King James,
 pontuação, hífen, vocabulário, primeira pessoa na seção 4 e formato da fonte da frase.
 Imprime cada problema como  [TIPO] detalhe  e sai com 1 se houver algum."""
 import json, re, sys
@@ -7,7 +7,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent.parent
 sys.stdout.reconfigure(encoding='utf-8')
 slug = sys.argv[1]
-intro = json.load(open(RAIZ / 'assets' / 'introducoes' / f'{slug}.json', encoding='utf-8'))
+intro = json.load(open(RAIZ / 'assets' / 'biblia' / 'introducoes' / f'{slug}.json', encoding='utf-8'))
 canon = re.findall(r"Livro\(\s*'([a-z0-9]+)',\s*'([^']+)'", (RAIZ / 'lib' / 'dados' / 'canon.dart').read_text(encoding='utf-8'))
 slug_por_nome = {nome: s for s, nome in canon}
 slug_por_nome.update({'Salmo': 'salmos', 'Cantares de Salomão': 'cantares', 'Cânticos': 'cantares'})
@@ -51,10 +51,14 @@ if intro.get('quoteAttributed'):
     # destino, a prova é o original e a URL.
     frase = intro.get('quote', '').strip()
     if intro.get('quoteWork') and intro.get('quoteChapter'):
-        caminho = RAIZ / 'assets' / 'livros' / f"{intro['quoteWork']}.json"
-        ingles = RAIZ / 'assets' / 'livros' / f"{intro['quoteWork']}_en.json"
+        # A obra mora na pasta da seção dela (livros, sermões ou revista).
+        biblioteca = RAIZ / 'assets' / 'biblioteca'
+        achados = sorted(biblioteca.glob(f"*/{intro['quoteWork']}.json"))
+        achados_en = sorted(biblioteca.glob(f"*/{intro['quoteWork']}_en.json"))
+        caminho = achados[0] if achados else biblioteca / f"{intro['quoteWork']}.json"
+        ingles = achados_en[0] if achados_en else biblioteca / f"{intro['quoteWork']}_en.json"
         if not caminho.exists() and not ingles.exists():
-            erros.append(f"[FRASE] quoteWork {intro['quoteWork']} não está em assets/livros nem como _en local")
+            erros.append(f"[FRASE] quoteWork {intro['quoteWork']} não está em assets/biblioteca nem como _en local")
         else:
             capitulos = json.load(open(caminho if caminho.exists() else ingles, encoding='utf-8'))['capitulos']
             n = intro['quoteChapter']
@@ -72,8 +76,9 @@ if intro.get('quoteAttributed'):
                 elif palavras(original) not in palavras(' '.join(capitulos[n - 1].get('paragrafos', []))):
                     erros.append('[FRASE] o quoteOriginal não está no capítulo em inglês do destino')
     elif intro.get('quoteReading') and intro.get('quoteDay'):
-        arquivos = {'manha': 'manha_e_noite', 'noite': 'manha_e_noite',
-                    'promessas': 'promessas_de_deus'}
+        arquivos = {'manha': 'manha_noite/manha_e_noite',
+                    'noite': 'manha_noite/manha_e_noite',
+                    'promessas': 'promessas/promessas_de_deus'}
         arquivo = arquivos.get(intro['quoteReading'])
         if not arquivo:
             erros.append(f"[FRASE] quoteReading {intro['quoteReading']} desconhecida")

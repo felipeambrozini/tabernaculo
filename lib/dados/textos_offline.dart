@@ -21,14 +21,10 @@ class TextosOffline extends ChangeNotifier {
   /// Espera antes de baixar, para não disputar a rede com a primeira tela.
   static const _folgaDaAbertura = Duration(seconds: 5);
 
-  static const _pastasDeSempre = [
-    'biblia',
-    'falas_divinas',
-    'introducoes',
-    'devocionais',
-    'planos',
-  ];
-  static const _pastasAPedido = ['comentarios', 'livros'];
+  // Os comentários moram dentro de `biblia/` (biblia/comentarios), mas
+  // seguem a pedido: a pasta da Bíblia baixa sempre menos eles.
+  static const _pastasDeSempre = ['biblia', 'devocionais', 'planos'];
+  static const _pastasAPedido = ['biblia/comentarios', 'biblioteca'];
 
   final ArmazemDeTextos _armazem;
 
@@ -72,8 +68,9 @@ class TextosOffline extends ChangeNotifier {
     await Future<void>.delayed(folga);
     try {
       final build = await _armazem.listarDoBuild();
-      _deSempre = _dasPastas(build, _pastasDeSempre);
       _aPedido = _dasPastas(build, _pastasAPedido);
+      _deSempre = _dasPastas(build, _pastasDeSempre)
+        ..removeWhere((endereco, _) => _aPedido.containsKey(endereco));
       _guardados.addAll(
         await _armazem.guardados([..._deSempre.keys, ..._aPedido.keys]),
       );

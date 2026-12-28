@@ -1,6 +1,6 @@
 ---
 name: auditar-comentarios
-description: Audita os comentários de Spurgeon (assets/comentarios) rodando o validador do projeto e resumindo erros e avisos por livro.
+description: Audita os comentários de Spurgeon (assets/biblia/comentarios) rodando o validador do projeto e resumindo erros e avisos por livro.
 disable-model-invocation: true
 argument-hint: "[slug-do-livro]"
 ---

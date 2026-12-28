@@ -418,7 +418,7 @@ vitoriana dele, tratando o leitor por "tu".
   completos;
   Promessas de Deus 366/366; *O Intérprete* 366/366 (sem áudio ainda);
   cronograma 365/366 dias; 66 introduções completas;
-  comentários de Spurgeon nos 31.102 versículos (`assets/comentarios/`).
+  comentários de Spurgeon nos 31.102 versículos (`assets/biblia/comentarios/`).
 - Suíte de testes em `test/` cobre canon, bissexto, tema (contrastes WCAG),
   fontes, lembretes e comportamento de plataforma.
 - Links de canais do Felipe (YouTube e Instagram) na tela Sobre.

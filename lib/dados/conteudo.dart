@@ -225,7 +225,9 @@ class Conteudo {
   Future<Map<String, Map<String, dynamic>>> _carregarDevocionais() async {
     final cacheado = _devocionais;
     if (cacheado != null) return cacheado;
-    final cru = await lerAsset('assets/devocionais/manha_e_noite.json');
+    final cru = await lerAsset(
+      'assets/devocionais/manha_noite/manha_e_noite.json',
+    );
     final dados = (await _decodificarGrande(
       cru,
     )).map((chave, valor) => MapEntry(chave, valor as Map<String, dynamic>));
@@ -301,7 +303,7 @@ class Conteudo {
 
   Future<Map<String, dynamic>> _carregarInterprete() async =>
       _interprete ??= await _decodificarGrande(
-        await lerAsset('assets/devocionais/o_interprete.json'),
+        await lerAsset('assets/devocionais/interprete/o_interprete.json'),
       );
 
   /// A leitura de *O Intérprete* de uma data e período, com o texto de cada
@@ -372,7 +374,9 @@ class Conteudo {
   Future<Map<String, Map<String, dynamic>>?> _carregarPromessas() async {
     if (_tentouPromessas) return _promessas;
     try {
-      final cru = await lerAsset('assets/devocionais/promessas_de_deus.json');
+      final cru = await lerAsset(
+        'assets/devocionais/promessas/promessas_de_deus.json',
+      );
       _promessas = (await _decodificarGrande(
         cru,
       )).map((chave, valor) => MapEntry(chave, valor as Map<String, dynamic>));
@@ -380,7 +384,7 @@ class Conteudo {
       _promessas = null;
     } catch (erro, pilha) {
       _registrarAssetQuebrado(
-        'assets/devocionais/promessas_de_deus.json',
+        'assets/devocionais/promessas/promessas_de_deus.json',
         erro,
         pilha,
       );
@@ -605,12 +609,16 @@ class Conteudo {
     if (_introducoes.containsKey(slug)) return _introducoes[slug];
     Introducao? introducao;
     try {
-      final cru = await lerAsset('assets/introducoes/$slug.json');
+      final cru = await lerAsset('assets/biblia/introducoes/$slug.json');
       introducao = Introducao.doJson(json.decode(cru) as Map<String, dynamic>);
     } on FlutterError {
       introducao = null;
     } catch (erro, pilha) {
-      _registrarAssetQuebrado('assets/introducoes/$slug.json', erro, pilha);
+      _registrarAssetQuebrado(
+        'assets/biblia/introducoes/$slug.json',
+        erro,
+        pilha,
+      );
       introducao = null;
     }
     _introducoes[slug] = introducao;
@@ -627,14 +635,18 @@ class Conteudo {
     if (cacheado != null) return cacheado;
     if (_tentouFalasDivinas[slug] == true) return null;
     try {
-      final cru = await lerAsset('assets/falas_divinas/$slug.json');
+      final cru = await lerAsset('assets/biblia/falas_divinas/$slug.json');
       final dados = json.decode(cru) as Map<String, dynamic>;
       _falasDivinas[slug] = dados;
       return dados;
     } on FlutterError {
       return null;
     } catch (erro, pilha) {
-      _registrarAssetQuebrado('assets/falas_divinas/$slug.json', erro, pilha);
+      _registrarAssetQuebrado(
+        'assets/biblia/falas_divinas/$slug.json',
+        erro,
+        pilha,
+      );
       return null;
     } finally {
       _tentouFalasDivinas[slug] = true;
@@ -654,14 +666,18 @@ class Conteudo {
     if (cacheado != null) return cacheado;
     if (_tentouComentario[slug] == true) return null;
     try {
-      final cru = await lerAsset('assets/comentarios/$slug.json');
+      final cru = await lerAsset('assets/biblia/comentarios/$slug.json');
       final dados = await _decodificarGrande(cru);
       _comentarios[slug] = dados;
       return dados;
     } on FlutterError {
       return null;
     } catch (erro, pilha) {
-      _registrarAssetQuebrado('assets/comentarios/$slug.json', erro, pilha);
+      _registrarAssetQuebrado(
+        'assets/biblia/comentarios/$slug.json',
+        erro,
+        pilha,
+      );
       return null;
     } finally {
       _tentouComentario[slug] = true;

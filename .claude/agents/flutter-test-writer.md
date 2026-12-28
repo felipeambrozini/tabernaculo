@@ -26,7 +26,7 @@ são as do projeto, não invente um estilo novo.
 - Cubra o caso vazio/nulo e o caso de borda (string vazia, lista vazia,
   número no limite do intervalo) além do caminho feliz — é o padrão em quase
   todo arquivo de `test/`.
-- Se o teste depende de asset (`assets/comentarios/`, `assets/introducoes/`
+- Se o teste depende de asset (`assets/biblia/comentarios/`, `assets/biblia/introducoes/`
   etc.), siga o padrão de ler o diretório em tempo de execução e tratar
   arquivo ausente como "ainda não escrito", não como erro — não hardcode uma
   lista de arquivos esperados.

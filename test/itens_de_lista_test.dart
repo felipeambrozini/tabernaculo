@@ -14,7 +14,7 @@ void main() {
       final devocionais =
           jsonDecode(
                 File(
-                  'assets/devocionais/manha_e_noite.json',
+                  'assets/devocionais/manha_noite/manha_e_noite.json',
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
@@ -150,7 +150,7 @@ void main() {
       final confissao =
           jsonDecode(
                 File(
-                  'assets/livros/confissao_de_fe_batista_de_1689.json',
+                  'assets/biblioteca/livros/confissao_de_fe_batista_de_1689.json',
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
@@ -165,12 +165,20 @@ void main() {
   test('em todos os devocionais e livros, juntar os itens devolve o texto '
       'original', () {
     final textos = <String>[
-      for (final arquivo in ['manha_e_noite', 'promessas_de_deus'])
+      for (final arquivo in [
+        'manha_noite/manha_e_noite',
+        'promessas/promessas_de_deus',
+      ])
         ..._textosDeDevocionais('assets/devocionais/$arquivo.json'),
       for (final arquivo in Directory(
-        'assets/livros',
-      ).listSync().whereType<File>())
-        if (arquivo.path.endsWith('.json'))
+        'assets/biblioteca',
+      ).listSync(recursive: true).whereType<File>())
+        // Só o nível da seção: a obra dividida (um JSON por sermão mais o
+        // índice, sem `paragrafos`) fica fora desta varredura.
+        if (arquivo.path.endsWith('.json') &&
+            const {'livros', 'sermoes', 'revista'}.contains(
+              arquivo.parent.uri.pathSegments.where((s) => s.isNotEmpty).last,
+            ))
           for (final capitulo
               in (jsonDecode(arquivo.readAsStringSync())
                       as Map<String, dynamic>)['capitulos']

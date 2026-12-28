@@ -81,7 +81,18 @@ class _TelaLeitorDeLivroState extends State<TelaLeitorDeLivro> {
 
     return TabernaculoCarregaUmaVez<List<CapituloDoLivro>?>(
       chave: '${widget.slug}/$_tentativa',
-      carregar: () => Biblioteca.instancia.capitulos(widget.slug),
+      carregar: () async {
+        final capitulos = await Biblioteca.instancia.capitulos(widget.slug);
+        if (capitulos == null) return null;
+        // Na obra dividida a lista é o índice, só com o início de cada
+        // capítulo: o aberto entra inteiro, lido do arquivo dele.
+        final inteiro = await Biblioteca.instancia.capitulo(
+          widget.slug,
+          widget.capitulo - 1,
+        );
+        if (inteiro == null) return capitulos;
+        return [...capitulos]..[widget.capitulo - 1] = inteiro;
+      },
       construir: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return aviso('', const Center(child: TabernaculoCandeia()));

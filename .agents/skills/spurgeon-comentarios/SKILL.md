@@ -1,6 +1,6 @@
 ---
 name: spurgeon-comentarios
-description: Escreve, na voz de Charles Spurgeon, o comentário de um ou mais versículos bíblicos para a "Bíblia de Estudo Spurgeon" deste app (assets/comentarios/<slug>.json). Use quando o pedido for para escrever, revisar ou auditar o comentário de um versículo, de uma faixa de versículos ou de um capítulo inteiro.
+description: Escreve, na voz de Charles Spurgeon, o comentário de um ou mais versículos bíblicos para a "Bíblia de Estudo Spurgeon" deste app (assets/biblia/comentarios/<slug>.json). Use quando o pedido for para escrever, revisar ou auditar o comentário de um versículo, de uma faixa de versículos ou de um capítulo inteiro.
 ---
 
 # Comentário de versículo na voz de Spurgeon
@@ -142,7 +142,7 @@ de fato ilumina o versículo em questão.
 ## Formato de saída
 
 Este projeto guarda os comentários em um arquivo por livro,
-`assets/comentarios/<slug>.json`, lido por `Conteudo.comentario` em
+`assets/biblia/comentarios/<slug>.json`, lido por `Conteudo.comentario` em
 `lib/dados/conteudo.dart`. A estrutura espelha a da Bíblia interna
 (`assets/biblia/<slug>.json`), trocando o texto do versículo pelo comentário:
 

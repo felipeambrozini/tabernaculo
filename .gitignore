@@ -92,7 +92,7 @@ sentry.properties
 # Lotes e saídas temporárias da reescrita dos comentários de Spurgeon
 
 # Originais em inglês das obras ainda sem tradução (revista e púlpitos):
-# arquivo local de trabalho em assets/livros/, para abrir o texto atrás da
-# Biblioteca dividida enquanto traduz. Nunca vai para o git nem para o
+# arquivo local de trabalho na pasta da seção em assets/biblioteca/, para
+# abrir o texto atrás da Biblioteca dividida enquanto traduz. Nunca vai para o git nem para o
 # pacote publicado; o <slug>.json final substitui o _en no fechamento.
-assets/livros/*_en.json
+assets/biblioteca/**/*_en.json

@@ -20,6 +20,52 @@ void main() {
       );
       expect(caminhoRelativoParaChave('livro:somente_pela_graca'), isNull);
     });
+
+    // A estrutura nova do Storage está preparada atrás de
+    // audioDaBibliotecaPorSecao, ainda desligada: o caminho publicado
+    // continua livros/<slug>/ até o Storage se mover junto.
+    test('Biblioteca por seção: caminho novo atrás da constante', () {
+      expect(audioDaBibliotecaPorSecao, isFalse);
+      String? novo(String chave) =>
+          caminhoRelativoParaChave(chave, bibliotecaPorSecao: true);
+      expect(
+        novo('livro:somente_pela_graca.3'),
+        'biblioteca/livros/somente_pela_graca/3.mp3',
+      );
+      expect(
+        novo('livro:tipos_e_emblemas.1'),
+        'biblioteca/sermoes/tipos_e_emblemas/1.mp3',
+      );
+      expect(
+        novo('livro:o_pulpito_de_new_park_street.1'),
+        'biblioteca/sermoes/o_pulpito_de_new_park_street/1.mp3',
+      );
+      expect(
+        novo('livro:a_espada_e_a_colher_de_pedreiro.1'),
+        'biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1.mp3',
+      );
+      // O resto não se move, e o legado é a pasta única de sempre.
+      expect(novo('capitulo:joao.3'), 'biblia/joao/3.mp3');
+      expect(
+        caminhoLegadoParaChave('livro:tipos_e_emblemas.1'),
+        'livros/tipos_e_emblemas/1.mp3',
+      );
+      expect(caminhoLegadoParaChave('capitulo:joao.3'), isNull);
+      // Cache guardado: hoje um caminho só; depois da virada, os dois.
+      expect(caminhosRelativosParaChave('livro:tipos_e_emblemas.1'), [
+        'livros/tipos_e_emblemas/1.mp3',
+      ]);
+      expect(
+        caminhosRelativosParaChave(
+          'livro:tipos_e_emblemas.1',
+          bibliotecaPorSecao: true,
+        ),
+        [
+          'biblioteca/sermoes/tipos_e_emblemas/1.mp3',
+          'livros/tipos_e_emblemas/1.mp3',
+        ],
+      );
+    });
   });
 
   group('velocidade', () {

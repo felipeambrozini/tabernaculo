@@ -89,7 +89,7 @@ class _LeitorDaFolha implements LeitorDeAudio {
 /// ausência de arquivo, ou de um versículo dentro dele, como "ainda não
 /// escrito", não como erro.
 void main() {
-  final diretorio = Directory('assets/comentarios');
+  final diretorio = Directory('assets/biblia/comentarios');
   final arquivos =
       (diretorio.existsSync() ? diretorio.listSync() : <FileSystemEntity>[])
           .whereType<File>()

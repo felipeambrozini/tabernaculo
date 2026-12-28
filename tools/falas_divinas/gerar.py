@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera assets/falas_divinas/<slug>.json: os trechos de cada versiculo em que
+"""Gera assets/biblia/falas_divinas/<slug>.json: os trechos de cada versiculo em que
 fala Deus Pai, Jesus ou o Espirito Santo (letra vermelha).
 
 Fonte: MACULA Quotation and Speaker Data (Clear Bible, CC BY 4.0,
@@ -206,7 +206,7 @@ def main(caminho_projecoes, caminho_palavras, caminho_versificacao):
         if trechos:
             saida[slug].setdefault(str(cap_kjv), {})[str(vers_kjv)] = [list(t) for t in trechos]
 
-    destino = RAIZ / 'assets/falas_divinas'
+    destino = RAIZ / 'assets/biblia/falas_divinas'
     destino.mkdir(exist_ok=True)
     for slug, caps in saida.items():
         ordenado = {c: dict(sorted(v.items(), key=lambda kv: int(kv[0])))

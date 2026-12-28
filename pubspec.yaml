@@ -158,13 +158,24 @@ flutter:
   uses-material-design: true
 
   # Os 66 livros da tradução interna são carregados sob demanda pelo slug.
+  # Cada subpasta precisa da própria entrada: a do pai não a inclui.
   assets:
     - assets/biblia/
-    - assets/devocionais/
-    - assets/introducoes/
-    - assets/livros/
-    - assets/comentarios/
-    - assets/falas_divinas/
+    - assets/biblia/introducoes/
+    - assets/biblia/comentarios/
+    - assets/biblia/falas_divinas/
+    - assets/devocionais/manha_noite/
+    - assets/devocionais/promessas/
+    - assets/devocionais/interprete/
+    - assets/biblioteca/livros/
+    - assets/biblioteca/sermoes/
+    # O Púlpito do Tabernáculo Metropolitano dividido: um JSON por sermão
+    # mais o índice, na pasta dele (o .gitkeep mantém a pasta no clone
+    # enquanto os arquivos são _en locais, fora do git).
+    - assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/
+    # Sem JSON no git por enquanto (o _en da revista é local): o .gitkeep
+    # mantém a pasta, para esta entrada não quebrar num clone limpo.
+    - assets/biblioteca/revista/
     - assets/imagens/
     # Texto da OFL das fontes, para a página de licenças (lib/dados/licencas.dart).
     - assets/licencas/

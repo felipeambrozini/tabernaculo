@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'armazem_de_audio.dart';
+import 'biblioteca.dart';
 import 'audio_config.dart';
 import 'canon.dart';
 import 'modelos.dart';
@@ -19,23 +20,32 @@ class LivroParaBaixar {
     required this.titulo,
     required this.pasta,
     required this.chaves,
+    this.pastaLegada,
   });
 
   /// Um livro da Bíblia: pasta "biblia/joao", chaves "capitulo:joao.N".
   LivroParaBaixar.daBiblia(Livro livro)
     : titulo = livro.nome,
       pasta = 'biblia/${livro.slug}',
+      pastaLegada = null,
       chaves = [
         for (var c = 1; c <= livro.capitulos; c++)
           chaveDeCapitulo(livro.slug, c),
       ];
 
   /// Um livro da Biblioteca com [capitulos] capítulos (o tamanho da lista do
-  /// JSON em `assets/livros/`): pasta `livros/<slug>`, chaves
-  /// `livro:<slug>.N`, numeradas a partir de 1 como [chaveDoCapituloDoLivro].
+  /// JSON em `assets/biblioteca/<seção>/`): pasta `livros/<slug>` no
+  /// Storage, ou `biblioteca/<seção>/<slug>` quando
+  /// [audioDaBibliotecaPorSecao] virar, com a pasta antiga em [pastaLegada]
+  /// para o cache de quem já baixou continuar contando e apagando junto.
+  /// Chaves `livro:<slug>.N`, numeradas a partir de 1 como
+  /// [chaveDoCapituloDoLivro] — a chave não muda na virada, só a pasta.
   LivroParaBaixar.daBiblioteca(ObraDaBiblioteca obra, int capitulos)
     : titulo = obra.titulo,
-      pasta = 'livros/${obra.slug}',
+      pasta = audioDaBibliotecaPorSecao
+          ? 'biblioteca/${obra.secaoEfetiva.pasta}/${obra.slug}'
+          : 'livros/${obra.slug}',
+      pastaLegada = audioDaBibliotecaPorSecao ? 'livros/${obra.slug}' : null,
       chaves = [
         for (var n = 1; n <= capitulos; n++)
           chaveDoCapituloDoLivro(obra.slug, n),
@@ -47,6 +57,12 @@ class LivroParaBaixar {
   /// A pasta dentro de `audio_offline/`, a mesma de
   /// [caminhoRelativoParaChave]: o livro se apaga e se conta por ela.
   final String pasta;
+
+  /// Onde o áudio deste livro morava antes de [audioDaBibliotecaPorSecao]
+  /// (`livros/<slug>`), ou `null` quando [pasta] já é esse lugar. Contar e
+  /// apagar olham as duas: download novo grava só em [pasta], mas o que a
+  /// pessoa baixou antes da virada continua valendo e sai junto no apagar.
+  final String? pastaLegada;
 
   /// As chaves da voz dos capítulos, na ordem. A primeira responde pelo livro
   /// todo na checagem do Storage: os livros ganham áudio inteiros.
@@ -106,7 +122,9 @@ class AudioOffline extends ChangeNotifier {
   };
   int _tamanhoTotalBytes = 0;
 
-  /// Arquivos baixados por pasta de livro (`biblia/joao`, `livros/<slug>`).
+  /// Arquivos baixados por pasta de livro (`biblia/joao`, `livros/<slug>`
+  /// ou `biblioteca/<seção>/<slug>`, já normalizado por
+  /// [_pastaDoLivroDoCaminho]).
   /// Separado de [_contagemPorCategoria] de propósito: [estimarTamanhos]
   /// percorre as chaves daquele mapa, e um livro ali viraria um HEAD a mais
   /// cada vez que a folha de ajustes abre.
@@ -173,14 +191,25 @@ class AudioOffline extends ChangeNotifier {
     final paraTeste = temOfflineParaTeste;
     if (paraTeste != null) return paraTeste(chave);
     if (!_suportado) return false;
-    final relativo = caminhoRelativoParaChave(chave);
-    if (relativo == null) return false;
     try {
-      return await _armazem.existe(relativo);
+      // O caminho de hoje e o legado da Biblioteca: quem baixou antes da
+      // virada de [audioDaBibliotecaPorSecao] continua com o áudio.
+      for (final relativo in caminhosRelativosParaChave(chave)) {
+        if (await _armazem.existe(relativo)) return true;
+      }
+      return false;
     } catch (erro, pilha) {
       Registro.erro('AudioOffline: conferir $chave', erro, pilha);
       return false;
     }
+  }
+
+  /// Se o arquivo de caminho relativo [relativo] está guardado. A [Voz] na
+  /// web precisa saber qual dos caminhos de [caminhosRelativosParaChave] é
+  /// o guardado, porque a chave do cache é a URL inteira.
+  Future<bool> temRelativoOffline(String relativo) async {
+    if (!_suportado) return false;
+    return _armazem.existe(relativo);
   }
 
   List<String> _chavesDaCategoria(String categoria) {
@@ -277,7 +306,16 @@ class AudioOffline extends ChangeNotifier {
       final url = _urlParaChaveHttp(chave, base);
       final relativo = caminhoRelativoParaChave(chave);
       if (url == null || relativo == null) continue;
-      if (await _armazem.existe(relativo)) {
+      // Já guardado no caminho de hoje ou no legado da Biblioteca: não
+      // baixa de novo depois da virada de [audioDaBibliotecaPorSecao].
+      var jaGuardado = false;
+      for (final candidato in caminhosRelativosParaChave(chave)) {
+        if (await _armazem.existe(candidato)) {
+          jaGuardado = true;
+          break;
+        }
+      }
+      if (jaGuardado) {
         _baixadosNoLote++;
         _progresso = _baixadosNoLote / _totalNoLote;
         notifyListeners();
@@ -357,13 +395,38 @@ class AudioOffline extends ChangeNotifier {
   }
 
   /// A pasta do livro de um caminho relativo ("biblia/joao/3.mp3" →
-  /// "biblia/joao"), ou `null` fora de `biblia/` e `livros/`.
+  /// "biblia/joao"), ou `null` fora dos livros. A Biblioteca aparece nas
+  /// duas estruturas, `livros/<slug>/` e `biblioteca/<seção>/<slug>/`, e
+  /// as duas normalizam para a pasta de hoje ([audioDaBibliotecaPorSecao]):
+  /// é a chave de [_contagemPorLivro], a mesma de [LivroParaBaixar.pasta],
+  /// então o cache antigo conta para o livro certo depois da virada (e o
+  /// novo conta antes dela, num aparelho que volte de versão).
   static String? _pastaDoLivroDoCaminho(String relativo) {
     final partes = relativo.split('/');
     if (partes.length < 3) return null;
-    if (partes[0] != 'biblia' && partes[0] != 'livros') return null;
-    return '${partes[0]}/${partes[1]}';
+    if (partes[0] == 'biblia') return 'biblia/${partes[1]}';
+    final String slug;
+    final String secao;
+    if (partes[0] == 'livros') {
+      slug = partes[1];
+      secao = obraParaAbrir(slug)?.secaoEfetiva.pasta ?? 'livros';
+    } else if (partes[0] == 'biblioteca' && partes.length >= 4) {
+      secao = partes[1];
+      slug = partes[2];
+    } else {
+      return null;
+    }
+    return audioDaBibliotecaPorSecao
+        ? 'biblioteca/$secao/$slug'
+        : 'livros/$slug';
   }
+
+  /// Se [pasta] tem a forma de pasta de um livro (`biblia/<slug>`,
+  /// `livros/<slug>` ou `biblioteca/<seção>/<slug>`): a guarda do apagar,
+  /// que não pode aceitar caminho torto e apagar outra coisa.
+  static bool _ehPastaDeLivro(String pasta) => RegExp(
+    r'^(biblia|livros)/[a-z0-9_]+$|^biblioteca/(livros|sermoes|revista)/[a-z0-9_]+$',
+  ).hasMatch(pasta);
 
   /// Para o download em andamento no próximo arquivo — o que já baixou
   /// continua no aparelho, e "Continuar" mais tarde retoma dali.
@@ -402,13 +465,17 @@ class AudioOffline extends ChangeNotifier {
     await atualizarContagens();
   }
 
-  /// Apaga o áudio de [livro] (a pasta dele) e reconta do disco.
+  /// Apaga o áudio de [livro] (a pasta dele e a legada, se houver) e
+  /// reconta do disco.
   Future<void> apagarLivro(LivroParaBaixar livro) async {
     if (!_suportado) return;
-    final pasta = livro.pasta;
     // Só pasta de livro: um caminho torto aqui apagaria outra coisa.
-    if (_pastaDoLivroDoCaminho('$pasta/x.mp3') != pasta) return;
-    await _armazem.apagar('$pasta/');
+    if (!_ehPastaDeLivro(livro.pasta)) return;
+    await _armazem.apagar('${livro.pasta}/');
+    final legada = livro.pastaLegada;
+    if (legada != null && legada != livro.pasta && _ehPastaDeLivro(legada)) {
+      await _armazem.apagar('$legada/');
+    }
     await atualizarContagens();
   }
 
@@ -424,6 +491,10 @@ class AudioOffline extends ChangeNotifier {
     if (_suportado && temOfflineParaTeste == null) {
       try {
         total = await _armazem.contarNaPasta(pasta);
+        final legada = livro.pastaLegada;
+        if (legada != null && legada != pasta) {
+          total += await _armazem.contarNaPasta(legada);
+        }
       } catch (erro, pilha) {
         Registro.erro('AudioOffline: contar $pasta', erro, pilha);
       }
