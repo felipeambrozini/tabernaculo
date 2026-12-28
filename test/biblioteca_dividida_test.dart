@@ -60,7 +60,8 @@ void main() {
           obrasDaBiblioteca.map((o) => o.slug),
           isNot(contains(obraDaRevista.slug)),
         );
-        expect(obraDaRevista.totalDeCapitulos, 0);
+        expect(obraDaRevista.totalDeCapitulos, 1046);
+        expect(obraDaRevista.textoEmIngles, isTrue);
       },
     );
   });

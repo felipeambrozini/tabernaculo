@@ -309,9 +309,10 @@ vitoriana dele, tratando o leitor por "tu".
   No sumário dos púlpitos, quando os textos entrarem, a busca pelo nome ou
   pelo número do sermão e os filtros por tema, livro da Bíblia e ano
   combinam entre si do mesmo jeito, com um "Ver todos" só limpando tudo;
-  livro de sermões sem metadados fica só com o filtro pelos 66 livros. Sem
-  texto, revista e púlpitos mostram só a capa e o "em preparação", sem
-  filtros, e só na Biblioteca dividida. A linha do tempo da vida de
+  livro de sermões sem metadados fica só com o filtro pelos 66 livros.
+  Revista e púlpitos, ainda sem tradução, abrem pelo original em inglês
+  só na Biblioteca dividida, com número e ano derivados do próprio texto;
+  tema só quando a tradução classificar. A linha do tempo da vida de
   Spurgeon mora só no sumário da *Autobiografia*, de onde os marcos
   saem, e some com a Biblioteca desligada.
 - Layout responsivo: barra inferior no celular, trilho lateral a partir de

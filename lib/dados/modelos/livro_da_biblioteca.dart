@@ -22,6 +22,7 @@ class ObraDaBiblioteca {
     this.totalDeCapitulos = 0,
     this.deSermoes = false,
     this.secao,
+    this.textoEmIngles = false,
   });
 
   /// Nome do arquivo em `assets/livros/` e trecho da URL.
@@ -47,6 +48,14 @@ class ObraDaBiblioteca {
   /// [secaoEfetiva]: sermões para [deSermoes], livros para o resto. A
   /// revista declara [SecaoDaBiblioteca.revistas] aqui.
   final SecaoDaBiblioteca? secao;
+
+  /// Obra ainda sem tradução, lida pelo original em inglês enquanto ela
+  /// não fecha: o texto mora em `assets/livros/<slug>_en.json`, arquivo
+  /// local de trabalho que nunca vai para o git nem para o pacote
+  /// publicado (ver `.gitignore`), e só abre atrás da Biblioteca dividida.
+  /// Quando a tradução fechar, o `<slug>.json` final substitui o `_en` e
+  /// a obra passa para o catálogo como as outras.
+  final bool textoEmIngles;
 
   /// Onde a obra aparece na Biblioteca dividida.
   SecaoDaBiblioteca get secaoEfetiva =>

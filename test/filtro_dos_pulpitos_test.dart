@@ -136,7 +136,8 @@ void main() {
       for (final pulpito in obrasDosPulpitos) {
         expect(pulpito.secaoEfetiva, SecaoDaBiblioteca.sermoes);
         expect(pulpito.deSermoes, isTrue);
-        expect(pulpito.totalDeCapitulos, 0);
+        expect(pulpito.totalDeCapitulos, greaterThan(0));
+        expect(pulpito.textoEmIngles, isTrue);
         expect(
           obrasDaBiblioteca.map((o) => o.slug),
           isNot(contains(pulpito.slug)),

@@ -245,10 +245,14 @@ Flutter (Android, iOS e web a partir do mesmo código).
   66 livros mostra só os sermões com texto-base naquele livro.
 - **Revista e púlpitos**: *A Espada e a Colher de Pedreiro*, *O Púlpito de
   New Park Street* (sermões 1 a 347) e *O Púlpito do Tabernáculo
-  Metropolitano* (348 a 3563) ainda estão em preparação, sem texto no app,
-  ocupando as seções Revistas e Sermões da Biblioteca dividida. Quando os
-  textos entrarem (um por capítulo; na revista, só os de Spurgeon, de 1865
-  a 1892), o sumário da revista tem busca pelo título e filtros por tema e
+  Metropolitano* (348 a 3563) ainda não têm tradução: ocupam as seções
+  Revistas e Sermões da Biblioteca dividida e abrem pelo original em
+  inglês, de `assets/livros/<slug>_en.json`, arquivo local de trabalho
+  fora do git e do pacote publicado (o maior, o do *Tabernáculo
+  Metropolitano*, passa de 100 MB). Quando cada tradução fechar, o
+  `<slug>.json` final substitui o `_en` e a obra entra no catálogo. Um
+  capítulo por sermão ou texto; na revista, só os de Spurgeon, de 1865 a
+  1892. O sumário da revista tem busca pelo título e filtros por tema e
   por ano, e o dos púlpitos, busca pelo nome ou pelo número do sermão e
   filtros por tema, livro da Bíblia e ano, todos combináveis, com a
   contagem de cada opção dentro do recorte. Cada capítulo do JSON traz os

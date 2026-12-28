@@ -5,6 +5,7 @@ import '../controladores/notas_controlador.dart';
 import '../dados/biblioteca.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
+import '../dados/recursos.dart';
 import '../estilo/espacamento.dart';
 import '../widgets/widgets.dart';
 
@@ -31,7 +32,14 @@ class _TelaDoLivroState extends State<TelaDoLivro> {
 
   @override
   Widget build(BuildContext context) {
-    final obra = obraPorSlug(widget.slug);
+    // As obras ainda em inglês só abrem atrás da Biblioteca dividida;
+    // fora dela a rota direta não as encontra, como a estante de sempre.
+    final encontrada = obraParaAbrir(widget.slug);
+    final obra =
+        encontrada != null &&
+            (!encontrada.textoEmIngles || Recursos.bibliotecaDividida)
+        ? encontrada
+        : null;
     final estado = EscopoDoEstado.de(context);
 
     return Scaffold(

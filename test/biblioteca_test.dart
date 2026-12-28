@@ -75,7 +75,10 @@ void main() {
     test('cada livro do catálogo tem asset, e cada asset está no catálogo', () {
       final arquivos = {
         for (final f in Directory('assets/livros').listSync().whereType<File>())
-          f.uri.pathSegments.last.replaceAll('.json', ''),
+          // O `_en` local das obras ainda sem tradução não é asset do
+          // catálogo: mora fora do git, só na máquina de quem traduz.
+          if (!f.uri.pathSegments.last.endsWith('_en.json'))
+            f.uri.pathSegments.last.replaceAll('.json', ''),
       };
       expect(arquivos, {for (final obra in obrasDaBiblioteca) obra.slug});
     });

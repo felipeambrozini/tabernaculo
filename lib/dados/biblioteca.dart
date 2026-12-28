@@ -370,43 +370,68 @@ const obrasDaBiblioteca = [
   ),
 ];
 
-/// A revista *A Espada e a Colher de Pedreiro*, ainda sem texto no app:
-/// mora fora de [obrasDaBiblioteca] para não entrar na estante de sempre, na
-/// busca nem nos planos antes da hora. Na Biblioteca dividida ela já ocupa a
-/// seção Revistas com a capa dela, sem capítulos inventados; quando o
-/// texto entrar, ela passa para [obrasDaBiblioteca] como as outras obras.
+/// A revista *A Espada e a Colher de Pedreiro*, ainda sem tradução: mora
+/// fora de [obrasDaBiblioteca] para não entrar na estante de sempre, na
+/// busca nem nos planos antes da hora. Na Biblioteca dividida ela ocupa a
+/// seção Revistas e abre pelo original em inglês
+/// (`assets/livros/a_espada_e_a_colher_de_pedreiro_en.json`, arquivo local
+/// fora do git, ver [ObraDaBiblioteca.textoEmIngles]); quando a tradução
+/// fechar, o `.json` final substitui o `_en` e ela passa para
+/// [obrasDaBiblioteca] como as outras obras.
 const obraDaRevista = ObraDaBiblioteca(
   slug: 'a_espada_e_a_colher_de_pedreiro',
   titulo: 'A Espada e a Colher de Pedreiro',
-  subtitulo: 'A revista mensal de Spurgeon, desde 1865 · em preparação',
+  subtitulo: 'A revista mensal de Spurgeon, desde 1865 · em inglês',
   capa: 'assets/imagens/capa_a_espada_e_a_colher_de_pedreiro.webp',
+  totalDeCapitulos: 1046,
   secao: SecaoDaBiblioteca.revistas,
+  textoEmIngles: true,
 );
 
-/// Os dois púlpitos, ainda sem texto no app: como a revista, moram fora de
+/// Os dois púlpitos, ainda sem tradução: como a revista, moram fora de
 /// [obrasDaBiblioteca] e só ocupam a seção Sermões da Biblioteca dividida,
-/// com a capa de cada um e sem sermões inventados. Quando os textos
-/// entrarem, passam para [obrasDaBiblioteca] como as outras obras, e o
-/// sumário ganha busca por nome e número e filtros por tema, livro da
-/// Bíblia e ano pelos metadados de cada capítulo (ver `sermoes.dart`).
+/// abrindo pelo original em inglês (`assets/livros/<slug>_en.json`,
+/// arquivo local fora do git, ver [ObraDaBiblioteca.textoEmIngles]), com
+/// busca por nome e número e filtros por livro da Bíblia e ano derivados
+/// do próprio texto (ver `sermoes.dart`); tema só quando a tradução o
+/// classificar. Quando cada tradução fechar, o `.json` final substitui o
+/// `_en` e a obra passa para [obrasDaBiblioteca] como as outras.
 const obrasDosPulpitos = [
   ObraDaBiblioteca(
     slug: 'o_pulpito_de_new_park_street',
     titulo: 'O Púlpito de New Park Street',
-    subtitulo: 'Sermões 1 a 347 · em preparação',
+    subtitulo: 'Sermões 1 a 347 · em inglês',
     capa: 'assets/imagens/capa_o_pulpito_de_new_park_street.webp',
+    totalDeCapitulos: 335,
     deSermoes: true,
     secao: SecaoDaBiblioteca.sermoes,
+    textoEmIngles: true,
   ),
   ObraDaBiblioteca(
     slug: 'o_pulpito_do_tabernaculo_metropolitano',
     titulo: 'O Púlpito do Tabernáculo Metropolitano',
-    subtitulo: 'Sermões 348 a 3563 · em preparação',
+    subtitulo: 'Sermões 348 a 3563 · em inglês',
     capa: 'assets/imagens/capa_o_pulpito_do_tabernaculo_metropolitano.webp',
+    totalDeCapitulos: 3225,
     deSermoes: true,
     secao: SecaoDaBiblioteca.sermoes,
+    textoEmIngles: true,
   ),
 ];
+
+/// As obras ainda em inglês, fora do catálogo: a revista e os dois
+/// púlpitos. Só a Biblioteca dividida as mostra e abre.
+const obrasEmIngles = [obraDaRevista, ...obrasDosPulpitos];
+
+/// A obra que a rota `/biblioteca/<slug>` abre: o catálogo e, atrás da
+/// Biblioteca dividida, as obras ainda em inglês. Quem chama decide o
+/// portão; planos, busca e o resto do app continuam só com [obraPorSlug].
+ObraDaBiblioteca? obraParaAbrir(String slug) {
+  for (final obra in [...obrasDaBiblioteca, ...obrasEmIngles]) {
+    if (obra.slug == slug) return obra;
+  }
+  return null;
+}
 
 ObraDaBiblioteca? obraPorSlug(String slug) {
   for (final obra in obrasDaBiblioteca) {
@@ -458,17 +483,67 @@ class Biblioteca {
     if (guardado != null) return guardado;
     if (_tentou[slug] == true) return null;
     try {
-      final cru = await lerAsset('assets/livros/$slug.json');
-      final dados = json.decode(cru) as Map<String, dynamic>;
-      return _livros[slug] = [
-        for (final c in dados['capitulos'] as List)
-          CapituloDoLivro.doJson(c as Map<String, dynamic>),
-      ];
+      return _livros[slug] = await _lerCapitulos(slug);
     } catch (erro, pilha) {
       Registro.erro('Biblioteca.capitulos($slug)', erro, pilha);
       return null;
     } finally {
       _tentou[slug] = true;
     }
+  }
+
+  /// Os capítulos do asset final (`<slug>.json`); sem ele, os do original
+  /// em inglês (`<slug>_en.json`), que só existe na máquina de quem traduz
+  /// e nunca vai para o git nem para o pacote publicado. É a troca que o
+  /// fechamento da tradução faz: entra o `.json` final, o `_en` sai.
+  Future<List<CapituloDoLivro>> _lerCapitulos(String slug) async {
+    try {
+      return _decodificar(await lerAsset('assets/livros/$slug.json'));
+    } catch (_) {
+      final capitulos = _decodificar(
+        await lerAsset('assets/livros/${slug}_en.json'),
+      );
+      return [for (final c in capitulos) _comMetadadosDoIngles(c)];
+    }
+  }
+
+  List<CapituloDoLivro> _decodificar(String cru) {
+    final dados = json.decode(cru) as Map<String, dynamic>;
+    return [
+      for (final c in dados['capitulos'] as List)
+        CapituloDoLivro.doJson(c as Map<String, dynamic>),
+    ];
+  }
+
+  /// Número e ano derivados do próprio texto em inglês, sem inventar o
+  /// que a fonte não tem: o número abre o título do sermão ("35. ...") e
+  /// o ano mora na linha "Delivered on ..." dos púlpitos ou no título do
+  /// texto da revista ("January 1865: ...", "Preface to the 1865
+  /// Volume"). Tema a fonte não traz: fica nulo até a tradução classificar.
+  CapituloDoLivro _comMetadadosDoIngles(CapituloDoLivro capitulo) {
+    if (capitulo.numero != null && capitulo.ano != null) return capitulo;
+    final numero =
+        capitulo.numero ??
+        int.tryParse(
+          RegExp(r'^(\d+)').firstMatch(capitulo.titulo.trim())?[1] ?? '',
+        );
+    var ano = capitulo.ano;
+    if (ano == null) {
+      for (final trecho in [capitulo.titulo, ...capitulo.paragrafos.take(1)]) {
+        final achado = RegExp(r'\b(18[0-9]{2})\b').firstMatch(trecho);
+        if (achado != null) {
+          ano = int.parse(achado[1]!);
+          break;
+        }
+      }
+    }
+    if (numero == capitulo.numero && ano == capitulo.ano) return capitulo;
+    return CapituloDoLivro(
+      titulo: capitulo.titulo,
+      paragrafos: capitulo.paragrafos,
+      numero: numero,
+      ano: ano,
+      tema: capitulo.tema,
+    );
   }
 }

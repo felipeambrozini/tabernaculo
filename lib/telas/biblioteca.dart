@@ -170,9 +170,10 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                   }
                   final posicao = indice - cabeca;
                   final obra = obras[posicao];
-                  // A revista e os púlpitos ainda não têm texto: o cartão
-                  // ocupa a seção sem abrir sumário nem compartilhar link
-                  // que não existe.
+                  // Obra sem capítulos declarados ocupa a seção sem
+                  // abrir sumário nem compartilhar link que não existe. A
+                  // revista e os púlpitos abrem pelo original em inglês,
+                  // só nesta estante dividida.
                   final semTexto = obra.totalDeCapitulos == 0;
                   // Cascata só na primeira aparição de cada cartão, com o
                   // atraso limitado à primeira tela: voltar, rolar, filtrar e
