@@ -93,6 +93,9 @@ sentry.properties
 
 # Originais em inglês das obras ainda sem tradução (revista e púlpitos):
 # arquivo local de trabalho na pasta da seção em assets/biblioteca/, para
-# abrir o texto atrás da Biblioteca dividida enquanto traduz. Nunca vai para o git nem para o
-# pacote publicado; o <slug>.json final substitui o _en no fechamento.
+# abrir o texto atrás da Biblioteca dividida enquanto traduz. O _en completo
+# não vai para o git; o <slug>.json final substitui o _en no fechamento.
+# Exceção: o Tabernáculo Metropolitano dividido, um JSON por sermão, sobe
+# para aparecer no recurso extra.
 assets/biblioteca/**/*_en.json
+!assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/*_en.json
