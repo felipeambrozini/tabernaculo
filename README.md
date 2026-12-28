@@ -1699,8 +1699,9 @@ que está funcionando.
   string, sem texto digitado, sem e-mail e sem uid); o beacon do `index.html`
   cobre falhas antes do primeiro frame. Cada relatório sai sozinho 90 dias
   depois da última ocorrência (campo `expiraEm` e TTL do Firestore, ver
-  SECURITY.md 2.4). "Relatar um problema" (Sobre) continua
-  abrindo e-mail com a versão já preenchida.
+  SECURITY.md 2.4). "Relatar um problema" (Sobre) abre o
+  WhatsApp com a mensagem já preenchida, com a versão no app nativo e sem
+  versão no PWA.
 - **Instalar como app (PWA)** (14/11/2026): o site já era instalável
   (manifesto com `display: standalone`, ícones maskable, meta tags da Apple);
   faltava avisar. O `web/index.html` guarda o `beforeinstallprompt` do

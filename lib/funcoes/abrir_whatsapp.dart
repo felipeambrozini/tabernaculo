@@ -4,9 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../dados/registro.dart';
 import 'aviso.dart';
 
-/// Número do dono, para quem quer continuar nas Conversas. Vem por
-/// `--dart-define`, como o `emailDeContato`: sem número versionado no
-/// repositório, e vazio esconde o link.
+/// Número do dono, destino de "Relatar um problema" em Sobre e de quem
+/// quer continuar nas Conversas. Vem por `--dart-define`, como o
+/// `emailDeContato`: sem número versionado no repositório, e vazio esconde
+/// os dois itens.
 const _numero = String.fromEnvironment('WHATSAPP_NUMERO');
 
 /// Só para testes: o número que o `--dart-define` daria.
@@ -25,7 +26,7 @@ bool get temWhatsapp => _numeroAtual.isNotEmpty;
 /// O `wa.me` só aceita o número internacional, sem símbolos: um número
 /// brasileiro com DDD (10 ou 11 dígitos) ganha o 55, senão o primeiro dígito do
 /// DDD viraria código de outro país. A mensagem é codificada à mão pelo mesmo
-/// motivo do `mailtoPara`: o `Uri` escreveria os espaços como `+`.
+/// `queryParameters` do `Uri` escreveria os espaços como `+`.
 Uri linkDoWhatsapp(String numero, String mensagem) {
   final digitos = numero.replaceAll(_naoDigito, '');
   final completo = digitos.length == 10 || digitos.length == 11

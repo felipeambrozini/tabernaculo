@@ -1,14 +1,12 @@
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../controladores/sobre_controlador.dart';
 import '../dados/config_admin.dart';
-import '../dados/contato.dart';
 import '../dados/conteudo.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
@@ -17,6 +15,7 @@ import '../dados/personas.dart';
 import '../dados/recursos.dart';
 import '../dados/voz.dart';
 import '../estilo/espacamento.dart';
+import '../funcoes/abrir_whatsapp.dart';
 import '../funcoes/aviso.dart';
 import '../funcoes/linhas_de_ajuda.dart';
 import '../widgets/widgets.dart';
@@ -114,28 +113,28 @@ class _TelaSobreState extends State<TelaSobre> {
                 subtitle: const Text('O cartão da primeira visita, de novo'),
                 onTap: () => _mostrarAjuda(context),
               ),
-              if (emailDeContato.isNotEmpty)
+              if (temWhatsapp)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: FaIcon(
-                    FontAwesomeIcons.envelope,
+                    FontAwesomeIcons.whatsapp,
                     color: cor.primary,
                   ),
                   title: const Text('Relatar um problema'),
-                  // No PWA não há versão; o e-mail vai sem ela (ver
+                  // No PWA não há versão; a mensagem vai sem ela (ver
                   // _relatarProblema).
                   subtitle: Text(
                     kIsWeb
-                        ? 'Abre um e-mail para descrever o problema'
-                        : 'Abre um e-mail com a versão do app já preenchida',
+                        ? 'Abre o WhatsApp para descrever o problema'
+                        : 'Abre o WhatsApp com a versão do app já preenchida',
                   ),
-                  onTap: _relatarProblema,
+                  onTap: () => _relatarProblema(context),
                 ),
               // Só aparece na web, fora do app já instalado (ver o widget).
               const TabernaculoItemDeInstalar(),
               // Sem coleta remota neste app (sem Sentry, sem Analytics):
               // erro fica no console e em arquivo local. "Relatar um
-              // problema" acima abre o e-mail já preenchido.
+              // problema" acima abre o WhatsApp já preenchido.
               const SizedBox(height: TabernaculoEspacamento.sp32),
               Semantics(
                 header: true,
@@ -411,12 +410,23 @@ Future<void> _mostrarAjuda(BuildContext context) {
   );
 }
 
-/// Abre o cliente de e-mail com assunto e corpo já preenchidos — versão e
-/// plataforma no app nativo, só a plataforma no PWA, onde não há versão,
-/// para o testador não precisar descobrir e digitar isso sozinho. Só é
-/// chamado quando [emailDeContato] não está vazio (ver o `if` no
-/// `ListTile`).
-Future<void> _relatarProblema() async {
+/// A mensagem pronta do relato: plataforma no PWA, onde não há versão, e
+/// versão e plataforma no app nativo.
+@visibleForTesting
+String mensagemDoRelatoDeProblema({
+  required String plataforma,
+  String? versao,
+}) {
+  final cabecalho = versao == null ? plataforma : 'Versão $versao, $plataforma';
+  return 'Tabernáculo: relatar um problema\n\n'
+      '$cabecalho\n\n'
+      'Descreva o que aconteceu:\n';
+}
+
+/// Abre o WhatsApp com a mensagem já preenchida, para o testador não
+/// precisar descobrir e digitar versão e plataforma sozinho. Só é chamado
+/// quando há número configurado (ver o `if` no `ListTile`).
+Future<void> _relatarProblema(BuildContext context) async {
   final plataforma = kIsWeb
       ? 'Web'
       : switch (defaultTargetPlatform) {
@@ -424,21 +434,14 @@ Future<void> _relatarProblema() async {
           TargetPlatform.iOS => 'iOS',
           final outra => outra.name,
         };
-  String cabecalho;
-  if (kIsWeb) {
-    cabecalho = '$plataforma\n\n';
-  } else {
+  String? versao;
+  if (!kIsWeb) {
     final info = await PackageInfo.fromPlatform();
-    cabecalho = 'Versão ${info.version}+${info.buildNumber}, $plataforma\n\n';
+    versao = '${info.version}+${info.buildNumber}';
   }
-  final uri = mailtoPara(
-    emailDeContato,
-    assunto: 'Tabernáculo: relatar um problema',
-    corpo:
-        '$cabecalho'
-        'Descreva o que aconteceu:\n',
+  if (!context.mounted) return;
+  await abrirWhatsapp(
+    context,
+    mensagemDoRelatoDeProblema(plataforma: plataforma, versao: versao),
   );
-  // Na web, na mesma aba: o padrão abre uma aba nova, que fica em branco
-  // mostrando o próprio mailto: em vez de só chamar o programa de e-mail.
-  await launchUrl(uri, webOnlyWindowName: '_self');
 }

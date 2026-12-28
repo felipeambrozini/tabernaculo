@@ -35,7 +35,8 @@ compartilha dados com terceiros para fins de publicidade e **não usa SDK de
 terceiros para monitoramento nem Analytics**. O monitoramento é próprio e
 mínimo (2.4): na web de release, erros técnicos vão para uma Cloud Function do
 próprio projeto, sem texto digitado, sem conversa, sem e-mail e sem uid.
-"Relatar um problema" (Sobre) abre e-mail com a versão já preenchida. Na web,
+"Relatar um problema" (Sobre) abre o WhatsApp com a mensagem já
+preenchida, com a versão no app nativo e sem versão no PWA. Na web,
 as preferências e o progresso ficam no `localStorage` (via
 `shared_preferences`) e a sessão do Firebase Auth no `IndexedDB` —
 armazenamento estritamente necessário ao funcionamento, sob o domínio do
@@ -255,10 +256,11 @@ Variáveis lidas pelo Dart:
 - `FCM_VAPID_KEY` (chave pública do Web Push, para o lembrete diário na web)
 - `AUDIO_BASE_URL` (origem dos MP3 pré-gerados da leitura em voz alta)
 - `RECAPTCHA_V3_SITE_KEY` (App Check na web, ver 3.3)
-- `EMAIL_DE_CONTATO` (destino de "Relatar um problema" em Sobre; vazio esconde o
-  item)
-- `WHATSAPP_NUMERO` (destino do link "Falar no WhatsApp" em Conversas, depois
-  de a mensagem grátis acabar; vazio esconde o link)
+- `EMAIL_DE_CONTATO` (canal da política de privacidade e dos termos para
+  pedidos sobre os dados)
+- `WHATSAPP_NUMERO` (destino de "Relatar um problema" em Sobre e do link
+  "Falar no WhatsApp" em Conversas, depois de a mensagem grátis acabar; vazio
+  esconde os dois itens)
 
 Não há mais chave de Text-to-Speech: o áudio virou MP3 pré-gerado (ver
 `lib/dados/voz.dart`), e as antigas `TTS_API_KEY_*` devem ser revogadas no
