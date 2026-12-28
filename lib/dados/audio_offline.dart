@@ -380,8 +380,12 @@ class AudioOffline extends ChangeNotifier {
   /// A categoria de um caminho relativo a `audio_offline/`, ou `null` para o
   /// que não tem categoria (livros da Biblioteca, comentários).
   static String? _categoriaDoCaminho(String relativo) {
+    if (relativo.startsWith('biblia/introducoes/') ||
+        relativo.startsWith('introducoes/')) {
+      return 'introducao';
+    }
+    if (relativo.startsWith('biblia/comentarios/')) return null;
     if (relativo.startsWith('biblia/')) return 'biblia';
-    if (relativo.startsWith('introducoes/')) return 'introducao';
     if (relativo.startsWith('devocionais/promessas_de_deus/')) {
       return 'promessas';
     }
@@ -404,7 +408,12 @@ class AudioOffline extends ChangeNotifier {
   static String? _pastaDoLivroDoCaminho(String relativo) {
     final partes = relativo.split('/');
     if (partes.length < 3) return null;
-    if (partes[0] == 'biblia') return 'biblia/${partes[1]}';
+    if (partes[0] == 'biblia') {
+      if (partes[1] == 'introducoes' || partes[1] == 'comentarios') {
+        return null;
+      }
+      return 'biblia/${partes[1]}';
+    }
     final String slug;
     final String secao;
     if (partes[0] == 'livros') {
@@ -444,15 +453,25 @@ class AudioOffline extends ChangeNotifier {
   Future<void> apagarCategoria(String categoria) async {
     if (!_suportado) return;
     final sub = switch (categoria) {
-      'biblia' => 'biblia',
-      'introducao' => 'introducoes',
+      'introducao' => 'biblia/introducoes',
       'manha_noite' => 'devocionais/manha_e_noite',
       'interprete' => 'devocionais/o_interprete',
       'promessas' => 'devocionais/promessas_de_deus',
       _ => null,
     };
-    if (sub == null) return;
-    await _armazem.apagar('$sub/');
+    if (categoria == 'biblia') {
+      // Só os capítulos: introduções e comentários moram dentro de
+      // biblia/ depois da virada e são categorias próprias.
+      for (final livro in canon) {
+        await _armazem.apagar('biblia/${livro.slug}/');
+      }
+    } else if (sub != null) {
+      await _armazem.apagar('$sub/');
+      // Introdução baixada antes da virada mora na pasta solta antiga.
+      if (categoria == 'introducao') await _armazem.apagar('introducoes/');
+    } else {
+      return;
+    }
     // Apagar é ação rara e deliberada — ao contrário do download, uma
     // varredura aqui não vira um loop apertado, então recontar do disco é
     // mais simples e mais seguro do que tentar acertar a subtração exata.
