@@ -76,16 +76,22 @@ class _TelaSobreState extends State<TelaSobre> {
               ),
               const SizedBox(height: TabernaculoEspacamento.sp8),
               const TabernaculoFilete(largura: 64),
-              const SizedBox(height: TabernaculoEspacamento.sp12),
-              TabernaculoCarregaUmaVez<String>(
-                chave: 'versao',
-                carregar: () async =>
-                    (await PackageInfo.fromPlatform()).version,
-                construir: (context, snap) => Text(
-                  snap.data == null ? '' : 'Versão ${snap.data}',
-                  style: tema.bodySmall?.copyWith(color: cor.onSurfaceVariant),
+              // No PWA a versão não aparece; no app nativo ela fica, porque
+              // lá a atualização depende do build instalado.
+              if (!kIsWeb) ...[
+                const SizedBox(height: TabernaculoEspacamento.sp12),
+                TabernaculoCarregaUmaVez<String>(
+                  chave: 'versao',
+                  carregar: () async =>
+                      (await PackageInfo.fromPlatform()).version,
+                  construir: (context, snap) => Text(
+                    snap.data == null ? '' : 'Versão ${snap.data}',
+                    style: tema.bodySmall?.copyWith(
+                      color: cor.onSurfaceVariant,
+                    ),
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: TabernaculoEspacamento.sp24),
               // Ajuda e Conta e privacidade vêm primeiro: são a razão mais
               // comum de abrir Sobre (ajuda, privacidade). O que é crédito/leitura de referência (fontes,
@@ -116,8 +122,12 @@ class _TelaSobreState extends State<TelaSobre> {
                     color: cor.primary,
                   ),
                   title: const Text('Relatar um problema'),
-                  subtitle: const Text(
-                    'Abre um e-mail com a versão do app já preenchida',
+                  // No PWA não há versão; o e-mail vai sem ela (ver
+                  // _relatarProblema).
+                  subtitle: Text(
+                    kIsWeb
+                        ? 'Abre um e-mail para descrever o problema'
+                        : 'Abre um e-mail com a versão do app já preenchida',
                   ),
                   onTap: _relatarProblema,
                 ),
@@ -125,7 +135,7 @@ class _TelaSobreState extends State<TelaSobre> {
               const TabernaculoItemDeInstalar(),
               // Sem coleta remota neste app (sem Sentry, sem Analytics):
               // erro fica no console e em arquivo local. "Relatar um
-              // problema" acima abre e-mail com a versão já preenchida.
+              // problema" acima abre o e-mail já preenchido.
               const SizedBox(height: TabernaculoEspacamento.sp32),
               Semantics(
                 header: true,
@@ -402,11 +412,11 @@ Future<void> _mostrarAjuda(BuildContext context) {
 }
 
 /// Abre o cliente de e-mail com assunto e corpo já preenchidos — versão e
-/// plataforma, para o testador não precisar descobrir e digitar isso
-/// sozinho. Só é chamado quando [emailDeContato] não está vazio (ver o
-/// `if` no `ListTile`).
+/// plataforma no app nativo, só a plataforma no PWA, onde não há versão,
+/// para o testador não precisar descobrir e digitar isso sozinho. Só é
+/// chamado quando [emailDeContato] não está vazio (ver o `if` no
+/// `ListTile`).
 Future<void> _relatarProblema() async {
-  final info = await PackageInfo.fromPlatform();
   final plataforma = kIsWeb
       ? 'Web'
       : switch (defaultTargetPlatform) {
@@ -414,11 +424,18 @@ Future<void> _relatarProblema() async {
           TargetPlatform.iOS => 'iOS',
           final outra => outra.name,
         };
+  String cabecalho;
+  if (kIsWeb) {
+    cabecalho = '$plataforma\n\n';
+  } else {
+    final info = await PackageInfo.fromPlatform();
+    cabecalho = 'Versão ${info.version}+${info.buildNumber}, $plataforma\n\n';
+  }
   final uri = mailtoPara(
     emailDeContato,
     assunto: 'Tabernáculo: relatar um problema',
     corpo:
-        'Versão ${info.version}+${info.buildNumber}, $plataforma\n\n'
+        '$cabecalho'
         'Descreva o que aconteceu:\n',
   );
   // Na web, na mesma aba: o padrão abre uma aba nova, que fica em branco
