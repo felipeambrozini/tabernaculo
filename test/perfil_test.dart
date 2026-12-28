@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/leitura_de_livros.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/telas/cronograma_do_ano.dart';
-import 'package:devocional/telas/perfil.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/leitura_de_livros.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/telas/cronograma_do_ano.dart';
+import 'package:tabernaculo/telas/perfil.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,6 +1,6 @@
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/recursos.dart';
-import 'package:devocional/telas/privacidade.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/telas/privacidade.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

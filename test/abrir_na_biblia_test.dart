@@ -1,4 +1,4 @@
-import 'package:devocional/funcoes/abrir_na_biblia.dart';
+import 'package:tabernaculo/funcoes/abrir_na_biblia.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

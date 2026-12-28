@@ -1,4 +1,4 @@
-import 'package:devocional/funcoes/cartao_imagem.dart';
+import 'package:tabernaculo/funcoes/cartao_imagem.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 

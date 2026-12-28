@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/main.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

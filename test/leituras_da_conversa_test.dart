@@ -1,6 +1,6 @@
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/leituras_da_conversa.dart';
-import 'package:devocional/dados/personas.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/leituras_da_conversa.dart';
+import 'package:tabernaculo/dados/personas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

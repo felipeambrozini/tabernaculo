@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/licencas.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/telas/sobre.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/licencas.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/telas/sobre.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

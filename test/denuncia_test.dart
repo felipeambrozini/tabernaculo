@@ -1,9 +1,9 @@
-import 'package:devocional/dados/denuncias.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/personas.dart';
-import 'package:devocional/funcoes/aviso.dart';
-import 'package:devocional/telas/chat.dart';
+import 'package:tabernaculo/dados/denuncias.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/personas.dart';
+import 'package:tabernaculo/funcoes/aviso.dart';
+import 'package:tabernaculo/telas/chat.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

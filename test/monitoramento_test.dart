@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:devocional/dados/monitoramento.dart';
+import 'package:tabernaculo/dados/monitoramento.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

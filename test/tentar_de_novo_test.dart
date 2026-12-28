@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:devocional/dados/conteudo.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

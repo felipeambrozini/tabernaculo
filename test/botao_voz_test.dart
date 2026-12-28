@@ -1,7 +1,7 @@
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/voz.dart';
-import 'package:devocional/funcoes/aviso.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/voz.dart';
+import 'package:tabernaculo/funcoes/aviso.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/planos_nuvem.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/planos_nuvem.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

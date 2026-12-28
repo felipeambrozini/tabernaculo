@@ -1,4 +1,4 @@
-import 'package:devocional/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// O Tesouro de Davi tem 149 capítulos porque o Salmo 119 é o Alfabeto de

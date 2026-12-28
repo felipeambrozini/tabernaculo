@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/texto_base.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/texto_base.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

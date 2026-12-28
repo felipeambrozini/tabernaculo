@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:devocional/dados/conversas.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/personas.dart';
+import 'package:tabernaculo/dados/conversas.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/personas.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

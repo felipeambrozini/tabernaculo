@@ -1,6 +1,6 @@
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/funcoes/citacao.dart';
-import 'package:devocional/funcoes/datas.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/funcoes/citacao.dart';
+import 'package:tabernaculo/funcoes/datas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// O texto que Copiar e Compartilhar do Devocional levam: leitura, data,

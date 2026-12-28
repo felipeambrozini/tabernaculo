@@ -1,4 +1,4 @@
-import 'package:devocional/funcoes/datas.dart';
+import 'package:tabernaculo/funcoes/datas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

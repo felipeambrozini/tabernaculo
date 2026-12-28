@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue;
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/lembretes.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/nuvem.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/lembretes.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

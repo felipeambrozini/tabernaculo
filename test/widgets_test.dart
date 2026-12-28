@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/funcoes/aviso.dart';
-import 'package:devocional/funcoes/dialogos.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/funcoes/aviso.dart';
+import 'package:tabernaculo/funcoes/dialogos.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

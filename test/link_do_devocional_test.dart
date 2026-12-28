@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:devocional/controladores/devocional_controlador.dart';
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/telas/devocional.dart';
+import 'package:tabernaculo/controladores/devocional_controlador.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/telas/devocional.dart';
 
 void main() {
   group('link de compartilhar do devocional', () {

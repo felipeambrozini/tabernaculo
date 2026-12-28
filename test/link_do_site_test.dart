@@ -1,4 +1,4 @@
-import 'package:devocional/funcoes/link_do_site.dart';
+import 'package:tabernaculo/funcoes/link_do_site.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String? rota(String link) => rotaDoLinkDoSite(Uri.parse(link));

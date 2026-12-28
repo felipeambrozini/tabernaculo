@@ -1,10 +1,10 @@
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/recursos.dart';
-import 'package:devocional/dados/voz.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/dados/voz.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

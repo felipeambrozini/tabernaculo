@@ -1,9 +1,9 @@
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/telas/faq.dart';
-import 'package:devocional/telas/privacidade.dart';
-import 'package:devocional/telas/sobre.dart';
-import 'package:devocional/telas/termos.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/telas/faq.dart';
+import 'package:tabernaculo/telas/privacidade.dart';
+import 'package:tabernaculo/telas/sobre.dart';
+import 'package:tabernaculo/telas/termos.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:devocional/widgets/assinatura_de_spurgeon.dart';
+import 'package:tabernaculo/widgets/assinatura_de_spurgeon.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

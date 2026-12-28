@@ -1,7 +1,7 @@
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/temas_da_biblioteca.dart';
-import 'package:devocional/telas/biblioteca.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/temas_da_biblioteca.dart';
+import 'package:tabernaculo/telas/biblioteca.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

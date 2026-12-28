@@ -1,6 +1,6 @@
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/planos.dart';
-import 'package:devocional/funcoes/conclusao_do_plano.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/planos.dart';
+import 'package:tabernaculo/funcoes/conclusao_do_plano.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

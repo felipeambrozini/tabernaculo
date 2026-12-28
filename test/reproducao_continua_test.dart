@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:devocional/controladores/biblia_controlador.dart';
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/recursos.dart';
-import 'package:devocional/dados/voz.dart';
-import 'package:devocional/funcoes/aviso.dart';
-import 'package:devocional/telas/biblia.dart';
+import 'package:tabernaculo/controladores/biblia_controlador.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/dados/voz.dart';
+import 'package:tabernaculo/funcoes/aviso.dart';
+import 'package:tabernaculo/telas/biblia.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

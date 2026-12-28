@@ -1,5 +1,5 @@
-import 'package:devocional/dados/crise.dart';
-import 'package:devocional/dados/personas.dart';
+import 'package:tabernaculo/dados/crise.dart';
+import 'package:tabernaculo/dados/personas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

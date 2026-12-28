@@ -1,6 +1,6 @@
-import 'package:devocional/dados/config_admin.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/recursos.dart';
+import 'package:tabernaculo/dados/config_admin.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/recursos.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

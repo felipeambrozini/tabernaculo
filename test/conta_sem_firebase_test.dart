@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/funcoes/sair_da_conta.dart';
-import 'package:devocional/telas/notas.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/funcoes/sair_da_conta.dart';
+import 'package:tabernaculo/telas/notas.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:devocional/dados/conversador.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/ia.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/personas.dart';
+import 'package:tabernaculo/dados/conversador.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/ia.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/personas.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

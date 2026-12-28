@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:devocional/controladores/plano_controlador.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/planos.dart';
+import 'package:tabernaculo/controladores/plano_controlador.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/planos.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

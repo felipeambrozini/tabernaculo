@@ -1,4 +1,4 @@
-import 'package:devocional/dados/planos_nuvem.dart';
+import 'package:tabernaculo/dados/planos_nuvem.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A revisão do plano compartilhado: quando o criador troca livros ou dias, o

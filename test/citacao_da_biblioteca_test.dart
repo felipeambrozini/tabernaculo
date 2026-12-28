@@ -1,7 +1,7 @@
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/citacoes_da_biblioteca.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/funcoes/citacao_da_biblioteca.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/citacoes_da_biblioteca.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/funcoes/citacao_da_biblioteca.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

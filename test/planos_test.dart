@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/planos.dart';
-import 'package:devocional/dados/planos_nuvem.dart';
-import 'package:devocional/funcoes/planos_acoes.dart';
-import 'package:devocional/telas/meu_plano.dart';
-import 'package:devocional/telas/novo_plano.dart';
-import 'package:devocional/telas/plano.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/planos.dart';
+import 'package:tabernaculo/dados/planos_nuvem.dart';
+import 'package:tabernaculo/funcoes/planos_acoes.dart';
+import 'package:tabernaculo/telas/meu_plano.dart';
+import 'package:tabernaculo/telas/novo_plano.dart';
+import 'package:tabernaculo/telas/plano.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';

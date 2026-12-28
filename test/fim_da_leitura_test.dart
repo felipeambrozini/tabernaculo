@@ -1,5 +1,5 @@
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/funcoes/marcar_dia_da_leitura.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/funcoes/marcar_dia_da_leitura.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

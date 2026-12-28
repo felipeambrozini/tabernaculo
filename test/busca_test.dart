@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/telas/busca.dart';
-import 'package:devocional/telas/biblia.dart';
-import 'package:devocional/telas/devocional.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/telas/busca.dart';
+import 'package:tabernaculo/telas/biblia.dart';
+import 'package:tabernaculo/telas/devocional.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';

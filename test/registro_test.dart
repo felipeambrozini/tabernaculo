@@ -1,4 +1,4 @@
-import 'package:devocional/dados/registro.dart';
+import 'package:tabernaculo/dados/registro.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
-import 'package:devocional/dados/dia_da_leitura.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/funcoes/abrir_na_biblia.dart';
+import 'package:tabernaculo/dados/dia_da_leitura.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/funcoes/abrir_na_biblia.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _devocional = ItemDeDevocional(

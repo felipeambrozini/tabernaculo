@@ -1,4 +1,4 @@
-import 'package:devocional/dados/contato.dart';
+import 'package:tabernaculo/dados/contato.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

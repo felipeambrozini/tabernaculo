@@ -1,10 +1,10 @@
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/dados/texto_base.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/telas/leitor_de_livro.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/dados/texto_base.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/telas/leitor_de_livro.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

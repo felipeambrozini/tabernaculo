@@ -1,4 +1,4 @@
-import 'package:devocional/dados/canon.dart';
+import 'package:tabernaculo/dados/canon.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

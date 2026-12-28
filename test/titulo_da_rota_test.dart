@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/funcoes/titulo_da_rota.dart';
-import 'package:devocional/main.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/funcoes/titulo_da_rota.dart';
+import 'package:tabernaculo/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

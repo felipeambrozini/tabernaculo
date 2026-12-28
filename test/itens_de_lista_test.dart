@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:devocional/funcoes/itens_de_lista.dart';
+import 'package:tabernaculo/funcoes/itens_de_lista.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A lista que vem corrida dentro de um parágrafo (devocionais e livros da

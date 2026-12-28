@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:devocional/dados/modelos.dart';
-import 'package:devocional/estilo/tema.dart';
+import 'package:tabernaculo/dados/modelos.dart';
+import 'package:tabernaculo/estilo/tema.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

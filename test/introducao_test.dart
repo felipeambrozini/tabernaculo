@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/dados/modelos.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/dados/modelos.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Guarda o formato das 66 introduções enquanto elas são escritas.

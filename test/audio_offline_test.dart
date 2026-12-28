@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/dados/modelos.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/dados/modelos.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

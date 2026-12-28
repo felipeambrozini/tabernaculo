@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/lembretes.dart';
-import 'package:devocional/dados/recursos.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/funcoes/aviso.dart';
-import 'package:devocional/funcoes/lembretes_acoes.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/lembretes.dart';
+import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/funcoes/aviso.dart';
+import 'package:tabernaculo/funcoes/lembretes_acoes.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'package:devocional/dados/config_admin.dart';
+import 'package:tabernaculo/dados/config_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

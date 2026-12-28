@@ -1,4 +1,4 @@
-import 'package:devocional/dados/conteudo.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Arquivo próprio de propósito: `Conteudo.instancia` é singleton e cacheia

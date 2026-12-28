@@ -1,8 +1,8 @@
-import 'package:devocional/dados/dia_da_leitura.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/planos.dart';
-import 'package:devocional/funcoes/marcar_dia_da_leitura.dart';
+import 'package:tabernaculo/dados/dia_da_leitura.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/planos.dart';
+import 'package:tabernaculo/funcoes/marcar_dia_da_leitura.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

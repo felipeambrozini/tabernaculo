@@ -1,5 +1,5 @@
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/widgets/area_de_selecao.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/widgets/area_de_selecao.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

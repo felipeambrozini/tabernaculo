@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:devocional/dados/canon.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/canon.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/dados/modelos.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/dados/modelos.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Lê o asset direto do disco. Um teste de dados não precisa subir um app inteiro

@@ -1,8 +1,8 @@
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/dados/planos.dart';
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/widgets/cartao_de_plano.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/dados/planos.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/widgets/cartao_de_plano.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,9 +1,9 @@
-import 'package:devocional/dados/audio_offline.dart';
-import 'package:devocional/dados/biblioteca.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/voz.dart';
-import 'package:devocional/telas/leitor_de_livro.dart';
-import 'package:devocional/widgets/widgets.dart';
+import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/voz.dart';
+import 'package:tabernaculo/telas/leitor_de_livro.dart';
+import 'package:tabernaculo/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

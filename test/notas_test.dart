@@ -1,9 +1,9 @@
-import 'package:devocional/dados/conteudo.dart';
-import 'package:devocional/controladores/notas_controlador.dart';
-import 'package:devocional/dados/estado.dart';
-import 'package:devocional/dados/leitura_de_livros.dart';
-import 'package:devocional/dados/nuvem.dart';
-import 'package:devocional/telas/notas.dart';
+import 'package:tabernaculo/dados/conteudo.dart';
+import 'package:tabernaculo/controladores/notas_controlador.dart';
+import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/leitura_de_livros.dart';
+import 'package:tabernaculo/dados/nuvem.dart';
+import 'package:tabernaculo/telas/notas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';

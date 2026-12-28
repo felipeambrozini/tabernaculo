@@ -1,5 +1,5 @@
-import 'package:devocional/estilo/tema.dart';
-import 'package:devocional/widgets/moldura.dart';
+import 'package:tabernaculo/estilo/tema.dart';
+import 'package:tabernaculo/widgets/moldura.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
