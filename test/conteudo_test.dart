@@ -39,23 +39,106 @@ void main() {
   });
 
   // A tradução interna da KJB 1611 está completa: os 66 livros estão em
-  // assets/biblia/ (ver README.md). Este grupo valida só os livros já presentes;
-  // um livro ausente é pulado, não é falha. O total exato de
-  // 31.102 versículos só faz sentido com os 66 prontos, e vira o teste `skip`
-  // mais abaixo.
+  // assets/biblia/, um JSON por capítulo na pasta de cada livro, com o
+  // índice leve ao lado (ver README.md e tools/biblia/dividir_biblia.py).
+  // Na transição, livro ainda no JSON único também conta como presente,
+  // do mesmo jeito que o app lê os dois formatos. Este grupo valida só os
+  // livros já presentes; um livro ausente é pulado, não é falha. O total
+  // exato de 31.102 versículos só faz sentido com os 66 prontos, e vira o
+  // teste `skip` mais abaixo.
+  bool livroPresente(String slug) =>
+      File('assets/biblia/$slug/indice.json').existsSync() ||
+      File('assets/biblia/$slug.json').existsSync();
+
+  /// Os capítulos de um livro como mapa número -> {titulo, versiculos},
+  /// lidos do formato dividido ou, na transição, do JSON único. No
+  /// dividido, o índice também é conferido contra os arquivos: contagem
+  /// de versículos e título de cada entrada batem com o capítulo.
+  Map<String, dynamic> capitulosDoLivro(String slug) {
+    final indice = File('assets/biblia/$slug/indice.json');
+    if (!indice.existsSync()) {
+      final dados =
+          json.decode(File('assets/biblia/$slug.json').readAsStringSync())
+              as Map<String, dynamic>;
+      return dados['capitulos'] as Map<String, dynamic>;
+    }
+    final dados =
+        json.decode(indice.readAsStringSync()) as Map<String, dynamic>;
+    expect(dados['slug'], slug);
+    final capitulos = <String, dynamic>{};
+    for (final cru in dados['capitulos'] as List) {
+      final entrada = cru as Map<String, dynamic>;
+      final capitulo =
+          json.decode(
+                File(
+                  'assets/biblia/$slug/${entrada['arquivo']}',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      expect(capitulo['numero'], entrada['numero'], reason: slug);
+      expect(capitulo['titulo'], entrada['titulo'], reason: slug);
+      expect(
+        (capitulo['versiculos'] as Map).length,
+        entrada['versiculos'],
+        reason: '$slug ${entrada['numero']}',
+      );
+      capitulos['${entrada['numero']}'] = capitulo;
+    }
+    return capitulos;
+  }
+
+  /// Os dias de um devocional como mapa `DD-MM` -> dia, lidos do formato
+  /// dividido (um arquivo por dia, com o índice leve ao lado) ou, na
+  /// transição, do JSON único. No dividido, o índice também é conferido
+  /// contra os dias: referência (e título, onde há) de cada leitura bate
+  /// com o arquivo do dia.
+  Map<String, dynamic> diasDoDevocional(String pasta, String antigo) {
+    final indice = File('assets/devocionais/$pasta/indice.json');
+    if (!indice.existsSync()) {
+      return json.decode(
+            File('assets/devocionais/$pasta/$antigo').readAsStringSync(),
+          )
+          as Map<String, dynamic>;
+    }
+    final dados =
+        json.decode(indice.readAsStringSync()) as Map<String, dynamic>;
+    expect(dados['livro'], pasta);
+    final dias = <String, dynamic>{};
+    for (final cru in dados['dias'] as List) {
+      final entrada = cru as Map<String, dynamic>;
+      final dia =
+          json.decode(
+                File(
+                  'assets/devocionais/$pasta/${entrada['arquivo']}',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      for (final periodo in ['manha', 'noite']) {
+        final noIndice = entrada[periodo] as Map<String, dynamic>?;
+        if (noIndice == null) continue;
+        final noDia = dia[periodo] as Map<String, dynamic>;
+        expect(noDia['referencia'], noIndice['referencia'], reason: pasta);
+        if (noIndice.containsKey('titulo')) {
+          expect(noDia['titulo'], noIndice['titulo'], reason: pasta);
+        }
+      }
+      if (entrada.containsKey('titulo')) {
+        expect(dia['titulo'], entrada['titulo'], reason: pasta);
+        expect(dia['referencia'], entrada['referencia'], reason: pasta);
+      }
+      dias[entrada['data'] as String] = dia;
+    }
+    return dias;
+  }
+
   final livrosPresentes = canon
-      .where((livro) => File('assets/biblia/${livro.slug}.json').existsSync())
+      .where((livro) => livroPresente(livro.slug))
       .toList();
 
   group('assets de Biblia', () {
     test('nenhum capitulo faltando e nenhum versiculo vazio', () {
       for (final livro in livrosPresentes) {
-        final dados =
-            json.decode(
-                  File('assets/biblia/${livro.slug}.json').readAsStringSync(),
-                )
-                as Map<String, dynamic>;
-        final capitulos = dados['capitulos'] as Map<String, dynamic>;
+        final capitulos = capitulosDoLivro(livro.slug);
         expect(capitulos.length, livro.capitulos, reason: livro.nome);
         for (var n = 1; n <= livro.capitulos; n++) {
           final cap = capitulos['$n'] as Map<String, dynamic>?;
@@ -85,13 +168,7 @@ void main() {
       () {
         var totalVersiculos = 0;
         for (final livro in canon) {
-          final dados =
-              json.decode(
-                    File('assets/biblia/${livro.slug}.json').readAsStringSync(),
-                  )
-                  as Map<String, dynamic>;
-          for (final cap
-              in (dados['capitulos'] as Map<String, dynamic>).values) {
+          for (final cap in capitulosDoLivro(livro.slug).values) {
             totalVersiculos +=
                 ((cap as Map<String, dynamic>)['versiculos']
                         as Map<String, dynamic>)
@@ -108,19 +185,12 @@ void main() {
     test(
       'sobrescrito do salmo fica no titulo, fora do versiculo 1',
       () {
-        final salmos =
-            json.decode(File('assets/biblia/salmos.json').readAsStringSync())
-                as Map<String, dynamic>;
-        final cap3 =
-            (salmos['capitulos'] as Map<String, dynamic>)['3']
-                as Map<String, dynamic>;
+        final cap3 = capitulosDoLivro('salmos')['3'] as Map<String, dynamic>;
         expect(cap3['titulo'] as String, contains('Davi'));
         final v1 = (cap3['versiculos'] as Map<String, dynamic>)['1'] as String;
         expect(v1, isNot(contains('Salmo de Davi')));
       },
-      skip: !File('assets/biblia/salmos.json').existsSync()
-          ? 'salmos.json ainda não foi traduzido'
-          : false,
+      skip: !livroPresente('salmos') ? 'salmos ainda não foi traduzido' : false,
     );
 
     test('nenhum versiculo carrega texto de nota nem de apendice', () {
@@ -132,12 +202,7 @@ void main() {
         'http',
       ];
       for (final livro in livrosPresentes) {
-        final dados =
-            json.decode(
-                  File('assets/biblia/${livro.slug}.json').readAsStringSync(),
-                )
-                as Map<String, dynamic>;
-        for (final cap in (dados['capitulos'] as Map<String, dynamic>).values) {
+        for (final cap in capitulosDoLivro(livro.slug).values) {
           for (final texto
               in ((cap as Map<String, dynamic>)['versiculos']
                       as Map<String, dynamic>)
@@ -157,13 +222,7 @@ void main() {
 
   group('devocional Manha e Noite', () {
     test('366 dias, todos com manha e noite e com texto', () {
-      final dados =
-          json.decode(
-                File(
-                  'assets/devocionais/manha_noite/manha_e_noite.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
+      final dados = diasDoDevocional('manha_noite', 'manha_e_noite.json');
 
       expect(dados.length, 366);
       // 29 de fevereiro existe no devocional, ao contrario do cronograma de leitura.
@@ -196,13 +255,7 @@ void main() {
       // (12 de julho pela manhã cita três); por isso a contagem de resolvidos
       // precisa bater com a contagem de trechos, não só ser maior que zero, ou
       // um dia com uma passagem faltando passaria em silêncio.
-      final dados =
-          json.decode(
-                File(
-                  'assets/devocionais/manha_noite/manha_e_noite.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
+      final dados = diasDoDevocional('manha_noite', 'manha_e_noite.json');
 
       final naoResolvidas = <String>[];
       for (final entrada in dados.entries) {
@@ -336,6 +389,29 @@ void main() {
         primeira.map((a) => '${a.livro}:${a.capitulo}:${a.versiculo}'),
       );
     });
+
+    test('termo raro no fim do canon acha varrendo os capitulos', () async {
+      // O índice leve não traz texto: a busca lê os arquivos de capítulo
+      // livro por livro. Um termo que só aparece em Apocalipse prova que
+      // a varredura chega ao fim, e não para nos primeiros livros.
+      final achados = await Conteudo.instancia
+          .buscar('alfa e o ômega')
+          .toList();
+      expect(achados, isNotEmpty);
+      expect(achados.every((a) => a.livro == 'apocalipse'), isTrue);
+    });
+
+    test('capitulo abre pelo indice e pelo arquivo do capitulo', () async {
+      final genesis1 = await Conteudo.instancia.capitulo('genesis', 1);
+      expect(genesis1.nome, 'Gênesis');
+      expect(
+        genesis1.versiculos.first.$2,
+        'No princípio, Deus criou os céus e a terra.',
+      );
+      final salmo23 = await Conteudo.instancia.capitulo('salmos', 23);
+      expect(salmo23.versiculos, hasLength(6));
+      expect(salmo23.versiculos.first.$2, contains('O SENHOR é o meu pastor'));
+    });
   });
 
   group('devocional Promessas de Deus', () {
@@ -343,12 +419,7 @@ void main() {
       // Promessas de Deus agora também busca o versículo ao vivo, para a pessoa
       // resolver a referência; e ela às vezes é uma faixa de dois versículos
       // ("Salmos 102:13-14"), não só um único versículo.
-      final arquivo = File(
-        'assets/devocionais/promessas/promessas_de_deus.json',
-      );
-      if (!arquivo.existsSync()) return;
-      final dados =
-          json.decode(arquivo.readAsStringSync()) as Map<String, dynamic>;
+      final dados = diasDoDevocional('promessas', 'promessas_de_deus.json');
 
       final naoResolvidas = <String>[];
       for (final entrada in dados.entries) {

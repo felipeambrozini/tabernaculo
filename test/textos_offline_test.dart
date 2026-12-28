@@ -104,7 +104,7 @@ void main() {
       expect(escolhas, [true]);
     });
 
-    test('parar vale no próximo arquivo e guarda a escolha', () async {
+    test('parar não começa arquivo novo e guarda a escolha', () async {
       final armazem = _ArmazemFalso(cache: {_biblia, _devocional});
       final textos = await iniciar(armazem);
       armazem.trava = Completer();
@@ -114,7 +114,10 @@ void main() {
       await textos.parar();
       armazem.trava!.complete();
       await download;
-      expect(armazem.pedidos, [_comentario]);
+      // Os dois arquivos a pedido já tinham começado quando parar foi
+      // chamado (o download vai em lotes, a Bíblia dividida tem mais de
+      // 1.200 arquivos); o que parar impede é começar arquivo novo.
+      expect(armazem.pedidos, [_comentario, _livro]);
       expect(textos.baixando, isFalse);
       expect(textos.falhou, isFalse);
       expect(escolhas, [true, false]);

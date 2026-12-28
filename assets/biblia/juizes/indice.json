@@ -1,0 +1,133 @@
+{
+  "slug": "juizes",
+  "nome": "Juízes",
+  "abbrev": "Jz",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 36
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 23
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 24
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 6,
+      "titulo": "",
+      "arquivo": "6.json",
+      "versiculos": 40
+    },
+    {
+      "numero": 7,
+      "titulo": "",
+      "arquivo": "7.json",
+      "versiculos": 25
+    },
+    {
+      "numero": 8,
+      "titulo": "",
+      "arquivo": "8.json",
+      "versiculos": 35
+    },
+    {
+      "numero": 9,
+      "titulo": "",
+      "arquivo": "9.json",
+      "versiculos": 57
+    },
+    {
+      "numero": 10,
+      "titulo": "",
+      "arquivo": "10.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 11,
+      "titulo": "",
+      "arquivo": "11.json",
+      "versiculos": 40
+    },
+    {
+      "numero": 12,
+      "titulo": "",
+      "arquivo": "12.json",
+      "versiculos": 15
+    },
+    {
+      "numero": 13,
+      "titulo": "",
+      "arquivo": "13.json",
+      "versiculos": 25
+    },
+    {
+      "numero": 14,
+      "titulo": "",
+      "arquivo": "14.json",
+      "versiculos": 20
+    },
+    {
+      "numero": 15,
+      "titulo": "",
+      "arquivo": "15.json",
+      "versiculos": 20
+    },
+    {
+      "numero": 16,
+      "titulo": "",
+      "arquivo": "16.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 17,
+      "titulo": "",
+      "arquivo": "17.json",
+      "versiculos": 13
+    },
+    {
+      "numero": 18,
+      "titulo": "",
+      "arquivo": "18.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 19,
+      "titulo": "",
+      "arquivo": "19.json",
+      "versiculos": 30
+    },
+    {
+      "numero": 20,
+      "titulo": "",
+      "arquivo": "20.json",
+      "versiculos": 48
+    },
+    {
+      "numero": 21,
+      "titulo": "",
+      "arquivo": "21.json",
+      "versiculos": 25
+    }
+  ]
+}

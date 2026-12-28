@@ -157,13 +157,83 @@ flutter:
 
   uses-material-design: true
 
-  # Os 66 livros da tradução interna são carregados sob demanda pelo slug.
+  # Os 66 livros da tradução interna são carregados sob demanda, um
+  # capítulo por vez, da pasta de cada livro (indice.json mais NNNN.json).
   # Cada subpasta precisa da própria entrada: a do pai não a inclui.
   assets:
     - assets/biblia/
     - assets/biblia/introducoes/
     - assets/biblia/comentarios/
     - assets/biblia/falas_divinas/
+    # Um JSON por capítulo, com o índice leve ao lado: uma entrada
+    # por pasta de livro, porque a do pai não inclui as subpastas
+    # (tools/biblia/dividir_biblia.py).
+    - assets/biblia/1corintios/
+    - assets/biblia/1cronicas/
+    - assets/biblia/1joao/
+    - assets/biblia/1pedro/
+    - assets/biblia/1reis/
+    - assets/biblia/1samuel/
+    - assets/biblia/1tessalonicenses/
+    - assets/biblia/1timoteo/
+    - assets/biblia/2corintios/
+    - assets/biblia/2cronicas/
+    - assets/biblia/2joao/
+    - assets/biblia/2pedro/
+    - assets/biblia/2reis/
+    - assets/biblia/2samuel/
+    - assets/biblia/2tessalonicenses/
+    - assets/biblia/2timoteo/
+    - assets/biblia/3joao/
+    - assets/biblia/ageu/
+    - assets/biblia/amos/
+    - assets/biblia/apocalipse/
+    - assets/biblia/atos/
+    - assets/biblia/cantares/
+    - assets/biblia/colossenses/
+    - assets/biblia/daniel/
+    - assets/biblia/deuteronomio/
+    - assets/biblia/eclesiastes/
+    - assets/biblia/efesios/
+    - assets/biblia/esdras/
+    - assets/biblia/ester/
+    - assets/biblia/exodo/
+    - assets/biblia/ezequiel/
+    - assets/biblia/filemom/
+    - assets/biblia/filipenses/
+    - assets/biblia/galatas/
+    - assets/biblia/genesis/
+    - assets/biblia/habacuque/
+    - assets/biblia/hebreus/
+    - assets/biblia/isaias/
+    - assets/biblia/jeremias/
+    - assets/biblia/jo/
+    - assets/biblia/joao/
+    - assets/biblia/joel/
+    - assets/biblia/jonas/
+    - assets/biblia/josue/
+    - assets/biblia/judas/
+    - assets/biblia/juizes/
+    - assets/biblia/lamentacoes/
+    - assets/biblia/levitico/
+    - assets/biblia/lucas/
+    - assets/biblia/malaquias/
+    - assets/biblia/marcos/
+    - assets/biblia/mateus/
+    - assets/biblia/miqueias/
+    - assets/biblia/naum/
+    - assets/biblia/neemias/
+    - assets/biblia/numeros/
+    - assets/biblia/obadias/
+    - assets/biblia/oseias/
+    - assets/biblia/proverbios/
+    - assets/biblia/romanos/
+    - assets/biblia/rute/
+    - assets/biblia/salmos/
+    - assets/biblia/sofonias/
+    - assets/biblia/tiago/
+    - assets/biblia/tito/
+    - assets/biblia/zacarias/
     - assets/devocionais/manha_noite/
     - assets/devocionais/promessas/
     - assets/devocionais/interprete/
@@ -176,6 +246,88 @@ flutter:
     # Sem JSON no git por enquanto (o _en da revista é local): o .gitkeep
     # mantém a pasta, para esta entrada não quebrar num clone limpo.
     - assets/biblioteca/revista/
+    # Obra da Biblioteca dividida: índice leve mais um JSON por
+    # capítulo na pasta dela (na revista, uma pasta por ano), sem
+    # zero à esquerda. Uma entrada por pasta, porque a do pai não
+    # inclui as subpastas (tools/biblioteca/dividir_biblioteca.py).
+    - assets/biblioteca/livros/um_catecismo_puritano/
+    - assets/biblioteca/livros/nosso_proprio_hinario/
+    - assets/biblioteca/livros/confissao_de_fe_batista_de_1689/
+    - assets/biblioteca/livros/o_fio_do_labirinto/
+    - assets/biblioteca/livros/ao_redor_do_portao_estreito/
+    - assets/biblioteca/livros/o_maior_combate_do_mundo/
+    - assets/biblioteca/livros/memorias_de_stambourne/
+    - assets/biblioteca/livros/sermoes_em_velas/
+    - assets/biblioteca/livros/segundo_a_promessa/
+    - assets/biblioteca/livros/somente_pela_graca/
+    - assets/biblioteca/livros/retratos_de_joao_lavrador/
+    - assets/biblioteca/livros/respigas_entre_os_feixes/
+    - assets/biblioteca/livros/conselhos_aos_obreiros_cristaos/
+    - assets/biblioteca/livros/nos_nos_esforcamos/
+    - assets/biblioteca/livros/conversas_de_joao_lavrador/
+    - assets/biblioteca/livros/pescadores_de_criancas/
+    - assets/biblioteca/livros/a_hora_livre/
+    - assets/biblioteca/livros/o_pastor_em_oracao/
+    - assets/biblioteca/livros/a_biblia_e_o_jornal/
+    - assets/biblioteca/livros/oracoes_de_spurgeon/
+    - assets/biblioteca/livros/pregadores_excentricos/
+    - assets/biblioteca/sermoes/as_gloriosas_realizacoes_de_cristo/
+    - assets/biblioteca/sermoes/o_consolador_dos_aflitos/
+    - assets/biblioteca/livros/a_arte_de_ilustrar/
+    - assets/biblioteca/livros/pedras_lisas_tiradas_de_antigos_riachos/
+    - assets/biblioteca/livros/o_tabernaculo_metropolitano_sua_historia_e_obra/
+    - assets/biblioteca/livros/quadros_do_peregrino/
+    - assets/biblioteca/livros/cartas_de_spurgeon/
+    - assets/biblioteca/livros/flechas_farpadas/
+    - assets/biblioteca/livros/alfabeto_de_ouro/
+    - assets/biblioteca/sermoes/tipos_e_emblemas/
+    - assets/biblioteca/sermoes/mensagens_a_multidao/
+    - assets/biblioteca/sermoes/ate_que_ele_venha/
+    - assets/biblioteca/livros/o_ganhador_de_almas/
+    - assets/biblioteca/livros/penas_para_flechas/
+    - assets/biblioteca/livros/apenas_uma_reuniao_de_oracao/
+    - assets/biblioteca/sermoes/conversas_com_lavradores/
+    - assets/biblioteca/livros/os_saleiros/
+    - assets/biblioteca/livros/comentando_e_comentarios/
+    - assets/biblioteca/livros/flores_de_um_jardim_puritano/
+    - assets/biblioteca/livros/o_santo_e_o_seu_salvador/
+    - assets/biblioteca/livros/um_ministerio_completo/
+    - assets/biblioteca/livros/o_evangelho_do_reino/
+    - assets/biblioteca/livros/licoes_aos_meus_alunos/
+    - assets/biblioteca/sermoes/esbocos_de_sermoes/
+    - assets/biblioteca/sermoes/cristo_no_antigo_testamento/
+    - assets/biblioteca/livros/autobiografia/
+    - assets/biblioteca/livros/tesouro_de_davi/
+    - assets/biblioteca/sermoes/o_pulpito_de_new_park_street/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1865/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1866/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1867/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1868/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1869/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1870/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1871/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1872/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1873/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1874/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1875/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1876/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1877/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1878/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1879/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1880/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1881/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1882/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1883/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1884/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1885/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1886/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1887/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1888/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1889/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1890/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1891/
+    - assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/1892/
     - assets/imagens/
     # Texto da OFL das fontes, para a página de licenças (lib/dados/licencas.dart).
     - assets/licencas/

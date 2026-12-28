@@ -1,0 +1,19 @@
+{
+  "slug": "sermoes_em_velas",
+  "capitulos": [
+    {
+      "titulo": "Primeira conferência",
+      "arquivo": "1.json",
+      "inicio": [
+        "Conferenciar foi outrora exercício tão comum que ouvi dizer que toda a sociedade se podia dividir em \"conferencistas e conferenciados\"; e dizia-se que a divisão valia tanto de noite como de dia, como o senhor e a senhora Caudle podiam testemunhar. As conferências são agora \"a luz de outros dias\". Já não se enche o Exeter Hall para ouvir uma série de conferências de grandes teólogos, e em vão as instituições menores convidam o público para \"uma conferência popular\". O encanto se desfez: os conferenciados estão libertos. Quem é o responsável pelo declínio da frequência às conferências? Teria a palestra se tornado por demais monótona? Seriam as preleções demasiado abstrusas ou demasiado banais? Será a minha como elas?"
+      ]
+    },
+    {
+      "titulo": "Segunda conferência",
+      "arquivo": "2.json",
+      "inicio": [
+        "Receio que a ciência dos emblemas não floresça entre nós tão bem como floresceu numa época passada, quando constituía um ramo importante do saber."
+      ]
+    }
+  ]
+}

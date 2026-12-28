@@ -1,0 +1,25 @@
+{
+  "slug": "naum",
+  "nome": "Naum",
+  "abbrev": "Na",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 15
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 13
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 19
+    }
+  ]
+}

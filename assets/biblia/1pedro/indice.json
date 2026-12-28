@@ -1,0 +1,37 @@
+{
+  "slug": "1pedro",
+  "nome": "1 Pedro",
+  "abbrev": "1Pe",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 25
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 25
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 19
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 14
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "slug": "1joao",
+  "nome": "1 João",
+  "abbrev": "1Jo",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 10
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 29
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 24
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 21
+    }
+  ]
+}

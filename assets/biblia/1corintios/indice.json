@@ -1,0 +1,103 @@
+{
+  "slug": "1corintios",
+  "nome": "1 Coríntios",
+  "abbrev": "1Co",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 16
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 23
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 13
+    },
+    {
+      "numero": 6,
+      "titulo": "",
+      "arquivo": "6.json",
+      "versiculos": 20
+    },
+    {
+      "numero": 7,
+      "titulo": "",
+      "arquivo": "7.json",
+      "versiculos": 40
+    },
+    {
+      "numero": 8,
+      "titulo": "",
+      "arquivo": "8.json",
+      "versiculos": 13
+    },
+    {
+      "numero": 9,
+      "titulo": "",
+      "arquivo": "9.json",
+      "versiculos": 27
+    },
+    {
+      "numero": 10,
+      "titulo": "",
+      "arquivo": "10.json",
+      "versiculos": 33
+    },
+    {
+      "numero": 11,
+      "titulo": "",
+      "arquivo": "11.json",
+      "versiculos": 34
+    },
+    {
+      "numero": 12,
+      "titulo": "",
+      "arquivo": "12.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 13,
+      "titulo": "",
+      "arquivo": "13.json",
+      "versiculos": 13
+    },
+    {
+      "numero": 14,
+      "titulo": "",
+      "arquivo": "14.json",
+      "versiculos": 40
+    },
+    {
+      "numero": 15,
+      "titulo": "",
+      "arquivo": "15.json",
+      "versiculos": 58
+    },
+    {
+      "numero": 16,
+      "titulo": "",
+      "arquivo": "16.json",
+      "versiculos": 24
+    }
+  ]
+}

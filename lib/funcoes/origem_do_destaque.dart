@@ -70,13 +70,16 @@ Future<String> textoDoDestaque(DestaqueDeLivro destaque) async {
     };
     return dev?.textoCorrido ?? '';
   }
-  final capitulos = await Biblioteca.instancia.capitulos(destaque.slug);
-  if (capitulos == null ||
-      destaque.capitulo >= capitulos.length ||
-      destaque.paragrafo >= capitulos[destaque.capitulo].paragrafos.length) {
+  // O capítulo inteiro, não o índice: no dividido o índice só traz o
+  // início, e o parágrafo grifado pode estar depois dele.
+  final capitulo = await Biblioteca.instancia.capitulo(
+    destaque.slug,
+    destaque.capitulo,
+  );
+  if (capitulo == null || destaque.paragrafo >= capitulo.paragrafos.length) {
     return '';
   }
-  return capitulos[destaque.capitulo].paragrafos[destaque.paragrafo];
+  return capitulo.paragrafos[destaque.paragrafo];
 }
 
 /// Quantos favoritos e notas há nas três origens (Bíblia, Devocional e

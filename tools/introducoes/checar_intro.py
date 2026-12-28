@@ -76,15 +76,24 @@ if intro.get('quoteAttributed'):
                 elif palavras(original) not in palavras(' '.join(capitulos[n - 1].get('paragrafos', []))):
                     erros.append('[FRASE] o quoteOriginal não está no capítulo em inglês do destino')
     elif intro.get('quoteReading') and intro.get('quoteDay'):
-        arquivos = {'manha': 'manha_noite/manha_e_noite',
-                    'noite': 'manha_noite/manha_e_noite',
-                    'promessas': 'promessas/promessas_de_deus'}
-        arquivo = arquivos.get(intro['quoteReading'])
-        if not arquivo:
+        pastas = {'manha': ('manha_noite', 'manha_e_noite.json'),
+                  'noite': ('manha_noite', 'manha_e_noite.json'),
+                  'promessas': ('promessas', 'promessas_de_deus.json')}
+        destino = pastas.get(intro['quoteReading'])
+        if not destino:
             erros.append(f"[FRASE] quoteReading {intro['quoteReading']} desconhecida")
         else:
-            dias = json.load(open(RAIZ / 'assets' / 'devocionais' / f'{arquivo}.json', encoding='utf-8'))
-            leitura = dias.get(intro['quoteDay'], {}).get(intro['quoteReading'], {})
+            pasta, antigo = destino
+            base = RAIZ / 'assets' / 'devocionais' / pasta
+            dividido = base / f"{intro['quoteDay']}.json"
+            if dividido.exists():
+                # Um arquivo por dia, manhã e noite juntas; em Promessas
+                # o dia é a própria leitura.
+                dia = json.load(open(dividido, encoding='utf-8'))
+            else:
+                dias = json.load(open(base / antigo, encoding='utf-8'))
+                dia = dias.get(intro['quoteDay'], {})
+            leitura = dia.get(intro['quoteReading'], dia)
             if frase not in leitura.get('devocional', ''):
                 erros.append('[FRASE] a frase não é byte a byte a leitura do destino')
     elif not intro.get('quoteOriginal', '').strip() or not intro.get('quoteUrl', '').strip():

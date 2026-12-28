@@ -69,8 +69,11 @@ void main() {
       final achados = await buscar('TEVERSHAM');
       expect(achados, isNotEmpty);
       for (final achado in achados) {
-        final capitulos = await Biblioteca.instancia.capitulos(achado.slug);
-        final capitulo = capitulos![achado.capitulo - 1];
+        final capitulo = (await Biblioteca.instancia.capitulo(
+          achado.slug,
+          achado.capitulo - 1,
+          guardarEmMemoria: false,
+        ))!;
         expect(capitulo.titulo, achado.tituloDoCapitulo);
         expect(
           capitulo.paragrafos[achado.paragrafo - 1],
@@ -88,7 +91,14 @@ void main() {
         final esperados = <String>[];
         for (final obra in obrasDaBiblioteca) {
           final capitulos = await Biblioteca.instancia.capitulos(obra.slug);
-          for (final (c, capitulo) in capitulos!.indexed) {
+          for (final (c, doIndice) in capitulos!.indexed) {
+            final capitulo = doIndice.arquivo == null
+                ? doIndice
+                : (await Biblioteca.instancia.capitulo(
+                    obra.slug,
+                    c,
+                    guardarEmMemoria: false,
+                  ))!;
             for (final (p, texto) in capitulo.paragrafos.indexed) {
               if (esperados.length >= Conteudo.limiteDeBusca) break;
               final corrido = texto.replaceAll('\n', ' ');

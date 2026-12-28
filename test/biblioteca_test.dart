@@ -73,32 +73,37 @@ void main() {
 
   group('assets dos livros', () {
     test('cada livro do catálogo tem asset, e cada asset está no catálogo', () {
-      final arquivos = {
-        for (final f in Directory(
-          'assets/biblioteca',
-        ).listSync(recursive: true).whereType<File>())
-          // O `_en` local das obras ainda sem tradução não é asset do
-          // catálogo: mora fora do git, só na máquina de quem traduz. A
-          // obra dividida mora numa subpasta (um JSON por capítulo mais o
-          // índice): só o nível da seção entra nesta conta.
-          if (f.path.endsWith('.json') &&
-              !f.uri.pathSegments.last.endsWith('_en.json') &&
-              const {'livros', 'sermoes', 'revista'}.contains(
-                f.parent.uri.pathSegments.where((s) => s.isNotEmpty).last,
-              ))
-            f.uri.pathSegments.last.replaceAll('.json', ''),
+      // Obra dividida mora na pasta dela (índice leve mais um JSON por
+      // capítulo); obra ainda não dividida, no JSON único ao lado. Os
+      // dois formatos contam, como o app lê os dois na transição. O `_en`
+      // local das obras ainda sem tradução não é asset do catálogo: mora
+      // fora do git, só na máquina de quem traduz.
+      final unicos = {
+        for (final secao in ['livros', 'sermoes', 'revista'])
+          for (final f in Directory(
+            'assets/biblioteca/$secao',
+          ).listSync().whereType<File>())
+            if (f.path.endsWith('.json') &&
+                !f.uri.pathSegments.last.endsWith('_en.json'))
+              f.uri.pathSegments.last.replaceAll('.json', ''),
       };
-      expect(arquivos, {
-        for (final obra in obrasDaBiblioteca)
-          if (!obra.textoDividido) obra.slug,
-      });
-      // Cada obra na pasta da sua seção: é de lá que o app lê o asset. A
-      // dividida tem a pasta dela dentro da seção.
+      final divididas = {
+        for (final secao in ['livros', 'sermoes', 'revista'])
+          for (final d in Directory(
+            'assets/biblioteca/$secao',
+          ).listSync().whereType<Directory>())
+            if (File('${d.path}/indice.json').existsSync())
+              d.uri.pathSegments.where((s) => s.isNotEmpty).last,
+      };
+      expect(
+        {...unicos, ...divididas},
+        {for (final obra in obrasDaBiblioteca) obra.slug},
+      );
+      // Cada obra na pasta da sua seção: é de lá que o app lê o asset.
       for (final obra in obrasDaBiblioteca) {
         expect(
-          obra.textoDividido
-              ? Directory('${obra.pastaDoAsset}/${obra.slug}').existsSync()
-              : File('${obra.pastaDoAsset}/${obra.slug}.json').existsSync(),
+          File('${obra.pastaDoAsset}/${obra.slug}/indice.json').existsSync() ||
+              File('${obra.pastaDoAsset}/${obra.slug}.json').existsSync(),
           isTrue,
           reason: obra.slug,
         );
@@ -167,9 +172,20 @@ void main() {
             reason: obra.slug,
           );
           expect(obra.totalDeCapitulos, livro.length, reason: obra.slug);
-          for (final (indice, capitulo) in livro.indexed) {
+          for (final (indice, doIndice) in livro.indexed) {
             final onde = '${obra.slug}, capítulo $indice';
-            expect(capitulo.titulo.trim(), isNotEmpty, reason: onde);
+            expect(doIndice.titulo.trim(), isNotEmpty, reason: onde);
+            expect(doIndice.paragrafos, isNotEmpty, reason: onde);
+            // No dividido a lista é o índice leve, só com o início: o
+            // texto conferido é o do capítulo inteiro, um por vez e sem
+            // guardar a obra toda em memória.
+            final capitulo = doIndice.arquivo == null
+                ? doIndice
+                : (await Biblioteca.instancia.capitulo(
+                    obra.slug,
+                    indice,
+                    guardarEmMemoria: false,
+                  ))!;
             expect(capitulo.paragrafos, isNotEmpty, reason: onde);
             for (final texto in [capitulo.titulo, ...capitulo.paragrafos]) {
               expect(texto.trim(), isNotEmpty, reason: onde);

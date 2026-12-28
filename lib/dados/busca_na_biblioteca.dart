@@ -37,10 +37,13 @@ class BuscaIncompleta implements Exception {
 /// Bíblia (`Conteudo.buscar`): três letras no mínimo, sem acento nem caixa, só
 /// palavra inteira, e o teto de [Conteudo.limiteDeBusca].
 ///
-/// Os livros somam 25 MB, então cada um é lido só quando chega a vez dele, e a
-/// stream entrega um lote por livro, mesmo vazio: é no lote que o cancelamento
-/// de uma busca velha faz efeito. No fim, falha com [BuscaIncompleta] se algum
-/// livro não carregou.
+/// Os livros somam dezenas de MB, então nada é baixado por antecipação: o
+/// índice leve de cada obra diz os capítulos, e o texto de cada um só é
+/// lido quando chega a vez dele, um capítulo por vez e sem ficar guardado
+/// em memória (na obra ainda de um JSON só, o capítulo já vem inteiro no
+/// índice da transição). A stream entrega um lote por livro, mesmo vazio:
+/// é no lote que o cancelamento de uma busca velha faz efeito. No fim,
+/// falha com [BuscaIncompleta] se algum livro ou capítulo não carregou.
 Stream<List<AchadoDeLivro>> buscarNaBiblioteca(String termo) async* {
   final alvo = Conteudo.normalizar(termo.trim());
   if (alvo.length < 3) return;
@@ -60,7 +63,21 @@ Stream<List<AchadoDeLivro>> buscarNaBiblioteca(String termo) async* {
     }
     final lote = <AchadoDeLivro>[];
     livro:
-    for (final (c, capitulo) in capitulos.indexed) {
+    for (final (c, doIndice) in capitulos.indexed) {
+      // No dividido o índice só traz o início: o capítulo inteiro vem do
+      // arquivo dele, sem guardar, para a busca não ficar com a estante
+      // inteira em memória.
+      final capitulo = doIndice.arquivo == null
+          ? doIndice
+          : await Biblioteca.instancia.capitulo(
+              obra.slug,
+              c,
+              guardarEmMemoria: false,
+            );
+      if (capitulo == null) {
+        incompleta = true;
+        continue;
+      }
       for (final (p, paragrafo) in capitulo.paragrafos.indexed) {
         // Devolve a vez à interface por tempo gasto, e não por capítulo: o
         // navegador atrasa cada pausa em alguns milissegundos.

@@ -1,0 +1,25 @@
+{
+  "slug": "tito",
+  "nome": "Tito",
+  "abbrev": "Tt",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 16
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 15
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 15
+    }
+  ]
+}

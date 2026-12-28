@@ -1,0 +1,85 @@
+{
+  "slug": "2corintios",
+  "nome": "2 Coríntios",
+  "abbrev": "2Co",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 24
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 17
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 6,
+      "titulo": "",
+      "arquivo": "6.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 7,
+      "titulo": "",
+      "arquivo": "7.json",
+      "versiculos": 16
+    },
+    {
+      "numero": 8,
+      "titulo": "",
+      "arquivo": "8.json",
+      "versiculos": 24
+    },
+    {
+      "numero": 9,
+      "titulo": "",
+      "arquivo": "9.json",
+      "versiculos": 15
+    },
+    {
+      "numero": 10,
+      "titulo": "",
+      "arquivo": "10.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 11,
+      "titulo": "",
+      "arquivo": "11.json",
+      "versiculos": 33
+    },
+    {
+      "numero": 12,
+      "titulo": "",
+      "arquivo": "12.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 13,
+      "titulo": "",
+      "arquivo": "13.json",
+      "versiculos": 14
+    }
+  ]
+}

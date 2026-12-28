@@ -5,8 +5,11 @@ import 'modelos.dart';
 import 'registro.dart';
 
 /// Os livros de Spurgeon que o app traz, na ordem em que foram publicados em
-/// inglês (a estante mostra nesta ordem). Cada slug tem o texto em
-/// `assets/biblioteca/<seção>/<slug>.json` (ver `tools/biblioteca/livro.py`).
+/// inglês (a estante mostra nesta ordem). Cada slug tem o texto dividido na
+/// pasta dele, `assets/biblioteca/<seção>/<slug>/` (índice leve mais um
+/// JSON por capítulo sem zero à esquerda, ver [ObraDaBiblioteca] e
+/// `tools/biblioteca/dividir_biblioteca.py`); obra ainda não dividida
+/// continua no `<slug>.json` único, que é a queda da transição.
 /// Um livro só entra aqui depois de traduzido e auditado por inteiro: a
 /// estante não mostra livro pela metade.
 const obrasDaBiblioteca = [
@@ -373,11 +376,13 @@ const obrasDaBiblioteca = [
 /// A revista *A Espada e a Colher de Pedreiro*, ainda sem tradução: mora
 /// fora de [obrasDaBiblioteca] para não entrar na estante de sempre, na
 /// busca nem nos planos antes da hora. Na Biblioteca dividida ela ocupa a
-/// seção Revistas e abre pelo original em inglês
-/// (`assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro_en.json`,
-/// arquivo local fora do git, ver [ObraDaBiblioteca.textoEmIngles]); quando
-/// a tradução fechar, o `.json` final substitui o `_en` e ela passa para
-/// [obrasDaBiblioteca] como as outras obras.
+/// seção Revistas e abre pelo original em inglês, dividido por ano na
+/// pasta dela (`assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/`,
+/// `indice_en.json` mais `1865/1_en.json`..., arquivos locais fora do
+/// git, ver [ObraDaBiblioteca.textoEmIngles]); antes da divisão vale o
+/// `_en` inteiro ao lado. Quando a tradução fechar, o texto final sem
+/// `_en` substitui o inglês e ela passa para [obrasDaBiblioteca] como as
+/// outras obras.
 const obraDaRevista = ObraDaBiblioteca(
   slug: 'a_espada_e_a_colher_de_pedreiro',
   titulo: 'A Espada e a Colher de Pedreiro',
@@ -390,16 +395,16 @@ const obraDaRevista = ObraDaBiblioteca(
 
 /// Os dois púlpitos, ainda sem tradução: como a revista, moram fora de
 /// [obrasDaBiblioteca] e só ocupam a seção Sermões da Biblioteca dividida,
-/// abrindo pelo original em inglês (arquivo local fora do git, ver
-/// [ObraDaBiblioteca.textoEmIngles]), com busca por nome e número e filtros
-/// por livro da Bíblia e ano derivados do próprio texto (ver
-/// `sermoes.dart`); tema só quando a tradução o classificar. O de New Park
-/// Street é um JSON só (`assets/biblioteca/sermoes/<slug>_en.json`); o do
-/// Tabernáculo Metropolitano é dividido, um JSON por sermão na pasta dele
-/// ([ObraDaBiblioteca.textoDividido]), porque inteiro ele passa do limite
-/// de arquivo do GitHub. Quando cada tradução fechar, o texto final
-/// substitui o `_en` e a obra passa para [obrasDaBiblioteca] como as
-/// outras.
+/// abrindo pelo original em inglês dividido na pasta de cada um
+/// (`indice_en.json` mais `1_en.json`..., sem zero à esquerda; arquivo
+/// local fora do git, com a exceção dos divididos do *Tabernáculo
+/// Metropolitano*, que sobem no git como recurso extra), com busca por
+/// nome e número e filtros por livro da Bíblia e ano derivados do próprio
+/// texto (ver `sermoes.dart`); tema só quando a tradução o classificar.
+/// Antes da divisão de cada um vale o `<slug>_en.json` inteiro, e divisão
+/// antiga com zero (`0001_en.json`) continua lida. Quando cada tradução
+/// fechar, o texto final sem `_en` substitui o inglês e a obra passa para
+/// [obrasDaBiblioteca] como as outras.
 const obrasDosPulpitos = [
   ObraDaBiblioteca(
     slug: 'o_pulpito_de_new_park_street',
@@ -420,7 +425,6 @@ const obrasDosPulpitos = [
     deSermoes: true,
     secao: SecaoDaBiblioteca.sermoes,
     textoEmIngles: true,
-    textoDividido: true,
   ),
 ];
 
@@ -445,8 +449,9 @@ ObraDaBiblioteca? obraPorSlug(String slug) {
   return null;
 }
 
-/// Carrega e guarda em memória os capítulos de cada livro, uma leitura do
-/// asset por livro.
+/// Carrega e guarda em memória o índice de cada livro (ou, na transição,
+/// o JSON único dele) e os capítulos inteiros já abertos da obra
+/// dividida, um arquivo por vez.
 class Biblioteca {
   Biblioteca._();
 
@@ -488,10 +493,11 @@ class Biblioteca {
     return capitulos[capitulo - 1].titulo;
   }
 
-  /// Os capítulos do livro, ou `null` se o asset não existe ou está
-  /// quebrado. Na obra dividida é o índice: título, metadados e os
-  /// primeiros parágrafos de cada capítulo, sem o texto inteiro — quem
-  /// abre um capítulo pede [capitulo].
+  /// Os capítulos do livro, ou `null` se nenhum formato carregou. Na obra
+  /// dividida é o índice leve: título, metadados, arquivo e o início de
+  /// cada capítulo, sem o texto inteiro, e é sobre ele que o sumário, a
+  /// busca por título ou número e os filtros trabalham, sem baixar a obra
+  /// toda. Quem precisa do texto pede [capitulo], um por vez.
   Future<List<CapituloDoLivro>?> capitulos(String slug) async {
     final guardado = _livros[slug];
     if (guardado != null) return guardado;
@@ -506,11 +512,20 @@ class Biblioteca {
     }
   }
 
-  /// Um capítulo inteiro, pelo índice a partir de 0. Na obra de um JSON só
-  /// é o capítulo da lista de [capitulos]; na dividida, lê o arquivo dele
-  /// (`<pastaDoAsset>/<slug>/<arquivo>` do índice) e guarda em memória.
-  /// `null` se o livro ou o capítulo não existe ou o arquivo quebrou.
-  Future<CapituloDoLivro?> capitulo(String slug, int indice) async {
+  /// Um capítulo inteiro, pelo índice a partir de 0. Na obra ainda de um
+  /// JSON só é o capítulo da lista de [capitulos]; na dividida, lê o
+  /// arquivo dele (`<pastaDoAsset>/<slug>/<arquivo>` do índice, aceitando
+  /// o nome com e sem zero à esquerda) e guarda em memória, salvo
+  /// [guardarEmMemoria] falso, que é a varredura da busca e das citações:
+  /// elas passam por todos os capítulos e não podem ficar com a obra
+  /// inteira guardada. Arquivo do capítulo faltando ou quebrado, com o
+  /// JSON único ainda ao lado, cai para ele, como na Bíblia dividida.
+  /// `null` se o livro ou o capítulo não existe ou nada carregou.
+  Future<CapituloDoLivro?> capitulo(
+    String slug,
+    int indice, {
+    bool guardarEmMemoria = true,
+  }) async {
     final capitulos = await this.capitulos(slug);
     if (capitulos == null || indice < 0 || indice >= capitulos.length) {
       return null;
@@ -523,7 +538,7 @@ class Biblioteca {
     try {
       final obra = obraParaAbrir(slug);
       final pasta = obra?.pastaDoAsset ?? 'assets/biblioteca/livros';
-      final cru = await lerAsset('$pasta/$slug/$arquivo');
+      final cru = await lerAssetAceitandoZero('$pasta/$slug/$arquivo');
       var inteiro = CapituloDoLivro.doJson(
         json.decode(cru) as Map<String, dynamic>,
       );
@@ -540,40 +555,69 @@ class Biblioteca {
         tema: doIndice.tema ?? inteiro.tema,
         arquivo: arquivo,
       );
-      return _capitulosDivididos['$slug/$indice'] = inteiro;
+      if (guardarEmMemoria) _capitulosDivididos['$slug/$indice'] = inteiro;
+      return inteiro;
     } catch (erro, pilha) {
+      final doAntigo = await _capituloDoJsonUnico(slug, indice);
+      if (doAntigo != null) return doAntigo;
       Registro.erro('Biblioteca.capitulo($slug, $indice)', erro, pilha);
       return null;
     }
   }
 
-  /// Os capítulos do asset final (`<slug>.json`); sem ele, os do original
-  /// em inglês (`<slug>_en.json`), que só existe na máquina de quem traduz
-  /// e nunca vai para o git nem para o pacote publicado. É a troca que o
-  /// fechamento da tradução faz: entra o `.json` final, o `_en` sai. Na
-  /// obra dividida o mesmo vale para o índice (`indice.json` /
-  /// `indice_en.json` na pasta da obra).
+  /// O capítulo [indice] do JSON único da transição, ou `null` se ele não
+  /// existe ou quebrou: é só a queda de [capitulo] quando o arquivo do
+  /// capítulo dividido falha e o antigo ainda está ao lado.
+  Future<CapituloDoLivro?> _capituloDoJsonUnico(String slug, int indice) async {
+    final obra = obraParaAbrir(slug);
+    final pasta = obra?.pastaDoAsset ?? 'assets/biblioteca/livros';
+    for (final (caminho, ingles) in [
+      ('$pasta/$slug.json', false),
+      ('$pasta/${slug}_en.json', true),
+    ]) {
+      try {
+        final capitulos = _decodificar(await lerAsset(caminho));
+        if (indice >= capitulos.length) return null;
+        final capitulo = capitulos[indice];
+        return ingles ? _comMetadadosDoIngles(capitulo) : capitulo;
+      } catch (_) {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  /// Os capítulos da obra, na ordem da transição: o índice dividido final
+  /// (`<slug>/indice.json`), o índice dividido em inglês
+  /// (`<slug>/indice_en.json`), o JSON único final (`<slug>.json`) e o
+  /// JSON único em inglês (`<slug>_en.json`), que só existe na máquina de
+  /// quem traduz e nunca vai para o git nem para o pacote publicado, com
+  /// a exceção dos divididos do *Tabernáculo Metropolitano*. O primeiro
+  /// que carregar manda: é assim que a divisão entra obra por obra, do
+  /// menor para o maior, sem quebrar as que ainda estão no formato
+  /// antigo, e que o fechamento da tradução troca o `_en` pelo final.
   Future<List<CapituloDoLivro>> _lerCapitulos(String slug) async {
     // A pasta é a da seção da obra (livros, revista ou sermões); slug fora
     // do catálogo e das obras em inglês cai em livros e falha como antes.
     final obra = obraParaAbrir(slug);
     final pasta = obra?.pastaDoAsset ?? 'assets/biblioteca/livros';
-    if (obra?.textoDividido ?? false) {
+    Object? ultimoErro;
+    StackTrace? ultimaPilha;
+    for (final (caminho, ingles) in [
+      ('$pasta/$slug/indice.json', false),
+      ('$pasta/$slug/indice_en.json', true),
+      ('$pasta/$slug.json', false),
+      ('$pasta/${slug}_en.json', true),
+    ]) {
       try {
-        return _decodificar(await lerAsset('$pasta/$slug/indice.json'));
-      } catch (_) {
-        final capitulos = _decodificar(
-          await lerAsset('$pasta/$slug/indice_en.json'),
-        );
-        return [for (final c in capitulos) _comMetadadosDoIngles(c)];
+        final capitulos = _decodificar(await lerAsset(caminho));
+        return ingles ? _comMetadadosDoInglesDaObra(capitulos) : capitulos;
+      } catch (erro, pilha) {
+        ultimoErro = erro;
+        ultimaPilha = pilha;
       }
     }
-    try {
-      return _decodificar(await lerAsset('$pasta/$slug.json'));
-    } catch (_) {
-      final capitulos = _decodificar(await lerAsset('$pasta/${slug}_en.json'));
-      return [for (final c in capitulos) _comMetadadosDoIngles(c)];
-    }
+    Error.throwWithStackTrace(ultimoErro!, ultimaPilha!);
   }
 
   List<CapituloDoLivro> _decodificar(String cru) {
@@ -584,11 +628,41 @@ class Biblioteca {
     ];
   }
 
+  /// Os capítulos da obra em inglês com número e ano derivados. Sermão
+  /// sem data no texto (342. Grace Reviving Israel só traz o lugar)
+  /// herda o ano quando os vizinhos dos dois lados, na ordem de
+  /// publicação, concordam: ele saiu no volume daquele ano.
+  List<CapituloDoLivro> _comMetadadosDoInglesDaObra(
+    List<CapituloDoLivro> capitulos,
+  ) {
+    final prontos = [for (final c in capitulos) _comMetadadosDoIngles(c)];
+    for (var i = 1; i < prontos.length - 1; i++) {
+      final capitulo = prontos[i];
+      final antes = prontos[i - 1].ano;
+      if (capitulo.ano != null ||
+          antes == null ||
+          antes != prontos[i + 1].ano) {
+        continue;
+      }
+      prontos[i] = CapituloDoLivro(
+        titulo: capitulo.titulo,
+        paragrafos: capitulo.paragrafos,
+        numero: capitulo.numero,
+        ano: antes,
+        tema: capitulo.tema,
+        arquivo: capitulo.arquivo,
+      );
+    }
+    return prontos;
+  }
+
   /// Número e ano derivados do próprio texto em inglês, sem inventar o
   /// que a fonte não tem: o número abre o título do sermão ("35. ...") e
-  /// o ano mora na linha "Delivered on ..." dos púlpitos ou no título do
-  /// texto da revista ("January 1865: ...", "Preface to the 1865
-  /// Volume"). Tema a fonte não traz: fica nulo até a tradução classificar.
+  /// o ano mora na linha "Delivered on ..." dos púlpitos, na assinatura
+  /// da carta pastoral, no último parágrafo ("November 2nd, 1858"), ou
+  /// no título do texto da revista ("January 1865: ...", "Preface to the
+  /// 1865 Volume"). Tema a fonte não traz: fica nulo até a tradução
+  /// classificar.
   CapituloDoLivro _comMetadadosDoIngles(CapituloDoLivro capitulo) {
     if (capitulo.numero != null && capitulo.ano != null) return capitulo;
     final numero =
@@ -598,7 +672,11 @@ class Biblioteca {
         );
     var ano = capitulo.ano;
     if (ano == null) {
-      for (final trecho in [capitulo.titulo, ...capitulo.paragrafos.take(1)]) {
+      for (final trecho in [
+        capitulo.titulo,
+        ...capitulo.paragrafos.take(1),
+        ...capitulo.paragrafos.reversed.take(1),
+      ]) {
         final achado = RegExp(r'\b(18[0-9]{2})\b').firstMatch(trecho);
         if (achado != null) {
           ano = int.parse(achado[1]!);

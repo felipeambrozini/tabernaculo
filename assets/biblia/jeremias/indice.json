@@ -1,0 +1,319 @@
+{
+  "slug": "jeremias",
+  "nome": "Jeremias",
+  "abbrev": "Jr",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 19
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 37
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 25
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 31
+    },
+    {
+      "numero": 6,
+      "titulo": "",
+      "arquivo": "6.json",
+      "versiculos": 30
+    },
+    {
+      "numero": 7,
+      "titulo": "",
+      "arquivo": "7.json",
+      "versiculos": 34
+    },
+    {
+      "numero": 8,
+      "titulo": "",
+      "arquivo": "8.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 9,
+      "titulo": "",
+      "arquivo": "9.json",
+      "versiculos": 26
+    },
+    {
+      "numero": 10,
+      "titulo": "",
+      "arquivo": "10.json",
+      "versiculos": 25
+    },
+    {
+      "numero": 11,
+      "titulo": "",
+      "arquivo": "11.json",
+      "versiculos": 23
+    },
+    {
+      "numero": 12,
+      "titulo": "",
+      "arquivo": "12.json",
+      "versiculos": 17
+    },
+    {
+      "numero": 13,
+      "titulo": "",
+      "arquivo": "13.json",
+      "versiculos": 27
+    },
+    {
+      "numero": 14,
+      "titulo": "",
+      "arquivo": "14.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 15,
+      "titulo": "",
+      "arquivo": "15.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 16,
+      "titulo": "",
+      "arquivo": "16.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 17,
+      "titulo": "",
+      "arquivo": "17.json",
+      "versiculos": 27
+    },
+    {
+      "numero": 18,
+      "titulo": "",
+      "arquivo": "18.json",
+      "versiculos": 23
+    },
+    {
+      "numero": 19,
+      "titulo": "",
+      "arquivo": "19.json",
+      "versiculos": 15
+    },
+    {
+      "numero": 20,
+      "titulo": "",
+      "arquivo": "20.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 21,
+      "titulo": "",
+      "arquivo": "21.json",
+      "versiculos": 14
+    },
+    {
+      "numero": 22,
+      "titulo": "",
+      "arquivo": "22.json",
+      "versiculos": 30
+    },
+    {
+      "numero": 23,
+      "titulo": "",
+      "arquivo": "23.json",
+      "versiculos": 40
+    },
+    {
+      "numero": 24,
+      "titulo": "",
+      "arquivo": "24.json",
+      "versiculos": 10
+    },
+    {
+      "numero": 25,
+      "titulo": "",
+      "arquivo": "25.json",
+      "versiculos": 38
+    },
+    {
+      "numero": 26,
+      "titulo": "",
+      "arquivo": "26.json",
+      "versiculos": 24
+    },
+    {
+      "numero": 27,
+      "titulo": "",
+      "arquivo": "27.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 28,
+      "titulo": "",
+      "arquivo": "28.json",
+      "versiculos": 17
+    },
+    {
+      "numero": 29,
+      "titulo": "",
+      "arquivo": "29.json",
+      "versiculos": 32
+    },
+    {
+      "numero": 30,
+      "titulo": "",
+      "arquivo": "30.json",
+      "versiculos": 24
+    },
+    {
+      "numero": 31,
+      "titulo": "",
+      "arquivo": "31.json",
+      "versiculos": 40
+    },
+    {
+      "numero": 32,
+      "titulo": "",
+      "arquivo": "32.json",
+      "versiculos": 44
+    },
+    {
+      "numero": 33,
+      "titulo": "",
+      "arquivo": "33.json",
+      "versiculos": 26
+    },
+    {
+      "numero": 34,
+      "titulo": "",
+      "arquivo": "34.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 35,
+      "titulo": "",
+      "arquivo": "35.json",
+      "versiculos": 19
+    },
+    {
+      "numero": 36,
+      "titulo": "",
+      "arquivo": "36.json",
+      "versiculos": 32
+    },
+    {
+      "numero": 37,
+      "titulo": "",
+      "arquivo": "37.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 38,
+      "titulo": "",
+      "arquivo": "38.json",
+      "versiculos": 28
+    },
+    {
+      "numero": 39,
+      "titulo": "",
+      "arquivo": "39.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 40,
+      "titulo": "",
+      "arquivo": "40.json",
+      "versiculos": 16
+    },
+    {
+      "numero": 41,
+      "titulo": "",
+      "arquivo": "41.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 42,
+      "titulo": "",
+      "arquivo": "42.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 43,
+      "titulo": "",
+      "arquivo": "43.json",
+      "versiculos": 13
+    },
+    {
+      "numero": 44,
+      "titulo": "",
+      "arquivo": "44.json",
+      "versiculos": 30
+    },
+    {
+      "numero": 45,
+      "titulo": "",
+      "arquivo": "45.json",
+      "versiculos": 5
+    },
+    {
+      "numero": 46,
+      "titulo": "",
+      "arquivo": "46.json",
+      "versiculos": 28
+    },
+    {
+      "numero": 47,
+      "titulo": "",
+      "arquivo": "47.json",
+      "versiculos": 7
+    },
+    {
+      "numero": 48,
+      "titulo": "",
+      "arquivo": "48.json",
+      "versiculos": 47
+    },
+    {
+      "numero": 49,
+      "titulo": "",
+      "arquivo": "49.json",
+      "versiculos": 39
+    },
+    {
+      "numero": 50,
+      "titulo": "",
+      "arquivo": "50.json",
+      "versiculos": 46
+    },
+    {
+      "numero": 51,
+      "titulo": "",
+      "arquivo": "51.json",
+      "versiculos": 64
+    },
+    {
+      "numero": 52,
+      "titulo": "",
+      "arquivo": "52.json",
+      "versiculos": 34
+    }
+  ]
+}

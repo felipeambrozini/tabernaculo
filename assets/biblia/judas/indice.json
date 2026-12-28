@@ -1,0 +1,13 @@
+{
+  "slug": "judas",
+  "nome": "Judas",
+  "abbrev": "Jd",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 25
+    }
+  ]
+}

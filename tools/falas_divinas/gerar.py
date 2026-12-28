@@ -18,7 +18,8 @@ portugues mais perto de k/n do versiculo; uma que termina antes do fim termina
 na pontuacao mais perto de onde termina no original.
 
 Saida por livro: {"<cap>": {"<vers>": [[inicio, fim], ...]}} em indices de
-caractere (UTF-16, como String no Dart) do texto de assets/biblia/<slug>.json.
+caractere (UTF-16, como String no Dart) do texto do livro dividido
+(assets/biblia/<slug>/NNNN.json; na transicao, o JSON unico).
 """
 
 import csv
@@ -28,6 +29,21 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
+
+
+def capitulos_do_livro(slug):
+    """Capitulos do livro como {cap: {versiculos}}, do formato dividido
+    (indice mais um JSON por capitulo) ou, na transicao, do JSON unico."""
+    biblia = RAIZ / 'assets/biblia'
+    indice = biblia / slug / 'indice.json'
+    if not indice.exists():
+        return json.load(open(biblia / f'{slug}.json', encoding='utf-8'))['capitulos']
+    dados = json.load(open(indice, encoding='utf-8'))
+    return {
+        str(entrada['numero']): json.load(
+            open(biblia / slug / entrada['arquivo'], encoding='utf-8'))
+        for entrada in dados['capitulos']
+    }
 FALANTES_DIVINOS = {'God', 'Jesus', 'Jesus (child)', 'Holy Spirit, the'}
 # Citacao das Escrituras por um apostolo ("como diz o profeta...") e fala
 # hipotetica nao sao Deus falando na cena, e nenhuma edicao de letra vermelha
@@ -191,7 +207,7 @@ def main(caminho_projecoes, caminho_palavras, caminho_versificacao):
             continue  # titulo de salmo, que o app guarda a parte
         slug = slugs[livro]
         if slug not in textos:
-            textos[slug] = json.load(open(RAIZ / f'assets/biblia/{slug}.json', encoding='utf-8'))
+            textos[slug] = {'capitulos': capitulos_do_livro(slug)}
         texto = textos[slug]['capitulos'].get(str(cap_kjv), {}).get('versiculos', {}).get(str(vers_kjv))
         if texto is None:
             sem_corte.append(f'{slug} {cap_kjv}:{vers_kjv} sem versiculo no portugues')

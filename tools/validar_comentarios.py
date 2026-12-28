@@ -11,7 +11,7 @@ Codigos de saida: 0 = sem erros (avisos podem existir), 1 = ha erros.
 Cada problema sai no formato:  <slug> <cap>:<ver>  [TIPO]  detalhe
 
 Verificacoes (fonte: skill spurgeon-comentarios):
-  - estrutura espelhada em assets/biblia/<slug>.json (capitulo/versiculo existem,
+  - estrutura espelhada no livro dividido assets/biblia/<slug>/ (capitulo/versiculo existem,
     slug e nome do livro casam com a Biblia interna)
   - sem travessao (em dash, en dash, duplo hifen, hifen solto)
   - sem aspas curvas (so aspas retas)
@@ -196,14 +196,36 @@ def valida_citacoes(texto: str, corpus_biblia: str):
     return erros
 
 
+def carrega_livro_biblia(slug: str) -> dict:
+    """O livro como {nome, capitulos}, do formato dividido (indice mais
+    um JSON por capitulo) ou, na transicao, do JSON unico."""
+    indice = DIR_BIB / slug / "indice.json"
+    if not indice.exists():
+        return json.loads((DIR_BIB / f"{slug}.json").read_text(encoding="utf-8"))
+    dados = json.loads(indice.read_text(encoding="utf-8"))
+    return {
+        "nome": dados.get("nome"),
+        "capitulos": {
+            str(entrada["numero"]): json.loads(
+                (DIR_BIB / slug / entrada["arquivo"]).read_text(encoding="utf-8"))
+            for entrada in dados["capitulos"]
+        },
+    }
+
+
 def carrega_corpus_biblia() -> str:
     """Concatena todos os versiculos de assets/biblia (ja em minusculas)
     para busca de citacoes."""
     partes = []
-    for caminho in sorted(DIR_BIB.glob("*.json")):
+    slugs = sorted(
+        {caminho.stem for caminho in DIR_BIB.glob("*.json")}
+        | {pasta.name for pasta in DIR_BIB.iterdir()
+           if pasta.is_dir() and (pasta / "indice.json").exists()}
+    )
+    for slug in slugs:
         try:
-            dados = json.loads(caminho.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+            dados = carrega_livro_biblia(slug)
+        except (FileNotFoundError, json.JSONDecodeError):
             continue
         for cap in dados.get("capitulos", {}).values():
             partes.extend(cap.get("versiculos", {}).values())
@@ -226,9 +248,9 @@ def valida_arquivo(caminho: Path, corpus_biblia: str):
     book = dados.get("book")
 
     try:
-        biblia = json.loads((RAIZ / "assets" / "biblia" / f"{slug}.json").read_text(encoding="utf-8"))
+        biblia = carrega_livro_biblia(slug)
     except (FileNotFoundError, json.JSONDecodeError):
-        erros.append("[ESTRUTURA] Bible assets/biblia/<slug>.json ausente/invalida")
+        erros.append("[ESTRUTURA] Bible assets/biblia/<slug>/ ausente/invalida")
         biblia = None
 
     if biblia:

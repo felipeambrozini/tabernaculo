@@ -184,7 +184,17 @@ void main() {
     test('o conteúdo da Function é o do asset, dia a dia', () {
       Map<String, dynamic> ler(String caminho) =>
           json.decode(File(caminho).readAsStringSync()) as Map<String, dynamic>;
-      final asset = ler('assets/devocionais/interprete/o_interprete.json');
+      // Um arquivo por dia no dividido, o JSON único na transição: o
+      // mapa dia a dia é o mesmo nos dois formatos.
+      final indice = File('assets/devocionais/interprete/indice.json');
+      final asset = indice.existsSync()
+          ? <String, dynamic>{
+              for (final cru in ler(indice.path)['dias'] as List)
+                (cru as Map<String, dynamic>)['data'] as String: ler(
+                  'assets/devocionais/interprete/${cru['arquivo']}',
+                ),
+            }
+          : ler('assets/devocionais/interprete/o_interprete.json');
       final push = ler('functions/src/assets/conteudo-lembretes.json');
       expect(push.keys.toSet(), asset.keys.toSet());
       for (final dia in asset.keys) {

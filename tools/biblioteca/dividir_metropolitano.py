@@ -4,9 +4,13 @@
 #   assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/
 #     indice_en.json   {slug, capitulos: [{titulo, numero, ano, tema,
 #                                          arquivo, inicio}]}
-#     0001_en.json     {titulo, numero, ano, tema, paragrafos}
+#     1_en.json        {titulo, numero, ano, tema, paragrafos}
 #     ...
 #     3225_en.json
+#
+# Nome sem zero à esquerda (decisão do usuário em 28/12/2026): 1, não
+# 0001. Divisão antiga com zero é renomeada pelo
+# tools/biblioteca/ajustar_metropolitano.py; o app aceita os dois nomes.
 #
 # `inicio` traz os 4 primeiros parágrafos de cada sermão, para o sumário e
 # os filtros sem ler os 3.225 arquivos. Nada se traduz aqui: numero sai do
@@ -123,7 +127,7 @@ def main():
     sem_numero = 0
     sem_ano = 0
     for i, capitulo in enumerate(capitulos, 1):
-        arquivo = f'{i:04d}_en.json'
+        arquivo = f'{i}_en.json'
         numero = capitulo.get('numero', numero_do_titulo(capitulo['titulo']))
         ano = capitulo.get('ano', ano_do_sermao(capitulo))
         tema = capitulo.get('tema')
@@ -151,7 +155,7 @@ def main():
 
     # Conferência: contagem, índice relido e parágrafos de volta.
     gravados = sorted(p.name for p in destino.glob('*_en.json'))
-    esperado_nomes = sorted([f'{i:04d}_en.json' for i in range(1, args.esperado + 1)] + ['indice_en.json'])
+    esperado_nomes = sorted([f'{i}_en.json' for i in range(1, args.esperado + 1)] + ['indice_en.json'])
     if gravados != esperado_nomes:
         print(f'ERRO: {len(gravados)} arquivos gravados, esperado {len(esperado_nomes)} '
               f'({args.esperado} sermões mais o índice). O _en completo não foi movido.')

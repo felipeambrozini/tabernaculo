@@ -53,11 +53,15 @@ void main() {
     // A busca varre o canon inteiro em Conteudo.buscar; sem aquecer todos os
     // 66 livros de antemão, o toque no botão dispara leitura real de asset
     // fora do tester.runAsync, e pumpAndSettle nunca vê o stream terminar.
+    // Abrir o capítulo 1 não aquece mais o livro inteiro (um JSON por
+    // capítulo): quem aquece é uma busca sem achado, que varre os 1.189
+    // capítulos e deixa o texto normalizado em cache por livro.
     Future<void> aquecer(WidgetTester tester) => tester.runAsync(() async {
       final c = Conteudo.instancia;
       for (final livro in canon) {
         await c.capitulo(livro.slug, 1);
       }
+      await c.buscar('xilofone inexistente').drain<void>();
       await c.buscarDevocionais('promessa');
     });
 

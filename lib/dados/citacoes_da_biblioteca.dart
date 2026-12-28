@@ -119,8 +119,14 @@ Future<int?> _melhorCapitulo(String slug, List<String> chaves) async {
   var melhor = 0;
   var melhorPontuacao = 0;
   for (var i = 0; i < capitulos.length; i++) {
+    // No dividido o índice só traz o início: o capítulo inteiro vem do
+    // arquivo dele, um por vez e sem guardar, como na busca.
+    final capitulo = capitulos[i].arquivo == null
+        ? capitulos[i]
+        : await Biblioteca.instancia.capitulo(slug, i, guardarEmMemoria: false);
+    if (capitulo == null) continue;
     final texto = Conteudo.normalizar(
-      '${capitulos[i].titulo} ${capitulos[i].paragrafos.join(' ')}',
+      '${capitulo.titulo} ${capitulo.paragrafos.join(' ')}',
     );
     var pontuacao = 0;
     for (final chave in chaves) {

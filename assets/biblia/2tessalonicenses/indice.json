@@ -1,0 +1,25 @@
+{
+  "slug": "2tessalonicenses",
+  "nome": "2 Tessalonicenses",
+  "abbrev": "2Ts",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 12
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 17
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 18
+    }
+  ]
+}

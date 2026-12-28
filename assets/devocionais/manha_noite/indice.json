@@ -1,0 +1,3665 @@
+{
+  "livro": "manha_noite",
+  "dias": [
+    {
+      "data": "01-01",
+      "arquivo": "1-1.json",
+      "manha": {
+        "referencia": "Josué 5:12"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 1:4"
+      }
+    },
+    {
+      "data": "02-01",
+      "arquivo": "2-1.json",
+      "manha": {
+        "referencia": "Colossenses 4:2"
+      },
+      "noite": {
+        "referencia": "Isaías 41:1"
+      }
+    },
+    {
+      "data": "03-01",
+      "arquivo": "3-1.json",
+      "manha": {
+        "referencia": "Isaías 49:8"
+      },
+      "noite": {
+        "referencia": "Lucas 3:4"
+      }
+    },
+    {
+      "data": "04-01",
+      "arquivo": "4-1.json",
+      "manha": {
+        "referencia": "2 Pedro 3:18"
+      },
+      "noite": {
+        "referencia": "Gênesis 42:8"
+      }
+    },
+    {
+      "data": "05-01",
+      "arquivo": "5-1.json",
+      "manha": {
+        "referencia": "Gênesis 1:4"
+      },
+      "noite": {
+        "referencia": "Gênesis 1:4"
+      }
+    },
+    {
+      "data": "06-01",
+      "arquivo": "6-1.json",
+      "manha": {
+        "referencia": "1 Pedro 5:7"
+      },
+      "noite": {
+        "referencia": "Ezequiel 33:22"
+      }
+    },
+    {
+      "data": "07-01",
+      "arquivo": "7-1.json",
+      "manha": {
+        "referencia": "Filipenses 1:21"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 4:12"
+      }
+    },
+    {
+      "data": "08-01",
+      "arquivo": "8-1.json",
+      "manha": {
+        "referencia": "Êxodo 28:38"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 1:2"
+      }
+    },
+    {
+      "data": "09-01",
+      "arquivo": "9-1.json",
+      "manha": {
+        "referencia": "Jeremias 31:33"
+      },
+      "noite": {
+        "referencia": "Salmo 100:2"
+      }
+    },
+    {
+      "data": "10-01",
+      "arquivo": "10-1.json",
+      "manha": {
+        "referencia": "2 Timóteo 4:8"
+      },
+      "noite": {
+        "referencia": "Jó 19:26"
+      }
+    },
+    {
+      "data": "11-01",
+      "arquivo": "11-1.json",
+      "manha": {
+        "referencia": "Lucas 8:13"
+      },
+      "noite": {
+        "referencia": "Lucas 22:32"
+      }
+    },
+    {
+      "data": "12-01",
+      "arquivo": "12-1.json",
+      "manha": {
+        "referencia": "1 Coríntios 3:23"
+      },
+      "noite": {
+        "referencia": "Jó 36:2"
+      }
+    },
+    {
+      "data": "13-01",
+      "arquivo": "13-1.json",
+      "manha": {
+        "referencia": "1 Reis 22:48"
+      },
+      "noite": {
+        "referencia": "2 Reis 6:6"
+      }
+    },
+    {
+      "data": "14-01",
+      "arquivo": "14-1.json",
+      "manha": {
+        "referencia": "Isaías 63:1"
+      },
+      "noite": {
+        "referencia": "Mateus 14:30"
+      }
+    },
+    {
+      "data": "15-01",
+      "arquivo": "15-1.json",
+      "manha": {
+        "referencia": "2 Samuel 7:25"
+      },
+      "noite": {
+        "referencia": "Salmo 109:4"
+      }
+    },
+    {
+      "data": "16-01",
+      "arquivo": "16-1.json",
+      "manha": {
+        "referencia": "Isaías 41:14"
+      },
+      "noite": {
+        "referencia": "Daniel 9:26"
+      }
+    },
+    {
+      "data": "17-01",
+      "arquivo": "17-1.json",
+      "manha": {
+        "referencia": "Apocalipse 14:1"
+      },
+      "noite": {
+        "referencia": "2 Samuel 11:2"
+      }
+    },
+    {
+      "data": "18-01",
+      "arquivo": "18-1.json",
+      "manha": {
+        "referencia": "Hebreus 4:9"
+      },
+      "noite": {
+        "referencia": "Lucas 24:27"
+      }
+    },
+    {
+      "data": "19-01",
+      "arquivo": "19-1.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 3:1"
+      },
+      "noite": {
+        "referencia": "Lucas 24:45"
+      }
+    },
+    {
+      "data": "20-01",
+      "arquivo": "20-1.json",
+      "manha": {
+        "referencia": "Gênesis 4:2"
+      },
+      "noite": {
+        "referencia": "Salmo 119:37"
+      }
+    },
+    {
+      "data": "21-01",
+      "arquivo": "21-1.json",
+      "manha": {
+        "referencia": "Romanos 11:26"
+      },
+      "noite": {
+        "referencia": "Juízes 15:18"
+      }
+    },
+    {
+      "data": "22-01",
+      "arquivo": "22-1.json",
+      "manha": {
+        "referencia": "Ezequiel 15:2"
+      },
+      "noite": {
+        "referencia": "Jó 1:9"
+      }
+    },
+    {
+      "data": "23-01",
+      "arquivo": "23-1.json",
+      "manha": {
+        "referencia": "Salmo 89:19"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 1:4"
+      }
+    },
+    {
+      "data": "24-01",
+      "arquivo": "24-1.json",
+      "manha": {
+        "referencia": "Salmo 91:3"
+      },
+      "noite": {
+        "referencia": "Lucas 10:40"
+      }
+    },
+    {
+      "data": "25-01",
+      "arquivo": "25-1.json",
+      "manha": {
+        "referencia": "Isaías 63:7"
+      },
+      "noite": {
+        "referencia": "Romanos 3:31"
+      }
+    },
+    {
+      "data": "26-01",
+      "arquivo": "26-1.json",
+      "manha": {
+        "referencia": "Mateus 6:26"
+      },
+      "noite": {
+        "referencia": "Lucas 2:18"
+      }
+    },
+    {
+      "data": "27-01",
+      "arquivo": "27-1.json",
+      "manha": {
+        "referencia": "João 1:16"
+      },
+      "noite": {
+        "referencia": "Lucas 2:19"
+      }
+    },
+    {
+      "data": "28-01",
+      "arquivo": "28-1.json",
+      "manha": {
+        "referencia": "Colossenses 1:28"
+      },
+      "noite": {
+        "referencia": "Lucas 2:20"
+      }
+    },
+    {
+      "data": "29-01",
+      "arquivo": "29-1.json",
+      "manha": {
+        "referencia": "2 Coríntios 4:18"
+      },
+      "noite": {
+        "referencia": "Gênesis 8:11"
+      }
+    },
+    {
+      "data": "30-01",
+      "arquivo": "30-1.json",
+      "manha": {
+        "referencia": "2 Samuel 5:24"
+      },
+      "noite": {
+        "referencia": "Efésios 1:11"
+      }
+    },
+    {
+      "data": "31-01",
+      "arquivo": "31-1.json",
+      "manha": {
+        "referencia": "Jeremias 23:6"
+      },
+      "noite": {
+        "referencia": "2 Samuel 18:23"
+      }
+    },
+    {
+      "data": "01-02",
+      "arquivo": "1-2.json",
+      "manha": {
+        "referencia": "Salmo 138:5"
+      },
+      "noite": {
+        "referencia": "2 Samuel 1:26"
+      }
+    },
+    {
+      "data": "02-02",
+      "arquivo": "2-2.json",
+      "manha": {
+        "referencia": "Hebreus 9:22"
+      },
+      "noite": {
+        "referencia": "1 Crônicas 4:22"
+      }
+    },
+    {
+      "data": "03-02",
+      "arquivo": "3-2.json",
+      "manha": {
+        "referencia": "Romanos 8:12"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 1:7"
+      }
+    },
+    {
+      "data": "04-02",
+      "arquivo": "4-2.json",
+      "manha": {
+        "referencia": "Oseias 3:1"
+      },
+      "noite": {
+        "referencia": "Josué 20:3"
+      }
+    },
+    {
+      "data": "05-02",
+      "arquivo": "5-2.json",
+      "manha": {
+        "referencia": "1 João 4:14"
+      },
+      "noite": {
+        "referencia": "Mateus 11:25"
+      }
+    },
+    {
+      "data": "06-02",
+      "arquivo": "6-2.json",
+      "manha": {
+        "referencia": "Efésios 6:18"
+      },
+      "noite": {
+        "referencia": "Tiago 5:16"
+      }
+    },
+    {
+      "data": "07-02",
+      "arquivo": "7-2.json",
+      "manha": {
+        "referencia": "Miqueias 2:10"
+      },
+      "noite": {
+        "referencia": "Apocalipse 11:12"
+      }
+    },
+    {
+      "data": "08-02",
+      "arquivo": "8-2.json",
+      "manha": {
+        "referencia": "Mateus 1:21"
+      },
+      "noite": {
+        "referencia": "Mateus 1:21"
+      }
+    },
+    {
+      "data": "09-02",
+      "arquivo": "9-2.json",
+      "manha": {
+        "referencia": "2 Samuel 5:23"
+      },
+      "noite": {
+        "referencia": "Lucas 11:4"
+      }
+    },
+    {
+      "data": "10-02",
+      "arquivo": "10-2.json",
+      "manha": {
+        "referencia": "Filipenses 4:12"
+      },
+      "noite": {
+        "referencia": "Isaías 44:22"
+      }
+    },
+    {
+      "data": "11-02",
+      "arquivo": "11-2.json",
+      "manha": {
+        "referencia": "Atos 4:13"
+      },
+      "noite": {
+        "referencia": "Apocalipse 2:4"
+      }
+    },
+    {
+      "data": "12-02",
+      "arquivo": "12-2.json",
+      "manha": {
+        "referencia": "2 Coríntios 1:5"
+      },
+      "noite": {
+        "referencia": "João 14:16"
+      }
+    },
+    {
+      "data": "13-02",
+      "arquivo": "13-2.json",
+      "manha": {
+        "referencia": "1 João 3:1,2"
+      },
+      "noite": {
+        "referencia": "Romanos 8:1"
+      }
+    },
+    {
+      "data": "14-02",
+      "arquivo": "14-2.json",
+      "manha": {
+        "referencia": "2 Reis 25:30"
+      },
+      "noite": {
+        "referencia": "Lucas 8:47"
+      }
+    },
+    {
+      "data": "15-02",
+      "arquivo": "15-2.json",
+      "manha": {
+        "referencia": "2 Pedro 3:18"
+      },
+      "noite": {
+        "referencia": "Salmo 45:8"
+      }
+    },
+    {
+      "data": "16-02",
+      "arquivo": "16-2.json",
+      "manha": {
+        "referencia": "Filipenses 4:11"
+      },
+      "noite": {
+        "referencia": "Neemias 9:20"
+      }
+    },
+    {
+      "data": "17-02",
+      "arquivo": "17-2.json",
+      "manha": {
+        "referencia": "Gênesis 25:11"
+      },
+      "noite": {
+        "referencia": "Ezequiel 35:10"
+      }
+    },
+    {
+      "data": "18-02",
+      "arquivo": "18-2.json",
+      "manha": {
+        "referencia": "Jó 10:2"
+      },
+      "noite": {
+        "referencia": "Lucas 15:18"
+      }
+    },
+    {
+      "data": "19-02",
+      "arquivo": "19-2.json",
+      "manha": {
+        "referencia": "Ezequiel 36:37"
+      },
+      "noite": {
+        "referencia": "João 1:41"
+      }
+    },
+    {
+      "data": "20-02",
+      "arquivo": "20-2.json",
+      "manha": {
+        "referencia": "2 Coríntios 7:6"
+      },
+      "noite": {
+        "referencia": "Mateus 4:1"
+      }
+    },
+    {
+      "data": "21-02",
+      "arquivo": "21-2.json",
+      "manha": {
+        "referencia": "Hebreus 13:5"
+      },
+      "noite": {
+        "referencia": "Atos 8:30"
+      }
+    },
+    {
+      "data": "22-02",
+      "arquivo": "22-2.json",
+      "manha": {
+        "referencia": "Gênesis 49:24"
+      },
+      "noite": {
+        "referencia": "Naum 1:3"
+      }
+    },
+    {
+      "data": "23-02",
+      "arquivo": "23-2.json",
+      "manha": {
+        "referencia": "Hebreus 13:5"
+      },
+      "noite": {
+        "referencia": "Marcos 10:21"
+      }
+    },
+    {
+      "data": "24-02",
+      "arquivo": "24-2.json",
+      "manha": {
+        "referencia": "Ezequiel 34:26"
+      },
+      "noite": {
+        "referencia": "Zacarias 1:12,13"
+      }
+    },
+    {
+      "data": "25-02",
+      "arquivo": "25-2.json",
+      "manha": {
+        "referencia": "Mateus 3:7"
+      },
+      "noite": {
+        "referencia": "Jonas 1:3"
+      }
+    },
+    {
+      "data": "26-02",
+      "arquivo": "26-2.json",
+      "manha": {
+        "referencia": "Jonas 2:9"
+      },
+      "noite": {
+        "referencia": "Levítico 13:13"
+      }
+    },
+    {
+      "data": "27-02",
+      "arquivo": "27-2.json",
+      "manha": {
+        "referencia": "Salmo 91:9"
+      },
+      "noite": {
+        "referencia": "Miqueias 5:2"
+      }
+    },
+    {
+      "data": "28-02",
+      "arquivo": "28-2.json",
+      "manha": {
+        "referencia": "Salmo 62:5"
+      },
+      "noite": {
+        "referencia": "1 Reis 17:16"
+      }
+    },
+    {
+      "data": "29-02",
+      "arquivo": "29-2.json",
+      "manha": {
+        "referencia": "Jeremias 31:3"
+      },
+      "noite": {
+        "referencia": "1 Coríntios 2:12"
+      }
+    },
+    {
+      "data": "01-03",
+      "arquivo": "1-3.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 4:16"
+      },
+      "noite": {
+        "referencia": "1 Pedro 2:7"
+      }
+    },
+    {
+      "data": "02-03",
+      "arquivo": "2-3.json",
+      "manha": {
+        "referencia": "1 Samuel 13:20"
+      },
+      "noite": {
+        "referencia": "Efésios 3:8"
+      }
+    },
+    {
+      "data": "03-03",
+      "arquivo": "3-3.json",
+      "manha": {
+        "referencia": "Isaías 48:10"
+      },
+      "noite": {
+        "referencia": "Mateus 3:16"
+      }
+    },
+    {
+      "data": "04-03",
+      "arquivo": "4-3.json",
+      "manha": {
+        "referencia": "2 Coríntios 12:9"
+      },
+      "noite": {
+        "referencia": "Salmo 36:8"
+      }
+    },
+    {
+      "data": "05-03",
+      "arquivo": "5-3.json",
+      "manha": {
+        "referencia": "1 Tessalonicenses 5:6"
+      },
+      "noite": {
+        "referencia": "Salmo 35:3"
+      }
+    },
+    {
+      "data": "06-03",
+      "arquivo": "6-3.json",
+      "manha": {
+        "referencia": "João 3:7"
+      },
+      "noite": {
+        "referencia": "Provérbios 18:12"
+      }
+    },
+    {
+      "data": "07-03",
+      "arquivo": "7-3.json",
+      "manha": {
+        "referencia": "Marcos 11:22"
+      },
+      "noite": {
+        "referencia": "Salmo 118:8"
+      }
+    },
+    {
+      "data": "08-03",
+      "arquivo": "8-3.json",
+      "manha": {
+        "referencia": "Atos 14:22"
+      },
+      "noite": {
+        "referencia": "Gênesis 35:18"
+      }
+    },
+    {
+      "data": "09-03",
+      "arquivo": "9-3.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 5:16"
+      },
+      "noite": {
+        "referencia": "João 15:4"
+      }
+    },
+    {
+      "data": "10-03",
+      "arquivo": "10-3.json",
+      "manha": {
+        "referencia": "Salmo 30:6"
+      },
+      "noite": {
+        "referencia": "Jó 14:1"
+      }
+    },
+    {
+      "data": "11-03",
+      "arquivo": "11-3.json",
+      "manha": {
+        "referencia": "Romanos 7:13"
+      },
+      "noite": {
+        "referencia": "Isaías 62:12"
+      }
+    },
+    {
+      "data": "12-03",
+      "arquivo": "12-3.json",
+      "manha": {
+        "referencia": "Mateus 5:43"
+      },
+      "noite": {
+        "referencia": "1 Samuel 30:13"
+      }
+    },
+    {
+      "data": "13-03",
+      "arquivo": "13-3.json",
+      "manha": {
+        "referencia": "2 Reis 7:3"
+      },
+      "noite": {
+        "referencia": "Gênesis 8:9"
+      }
+    },
+    {
+      "data": "14-03",
+      "arquivo": "14-3.json",
+      "manha": {
+        "referencia": "1 Coríntios 10:12"
+      },
+      "noite": {
+        "referencia": "Salmo 39:1"
+      }
+    },
+    {
+      "data": "15-03",
+      "arquivo": "15-3.json",
+      "manha": {
+        "referencia": "2 Timóteo 2:1"
+      },
+      "noite": {
+        "referencia": "2 Crônicas 31:21"
+      }
+    },
+    {
+      "data": "16-03",
+      "arquivo": "16-3.json",
+      "manha": {
+        "referencia": "Salmo 39:12"
+      },
+      "noite": {
+        "referencia": "Salmo 19:13"
+      }
+    },
+    {
+      "data": "17-03",
+      "arquivo": "17-3.json",
+      "manha": {
+        "referencia": "Gálatas 2:10"
+      },
+      "noite": {
+        "referencia": "Mateus 5:9"
+      }
+    },
+    {
+      "data": "18-03",
+      "arquivo": "18-3.json",
+      "manha": {
+        "referencia": "Gálatas 3:26"
+      },
+      "noite": {
+        "referencia": "João 15:9"
+      }
+    },
+    {
+      "data": "19-03",
+      "arquivo": "19-3.json",
+      "manha": {
+        "referencia": "Romanos 4:20"
+      },
+      "noite": {
+        "referencia": "Rute 2:14"
+      }
+    },
+    {
+      "data": "20-03",
+      "arquivo": "20-3.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 2:8"
+      },
+      "noite": {
+        "referencia": "Efésios 5:25"
+      }
+    },
+    {
+      "data": "21-03",
+      "arquivo": "21-3.json",
+      "manha": {
+        "referencia": "João 16:32"
+      },
+      "noite": {
+        "referencia": "Jó 38:31"
+      }
+    },
+    {
+      "data": "22-03",
+      "arquivo": "22-3.json",
+      "manha": {
+        "referencia": "Mateus 26:39"
+      },
+      "noite": {
+        "referencia": "João 17:24"
+      }
+    },
+    {
+      "data": "23-03",
+      "arquivo": "23-3.json",
+      "manha": {
+        "referencia": "Lucas 22:44"
+      },
+      "noite": {
+        "referencia": "Lucas 19:40"
+      }
+    },
+    {
+      "data": "24-03",
+      "arquivo": "24-3.json",
+      "manha": {
+        "referencia": "Hebreus 5:7"
+      },
+      "noite": {
+        "referencia": "Lucas 10:21"
+      }
+    },
+    {
+      "data": "25-03",
+      "arquivo": "25-3.json",
+      "manha": {
+        "referencia": "Lucas 22:48"
+      },
+      "noite": {
+        "referencia": "João 3:13"
+      }
+    },
+    {
+      "data": "26-03",
+      "arquivo": "26-3.json",
+      "manha": {
+        "referencia": "João 18:8"
+      },
+      "noite": {
+        "referencia": "Marcos 8:38"
+      }
+    },
+    {
+      "data": "27-03",
+      "arquivo": "27-3.json",
+      "manha": {
+        "referencia": "Mateus 26:56"
+      },
+      "noite": {
+        "referencia": "Mateus 15:27"
+      }
+    },
+    {
+      "data": "28-03",
+      "arquivo": "28-3.json",
+      "manha": {
+        "referencia": "Efésios 3:19"
+      },
+      "noite": {
+        "referencia": "Ezequiel 20:41"
+      }
+    },
+    {
+      "data": "29-03",
+      "arquivo": "29-3.json",
+      "manha": {
+        "referencia": "Hebreus 5:8"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 5:6"
+      }
+    },
+    {
+      "data": "30-03",
+      "arquivo": "30-3.json",
+      "manha": {
+        "referencia": "Isaías 53:12"
+      },
+      "noite": {
+        "referencia": "Lamentações 3:40"
+      }
+    },
+    {
+      "data": "31-03",
+      "arquivo": "31-3.json",
+      "manha": {
+        "referencia": "Isaías 53:5"
+      },
+      "noite": {
+        "referencia": "2 Samuel 21:10"
+      }
+    },
+    {
+      "data": "01-04",
+      "arquivo": "1-4.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 1:2"
+      },
+      "noite": {
+        "referencia": "Oseias 10:12"
+      }
+    },
+    {
+      "data": "02-04",
+      "arquivo": "2-4.json",
+      "manha": {
+        "referencia": "Mateus 27:14"
+      },
+      "noite": {
+        "referencia": "Isaías 53:10"
+      }
+    },
+    {
+      "data": "03-04",
+      "arquivo": "3-4.json",
+      "manha": {
+        "referencia": "João 19:16"
+      },
+      "noite": {
+        "referencia": "Isaías 53:6"
+      }
+    },
+    {
+      "data": "04-04",
+      "arquivo": "4-4.json",
+      "manha": {
+        "referencia": "2 Coríntios 5:21"
+      },
+      "noite": {
+        "referencia": "Isaías 2:3"
+      }
+    },
+    {
+      "data": "05-04",
+      "arquivo": "5-4.json",
+      "manha": {
+        "referencia": "Lucas 23:26"
+      },
+      "noite": {
+        "referencia": "Provérbios 15:33"
+      }
+    },
+    {
+      "data": "06-04",
+      "arquivo": "6-4.json",
+      "manha": {
+        "referencia": "Hebreus 13:13"
+      },
+      "noite": {
+        "referencia": "Salmo 118:12"
+      }
+    },
+    {
+      "data": "07-04",
+      "arquivo": "7-4.json",
+      "manha": {
+        "referencia": "Salmo 4:2"
+      },
+      "noite": {
+        "referencia": "Salmo 51:14"
+      }
+    },
+    {
+      "data": "08-04",
+      "arquivo": "8-4.json",
+      "manha": {
+        "referencia": "Lucas 23:31"
+      },
+      "noite": {
+        "referencia": "Salmo 23:4"
+      }
+    },
+    {
+      "data": "09-04",
+      "arquivo": "9-4.json",
+      "manha": {
+        "referencia": "Lucas 23:27"
+      },
+      "noite": {
+        "referencia": "Salmo 18:35"
+      }
+    },
+    {
+      "data": "10-04",
+      "arquivo": "10-4.json",
+      "manha": {
+        "referencia": "Lucas 23:33"
+      },
+      "noite": {
+        "referencia": "Atos 27:23"
+      }
+    },
+    {
+      "data": "11-04",
+      "arquivo": "11-4.json",
+      "manha": {
+        "referencia": "Salmo 22:14"
+      },
+      "noite": {
+        "referencia": "Salmo 25:18"
+      }
+    },
+    {
+      "data": "12-04",
+      "arquivo": "12-4.json",
+      "manha": {
+        "referencia": "Salmo 22:14"
+      },
+      "noite": {
+        "referencia": "Neemias 3:15"
+      }
+    },
+    {
+      "data": "13-04",
+      "arquivo": "13-4.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 1:13"
+      },
+      "noite": {
+        "referencia": "Levítico 1:4"
+      }
+    },
+    {
+      "data": "14-04",
+      "arquivo": "14-4.json",
+      "manha": {
+        "referencia": "Salmo 22:7"
+      },
+      "noite": {
+        "referencia": "Isaías 3:10"
+      }
+    },
+    {
+      "data": "15-04",
+      "arquivo": "15-4.json",
+      "manha": {
+        "referencia": "Salmo 22:1"
+      },
+      "noite": {
+        "referencia": "Salmo 28:9"
+      }
+    },
+    {
+      "data": "16-04",
+      "arquivo": "16-4.json",
+      "manha": {
+        "referencia": "1 Pedro 1:19"
+      },
+      "noite": {
+        "referencia": "Êxodo 17:12"
+      }
+    },
+    {
+      "data": "17-04",
+      "arquivo": "17-4.json",
+      "manha": {
+        "referencia": "Hebreus 12:24"
+      },
+      "noite": {
+        "referencia": "João 12:21"
+      }
+    },
+    {
+      "data": "18-04",
+      "arquivo": "18-4.json",
+      "manha": {
+        "referencia": "Josué 2:21"
+      },
+      "noite": {
+        "referencia": "Gênesis 32:12"
+      }
+    },
+    {
+      "data": "19-04",
+      "arquivo": "19-4.json",
+      "manha": {
+        "referencia": "Mateus 27:51"
+      },
+      "noite": {
+        "referencia": "Apocalipse 3:14"
+      }
+    },
+    {
+      "data": "20-04",
+      "arquivo": "20-4.json",
+      "manha": {
+        "referencia": "Hebreus 2:14"
+      },
+      "noite": {
+        "referencia": "1 Samuel 18:17"
+      }
+    },
+    {
+      "data": "21-04",
+      "arquivo": "21-4.json",
+      "manha": {
+        "referencia": "Jó 19:25"
+      },
+      "noite": {
+        "referencia": "Romanos 8:34"
+      }
+    },
+    {
+      "data": "22-04",
+      "arquivo": "22-4.json",
+      "manha": {
+        "referencia": "Atos 5:31"
+      },
+      "noite": {
+        "referencia": "Salmo 91:5"
+      }
+    },
+    {
+      "data": "23-04",
+      "arquivo": "23-4.json",
+      "manha": {
+        "referencia": "Romanos 8:37"
+      },
+      "noite": {
+        "referencia": "Apocalipse 5:6"
+      }
+    },
+    {
+      "data": "24-04",
+      "arquivo": "24-4.json",
+      "manha": {
+        "referencia": "Neemias 9:38"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 2:12"
+      }
+    },
+    {
+      "data": "25-04",
+      "arquivo": "25-4.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 2:10"
+      },
+      "noite": {
+        "referencia": "Apocalipse 3:20"
+      }
+    },
+    {
+      "data": "26-04",
+      "arquivo": "26-4.json",
+      "manha": {
+        "referencia": "1 Coríntios 11:24"
+      },
+      "noite": {
+        "referencia": "Apocalipse 16:15"
+      }
+    },
+    {
+      "data": "27-04",
+      "arquivo": "27-4.json",
+      "manha": {
+        "referencia": "Salmo 67:6"
+      },
+      "noite": {
+        "referencia": "Salmo 10:16"
+      }
+    },
+    {
+      "data": "28-04",
+      "arquivo": "28-4.json",
+      "manha": {
+        "referencia": "Salmo 119:49"
+      },
+      "noite": {
+        "referencia": "Ezequiel 3:7"
+      }
+    },
+    {
+      "data": "29-04",
+      "arquivo": "29-4.json",
+      "manha": {
+        "referencia": "Jeremias 17:17"
+      },
+      "noite": {
+        "referencia": "Salmo 149:4"
+      }
+    },
+    {
+      "data": "30-04",
+      "arquivo": "30-4.json",
+      "manha": {
+        "referencia": "Números 14:2"
+      },
+      "noite": {
+        "referencia": "Salmo 139:17"
+      }
+    },
+    {
+      "data": "01-05",
+      "arquivo": "1-5.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 5:13"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 2:1"
+      }
+    },
+    {
+      "data": "02-05",
+      "arquivo": "2-5.json",
+      "manha": {
+        "referencia": "João 17:15"
+      },
+      "noite": {
+        "referencia": "Hebreus 11:13"
+      }
+    },
+    {
+      "data": "03-05",
+      "arquivo": "3-5.json",
+      "manha": {
+        "referencia": "João 16:33"
+      },
+      "noite": {
+        "referencia": "Salmo 46:1"
+      }
+    },
+    {
+      "data": "04-05",
+      "arquivo": "4-5.json",
+      "manha": {
+        "referencia": "Jeremias 16:20"
+      },
+      "noite": {
+        "referencia": "1 Pedro 1:23"
+      }
+    },
+    {
+      "data": "05-05",
+      "arquivo": "5-5.json",
+      "manha": {
+        "referencia": "2 Coríntios 6:16"
+      },
+      "noite": {
+        "referencia": "Provérbios 16:20"
+      }
+    },
+    {
+      "data": "06-05",
+      "arquivo": "6-5.json",
+      "manha": {
+        "referencia": "1 João 4:13"
+      },
+      "noite": {
+        "referencia": "Jó 14:14"
+      }
+    },
+    {
+      "data": "07-05",
+      "arquivo": "7-5.json",
+      "manha": {
+        "referencia": "Mateus 12:15"
+      },
+      "noite": {
+        "referencia": "João 5:8"
+      }
+    },
+    {
+      "data": "08-05",
+      "arquivo": "8-5.json",
+      "manha": {
+        "referencia": "João 5:13"
+      },
+      "noite": {
+        "referencia": "Jó 22:21"
+      }
+    },
+    {
+      "data": "09-05",
+      "arquivo": "9-5.json",
+      "manha": {
+        "referencia": "Efésios 1:3"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 7:11,12"
+      }
+    },
+    {
+      "data": "10-05",
+      "arquivo": "10-5.json",
+      "manha": {
+        "referencia": "1 Coríntios 15:20"
+      },
+      "noite": {
+        "referencia": "João 1:14"
+      }
+    },
+    {
+      "data": "11-05",
+      "arquivo": "11-5.json",
+      "manha": {
+        "referencia": "Mateus 28:20"
+      },
+      "noite": {
+        "referencia": "Josué 1:7"
+      }
+    },
+    {
+      "data": "12-05",
+      "arquivo": "12-5.json",
+      "manha": {
+        "referencia": "João 14:21"
+      },
+      "noite": {
+        "referencia": "Gênesis 46:3,4"
+      }
+    },
+    {
+      "data": "13-05",
+      "arquivo": "13-5.json",
+      "manha": {
+        "referencia": "Salmo 30:5"
+      },
+      "noite": {
+        "referencia": "Salmo 119:57"
+      }
+    },
+    {
+      "data": "14-05",
+      "arquivo": "14-5.json",
+      "manha": {
+        "referencia": "Romanos 8:17"
+      },
+      "noite": {
+        "referencia": "Isaías 40:11"
+      }
+    },
+    {
+      "data": "15-05",
+      "arquivo": "15-5.json",
+      "manha": {
+        "referencia": "Atos 13:39"
+      },
+      "noite": {
+        "referencia": "Hebreus 12:23"
+      }
+    },
+    {
+      "data": "16-05",
+      "arquivo": "16-5.json",
+      "manha": {
+        "referencia": "1 Timóteo 6:17"
+      },
+      "noite": {
+        "referencia": "2 Reis 3:16,17"
+      }
+    },
+    {
+      "data": "17-05",
+      "arquivo": "17-5.json",
+      "manha": {
+        "referencia": "1 João 2:6"
+      },
+      "noite": {
+        "referencia": "Isaías 41:9"
+      }
+    },
+    {
+      "data": "18-05",
+      "arquivo": "18-5.json",
+      "manha": {
+        "referencia": "Colossenses 2:9,10"
+      },
+      "noite": {
+        "referencia": "Hebreus 12:11"
+      }
+    },
+    {
+      "data": "19-05",
+      "arquivo": "19-5.json",
+      "manha": {
+        "referencia": "Eclesiastes 10:7"
+      },
+      "noite": {
+        "referencia": "1 Reis 19:4"
+      }
+    },
+    {
+      "data": "20-05",
+      "arquivo": "20-5.json",
+      "manha": {
+        "referencia": "Salmo 17:7"
+      },
+      "noite": {
+        "referencia": "Oseias 11:4"
+      }
+    },
+    {
+      "data": "21-05",
+      "arquivo": "21-5.json",
+      "manha": {
+        "referencia": "1 Pedro 2:3"
+      },
+      "noite": {
+        "referencia": "Gênesis 42:2"
+      }
+    },
+    {
+      "data": "22-05",
+      "arquivo": "22-5.json",
+      "manha": {
+        "referencia": "Salmo 107:7"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 1:16"
+      }
+    },
+    {
+      "data": "23-05",
+      "arquivo": "23-5.json",
+      "manha": {
+        "referencia": "Salmo 138:8"
+      },
+      "noite": {
+        "referencia": "Isaías 43:24"
+      }
+    },
+    {
+      "data": "24-05",
+      "arquivo": "24-5.json",
+      "manha": {
+        "referencia": "Salmo 66:20"
+      },
+      "noite": {
+        "referencia": "Filipenses 1:27"
+      }
+    },
+    {
+      "data": "25-05",
+      "arquivo": "25-5.json",
+      "manha": {
+        "referencia": "Salmo 38:21"
+      },
+      "noite": {
+        "referencia": "Lucas 24:33,35"
+      }
+    },
+    {
+      "data": "26-05",
+      "arquivo": "26-5.json",
+      "manha": {
+        "referencia": "Salmo 55:22"
+      },
+      "noite": {
+        "referencia": "Atos 14:22"
+      }
+    },
+    {
+      "data": "27-05",
+      "arquivo": "27-5.json",
+      "manha": {
+        "referencia": "2 Samuel 9:13"
+      },
+      "noite": {
+        "referencia": "2 Samuel 9:8"
+      }
+    },
+    {
+      "data": "28-05",
+      "arquivo": "28-5.json",
+      "manha": {
+        "referencia": "Romanos 8:30"
+      },
+      "noite": {
+        "referencia": "Lamentações 3:21"
+      }
+    },
+    {
+      "data": "29-05",
+      "arquivo": "29-5.json",
+      "manha": {
+        "referencia": "Salmo 45:7"
+      },
+      "noite": {
+        "referencia": "Josué 6:26"
+      }
+    },
+    {
+      "data": "30-05",
+      "arquivo": "30-5.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 2:15"
+      },
+      "noite": {
+        "referencia": "Romanos 6:6"
+      }
+    },
+    {
+      "data": "31-05",
+      "arquivo": "31-5.json",
+      "manha": {
+        "referencia": "2 Samuel 15:23"
+      },
+      "noite": {
+        "referencia": "Salmo 103:3"
+      }
+    },
+    {
+      "data": "01-06",
+      "arquivo": "1-6.json",
+      "manha": {
+        "referencia": "Gênesis 1:5"
+      },
+      "noite": {
+        "referencia": "Isaías 51:3"
+      }
+    },
+    {
+      "data": "02-06",
+      "arquivo": "2-6.json",
+      "manha": {
+        "referencia": "Gálatas 5:17"
+      },
+      "noite": {
+        "referencia": "Mateus 19:16"
+      }
+    },
+    {
+      "data": "03-06",
+      "arquivo": "3-6.json",
+      "manha": {
+        "referencia": "1 Crônicas 4:23"
+      },
+      "noite": {
+        "referencia": "Filipenses 2:8"
+      }
+    },
+    {
+      "data": "04-06",
+      "arquivo": "4-6.json",
+      "manha": {
+        "referencia": "Tito 3:4"
+      },
+      "noite": {
+        "referencia": "1 Timóteo 3:16"
+      }
+    },
+    {
+      "data": "05-06",
+      "arquivo": "5-6.json",
+      "manha": {
+        "referencia": "Gênesis 7:16"
+      },
+      "noite": {
+        "referencia": "1 João 4:8"
+      }
+    },
+    {
+      "data": "06-06",
+      "arquivo": "6-6.json",
+      "manha": {
+        "referencia": "Jó 40:4"
+      },
+      "noite": {
+        "referencia": "2 Coríntios 11:22"
+      }
+    },
+    {
+      "data": "07-06",
+      "arquivo": "7-6.json",
+      "manha": {
+        "referencia": "Salmo 97:10"
+      },
+      "noite": {
+        "referencia": "Apocalipse 3:19"
+      }
+    },
+    {
+      "data": "08-06",
+      "arquivo": "8-6.json",
+      "manha": {
+        "referencia": "1 Crônicas 5:22"
+      },
+      "noite": {
+        "referencia": "Números 11:23"
+      }
+    },
+    {
+      "data": "09-06",
+      "arquivo": "9-6.json",
+      "manha": {
+        "referencia": "Salmo 126:3"
+      },
+      "noite": {
+        "referencia": "João 5:39"
+      }
+    },
+    {
+      "data": "10-06",
+      "arquivo": "10-6.json",
+      "manha": {
+        "referencia": "Romanos 14:8"
+      },
+      "noite": {
+        "referencia": "João 5:39"
+      }
+    },
+    {
+      "data": "11-06",
+      "arquivo": "11-6.json",
+      "manha": {
+        "referencia": "1 João 4:19"
+      },
+      "noite": {
+        "referencia": "Salmo 76:3"
+      }
+    },
+    {
+      "data": "12-06",
+      "arquivo": "12-6.json",
+      "manha": {
+        "referencia": "Daniel 5:27"
+      },
+      "noite": {
+        "referencia": "2 Timóteo 1:9"
+      }
+    },
+    {
+      "data": "13-06",
+      "arquivo": "13-6.json",
+      "manha": {
+        "referencia": "Apocalipse 22:17"
+      },
+      "noite": {
+        "referencia": "Provérbios 30:8, Salmo 38:21"
+      }
+    },
+    {
+      "data": "14-06",
+      "arquivo": "14-6.json",
+      "manha": {
+        "referencia": "Salmo 37:4"
+      },
+      "noite": {
+        "referencia": "Daniel 9:8"
+      }
+    },
+    {
+      "data": "15-06",
+      "arquivo": "15-6.json",
+      "manha": {
+        "referencia": "Gênesis 21:6"
+      },
+      "noite": {
+        "referencia": "Apocalipse 3:7"
+      }
+    },
+    {
+      "data": "16-06",
+      "arquivo": "16-6.json",
+      "manha": {
+        "referencia": "João 10:28"
+      },
+      "noite": {
+        "referencia": "Salmo 27:1"
+      }
+    },
+    {
+      "data": "17-06",
+      "arquivo": "17-6.json",
+      "manha": {
+        "referencia": "Salmo 12:1"
+      },
+      "noite": {
+        "referencia": "Números 21:17"
+      }
+    },
+    {
+      "data": "18-06",
+      "arquivo": "18-6.json",
+      "manha": {
+        "referencia": "Isaías 54:5"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 5:1"
+      }
+    },
+    {
+      "data": "19-06",
+      "arquivo": "19-6.json",
+      "manha": {
+        "referencia": "Atos 2:4"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 2:16,17"
+      }
+    },
+    {
+      "data": "20-06",
+      "arquivo": "20-6.json",
+      "manha": {
+        "referencia": "Amós 9:9"
+      },
+      "noite": {
+        "referencia": "Marcos 1:18"
+      }
+    },
+    {
+      "data": "21-06",
+      "arquivo": "21-6.json",
+      "manha": {
+        "referencia": "Salmo 45:2"
+      },
+      "noite": {
+        "referencia": "2 Timóteo 2:19"
+      }
+    },
+    {
+      "data": "22-06",
+      "arquivo": "22-6.json",
+      "manha": {
+        "referencia": "Zacarias 6:13"
+      },
+      "noite": {
+        "referencia": "Hebreus 12:27"
+      }
+    },
+    {
+      "data": "23-06",
+      "arquivo": "23-6.json",
+      "manha": {
+        "referencia": "Oseias 7:8"
+      },
+      "noite": {
+        "referencia": "Romanos 8:23"
+      }
+    },
+    {
+      "data": "24-06",
+      "arquivo": "24-6.json",
+      "manha": {
+        "referencia": "Lucas 11:27,28"
+      },
+      "noite": {
+        "referencia": "Daniel 3:16,18"
+      }
+    },
+    {
+      "data": "25-06",
+      "arquivo": "25-6.json",
+      "manha": {
+        "referencia": "Isaías 40:9"
+      },
+      "noite": {
+        "referencia": "Gênesis 8:9"
+      }
+    },
+    {
+      "data": "26-06",
+      "arquivo": "26-6.json",
+      "manha": {
+        "referencia": "Isaías 14:10"
+      },
+      "noite": {
+        "referencia": "2 Pedro 1:4"
+      }
+    },
+    {
+      "data": "27-06",
+      "arquivo": "27-6.json",
+      "manha": {
+        "referencia": "Êxodo 8:28"
+      },
+      "noite": {
+        "referencia": "1 Coríntios 7:20"
+      }
+    },
+    {
+      "data": "28-06",
+      "arquivo": "28-6.json",
+      "manha": {
+        "referencia": "Hebreus 12:2"
+      },
+      "noite": {
+        "referencia": "Êxodo 7:12"
+      }
+    },
+    {
+      "data": "29-06",
+      "arquivo": "29-6.json",
+      "manha": {
+        "referencia": "1 Tessalonicenses 4:14"
+      },
+      "noite": {
+        "referencia": "2 Crônicas 32:31"
+      }
+    },
+    {
+      "data": "30-06",
+      "arquivo": "30-6.json",
+      "manha": {
+        "referencia": "João 17:22"
+      },
+      "noite": {
+        "referencia": "Jeremias 32:17"
+      }
+    },
+    {
+      "data": "01-07",
+      "arquivo": "1-7.json",
+      "manha": {
+        "referencia": "Zacarias 14:8"
+      },
+      "noite": {
+        "referencia": "Gênesis 3:8"
+      }
+    },
+    {
+      "data": "02-07",
+      "arquivo": "2-7.json",
+      "manha": {
+        "referencia": "Salmo 33:21"
+      },
+      "noite": {
+        "referencia": "Salmo 28:1"
+      }
+    },
+    {
+      "data": "03-07",
+      "arquivo": "3-7.json",
+      "manha": {
+        "referencia": "Gênesis 41:4"
+      },
+      "noite": {
+        "referencia": "2 Timóteo 2:12"
+      }
+    },
+    {
+      "data": "04-07",
+      "arquivo": "4-7.json",
+      "manha": {
+        "referencia": "João 17:17"
+      },
+      "noite": {
+        "referencia": "Salmo 24:4"
+      }
+    },
+    {
+      "data": "05-07",
+      "arquivo": "5-7.json",
+      "manha": {
+        "referencia": "Romanos 1:7"
+      },
+      "noite": {
+        "referencia": "Isaías 26:4"
+      }
+    },
+    {
+      "data": "06-07",
+      "arquivo": "6-7.json",
+      "manha": {
+        "referencia": "Provérbios 1:33"
+      },
+      "noite": {
+        "referencia": "Jó 13:23"
+      }
+    },
+    {
+      "data": "07-07",
+      "arquivo": "7-7.json",
+      "manha": {
+        "referencia": "1 Tessalonicenses 5:25"
+      },
+      "noite": {
+        "referencia": "Ezequiel 16:6"
+      }
+    },
+    {
+      "data": "08-07",
+      "arquivo": "8-7.json",
+      "manha": {
+        "referencia": "Juízes 16:6"
+      },
+      "noite": {
+        "referencia": "Salmo 25:5"
+      }
+    },
+    {
+      "data": "09-07",
+      "arquivo": "9-7.json",
+      "manha": {
+        "referencia": "Salmo 103:2"
+      },
+      "noite": {
+        "referencia": "Gênesis 1:4"
+      }
+    },
+    {
+      "data": "10-07",
+      "arquivo": "10-7.json",
+      "manha": {
+        "referencia": "Efésios 2:19"
+      },
+      "noite": {
+        "referencia": "Gênesis 1:5"
+      }
+    },
+    {
+      "data": "11-07",
+      "arquivo": "11-7.json",
+      "manha": {
+        "referencia": "1 Pedro 5:10"
+      },
+      "noite": {
+        "referencia": "Joel 1:3"
+      }
+    },
+    {
+      "data": "12-07",
+      "arquivo": "12-7.json",
+      "manha": {
+        "referencia": "Judas 1:1, 1 Coríntios 1:2, 1 Pedro 1:2"
+      },
+      "noite": {
+        "referencia": "2 Timóteo 4:18"
+      }
+    },
+    {
+      "data": "13-07",
+      "arquivo": "13-7.json",
+      "manha": {
+        "referencia": "Jonas 4:9"
+      },
+      "noite": {
+        "referencia": "Salmo 56:9"
+      }
+    },
+    {
+      "data": "14-07",
+      "arquivo": "14-7.json",
+      "manha": {
+        "referencia": "Êxodo 20:25"
+      },
+      "noite": {
+        "referencia": "Mateus 28:1"
+      }
+    },
+    {
+      "data": "15-07",
+      "arquivo": "15-7.json",
+      "manha": {
+        "referencia": "Levítico 6:13"
+      },
+      "noite": {
+        "referencia": "Marcos 16:9"
+      }
+    },
+    {
+      "data": "16-07",
+      "arquivo": "16-7.json",
+      "manha": {
+        "referencia": "Êxodo 16:21"
+      },
+      "noite": {
+        "referencia": "Salmo 102:13,14"
+      }
+    },
+    {
+      "data": "17-07",
+      "arquivo": "17-7.json",
+      "manha": {
+        "referencia": "1 Tessalonicenses 1:4"
+      },
+      "noite": {
+        "referencia": "1 Reis 18:40"
+      }
+    },
+    {
+      "data": "18-07",
+      "arquivo": "18-7.json",
+      "manha": {
+        "referencia": "Números 2:31"
+      },
+      "noite": {
+        "referencia": "Joel 2:8"
+      }
+    },
+    {
+      "data": "19-07",
+      "arquivo": "19-7.json",
+      "manha": {
+        "referencia": "Deuteronômio 5:24"
+      },
+      "noite": {
+        "referencia": "Mateus 12:20"
+      }
+    },
+    {
+      "data": "20-07",
+      "arquivo": "20-7.json",
+      "manha": {
+        "referencia": "Efésios 1:14"
+      },
+      "noite": {
+        "referencia": "Jeremias 2:18"
+      }
+    },
+    {
+      "data": "21-07",
+      "arquivo": "21-7.json",
+      "manha": {
+        "referencia": "Isaías 37:22"
+      },
+      "noite": {
+        "referencia": "Salmo 42:9"
+      }
+    },
+    {
+      "data": "22-07",
+      "arquivo": "22-7.json",
+      "manha": {
+        "referencia": "Jeremias 3:14"
+      },
+      "noite": {
+        "referencia": "João 19:5"
+      }
+    },
+    {
+      "data": "23-07",
+      "arquivo": "23-7.json",
+      "manha": {
+        "referencia": "Obadias 1:11"
+      },
+      "noite": {
+        "referencia": "1 João 1:7"
+      }
+    },
+    {
+      "data": "24-07",
+      "arquivo": "24-7.json",
+      "manha": {
+        "referencia": "Êxodo 14:13"
+      },
+      "noite": {
+        "referencia": "Joel 2:11"
+      }
+    },
+    {
+      "data": "25-07",
+      "arquivo": "25-7.json",
+      "manha": {
+        "referencia": "Gênesis 39:12"
+      },
+      "noite": {
+        "referencia": "Oseias 5:15"
+      }
+    },
+    {
+      "data": "26-07",
+      "arquivo": "26-7.json",
+      "manha": {
+        "referencia": "2 Pedro 1:5,6"
+      },
+      "noite": {
+        "referencia": "Salmo 113:8"
+      }
+    },
+    {
+      "data": "27-07",
+      "arquivo": "27-7.json",
+      "manha": {
+        "referencia": "2 Pedro 1:4"
+      },
+      "noite": {
+        "referencia": "Romanos 8:33"
+      }
+    },
+    {
+      "data": "28-07",
+      "arquivo": "28-7.json",
+      "manha": {
+        "referencia": "Salmo 73:22"
+      },
+      "noite": {
+        "referencia": "Atos 10:38"
+      }
+    },
+    {
+      "data": "29-07",
+      "arquivo": "29-7.json",
+      "manha": {
+        "referencia": "Salmo 73:23"
+      },
+      "noite": {
+        "referencia": "João 6:37"
+      }
+    },
+    {
+      "data": "30-07",
+      "arquivo": "30-7.json",
+      "manha": {
+        "referencia": "Marcos 14:72"
+      },
+      "noite": {
+        "referencia": "João 6:37"
+      }
+    },
+    {
+      "data": "31-07",
+      "arquivo": "31-7.json",
+      "manha": {
+        "referencia": "João 17:23"
+      },
+      "noite": {
+        "referencia": "1 Crônicas 9:33"
+      }
+    },
+    {
+      "data": "01-08",
+      "arquivo": "1-8.json",
+      "manha": {
+        "referencia": "Rute 2:2"
+      },
+      "noite": {
+        "referencia": "Salmo 65:11"
+      }
+    },
+    {
+      "data": "02-08",
+      "arquivo": "2-8.json",
+      "manha": {
+        "referencia": "Efésios 1:11"
+      },
+      "noite": {
+        "referencia": "Rute 2:17"
+      }
+    },
+    {
+      "data": "03-08",
+      "arquivo": "3-8.json",
+      "manha": {
+        "referencia": "Apocalipse 21:23"
+      },
+      "noite": {
+        "referencia": "Lucas 8:42"
+      }
+    },
+    {
+      "data": "04-08",
+      "arquivo": "4-8.json",
+      "manha": {
+        "referencia": "Daniel 11:32"
+      },
+      "noite": {
+        "referencia": "Ageu 2:17"
+      }
+    },
+    {
+      "data": "05-08",
+      "arquivo": "5-8.json",
+      "manha": {
+        "referencia": "Romanos 8:28"
+      },
+      "noite": {
+        "referencia": "Números 32:6"
+      }
+    },
+    {
+      "data": "06-08",
+      "arquivo": "6-8.json",
+      "manha": {
+        "referencia": "Isaías 21:11"
+      },
+      "noite": {
+        "referencia": "Salmo 72:19"
+      }
+    },
+    {
+      "data": "07-08",
+      "arquivo": "7-8.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 1:4"
+      },
+      "noite": {
+        "referencia": "1 Tessalonicenses 2:18"
+      }
+    },
+    {
+      "data": "08-08",
+      "arquivo": "8-8.json",
+      "manha": {
+        "referencia": "Isaías 59:5"
+      },
+      "noite": {
+        "referencia": "Marcos 9:23"
+      }
+    },
+    {
+      "data": "09-08",
+      "arquivo": "9-8.json",
+      "manha": {
+        "referencia": "Apocalipse 21:23"
+      },
+      "noite": {
+        "referencia": "Marcos 16:9"
+      }
+    },
+    {
+      "data": "10-08",
+      "arquivo": "10-8.json",
+      "manha": {
+        "referencia": "Colossenses 3:4"
+      },
+      "noite": {
+        "referencia": "Mateus 9:6"
+      }
+    },
+    {
+      "data": "11-08",
+      "arquivo": "11-8.json",
+      "manha": {
+        "referencia": "Jó 29:2"
+      },
+      "noite": {
+        "referencia": "2 Tessalonicenses 2:16"
+      }
+    },
+    {
+      "data": "12-08",
+      "arquivo": "12-8.json",
+      "manha": {
+        "referencia": "Salmo 97:1"
+      },
+      "noite": {
+        "referencia": "Gênesis 9:14"
+      }
+    },
+    {
+      "data": "13-08",
+      "arquivo": "13-8.json",
+      "manha": {
+        "referencia": "Salmo 104:16"
+      },
+      "noite": {
+        "referencia": "Gênesis 9:15"
+      }
+    },
+    {
+      "data": "14-08",
+      "arquivo": "14-8.json",
+      "manha": {
+        "referencia": "Salmo 92:4"
+      },
+      "noite": {
+        "referencia": "Êxodo 3:7"
+      }
+    },
+    {
+      "data": "15-08",
+      "arquivo": "15-8.json",
+      "manha": {
+        "referencia": "Gênesis 24:63"
+      },
+      "noite": {
+        "referencia": "Ezequiel 36:26"
+      }
+    },
+    {
+      "data": "16-08",
+      "arquivo": "16-8.json",
+      "manha": {
+        "referencia": "Salmo 29:2"
+      },
+      "noite": {
+        "referencia": "Romanos 8:23"
+      }
+    },
+    {
+      "data": "17-08",
+      "arquivo": "17-8.json",
+      "manha": {
+        "referencia": "Salmo 52:8"
+      },
+      "noite": {
+        "referencia": "João 11:4"
+      }
+    },
+    {
+      "data": "18-08",
+      "arquivo": "18-8.json",
+      "manha": {
+        "referencia": "Jeremias 51:51"
+      },
+      "noite": {
+        "referencia": "Marcos 15:23"
+      }
+    },
+    {
+      "data": "19-08",
+      "arquivo": "19-8.json",
+      "manha": {
+        "referencia": "Miqueias 5:4"
+      },
+      "noite": {
+        "referencia": "Salmo 31:4"
+      }
+    },
+    {
+      "data": "20-08",
+      "arquivo": "20-8.json",
+      "manha": {
+        "referencia": "2 Samuel 23:1"
+      },
+      "noite": {
+        "referencia": "Neemias 3:8"
+      }
+    },
+    {
+      "data": "21-08",
+      "arquivo": "21-8.json",
+      "manha": {
+        "referencia": "Provérbios 11:25"
+      },
+      "noite": {
+        "referencia": "Isaías 45:19"
+      }
+    },
+    {
+      "data": "22-08",
+      "arquivo": "22-8.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 5:8"
+      },
+      "noite": {
+        "referencia": "Efésios 3:8"
+      }
+    },
+    {
+      "data": "23-08",
+      "arquivo": "23-8.json",
+      "manha": {
+        "referencia": "Isaías 65:19"
+      },
+      "noite": {
+        "referencia": "Efésios 3:17"
+      }
+    },
+    {
+      "data": "24-08",
+      "arquivo": "24-8.json",
+      "manha": {
+        "referencia": "Miqueias 2:13"
+      },
+      "noite": {
+        "referencia": "Êxodo 22:6"
+      }
+    },
+    {
+      "data": "25-08",
+      "arquivo": "25-8.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 2:3"
+      },
+      "noite": {
+        "referencia": "Atos 8:37"
+      }
+    },
+    {
+      "data": "26-08",
+      "arquivo": "26-8.json",
+      "manha": {
+        "referencia": "Salmo 111:9"
+      },
+      "noite": {
+        "referencia": "Marcos 9:15"
+      }
+    },
+    {
+      "data": "27-08",
+      "arquivo": "27-8.json",
+      "manha": {
+        "referencia": "Números 14:11"
+      },
+      "noite": {
+        "referencia": "Salmo 31:5"
+      }
+    },
+    {
+      "data": "28-08",
+      "arquivo": "28-8.json",
+      "manha": {
+        "referencia": "Êxodo 25:6"
+      },
+      "noite": {
+        "referencia": "Isaías 54:1"
+      }
+    },
+    {
+      "data": "29-08",
+      "arquivo": "29-8.json",
+      "manha": {
+        "referencia": "Salmo 51:1"
+      },
+      "noite": {
+        "referencia": "Números 6:4"
+      }
+    },
+    {
+      "data": "30-08",
+      "arquivo": "30-8.json",
+      "manha": {
+        "referencia": "Salmo 27:14"
+      },
+      "noite": {
+        "referencia": "Jeremias 17:14, Isaías 57:18"
+      }
+    },
+    {
+      "data": "31-08",
+      "arquivo": "31-8.json",
+      "manha": {
+        "referencia": "Isaías 51:5"
+      },
+      "noite": {
+        "referencia": "1 João 1:7"
+      }
+    },
+    {
+      "data": "01-09",
+      "arquivo": "1-9.json",
+      "manha": {
+        "referencia": "Salmo 73:24"
+      },
+      "noite": {
+        "referencia": "Salmo 62:8"
+      }
+    },
+    {
+      "data": "02-09",
+      "arquivo": "2-9.json",
+      "manha": {
+        "referencia": "Marcos 1:30"
+      },
+      "noite": {
+        "referencia": "João 4:48"
+      }
+    },
+    {
+      "data": "03-09",
+      "arquivo": "3-9.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 1:7"
+      },
+      "noite": {
+        "referencia": "Salmo 11:5"
+      }
+    },
+    {
+      "data": "04-09",
+      "arquivo": "4-9.json",
+      "manha": {
+        "referencia": "Marcos 1:41"
+      },
+      "noite": {
+        "referencia": "Levítico 19:36"
+      }
+    },
+    {
+      "data": "05-09",
+      "arquivo": "5-9.json",
+      "manha": {
+        "referencia": "Salmo 120:5"
+      },
+      "noite": {
+        "referencia": "Jó 38:16"
+      }
+    },
+    {
+      "data": "06-09",
+      "arquivo": "6-9.json",
+      "manha": {
+        "referencia": "Filipenses 2:15"
+      },
+      "noite": {
+        "referencia": "Gálatas 5:18"
+      }
+    },
+    {
+      "data": "07-09",
+      "arquivo": "7-9.json",
+      "manha": {
+        "referencia": "Marcos 2:4"
+      },
+      "noite": {
+        "referencia": "Jeremias 49:23"
+      }
+    },
+    {
+      "data": "08-09",
+      "arquivo": "8-9.json",
+      "manha": {
+        "referencia": "Oseias 14:8"
+      },
+      "noite": {
+        "referencia": "Efésios 1:19,20"
+      }
+    },
+    {
+      "data": "09-09",
+      "arquivo": "9-9.json",
+      "manha": {
+        "referencia": "Jeremias 33:3"
+      },
+      "noite": {
+        "referencia": "Apocalipse 4:4"
+      }
+    },
+    {
+      "data": "10-09",
+      "arquivo": "10-9.json",
+      "manha": {
+        "referencia": "Marcos 3:13"
+      },
+      "noite": {
+        "referencia": "Habacuque 1:8"
+      }
+    },
+    {
+      "data": "11-09",
+      "arquivo": "11-9.json",
+      "manha": {
+        "referencia": "2 Coríntios 6:17"
+      },
+      "noite": {
+        "referencia": "Salmo 5:8"
+      }
+    },
+    {
+      "data": "12-09",
+      "arquivo": "12-9.json",
+      "manha": {
+        "referencia": "Naum 1:2"
+      },
+      "noite": {
+        "referencia": "Salmo 101:1"
+      }
+    },
+    {
+      "data": "13-09",
+      "arquivo": "13-9.json",
+      "manha": {
+        "referencia": "Salmo 84:6"
+      },
+      "noite": {
+        "referencia": "Lucas 15:2"
+      }
+    },
+    {
+      "data": "14-09",
+      "arquivo": "14-9.json",
+      "manha": {
+        "referencia": "Marcos 4:36"
+      },
+      "noite": {
+        "referencia": "Salmo 32:5"
+      }
+    },
+    {
+      "data": "15-09",
+      "arquivo": "15-9.json",
+      "manha": {
+        "referencia": "Salmo 112:7"
+      },
+      "noite": {
+        "referencia": "Salmo 148:14"
+      }
+    },
+    {
+      "data": "16-09",
+      "arquivo": "16-9.json",
+      "manha": {
+        "referencia": "2 Pedro 1:4"
+      },
+      "noite": {
+        "referencia": "Jó 7:12"
+      }
+    },
+    {
+      "data": "17-09",
+      "arquivo": "17-9.json",
+      "manha": {
+        "referencia": "Marcos 9:19"
+      },
+      "noite": {
+        "referencia": "Deuteronômio 1:38"
+      }
+    },
+    {
+      "data": "18-09",
+      "arquivo": "18-9.json",
+      "manha": {
+        "referencia": "Gálatas 5:25"
+      },
+      "noite": {
+        "referencia": "João 10:27"
+      }
+    },
+    {
+      "data": "19-09",
+      "arquivo": "19-9.json",
+      "manha": {
+        "referencia": "Gálatas 5:1"
+      },
+      "noite": {
+        "referencia": "1 Samuel 1:27"
+      }
+    },
+    {
+      "data": "20-09",
+      "arquivo": "20-9.json",
+      "manha": {
+        "referencia": "Juízes 7:20"
+      },
+      "noite": {
+        "referencia": "Eclesiastes 11:6"
+      }
+    },
+    {
+      "data": "21-09",
+      "arquivo": "21-9.json",
+      "manha": {
+        "referencia": "Jeremias 32:41"
+      },
+      "noite": {
+        "referencia": "Salmo 26:9"
+      }
+    },
+    {
+      "data": "22-09",
+      "arquivo": "22-9.json",
+      "manha": {
+        "referencia": "Salmo 149:2"
+      },
+      "noite": {
+        "referencia": "Salmo 61:2"
+      }
+    },
+    {
+      "data": "23-09",
+      "arquivo": "23-9.json",
+      "manha": {
+        "referencia": "Efésios 1:6"
+      },
+      "noite": {
+        "referencia": "Marcos 9:23"
+      }
+    },
+    {
+      "data": "24-09",
+      "arquivo": "24-9.json",
+      "manha": {
+        "referencia": "Esdras 8:22"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 5:2"
+      }
+    },
+    {
+      "data": "25-09",
+      "arquivo": "25-9.json",
+      "manha": {
+        "referencia": "Romanos 3:26"
+      },
+      "noite": {
+        "referencia": "1 Coríntios 1:30"
+      }
+    },
+    {
+      "data": "26-09",
+      "arquivo": "26-9.json",
+      "manha": {
+        "referencia": "Zacarias 1:8"
+      },
+      "noite": {
+        "referencia": "Zacarias 11:2"
+      }
+    },
+    {
+      "data": "27-09",
+      "arquivo": "27-9.json",
+      "manha": {
+        "referencia": "Deuteronômio 33:29"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 5:4"
+      }
+    },
+    {
+      "data": "28-09",
+      "arquivo": "28-9.json",
+      "manha": {
+        "referencia": "Salmo 33:13"
+      },
+      "noite": {
+        "referencia": "1 Reis 18:43"
+      }
+    },
+    {
+      "data": "29-09",
+      "arquivo": "29-9.json",
+      "manha": {
+        "referencia": "Levítico 13:13"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 3:4"
+      }
+    },
+    {
+      "data": "30-09",
+      "arquivo": "30-9.json",
+      "manha": {
+        "referencia": "Salmo 66:2"
+      },
+      "noite": {
+        "referencia": "Eclesiastes 9:4"
+      }
+    },
+    {
+      "data": "01-10",
+      "arquivo": "1-10.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 7:13"
+      },
+      "noite": {
+        "referencia": "Salmo 84:11"
+      }
+    },
+    {
+      "data": "02-10",
+      "arquivo": "2-10.json",
+      "manha": {
+        "referencia": "Colossenses 1:5"
+      },
+      "noite": {
+        "referencia": "Daniel 10:11"
+      }
+    },
+    {
+      "data": "03-10",
+      "arquivo": "3-10.json",
+      "manha": {
+        "referencia": "Hebreus 1:14"
+      },
+      "noite": {
+        "referencia": "Hebreus 2:18"
+      }
+    },
+    {
+      "data": "04-10",
+      "arquivo": "4-10.json",
+      "manha": {
+        "referencia": "Zacarias 14:7"
+      },
+      "noite": {
+        "referencia": "1 João 2:1"
+      }
+    },
+    {
+      "data": "05-10",
+      "arquivo": "5-10.json",
+      "manha": {
+        "referencia": "1 Reis 19:8"
+      },
+      "noite": {
+        "referencia": "Marcos 16:16"
+      }
+    },
+    {
+      "data": "06-10",
+      "arquivo": "6-10.json",
+      "manha": {
+        "referencia": "João 4:14"
+      },
+      "noite": {
+        "referencia": "Números 12:1"
+      }
+    },
+    {
+      "data": "07-10",
+      "arquivo": "7-10.json",
+      "manha": {
+        "referencia": "Números 11:11"
+      },
+      "noite": {
+        "referencia": "Isaías 36:5"
+      }
+    },
+    {
+      "data": "08-10",
+      "arquivo": "8-10.json",
+      "manha": {
+        "referencia": "Lucas 5:4"
+      },
+      "noite": {
+        "referencia": "Judas 1:20"
+      }
+    },
+    {
+      "data": "09-10",
+      "arquivo": "9-10.json",
+      "manha": {
+        "referencia": "Judas 1:24"
+      },
+      "noite": {
+        "referencia": "Mateus 15:23"
+      }
+    },
+    {
+      "data": "10-10",
+      "arquivo": "10-10.json",
+      "manha": {
+        "referencia": "Judas 1:24"
+      },
+      "noite": {
+        "referencia": "Jeremias 15:21"
+      }
+    },
+    {
+      "data": "11-10",
+      "arquivo": "11-10.json",
+      "manha": {
+        "referencia": "Lamentações 3:41"
+      },
+      "noite": {
+        "referencia": "Romanos 8:30"
+      }
+    },
+    {
+      "data": "12-10",
+      "arquivo": "12-10.json",
+      "manha": {
+        "referencia": "Salmo 119:15"
+      },
+      "noite": {
+        "referencia": "João 14:26"
+      }
+    },
+    {
+      "data": "13-10",
+      "arquivo": "13-10.json",
+      "manha": {
+        "referencia": "2 Coríntios 7:10"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 8:6"
+      }
+    },
+    {
+      "data": "14-10",
+      "arquivo": "14-10.json",
+      "manha": {
+        "referencia": "Filipenses 3:8"
+      },
+      "noite": {
+        "referencia": "Romanos 12:2"
+      }
+    },
+    {
+      "data": "15-10",
+      "arquivo": "15-10.json",
+      "manha": {
+        "referencia": "Malaquias 3:2"
+      },
+      "noite": {
+        "referencia": "Êxodo 34:20"
+      }
+    },
+    {
+      "data": "16-10",
+      "arquivo": "16-10.json",
+      "manha": {
+        "referencia": "João 21:12"
+      },
+      "noite": {
+        "referencia": "Salmo 36:9"
+      }
+    },
+    {
+      "data": "17-10",
+      "arquivo": "17-10.json",
+      "manha": {
+        "referencia": "1 Samuel 27:1"
+      },
+      "noite": {
+        "referencia": "Isaías 40:11"
+      }
+    },
+    {
+      "data": "18-10",
+      "arquivo": "18-10.json",
+      "manha": {
+        "referencia": "Salmo 65:11"
+      },
+      "noite": {
+        "referencia": "1 Samuel 15:22"
+      }
+    },
+    {
+      "data": "19-10",
+      "arquivo": "19-10.json",
+      "manha": {
+        "referencia": "1 Coríntios 3:1"
+      },
+      "noite": {
+        "referencia": "Jó 35:10"
+      }
+    },
+    {
+      "data": "20-10",
+      "arquivo": "20-10.json",
+      "manha": {
+        "referencia": "Efésios 4:15"
+      },
+      "noite": {
+        "referencia": "Isaías 43:6"
+      }
+    },
+    {
+      "data": "21-10",
+      "arquivo": "21-10.json",
+      "manha": {
+        "referencia": "2 Coríntios 5:14"
+      },
+      "noite": {
+        "referencia": "Lucas 24:38"
+      }
+    },
+    {
+      "data": "22-10",
+      "arquivo": "22-10.json",
+      "manha": {
+        "referencia": "Oseias 14:4"
+      },
+      "noite": {
+        "referencia": "João 16:15"
+      }
+    },
+    {
+      "data": "23-10",
+      "arquivo": "23-10.json",
+      "manha": {
+        "referencia": "João 6:67"
+      },
+      "noite": {
+        "referencia": "Lucas 22:46"
+      }
+    },
+    {
+      "data": "24-10",
+      "arquivo": "24-10.json",
+      "manha": {
+        "referencia": "Salmo 104:16"
+      },
+      "noite": {
+        "referencia": "João 13:5"
+      }
+    },
+    {
+      "data": "25-10",
+      "arquivo": "25-10.json",
+      "manha": {
+        "referencia": "2 João 1:2"
+      },
+      "noite": {
+        "referencia": "Rute 2:3"
+      }
+    },
+    {
+      "data": "26-10",
+      "arquivo": "26-10.json",
+      "manha": {
+        "referencia": "Ageu 1:9"
+      },
+      "noite": {
+        "referencia": "Eclesiastes 1:7"
+      }
+    },
+    {
+      "data": "27-10",
+      "arquivo": "27-10.json",
+      "manha": {
+        "referencia": "2 Timóteo 2:11"
+      },
+      "noite": {
+        "referencia": "Isaías 64:6"
+      }
+    },
+    {
+      "data": "28-10",
+      "arquivo": "28-10.json",
+      "manha": {
+        "referencia": "João 15:19"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 5:11"
+      }
+    },
+    {
+      "data": "29-10",
+      "arquivo": "29-10.json",
+      "manha": {
+        "referencia": "Mateus 6:9"
+      },
+      "noite": {
+        "referencia": "Lucas 24:16"
+      }
+    },
+    {
+      "data": "30-10",
+      "arquivo": "30-10.json",
+      "manha": {
+        "referencia": "Salmo 9:1"
+      },
+      "noite": {
+        "referencia": "Cantares de Salomão 8:13"
+      }
+    },
+    {
+      "data": "31-10",
+      "arquivo": "31-10.json",
+      "manha": {
+        "referencia": "Salmo 51:10"
+      },
+      "noite": {
+        "referencia": "Oseias 13:5"
+      }
+    },
+    {
+      "data": "01-11",
+      "arquivo": "1-11.json",
+      "manha": {
+        "referencia": "Filemom 1:2"
+      },
+      "noite": {
+        "referencia": "Mateus 24:39"
+      }
+    },
+    {
+      "data": "02-11",
+      "arquivo": "2-11.json",
+      "manha": {
+        "referencia": "Malaquias 3:6"
+      },
+      "noite": {
+        "referencia": "Salmo 119:53"
+      }
+    },
+    {
+      "data": "03-11",
+      "arquivo": "3-11.json",
+      "manha": {
+        "referencia": "Atos 9:11"
+      },
+      "noite": {
+        "referencia": "2 Crônicas 30:27"
+      }
+    },
+    {
+      "data": "04-11",
+      "arquivo": "4-11.json",
+      "manha": {
+        "referencia": "2 Coríntios 12:9"
+      },
+      "noite": {
+        "referencia": "Salmo 36:9"
+      }
+    },
+    {
+      "data": "05-11",
+      "arquivo": "5-11.json",
+      "manha": {
+        "referencia": "Isaías 54:17"
+      },
+      "noite": {
+        "referencia": "Salmo 100:4"
+      }
+    },
+    {
+      "data": "06-11",
+      "arquivo": "6-11.json",
+      "manha": {
+        "referencia": "Isaías 44:3"
+      },
+      "noite": {
+        "referencia": "Hebreus 9:20"
+      }
+    },
+    {
+      "data": "07-11",
+      "arquivo": "7-11.json",
+      "manha": {
+        "referencia": "Isaías 49:16"
+      },
+      "noite": {
+        "referencia": "Atos 1:8"
+      }
+    },
+    {
+      "data": "08-11",
+      "arquivo": "8-11.json",
+      "manha": {
+        "referencia": "Colossenses 2:6"
+      },
+      "noite": {
+        "referencia": "Marcos 14:14"
+      }
+    },
+    {
+      "data": "09-11",
+      "arquivo": "9-11.json",
+      "manha": {
+        "referencia": "Colossenses 2:6"
+      },
+      "noite": {
+        "referencia": "Isaías 33:16"
+      }
+    },
+    {
+      "data": "10-11",
+      "arquivo": "10-11.json",
+      "manha": {
+        "referencia": "Deuteronômio 33:27"
+      },
+      "noite": {
+        "referencia": "Mateus 10:25"
+      }
+    },
+    {
+      "data": "11-11",
+      "arquivo": "11-11.json",
+      "manha": {
+        "referencia": "Deuteronômio 33:27"
+      },
+      "noite": {
+        "referencia": "Salmo 47:4"
+      }
+    },
+    {
+      "data": "12-11",
+      "arquivo": "12-11.json",
+      "manha": {
+        "referencia": "1 Pedro 1:7"
+      },
+      "noite": {
+        "referencia": "Lucas 6:12"
+      }
+    },
+    {
+      "data": "13-11",
+      "arquivo": "13-11.json",
+      "manha": {
+        "referencia": "João 15:4"
+      },
+      "noite": {
+        "referencia": "Lucas 18:1"
+      }
+    },
+    {
+      "data": "14-11",
+      "arquivo": "14-11.json",
+      "manha": {
+        "referencia": "Sofonias 1:5"
+      },
+      "noite": {
+        "referencia": "Gênesis 29:26"
+      }
+    },
+    {
+      "data": "15-11",
+      "arquivo": "15-11.json",
+      "manha": {
+        "referencia": "Deuteronômio 32:9"
+      },
+      "noite": {
+        "referencia": "Salmo 68:28"
+      }
+    },
+    {
+      "data": "16-11",
+      "arquivo": "16-11.json",
+      "manha": {
+        "referencia": "Lamentações 3:24"
+      },
+      "noite": {
+        "referencia": "Isaías 33:17"
+      }
+    },
+    {
+      "data": "17-11",
+      "arquivo": "17-11.json",
+      "manha": {
+        "referencia": "Romanos 11:36"
+      },
+      "noite": {
+        "referencia": "Eclesiastes 10:9"
+      }
+    },
+    {
+      "data": "18-11",
+      "arquivo": "18-11.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 4:12"
+      },
+      "noite": {
+        "referencia": "Salmo 93:2"
+      }
+    },
+    {
+      "data": "19-11",
+      "arquivo": "19-11.json",
+      "manha": {
+        "referencia": "Tito 3:9"
+      },
+      "noite": {
+        "referencia": "Jó 23:3"
+      }
+    },
+    {
+      "data": "20-11",
+      "arquivo": "20-11.json",
+      "manha": {
+        "referencia": "Lamentações 3:58"
+      },
+      "noite": {
+        "referencia": "Provérbios 30:26"
+      }
+    },
+    {
+      "data": "21-11",
+      "arquivo": "21-11.json",
+      "manha": {
+        "referencia": "Efésios 4:30"
+      },
+      "noite": {
+        "referencia": "João 12:2"
+      }
+    },
+    {
+      "data": "22-11",
+      "arquivo": "22-11.json",
+      "manha": {
+        "referencia": "Oseias 12:12"
+      },
+      "noite": {
+        "referencia": "Filipenses 3:10"
+      }
+    },
+    {
+      "data": "23-11",
+      "arquivo": "23-11.json",
+      "manha": {
+        "referencia": "1 João 1:6"
+      },
+      "noite": {
+        "referencia": "Isaías 40:9"
+      }
+    },
+    {
+      "data": "24-11",
+      "arquivo": "24-11.json",
+      "manha": {
+        "referencia": "Isaías 33:21"
+      },
+      "noite": {
+        "referencia": "Provérbios 24:33,34"
+      }
+    },
+    {
+      "data": "25-11",
+      "arquivo": "25-11.json",
+      "manha": {
+        "referencia": "Lucas 4:18"
+      },
+      "noite": {
+        "referencia": "Romanos 9:15"
+      }
+    },
+    {
+      "data": "26-11",
+      "arquivo": "26-11.json",
+      "manha": {
+        "referencia": "Eclesiastes 9:10"
+      },
+      "noite": {
+        "referencia": "Zacarias 4:10"
+      }
+    },
+    {
+      "data": "27-11",
+      "arquivo": "27-11.json",
+      "manha": {
+        "referencia": "Zacarias 3:1"
+      },
+      "noite": {
+        "referencia": "Efésios 1:7"
+      }
+    },
+    {
+      "data": "28-11",
+      "arquivo": "28-11.json",
+      "manha": {
+        "referencia": "3 João 1:3"
+      },
+      "noite": {
+        "referencia": "Ester 10:3"
+      }
+    },
+    {
+      "data": "29-11",
+      "arquivo": "29-11.json",
+      "manha": {
+        "referencia": "Levítico 19:16,17"
+      },
+      "noite": {
+        "referencia": "Êxodo 35:8"
+      }
+    },
+    {
+      "data": "30-11",
+      "arquivo": "30-11.json",
+      "manha": {
+        "referencia": "2 Crônicas 25:9"
+      },
+      "noite": {
+        "referencia": "Apocalipse 12:7"
+      }
+    },
+    {
+      "data": "01-12",
+      "arquivo": "1-12.json",
+      "manha": {
+        "referencia": "Salmo 74:17"
+      },
+      "noite": {
+        "referencia": "Salmo 107:8"
+      }
+    },
+    {
+      "data": "02-12",
+      "arquivo": "2-12.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 4:7"
+      },
+      "noite": {
+        "referencia": "Eclesiastes 1:14"
+      }
+    },
+    {
+      "data": "03-12",
+      "arquivo": "3-12.json",
+      "manha": {
+        "referencia": "Cantares de Salomão 4:7"
+      },
+      "noite": {
+        "referencia": "Salmo 24:8"
+      }
+    },
+    {
+      "data": "04-12",
+      "arquivo": "4-12.json",
+      "manha": {
+        "referencia": "Atos 18:10"
+      },
+      "noite": {
+        "referencia": "Romanos 8:23"
+      }
+    },
+    {
+      "data": "05-12",
+      "arquivo": "5-12.json",
+      "manha": {
+        "referencia": "Mateus 7:7"
+      },
+      "noite": {
+        "referencia": "Zacarias 1:20"
+      }
+    },
+    {
+      "data": "06-12",
+      "arquivo": "6-12.json",
+      "manha": {
+        "referencia": "1 Coríntios 15:48"
+      },
+      "noite": {
+        "referencia": "Apocalipse 1:13"
+      }
+    },
+    {
+      "data": "07-12",
+      "arquivo": "7-12.json",
+      "manha": {
+        "referencia": "1 Coríntios 1:28"
+      },
+      "noite": {
+        "referencia": "1 Coríntios 9:22"
+      }
+    },
+    {
+      "data": "08-12",
+      "arquivo": "8-12.json",
+      "manha": {
+        "referencia": "Apocalipse 3:4"
+      },
+      "noite": {
+        "referencia": "Salmo 68:10"
+      }
+    },
+    {
+      "data": "09-12",
+      "arquivo": "9-12.json",
+      "manha": {
+        "referencia": "Isaías 30:18"
+      },
+      "noite": {
+        "referencia": "Isaías 32:18"
+      }
+    },
+    {
+      "data": "10-12",
+      "arquivo": "10-12.json",
+      "manha": {
+        "referencia": "1 Tessalonicenses 4:17"
+      },
+      "noite": {
+        "referencia": "Atos 16:14"
+      }
+    },
+    {
+      "data": "11-12",
+      "arquivo": "11-12.json",
+      "manha": {
+        "referencia": "1 Tessalonicenses 5:24"
+      },
+      "noite": {
+        "referencia": "Colossenses 3:24"
+      }
+    },
+    {
+      "data": "12-12",
+      "arquivo": "12-12.json",
+      "manha": {
+        "referencia": "Habacuque 3:6"
+      },
+      "noite": {
+        "referencia": "Oseias 5:7"
+      }
+    },
+    {
+      "data": "13-12",
+      "arquivo": "13-12.json",
+      "manha": {
+        "referencia": "Esdras 7:22"
+      },
+      "noite": {
+        "referencia": "Isaías 54:12"
+      }
+    },
+    {
+      "data": "14-12",
+      "arquivo": "14-12.json",
+      "manha": {
+        "referencia": "Salmo 84:7"
+      },
+      "noite": {
+        "referencia": "Gálatas 2:20"
+      }
+    },
+    {
+      "data": "15-12",
+      "arquivo": "15-12.json",
+      "manha": {
+        "referencia": "Rute 1:14"
+      },
+      "noite": {
+        "referencia": "Isaías 54:11"
+      }
+    },
+    {
+      "data": "16-12",
+      "arquivo": "16-12.json",
+      "manha": {
+        "referencia": "Mateus 11:28"
+      },
+      "noite": {
+        "referencia": "Isaías 48:8"
+      }
+    },
+    {
+      "data": "17-12",
+      "arquivo": "17-12.json",
+      "manha": {
+        "referencia": "Jeremias 2:2"
+      },
+      "noite": {
+        "referencia": "João 10:9"
+      }
+    },
+    {
+      "data": "18-12",
+      "arquivo": "18-12.json",
+      "manha": {
+        "referencia": "Joel 2:13"
+      },
+      "noite": {
+        "referencia": "Provérbios 27:23"
+      }
+    },
+    {
+      "data": "19-12",
+      "arquivo": "19-12.json",
+      "manha": {
+        "referencia": "Provérbios 16:33"
+      },
+      "noite": {
+        "referencia": "Apocalipse 21:1"
+      }
+    },
+    {
+      "data": "20-12",
+      "arquivo": "20-12.json",
+      "manha": {
+        "referencia": "Jeremias 31:3"
+      },
+      "noite": {
+        "referencia": "Mateus 20:8"
+      }
+    },
+    {
+      "data": "21-12",
+      "arquivo": "21-12.json",
+      "manha": {
+        "referencia": "2 Samuel 23:5"
+      },
+      "noite": {
+        "referencia": "Ezequiel 16:10"
+      }
+    },
+    {
+      "data": "22-12",
+      "arquivo": "22-12.json",
+      "manha": {
+        "referencia": "Isaías 41:10"
+      },
+      "noite": {
+        "referencia": "Deuteronômio 32:5"
+      }
+    },
+    {
+      "data": "23-12",
+      "arquivo": "23-12.json",
+      "manha": {
+        "referencia": "Lucas 14:10"
+      },
+      "noite": {
+        "referencia": "Salmo 74:16"
+      }
+    },
+    {
+      "data": "24-12",
+      "arquivo": "24-12.json",
+      "manha": {
+        "referencia": "2 Coríntios 8:9"
+      },
+      "noite": {
+        "referencia": "Isaías 40:5"
+      }
+    },
+    {
+      "data": "25-12",
+      "arquivo": "25-12.json",
+      "manha": {
+        "referencia": "Isaías 7:14"
+      },
+      "noite": {
+        "referencia": "Jó 1:5"
+      }
+    },
+    {
+      "data": "26-12",
+      "arquivo": "26-12.json",
+      "manha": {
+        "referencia": "1 Coríntios 15:45"
+      },
+      "noite": {
+        "referencia": "Mateus 28:20"
+      }
+    },
+    {
+      "data": "27-12",
+      "arquivo": "27-12.json",
+      "manha": {
+        "referencia": "Jó 8:11"
+      },
+      "noite": {
+        "referencia": "Isaías 58:11"
+      }
+    },
+    {
+      "data": "28-12",
+      "arquivo": "28-12.json",
+      "manha": {
+        "referencia": "Gálatas 2:20"
+      },
+      "noite": {
+        "referencia": "Mateus 10:34"
+      }
+    },
+    {
+      "data": "29-12",
+      "arquivo": "29-12.json",
+      "manha": {
+        "referencia": "1 Samuel 7:12"
+      },
+      "noite": {
+        "referencia": "Mateus 22:42"
+      }
+    },
+    {
+      "data": "30-12",
+      "arquivo": "30-12.json",
+      "manha": {
+        "referencia": "Eclesiastes 7:8"
+      },
+      "noite": {
+        "referencia": "2 Samuel 2:26"
+      }
+    },
+    {
+      "data": "31-12",
+      "arquivo": "31-12.json",
+      "manha": {
+        "referencia": "João 7:37"
+      },
+      "noite": {
+        "referencia": "Jeremias 8:20"
+      }
+    }
+  ]
+}

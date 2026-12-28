@@ -1,0 +1,13 @@
+{
+  "slug": "2joao",
+  "nome": "2 João",
+  "abbrev": "2Jo",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 13
+    }
+  ]
+}

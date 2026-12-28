@@ -1,0 +1,579 @@
+{
+  "slug": "um_catecismo_puritano",
+  "capitulos": [
+    {
+      "titulo": "Pergunta 1. Qual é o fim principal do homem?",
+      "arquivo": "1.json",
+      "inicio": [
+        "O fim principal do homem é glorificar a Deus e gozá-lo para sempre."
+      ]
+    },
+    {
+      "titulo": "Pergunta 2. Qual regra Deus deu para nos orientar sobre como podemos glorificá-lo?",
+      "arquivo": "2.json",
+      "inicio": [
+        "A Palavra de Deus, contida nas Escrituras do Antigo e do Novo Testamento, é a única regra para nos orientar sobre como podemos glorificar a Deus e gozá-lo."
+      ]
+    },
+    {
+      "titulo": "Pergunta 3. O que as Escrituras ensinam principalmente?",
+      "arquivo": "3.json",
+      "inicio": [
+        "As Escrituras ensinam principalmente o que o homem deve crer a respeito de Deus, e o dever que Deus exige do homem."
+      ]
+    },
+    {
+      "titulo": "Pergunta 4. O que é Deus?",
+      "arquivo": "4.json",
+      "inicio": [
+        "Deus é Espírito, infinito, eterno e imutável no seu ser, sabedoria, poder, santidade, justiça, bondade e verdade."
+      ]
+    },
+    {
+      "titulo": "Pergunta 5. Há mais de um Deus?",
+      "arquivo": "5.json",
+      "inicio": [
+        "Há um só, o Deus vivo e verdadeiro."
+      ]
+    },
+    {
+      "titulo": "Pergunta 6. Quantas pessoas há na Divindade?",
+      "arquivo": "6.json",
+      "inicio": [
+        "Há três pessoas na Divindade: o Pai, o Filho e o Espírito Santo; e estes três são um só Deus, o mesmo em essência, iguais em poder e glória."
+      ]
+    },
+    {
+      "titulo": "Pergunta 7. Quais são os decretos de Deus?",
+      "arquivo": "7.json",
+      "inicio": [
+        "Os decretos de Deus são o seu propósito eterno, segundo o conselho da sua própria vontade, pelo qual, para a sua própria glória, ele preordenou tudo o que acontece."
+      ]
+    },
+    {
+      "titulo": "Pergunta 8. Como Deus executa os seus decretos?",
+      "arquivo": "8.json",
+      "inicio": [
+        "Deus executa os seus decretos nas obras da criação e da providência."
+      ]
+    },
+    {
+      "titulo": "Pergunta 9. O que é a obra da criação?",
+      "arquivo": "9.json",
+      "inicio": [
+        "A obra da criação é Deus fazer todas as coisas do nada, pela Palavra do seu poder, em seis dias normais e consecutivos, e tudo muito bom."
+      ]
+    },
+    {
+      "titulo": "Pergunta 10. Como Deus criou o homem?",
+      "arquivo": "10.json",
+      "inicio": [
+        "Deus criou o homem, homem e mulher, à sua própria imagem, em conhecimento, justiça e santidade, com domínio sobre as criaturas."
+      ]
+    },
+    {
+      "titulo": "Pergunta 11. Quais são as obras de providência de Deus?",
+      "arquivo": "11.json",
+      "inicio": [
+        "As obras de providência de Deus são a sua santíssima, sábia e poderosa preservação e governo de todas as suas criaturas e de todas as ações delas."
+      ]
+    },
+    {
+      "titulo": "Pergunta 12. Que ato especial de providência Deus exerceu para com o homem no estado em que foi criado?",
+      "arquivo": "12.json",
+      "inicio": [
+        "Quando Deus criou o homem, entrou com ele em um pacto de vida, sob a condição de perfeita obediência, proibindo-lhe comer da árvore do conhecimento do bem e do mal, sob pena de morte."
+      ]
+    },
+    {
+      "titulo": "Pergunta 13. Nossos primeiros pais permaneceram no estado em que foram criados?",
+      "arquivo": "13.json",
+      "inicio": [
+        "Nossos primeiros pais, sendo deixados à liberdade da sua própria vontade, caíram do estado em que foram criados, pecando contra Deus ao comerem do fruto proibido."
+      ]
+    },
+    {
+      "titulo": "Pergunta 14. O que é pecado?",
+      "arquivo": "14.json",
+      "inicio": [
+        "Pecado é toda falta de conformidade com a lei de Deus, ou toda transgressão dela."
+      ]
+    },
+    {
+      "titulo": "Pergunta 15. Toda a humanidade caiu na primeira transgressão de Adão?",
+      "arquivo": "15.json",
+      "inicio": [
+        "Sendo o pacto feito com Adão, não somente para ele, mas para a sua posteridade, toda a humanidade que dele descende por geração ordinária pecou nele e caiu com ele na sua primeira transgressão."
+      ]
+    },
+    {
+      "titulo": "Pergunta 16. A que estado a queda trouxe a humanidade?",
+      "arquivo": "16.json",
+      "inicio": [
+        "A queda trouxe a humanidade a um estado de pecado e miséria."
+      ]
+    },
+    {
+      "titulo": "Pergunta 17. Em que consiste a pecaminosidade daquele estado em que o homem caiu?",
+      "arquivo": "17.json",
+      "inicio": [
+        "A pecaminosidade daquele estado em que o homem caiu consiste na culpa do primeiro pecado de Adão, na falta da justiça original e na corrupção de toda a sua natureza, que comumente se chama pecado original, juntamente com todas as transgressões atuais que dele procedem."
+      ]
+    },
+    {
+      "titulo": "Pergunta 18. Qual é a miséria daquele estado em que o homem caiu?",
+      "arquivo": "18.json",
+      "inicio": [
+        "Toda a humanidade, pela sua queda, perdeu a comunhão com Deus, está sob a sua ira e maldição, e assim ficou sujeita a todas as misérias desta vida, à própria morte e às dores do inferno para sempre."
+      ]
+    },
+    {
+      "titulo": "Pergunta 19. Deus deixou toda a humanidade perecer no estado de pecado e miséria?",
+      "arquivo": "19.json",
+      "inicio": [
+        "Tendo Deus, desde toda a eternidade, por seu bom prazer, escolhido alguns para a vida eterna, entrou em um pacto de graça para livrá-los do estado de pecado e miséria e para trazê-los a um estado de salvação por um Redentor."
+      ]
+    },
+    {
+      "titulo": "Pergunta 20. Quem é o Redentor dos eleitos de Deus?",
+      "arquivo": "20.json",
+      "inicio": [
+        "O único Redentor dos eleitos de Deus é o Senhor Jesus Cristo, que, sendo o Filho eterno de Deus, se fez homem e assim foi e continua a ser Deus e homem, em duas naturezas distintas e uma só pessoa, para sempre."
+      ]
+    },
+    {
+      "titulo": "Pergunta 21. Como Cristo, sendo o Filho de Deus, se fez homem?",
+      "arquivo": "21.json",
+      "inicio": [
+        "Cristo, o Filho de Deus, se fez homem tomando para si um verdadeiro corpo e uma alma racional, sendo concebido pelo poder do Espírito Santo na Virgem Maria e nascido dela, sem pecado."
+      ]
+    },
+    {
+      "titulo": "Pergunta 22. Que ofícios Cristo exerce como nosso Redentor?",
+      "arquivo": "22.json",
+      "inicio": [
+        "Cristo, como nosso Redentor, exerce os ofícios de profeta, de sacerdote e de rei, tanto no seu estado de humilhação como no de exaltação."
+      ]
+    },
+    {
+      "titulo": "Pergunta 23. Como Cristo exerce o ofício de profeta?",
+      "arquivo": "23.json",
+      "inicio": [
+        "Cristo exerce o ofício de profeta revelando-nos, pela sua Palavra e pelo seu Espírito, a vontade de Deus para a nossa salvação."
+      ]
+    },
+    {
+      "titulo": "Pergunta 24. Como Cristo exerce o ofício de sacerdote?",
+      "arquivo": "24.json",
+      "inicio": [
+        "Cristo exerce o ofício de sacerdote oferecendo-se uma vez por todas em sacrifício para satisfazer a justiça divina e para nos reconciliar com Deus, e fazendo contínua intercessão por nós."
+      ]
+    },
+    {
+      "titulo": "Pergunta 25. Como Cristo exerce o ofício de rei?",
+      "arquivo": "25.json",
+      "inicio": [
+        "Cristo exerce o ofício de rei submetendo-nos a si, governando-nos e defendendo-nos, e reprimindo e vencendo todos os seus e nossos inimigos."
+      ]
+    },
+    {
+      "titulo": "Pergunta 26. Em que consistiu a humilhação de Cristo?",
+      "arquivo": "26.json",
+      "inicio": [
+        "A humilhação de Cristo consistiu em ter nascido, e isso em condição humilde, feito sob a lei, sofrendo as misérias desta vida, a ira de Deus e a morte maldita da cruz; em ter sido sepultado e em permanecer sob o poder da morte por um tempo."
+      ]
+    },
+    {
+      "titulo": "Pergunta 27. Em que consiste a exaltação de Cristo?",
+      "arquivo": "27.json",
+      "inicio": [
+        "A exaltação de Cristo consiste em ter ressuscitado dos mortos no terceiro dia, em ter subido ao céu e estar assentado à direita de Deus Pai, e em vir julgar o mundo no último dia."
+      ]
+    },
+    {
+      "titulo": "Pergunta 28. Como nos tornamos participantes da redenção comprada por Cristo?",
+      "arquivo": "28.json",
+      "inicio": [
+        "Tornamo-nos participantes da redenção comprada por Cristo pela aplicação eficaz que o seu Espírito Santo faz dela a nós."
+      ]
+    },
+    {
+      "titulo": "Pergunta 29. Como o Espírito nos aplica a redenção comprada por Cristo?",
+      "arquivo": "29.json",
+      "inicio": [
+        "O Espírito nos aplica a redenção comprada por Cristo operando a fé em nós e, por ela, unindo-nos a Cristo no nosso chamado eficaz."
+      ]
+    },
+    {
+      "titulo": "Pergunta 30. O que é o chamado eficaz?",
+      "arquivo": "30.json",
+      "inicio": [
+        "O chamado eficaz é a obra do Espírito de Deus pela qual, convencendo-nos do nosso pecado e miséria, iluminando a nossa mente no conhecimento de Cristo e renovando a nossa vontade, ele nos persuade e capacita a abraçar Jesus Cristo, que se nos oferece gratuitamente no evangelho."
+      ]
+    },
+    {
+      "titulo": "Pergunta 31. De que benefícios participam nesta vida os que são eficazmente chamados?",
+      "arquivo": "31.json",
+      "inicio": [
+        "Os que são eficazmente chamados participam nesta vida da justificação, da adoção, da santificação e dos vários benefícios que nesta vida as acompanham ou delas procedem."
+      ]
+    },
+    {
+      "titulo": "Pergunta 32. O que é a justificação?",
+      "arquivo": "32.json",
+      "inicio": [
+        "A justificação é um ato da livre graça de Deus, pelo qual ele perdoa todos os nossos pecados e nos aceita como justos diante dele, somente pela justiça de Cristo imputada a nós e recebida pela fé somente."
+      ]
+    },
+    {
+      "titulo": "Pergunta 33. O que é a adoção?",
+      "arquivo": "33.json",
+      "inicio": [
+        "A adoção é um ato da livre graça de Deus, pelo qual somos recebidos no número dos filhos de Deus e temos direito a todos os seus privilégios."
+      ]
+    },
+    {
+      "titulo": "Pergunta 34. O que é a santificação?",
+      "arquivo": "34.json",
+      "inicio": [
+        "A santificação é a obra do Espírito de Deus, pela qual somos renovados em todo o homem segundo a imagem de Deus e somos capacitados a morrer cada vez mais para o pecado e a viver para a justiça."
+      ]
+    },
+    {
+      "titulo": "Pergunta 35. Quais são os benefícios que nesta vida acompanham ou procedem da justificação, da adoção e da santificação?",
+      "arquivo": "35.json",
+      "inicio": [
+        "Os benefícios que nesta vida acompanham ou procedem da justificação são a segurança do amor de Deus, a paz de consciência, a alegria no Espírito Santo, o aumento da graça e a perseverança nela até o fim."
+      ]
+    },
+    {
+      "titulo": "Pergunta 36. Que benefícios os crentes recebem de Cristo na sua morte?",
+      "arquivo": "36.json",
+      "inicio": [
+        "As almas dos crentes, na sua morte, são aperfeiçoadas em santidade e passam imediatamente para a glória, e os seus corpos, estando ainda unidos a Cristo, descansam nos sepulcros até a ressurreição."
+      ]
+    },
+    {
+      "titulo": "Pergunta 37. Que benefícios os crentes recebem de Cristo na ressurreição?",
+      "arquivo": "37.json",
+      "inicio": [
+        "Na ressurreição, os crentes, ressuscitados em glória, serão abertamente reconhecidos e absolvidos no dia do juízo e feitos perfeitamente bem-aventurados, tanto em alma como em corpo, no pleno gozo de Deus por toda a eternidade."
+      ]
+    },
+    {
+      "titulo": "Pergunta 38. O que será feito dos ímpios na sua morte?",
+      "arquivo": "38.json",
+      "inicio": [
+        "As almas dos ímpios, na sua morte, serão lançadas nos tormentos do inferno, e os seus corpos jazerão nos sepulcros até a ressurreição e o juízo do grande dia."
+      ]
+    },
+    {
+      "titulo": "Pergunta 39. O que será feito dos ímpios no dia do juízo?",
+      "arquivo": "39.json",
+      "inicio": [
+        "No dia do juízo, os corpos dos ímpios, ressuscitados dos sepulcros, serão sentenciados, juntamente com as suas almas, a tormentos indizíveis, com o diabo e os seus anjos, para sempre."
+      ]
+    },
+    {
+      "titulo": "Pergunta 40. O que Deus revelou ao homem como regra da sua obediência?",
+      "arquivo": "40.json",
+      "inicio": [
+        "A regra que Deus primeiro revelou ao homem para a sua obediência é a lei moral, que está resumida nos dez mandamentos."
+      ]
+    },
+    {
+      "titulo": "Pergunta 41. Qual é o resumo dos dez mandamentos?",
+      "arquivo": "41.json",
+      "inicio": [
+        "O resumo dos dez mandamentos é amar o Senhor nosso Deus de todo o nosso coração, de toda a nossa alma, de toda a nossa força e de todo o nosso entendimento, e ao nosso próximo como a nós mesmos."
+      ]
+    },
+    {
+      "titulo": "Pergunta 42. Qual é o primeiro mandamento?",
+      "arquivo": "42.json",
+      "inicio": [
+        "O primeiro mandamento é: \"Não terás outros deuses diante de mim\" (Êxodo 20:2-3)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 43. O que se exige no primeiro mandamento?",
+      "arquivo": "43.json",
+      "inicio": [
+        "O primeiro mandamento exige que conheçamos e reconheçamos Deus como o único Deus verdadeiro e como o nosso Deus, e que o adoremos e glorifiquemos como tal."
+      ]
+    },
+    {
+      "titulo": "Pergunta 44. Qual é o segundo mandamento?",
+      "arquivo": "44.json",
+      "inicio": [
+        "O segundo mandamento é: \"Não farás para ti imagem de escultura, nem semelhança alguma do que há no céu acima, nem do que há na terra abaixo, nem do que há nas águas debaixo da terra; não te encurvarás a elas, nem as servirás; porque eu, o SENHOR teu Deus, sou Deus zeloso, que visito a iniquidade dos pais sobre os filhos até à terceira e quarta geração dos que me odeiam, e faço misericórdia a milhares dos que me amam, e guardam os meus mandamentos\" (Êxodo 20:4-6)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 45. O que se exige no segundo mandamento?",
+      "arquivo": "45.json",
+      "inicio": [
+        "O segundo mandamento exige que recebamos, observemos e guardemos na sua pureza e integridade todo o culto religioso e todas as ordenanças que Deus designou na sua Palavra."
+      ]
+    },
+    {
+      "titulo": "Pergunta 46. O que se proíbe no segundo mandamento?",
+      "arquivo": "46.json",
+      "inicio": [
+        "O segundo mandamento proíbe adorar a Deus por meio de imagens, ou de qualquer outro modo não designado na sua Palavra."
+      ]
+    },
+    {
+      "titulo": "Pergunta 47. Qual é o terceiro mandamento?",
+      "arquivo": "47.json",
+      "inicio": [
+        "O terceiro mandamento é: \"Não tomarás o nome do SENHOR teu Deus em vão; porque o SENHOR não terá por inocente o que tomar o seu nome em vão\" (Êxodo 20:7)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 48. O que se exige no terceiro mandamento?",
+      "arquivo": "48.json",
+      "inicio": [
+        "O terceiro mandamento exige o uso santo e reverente dos nomes, títulos e atributos de Deus, bem como das suas ordenanças, da sua Palavra e das suas obras."
+      ]
+    },
+    {
+      "titulo": "Pergunta 49. Qual é o quarto mandamento?",
+      "arquivo": "49.json",
+      "inicio": [
+        "O quarto mandamento é: \"Lembra-te do dia de sábado, para o santificar. Seis dias trabalharás, e farás toda a tua obra; mas o sétimo dia é o sábado do SENHOR teu Deus; nele não farás obra alguma, nem tu, nem teu filho, nem tua filha, nem o teu servo, nem a tua serva, nem o teu animal, nem o estrangeiro que está dentro das tuas portas; porque em seis dias fez o SENHOR os céus e a terra, o mar, e tudo o que neles há, e descansou no sétimo dia; por isso o SENHOR bendisse o dia de sábado, e o santificou\" (Êxodo 20:8-11)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 50. O que se exige no quarto mandamento?",
+      "arquivo": "50.json",
+      "inicio": [
+        "O quarto mandamento exige que guardemos santos para Deus os tempos determinados que ele designou na sua Palavra, expressamente um dia inteiro em cada sete, para ser um dia de descanso santo para ele."
+      ]
+    },
+    {
+      "titulo": "Pergunta 51. Como o dia de descanso deve ser santificado?",
+      "arquivo": "51.json",
+      "inicio": [
+        "O dia de descanso deve ser santificado por um santo repouso durante todo aquele dia, mesmo das ocupações e recreações mundanas que são lícitas nos outros dias, e passando todo o tempo nos exercícios públicos e particulares do culto de Deus, exceto a parte que se ocupa nas obras de necessidade e de misericórdia."
+      ]
+    },
+    {
+      "titulo": "Pergunta 52. Qual é o quinto mandamento?",
+      "arquivo": "52.json",
+      "inicio": [
+        "O quinto mandamento é: \"Honra a teu pai e a tua mãe, para que se prolonguem os teus dias na terra que o SENHOR teu Deus te dá\" (Êxodo 20:12)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 53. O que se exige no quinto mandamento?",
+      "arquivo": "53.json",
+      "inicio": [
+        "O quinto mandamento exige que se preserve a honra e se cumpram os deveres pertencentes a cada um nas suas várias posições e relações, como superiores, inferiores ou iguais."
+      ]
+    },
+    {
+      "titulo": "Pergunta 54. Qual é a razão anexada ao quinto mandamento?",
+      "arquivo": "54.json",
+      "inicio": [
+        "A razão anexada ao quinto mandamento é uma promessa de vida longa e prosperidade, na medida em que isso servir para a glória de Deus e para o bem deles, a todos os que guardam este mandamento."
+      ]
+    },
+    {
+      "titulo": "Pergunta 55. Qual é o sexto mandamento?",
+      "arquivo": "55.json",
+      "inicio": [
+        "O sexto mandamento é: \"Não matarás\" (Êxodo 20:13)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 56. O que se proíbe no sexto mandamento?",
+      "arquivo": "56.json",
+      "inicio": [
+        "O sexto mandamento proíbe tirar a nossa própria vida ou tirar injustamente a vida do nosso próximo, e tudo o que a isso tende."
+      ]
+    },
+    {
+      "titulo": "Pergunta 57. Qual é o sétimo mandamento?",
+      "arquivo": "57.json",
+      "inicio": [
+        "O sétimo mandamento é: \"Não cometerás adultério\" (Êxodo 20:14)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 58. O que se proíbe no sétimo mandamento?",
+      "arquivo": "58.json",
+      "inicio": [
+        "O sétimo mandamento proíbe todos os pensamentos, palavras e ações impuros."
+      ]
+    },
+    {
+      "titulo": "Pergunta 59. Qual é o oitavo mandamento?",
+      "arquivo": "59.json",
+      "inicio": [
+        "O oitavo mandamento é: \"Não furtarás\" (Êxodo 20:15)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 60. O que se proíbe no oitavo mandamento?",
+      "arquivo": "60.json",
+      "inicio": [
+        "O oitavo mandamento proíbe tudo o que injustamente prejudica, ou pode prejudicar, a riqueza ou os bens materiais, nossos ou do nosso próximo."
+      ]
+    },
+    {
+      "titulo": "Pergunta 61. Qual é o nono mandamento?",
+      "arquivo": "61.json",
+      "inicio": [
+        "O nono mandamento é: \"Não dirás falso testemunho contra o teu próximo\" (Êxodo 20:16)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 62. O que se exige no nono mandamento?",
+      "arquivo": "62.json",
+      "inicio": [
+        "O nono mandamento exige que se mantenha e promova a verdade entre homem e homem, e o bom nome nosso e do nosso próximo, especialmente no testemunho."
+      ]
+    },
+    {
+      "titulo": "Pergunta 63. Qual é o décimo mandamento?",
+      "arquivo": "63.json",
+      "inicio": [
+        "O décimo mandamento é: \"Não cobiçarás a casa do teu próximo, não cobiçarás a mulher do teu próximo, nem o seu servo, nem a sua serva, nem o seu boi, nem o seu jumento, nem coisa alguma que seja do teu próximo\" (Êxodo 20:17)."
+      ]
+    },
+    {
+      "titulo": "Pergunta 64. O que se proíbe no décimo mandamento?",
+      "arquivo": "64.json",
+      "inicio": [
+        "O décimo mandamento proíbe todo descontentamento com o nosso próprio estado, a inveja ou o pesar pelo bem do nosso próximo, e todas as emoções e afeições desordenadas por qualquer coisa que lhe pertença."
+      ]
+    },
+    {
+      "titulo": "Pergunta 65. Algum homem é capaz de guardar perfeitamente os mandamentos de Deus?",
+      "arquivo": "65.json",
+      "inicio": [
+        "Nenhum mero homem, desde a queda, é capaz de guardar perfeitamente em toda a sua vida os mandamentos de Deus, mas todos os dias os quebra em pensamento, palavra e obra."
+      ]
+    },
+    {
+      "titulo": "Pergunta 66. Todas as transgressões da lei são igualmente graves?",
+      "arquivo": "66.json",
+      "inicio": [
+        "Alguns pecados, em si mesmos e por causa de várias agravantes, são mais abomináveis aos olhos de Deus do que outros."
+      ]
+    },
+    {
+      "titulo": "Pergunta 67. O que todo pecado merece?",
+      "arquivo": "67.json",
+      "inicio": [
+        "Todo pecado merece a ira e a maldição de Deus, tanto nesta vida como na que há de vir."
+      ]
+    },
+    {
+      "titulo": "Pergunta 68. Como podemos escapar da ira e da maldição de Deus que merecemos por causa do pecado?",
+      "arquivo": "68.json",
+      "inicio": [
+        "Para escapar da ira e maldição de Deus, que merecemos por causa do pecado, devemos crer no Senhor Jesus Cristo, confiando somente no seu sangue e na sua justiça. Essa fé é acompanhada de arrependimento quanto ao passado e conduz à santidade no futuro."
+      ]
+    },
+    {
+      "titulo": "Pergunta 69. O que é a fé em Jesus Cristo?",
+      "arquivo": "69.json",
+      "inicio": [
+        "A fé em Jesus Cristo é uma graça salvadora pela qual o recebemos e repousamos somente nele para a salvação, conforme ele é apresentado no evangelho."
+      ]
+    },
+    {
+      "titulo": "Pergunta 70. O que é o arrependimento para a vida?",
+      "arquivo": "70.json",
+      "inicio": [
+        "O arrependimento para a vida é uma graça salvadora pela qual o pecador, por um verdadeiro sentimento dos seus pecados e pela compreensão da misericórdia de Deus em Cristo, com tristeza e ódio do seu pecado se afasta dele e se volta para Deus, com pleno propósito de buscar uma nova obediência."
+      ]
+    },
+    {
+      "titulo": "Pergunta 71. Quais são os meios exteriores pelos quais o Espírito Santo nos comunica os benefícios da redenção?",
+      "arquivo": "71.json",
+      "inicio": [
+        "Os meios exteriores e ordinários pelos quais o Espírito Santo nos comunica os benefícios da redenção de Cristo são a Palavra, pela qual as almas são geradas para a vida espiritual; o Batismo, a Ceia do Senhor, a Oração e a Meditação, pelos quais os crentes são ainda mais edificados na sua santíssima fé."
+      ]
+    },
+    {
+      "titulo": "Pergunta 72. Como a Palavra se torna eficaz para a salvação?",
+      "arquivo": "72.json",
+      "inicio": [
+        "O Espírito de Deus faz da leitura e, especialmente, da pregação da Palavra um meio eficaz de convencer e converter os pecadores, e de edificá-los em santidade e consolo, pela fé, para a salvação."
+      ]
+    },
+    {
+      "titulo": "Pergunta 73. Como a Palavra deve ser lida e ouvida para que se torne eficaz para a salvação?",
+      "arquivo": "73.json",
+      "inicio": [
+        "Para que a Palavra se torne eficaz para a salvação, devemos dedicar-nos a ela com diligência, preparo e oração, recebê-la com fé e amor, guardá-la no nosso coração e praticá-la na nossa vida."
+      ]
+    },
+    {
+      "titulo": "Pergunta 74. Como o Batismo e a Ceia do Senhor se tornam espiritualmente proveitosos?",
+      "arquivo": "74.json",
+      "inicio": [
+        "O Batismo e a Ceia do Senhor tornam-se espiritualmente proveitosos, não por alguma virtude neles, nem naquele que os administra, mas somente pela bênção de Cristo e pela operação do Espírito naqueles que os recebem pela fé."
+      ]
+    },
+    {
+      "titulo": "Pergunta 75. O que é o Batismo?",
+      "arquivo": "75.json",
+      "inicio": [
+        "O Batismo é uma ordenança do Novo Testamento, instituída por Jesus Cristo, para ser, para a pessoa batizada, um sinal da sua comunhão com ele, na sua morte, sepultamento e ressurreição, do seu enxerto nele, da remissão dos pecados e da sua entrega a Deus por meio de Jesus Cristo, para viver e andar em novidade de vida."
+      ]
+    },
+    {
+      "titulo": "Pergunta 76. A quem o Batismo deve ser administrado?",
+      "arquivo": "76.json",
+      "inicio": [
+        "O Batismo deve ser administrado a todos os que de fato professam arrependimento para com Deus e fé no nosso Senhor Jesus Cristo, e a nenhum outro."
+      ]
+    },
+    {
+      "titulo": "Pergunta 77. As crianças daqueles que professam ser crentes devem ser batizadas?",
+      "arquivo": "77.json",
+      "inicio": [
+        "As crianças daqueles que professam ser crentes não devem ser batizadas, porque não há na Sagrada Escritura nem mandamento nem exemplo do seu batismo."
+      ]
+    },
+    {
+      "titulo": "Pergunta 78. Como o batismo é corretamente administrado?",
+      "arquivo": "78.json",
+      "inicio": [
+        "O batismo é corretamente administrado por imersão, ou mergulhando todo o corpo da pessoa na água, em nome do Pai, e do Filho, e do Espírito Santo, segundo a instituição de Cristo e a prática dos apóstolos, e não por aspersão ou derramamento de água, nem por mergulhar alguma parte do corpo, segundo a tradição dos homens."
+      ]
+    },
+    {
+      "titulo": "Pergunta 79. Qual é o dever dos que foram corretamente batizados?",
+      "arquivo": "79.json",
+      "inicio": [
+        "É dever dos que foram corretamente batizados entregar-se a alguma igreja particular e ordenada de Jesus Cristo, para que andem irrepreensíveis em todos os mandamentos e ordenanças do Senhor."
+      ]
+    },
+    {
+      "titulo": "Pergunta 80. O que é a Ceia do Senhor?",
+      "arquivo": "80.json",
+      "inicio": [
+        "A Ceia do Senhor é uma ordenança do Novo Testamento, instituída por Jesus Cristo, na qual, ao dar e receber o pão e o vinho, conforme a sua determinação, a sua morte é anunciada, e os que a recebem dignamente são, não de modo corpóreo e carnal, mas pela fé, feitos participantes do seu corpo e do seu sangue, com todos os seus benefícios, para o seu alimento espiritual e crescimento na graça."
+      ]
+    },
+    {
+      "titulo": "Pergunta 81. O que se exige para receber dignamente a Ceia do Senhor?",
+      "arquivo": "81.json",
+      "inicio": [
+        "Exige-se daqueles que querem participar dignamente da Ceia do Senhor que se examinem quanto ao seu conhecimento, para discernir o corpo do Senhor; quanto à sua fé, para se alimentarem dele; quanto ao seu arrependimento, amor e nova obediência, para que, chegando indignamente, não comam e bebam juízo para si mesmos."
+      ]
+    },
+    {
+      "titulo": "Pergunta 82. O que significam as palavras \"até que ele venha\", usadas pelo apóstolo Paulo a respeito da Ceia do Senhor?",
+      "arquivo": "82.json",
+      "inicio": [
+        "As palavras \"até que ele venha\" nos ensinam claramente que nosso Senhor Jesus Cristo virá uma segunda vez, o que é a alegria e a esperança de todos os crentes."
+      ]
+    }
+  ]
+}

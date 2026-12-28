@@ -496,10 +496,28 @@ leitura do lembrete.
   primeira execução.
 - Conteúdo (Bíblia, comentários, falas divinas, introduções, devocionais,
   cronograma e livros da Biblioteca) vem de arquivos JSON em `assets/`,
-  carregados sob demanda: um arquivo por livro bíblico na Bíblia, nos
-  comentários, nas falas divinas e nas introduções; um por livro da
-  Biblioteca; e um arquivo anual para cada devocional (Manhã e Noite,
-  Promessas) e para o cronograma (comum e bissexto).
+  carregados sob demanda: na Bíblia, um arquivo por capítulo na pasta de
+  cada livro (`assets/biblia/<slug>/1.json`..., sem zero à esquerda, com
+  o índice leve `indice.json` ao lado, sem texto de versículo; a divisão
+  e a conferência são do `tools/biblia/dividir_biblia.py`, livro ainda
+  no JSON único continua lido na transição e divisão antiga com zero
+  (`0001.json`) continua aceita); um arquivo por livro nos comentários,
+  nas falas divinas e nas introduções; na Biblioteca, um arquivo por
+  capítulo na pasta de cada obra, com o índice leve ao lado (ver
+  "Biblioteca" abaixo; obra ainda não dividida continua no JSON único);
+  um arquivo por
+  dia em cada devocional anual (Manhã e Noite, Promessas e
+  *O Intérprete*, `1-1.json`..., sem zero à esquerda, manhã e noite
+  juntas no mesmo arquivo, com o índice
+  leve `indice.json` ao lado, sem texto de leitura, só data, arquivo,
+  referência e título; a divisão e a conferência são do
+  `tools/devocionais/dividir_devocionais.py`, e devocional ainda no JSON
+  único continua lido na transição); e um arquivo anual para o
+  cronograma (comum e bissexto). A busca na Bíblia varre os arquivos de
+  capítulo livro por livro, e a dos devocionais os arquivos de dia, só
+  quando a pessoa busca: o índice leve não duplica o texto num índice
+  de busca, e abrir um dia, aquecer o índice dos planos ou mostrar o
+  título da promessa não baixa texto de leitura além do dia aberto.
 
 ## Estrutura
 
@@ -522,7 +540,8 @@ lib/
                bronze), espacamento.dart (ritmo de espaçamento), toque.dart
                (alvo mínimo de toque) e tema.dart (monta o ThemeData)
   main.dart    navegação (barra/trilho), rotas e ponto de entrada
-assets/        biblia/ (66 livros, com introducoes/, comentarios/ e
+assets/        biblia/ (66 pastas de livro, um JSON por capítulo mais o
+               indice.json, com introducoes/, comentarios/ e
                falas_divinas/), devocionais/ (manha_noite/, promessas/,
                interprete/), biblioteca/ (livros/, sermoes/, revista/),
                cronograma, imagens, fontes e icone/ (fontes do ícone e da
@@ -560,7 +579,8 @@ e não são versionadas aqui.
 | 66 introduções | Completas, revisadas em fatos e linguagem; a frase final de cada uma conferida no original |
 | Comentários por versículo | 31.102, um por versículo, escritos e validados livro a livro |
 
-Regras que valem para os assets anuais (`assets/devocionais/*/*.json` e
+Regras que valem para os assets anuais (os dias em
+`assets/devocionais/*/*.json` e
 `assets/planos/cronograma*.json`):
 
 - **Chave de data é DD-MM**, dia primeiro, como se escreve a data em português.
@@ -706,21 +726,33 @@ para um livro volta para a estante.
   não restaura a fração salva, não grava posição e não marca o capítulo como
   lido ao chegar ao fim; "Terminar a leitura" não aparece e o fim do livro só
   volta ao sumário. O livro continua com o progresso que já tinha.
-- **Asset**: `assets/biblioteca/<seção>/<slug>.json` (`livros/`, `sermoes/`
-  ou `revista/`, pela seção da obra), `{slug, capitulos: [{titulo,
-  paragrafos: []}]}`. Carregado sob demanda, um livro por vez. Exceção: o
-  *Púlpito do Tabernáculo Metropolitano* é dividido, um JSON por sermão em
-  `assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/`
-  (`0001.json` a `3225.json`, na ordem dos capítulos, cada um `{titulo,
-  numero, ano, tema, paragrafos}`), com `indice.json` ao lado
+- **Asset**: obra dividida na pasta dela,
+  `assets/biblioteca/<seção>/<slug>/` (`livros/`, `sermoes/` ou
+  `revista/`, pela seção da obra): `indice.json` leve ao lado
   (`{slug, capitulos: [{titulo, numero, ano, tema, arquivo, inicio}]}`,
-  `inicio` com os 4 primeiros parágrafos, para o sumário e os filtros sem
-  ler os 3.225 arquivos). Enquanto está em inglês, os arquivos levam `_en`
-  (`indice_en.json`, `0001_en.json`...) e ficam fora do git, como os outros
-  `_en`; traduzido, cada sermão vai para o git sozinho, nenhum arquivo
-  perto do limite do GitHub. O leitor abre um sermão por vez
-  (`Biblioteca.capitulo`); a busca na Biblioteca ainda não lê obra dividida
-  por inteiro, só o índice.
+  `inicio` com os 4 primeiros parágrafos nos sermões, onde o filtro
+  pelo livro da Bíblia precisa deles, e só o primeiro nos livros comuns
+  e na revista) e um JSON
+  por capítulo sem zero à esquerda (`1.json`, `2.json`..., cada um
+  `{titulo, paragrafos}` mais os metadados que a obra traz). Na revista
+  é uma pasta por ano dentro da pasta dela (`1865/1.json`...`1892/N.json`,
+  numerando dentro do ano). Quem divide é o
+  `tools/biblioteca/dividir_biblioteca.py`, do menor para o maior,
+  conferindo contagem e conteúdo antes de tirar o JSON único e
+  acrescentando a entrada de asset de cada pasta ao `pubspec.yaml` só
+  depois de ela existir. Obra ainda não dividida continua lida do
+  `<slug>.json` único (`{slug, capitulos: [{titulo, paragrafos: []}]}`),
+  que é a queda da transição, e divisão antiga com zero (`0001.json`)
+  continua aceita na leitura. Enquanto está em inglês, os arquivos levam
+  `_en` (`indice_en.json`, `1_en.json`...) e ficam fora do git, como o
+  `_en` inteiro, com a exceção dos divididos do *Púlpito do Tabernáculo
+  Metropolitano*, que sobem no git como recurso extra e são renomeados
+  sem zero pelo `tools/biblioteca/ajustar_metropolitano.py`; traduzido,
+  cada capítulo vai para o git sozinho, nenhum arquivo perto do limite
+  do GitHub. Carregado sob demanda: o sumário, a busca por título ou
+  número e os filtros leem só o índice leve, sem baixar a obra toda; o
+  leitor abre um capítulo por vez (`Biblioteca.capitulo`) e a busca no
+  texto lê um capítulo por vez, sem guardar a estante em memória.
 - **Capa**: `assets/imagens/capa_<slug>.webp`, 450x600, na família das capas
   de livro descrita em `DESIGN.md` (couro na cor da obra, pintura do tema,
   Spurgeon num medalhão). Sem o arquivo, aparece uma capa tipográfica.

@@ -1,0 +1,19 @@
+{
+  "slug": "ageu",
+  "nome": "Ageu",
+  "abbrev": "Ag",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 15
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 23
+    }
+  ]
+}

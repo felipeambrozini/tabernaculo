@@ -1,0 +1,4397 @@
+{
+  "livro": "interprete",
+  "dias": [
+    {
+      "data": "01-01",
+      "arquivo": "1-1.json",
+      "manha": {
+        "titulo": "O SENHOR é a minha luz",
+        "referencia": "Gênesis 1:1-5; João 1:1-14"
+      },
+      "noite": {
+        "titulo": "Cria em mim um coração limpo",
+        "referencia": "Gênesis 1:6-13; Provérbios 8:22-36"
+      }
+    },
+    {
+      "data": "02-01",
+      "arquivo": "2-1.json",
+      "manha": {
+        "titulo": "Louvai ao SENHOR",
+        "referencia": "Gênesis 1:14-23; Salmo 148:1-14"
+      },
+      "noite": {
+        "titulo": "O teu Criador é o teu marido",
+        "referencia": "Gênesis 1:26-27, 29, 31; Gênesis 2:7-10, 15-18, 21-25"
+      }
+    },
+    {
+      "data": "03-01",
+      "arquivo": "3-1.json",
+      "manha": {
+        "titulo": "Jesus Cristo é o Senhor",
+        "referencia": "Salmo 8:1-9"
+      },
+      "noite": {
+        "titulo": "Descansa no SENHOR",
+        "referencia": "Gênesis 2:1-3; Êxodo 20:8-11; Marcos 2:23-28; Lucas 14:1-5"
+      }
+    },
+    {
+      "data": "04-01",
+      "arquivo": "4-1.json",
+      "manha": {
+        "titulo": "O salário do pecado é a morte",
+        "referencia": "Gênesis 3:1-19"
+      },
+      "noite": {
+        "titulo": "O SENHOR justiça nossa",
+        "referencia": "Romanos 5:12-21"
+      }
+    },
+    {
+      "data": "05-01",
+      "arquivo": "5-1.json",
+      "manha": {
+        "titulo": "Senhor, salva-me",
+        "referencia": "Romanos 3:9-26"
+      },
+      "noite": {
+        "titulo": "O amor é de Deus",
+        "referencia": "Gênesis 4:1-15; 1 João 3:10-15"
+      }
+    },
+    {
+      "data": "06-01",
+      "arquivo": "6-1.json",
+      "manha": {
+        "titulo": "Permanecei em mim",
+        "referencia": "Gênesis 5:21-24; Salmo 19:10; Hebreus 11:5-6; Judas 1:14-15"
+      },
+      "noite": {
+        "titulo": "Já está próximo o fim de todas as coisas",
+        "referencia": "Gênesis 6:5-22"
+      }
+    },
+    {
+      "data": "07-01",
+      "arquivo": "7-1.json",
+      "manha": {
+        "titulo": "Eu lhes dou a vida eterna",
+        "referencia": "Gênesis 7:1-5, 11-23"
+      },
+      "noite": {
+        "titulo": "O meu Deus, nele confiarei",
+        "referencia": "Salmo 91:1-16"
+      }
+    },
+    {
+      "data": "08-01",
+      "arquivo": "8-1.json",
+      "manha": {
+        "titulo": "Volta, ó minha alma, ao teu repouso",
+        "referencia": "Gênesis 8:1-12, 15-22"
+      },
+      "noite": {
+        "titulo": "Sempre se lembrará do seu pacto",
+        "referencia": "Gênesis 9:8-17; Isaías 54:4-10"
+      }
+    },
+    {
+      "data": "09-01",
+      "arquivo": "9-1.json",
+      "manha": {
+        "titulo": "O SENHOR reina",
+        "referencia": "Gênesis 11:1-9; Salmo 33:10-22"
+      },
+      "noite": {
+        "titulo": "Sou estrangeiro para contigo",
+        "referencia": "Gênesis 12:1-8; Hebreus 11:8-10; 2 Coríntios 6:14-18"
+      }
+    },
+    {
+      "data": "10-01",
+      "arquivo": "10-1.json",
+      "manha": {
+        "titulo": "Não mintais uns aos outros",
+        "referencia": "Gênesis 12:10-20; Gênesis 13:1-4"
+      },
+      "noite": {
+        "titulo": "Todas as coisas são vossas",
+        "referencia": "Gênesis 13:5-18"
+      }
+    },
+    {
+      "data": "11-01",
+      "arquivo": "11-1.json",
+      "manha": {
+        "titulo": "Ensina as minhas mãos para a guerra",
+        "referencia": "Gênesis 14:1-3, 10-12, 14-24"
+      },
+      "noite": {
+        "titulo": "Vivendo sempre para interceder por eles",
+        "referencia": "Hebreus 7:1-17, 20-25"
+      }
+    },
+    {
+      "data": "12-01",
+      "arquivo": "12-1.json",
+      "manha": {
+        "titulo": "Eu sou o teu escudo",
+        "referencia": "Gênesis 15:1-18"
+      },
+      "noite": {
+        "titulo": "Cristo é tudo",
+        "referencia": "Romanos 4:1-25"
+      }
+    },
+    {
+      "data": "13-01",
+      "arquivo": "13-1.json",
+      "manha": {
+        "titulo": "Tu és o Deus que me vê",
+        "referencia": "Gênesis 16:1-15"
+      },
+      "noite": {
+        "titulo": "Sonda-me, ó Deus",
+        "referencia": "Salmo 139:1-24"
+      }
+    },
+    {
+      "data": "14-01",
+      "arquivo": "14-1.json",
+      "manha": {
+        "titulo": "Há alguma coisa demasiado difícil para o SENHOR?",
+        "referencia": "Gênesis 18:1-15"
+      },
+      "noite": {
+        "titulo": "Orai sem cessar",
+        "referencia": "Gênesis 18:16-17, 22-33"
+      }
+    },
+    {
+      "data": "15-01",
+      "arquivo": "15-1.json",
+      "manha": {
+        "titulo": "Eu roguei por ti",
+        "referencia": "Lucas 13:1-9"
+      },
+      "noite": {
+        "titulo": "Lembrai-vos da mulher de Ló",
+        "referencia": "Gênesis 19:1-3, 15-26"
+      }
+    },
+    {
+      "data": "16-01",
+      "arquivo": "16-1.json",
+      "manha": {
+        "titulo": "Os teus testemunhos são mui firmes",
+        "referencia": "Gênesis 21:1-21"
+      },
+      "noite": {
+        "titulo": "Somos filhos da promessa",
+        "referencia": "Gálatas 4:21-31; Gálatas 5:1-6"
+      }
+    },
+    {
+      "data": "17-01",
+      "arquivo": "17-1.json",
+      "manha": {
+        "titulo": "Não seja como eu quero, mas como tu queres",
+        "referencia": "Gênesis 22:1-19"
+      },
+      "noite": {
+        "titulo": "Ele verá o trabalho da sua alma",
+        "referencia": "Isaías 53:1-12"
+      }
+    },
+    {
+      "data": "18-01",
+      "arquivo": "18-1.json",
+      "manha": {
+        "titulo": "O justo viverá pela fé",
+        "referencia": "Gálatas 3:6-18"
+      },
+      "noite": {
+        "titulo": "Estai vós também apercebidos",
+        "referencia": "Gênesis 23:1-19"
+      }
+    },
+    {
+      "data": "19-01",
+      "arquivo": "19-1.json",
+      "manha": {
+        "titulo": "Os teus mortos viverão",
+        "referencia": "Jó 14:1-15"
+      },
+      "noite": {
+        "titulo": "O SENHOR te guiará continuamente",
+        "referencia": "Gênesis 24:1-4, 10-19, 21-31"
+      }
+    },
+    {
+      "data": "20-01",
+      "arquivo": "20-1.json",
+      "manha": {
+        "titulo": "Segue-me tu",
+        "referencia": "Gênesis 24:50-67"
+      },
+      "noite": {
+        "titulo": "Não ameis o mundo",
+        "referencia": "Hebreus 11:8-19"
+      }
+    },
+    {
+      "data": "21-01",
+      "arquivo": "21-1.json",
+      "manha": {
+        "titulo": "De nenhum dos seus atos ele presta contas",
+        "referencia": "Romanos 9:1-13"
+      },
+      "noite": {
+        "titulo": "Ampara-me",
+        "referencia": "Gênesis 25:27-34; Hebreus 12:15-17"
+      }
+    },
+    {
+      "data": "22-01",
+      "arquivo": "22-1.json",
+      "manha": {
+        "titulo": "O homem justo aborrece a mentira",
+        "referencia": "Gênesis 27:1-5, 17-29"
+      },
+      "noite": {
+        "titulo": "Não te deixarei",
+        "referencia": "Gênesis 28:10-22"
+      }
+    },
+    {
+      "data": "23-01",
+      "arquivo": "23-1.json",
+      "manha": {
+        "titulo": "O Senhor é o meu ajudador",
+        "referencia": "Gênesis 31:36-44; Salmo 124:1-8"
+      },
+      "noite": {
+        "titulo": "Eu me entrego à oração",
+        "referencia": "Gênesis 32:6-13, 21-31"
+      }
+    },
+    {
+      "data": "24-01",
+      "arquivo": "24-1.json",
+      "manha": {
+        "titulo": "No mundo tereis tribulações",
+        "referencia": "Gênesis 37:2-14, 18-24, 28, 31-35"
+      },
+      "noite": {
+        "titulo": "O SENHOR preservará a tua alma",
+        "referencia": "Gênesis 39:1-6, 16-23"
+      }
+    },
+    {
+      "data": "25-01",
+      "arquivo": "25-1.json",
+      "manha": {
+        "titulo": "Deus é por mim",
+        "referencia": "Gênesis 40:1, 3-23"
+      },
+      "noite": {
+        "titulo": "O segredo do SENHOR está com aqueles que o temem",
+        "referencia": "Gênesis 41:1, 8-16, 25-36"
+      }
+    },
+    {
+      "data": "26-01",
+      "arquivo": "26-1.json",
+      "manha": {
+        "titulo": "Todas as coisas contribuem juntamente para o bem",
+        "referencia": "Gênesis 41:37-43, 46-57"
+      },
+      "noite": {
+        "titulo": "O SENHOR prova o justo",
+        "referencia": "Gênesis 42:1-4, 6-10, 13-24"
+      }
+    },
+    {
+      "data": "27-01",
+      "arquivo": "27-1.json",
+      "manha": {
+        "titulo": "Não temas, porque eu sou contigo",
+        "referencia": "Gênesis 43:1-14"
+      },
+      "noite": {
+        "titulo": "O seu estandarte sobre mim era o amor",
+        "referencia": "Gênesis 43:15-16, 18-23, 26-34"
+      }
+    },
+    {
+      "data": "28-01",
+      "arquivo": "28-1.json",
+      "manha": {
+        "titulo": "Tu defendeste as causas da minha alma",
+        "referencia": "Gênesis 44:14-34"
+      },
+      "noite": {
+        "titulo": "Ele me amou",
+        "referencia": "Gênesis 45:1-15"
+      }
+    },
+    {
+      "data": "29-01",
+      "arquivo": "29-1.json",
+      "manha": {
+        "titulo": "O SENHOR proverá",
+        "referencia": "Gênesis 45:16-28"
+      },
+      "noite": {
+        "titulo": "Nós o veremos como ele é",
+        "referencia": "Gênesis 46:29-34; Gênesis 47:2-10, 12"
+      }
+    },
+    {
+      "data": "30-01",
+      "arquivo": "30-1.json",
+      "manha": {
+        "titulo": "Rendei graças ao SENHOR",
+        "referencia": "Salmo 105:1-23"
+      },
+      "noite": {
+        "titulo": "Deus será convosco",
+        "referencia": "Gênesis 48:1-5, 8-21"
+      }
+    },
+    {
+      "data": "31-01",
+      "arquivo": "31-1.json",
+      "manha": {
+        "titulo": "O SENHOR te abençoe, e te guarde",
+        "referencia": "Gênesis 49:1-15"
+      },
+      "noite": {
+        "titulo": "Esperei pela tua salvação, ó SENHOR",
+        "referencia": "Gênesis 49:16-33"
+      }
+    },
+    {
+      "data": "01-02",
+      "arquivo": "1-2.json",
+      "manha": {
+        "titulo": "Não ignoramos os ardis de Satanás",
+        "referencia": "Jó 1:1-12"
+      },
+      "noite": {
+        "titulo": "Muitas são as aflições do justo",
+        "referencia": "Jó 1:13-22"
+      }
+    },
+    {
+      "data": "02-02",
+      "arquivo": "2-2.json",
+      "manha": {
+        "titulo": "Bem-aventurado o homem que suporta a tentação",
+        "referencia": "Jó 2:1-13"
+      },
+      "noite": {
+        "titulo": "Em seis angústias te livrará",
+        "referencia": "Jó 4:12-21; Jó 5:17-27"
+      }
+    },
+    {
+      "data": "03-02",
+      "arquivo": "3-2.json",
+      "manha": {
+        "titulo": "Eu sou o SENHOR, não mudo",
+        "referencia": "Jó 23:1-17"
+      },
+      "noite": {
+        "titulo": "O temor do SENHOR é o princípio da sabedoria",
+        "referencia": "Jó 28:1-28"
+      }
+    },
+    {
+      "data": "04-02",
+      "arquivo": "4-2.json",
+      "manha": {
+        "titulo": "Eu operarei, e quem o impedirá?",
+        "referencia": "Jó 38:1-11, 16-17, 22-23, 31-41"
+      },
+      "noite": {
+        "titulo": "Tu és Deus só",
+        "referencia": "Jó 39:19-30; Jó 40:1-14"
+      }
+    },
+    {
+      "data": "05-02",
+      "arquivo": "5-2.json",
+      "manha": {
+        "titulo": "Sei que tu podes fazer todas as coisas",
+        "referencia": "Jó 42:1-13"
+      },
+      "noite": {
+        "titulo": "O Senhor não retarda a sua promessa",
+        "referencia": "Êxodo 1:1-14, 22"
+      }
+    },
+    {
+      "data": "06-02",
+      "arquivo": "6-2.json",
+      "manha": {
+        "titulo": "Quem é do SENHOR?",
+        "referencia": "Êxodo 2:1-10; Hebreus 11:24-26; Atos 7:22-29"
+      },
+      "noite": {
+        "titulo": "Certamente vi a aflição do meu povo",
+        "referencia": "Êxodo 3:1-8, 10-20"
+      }
+    },
+    {
+      "data": "07-02",
+      "arquivo": "7-2.json",
+      "manha": {
+        "titulo": "Quando sou fraco, então é que sou forte",
+        "referencia": "Êxodo 4:1-16; Jeremias 1:6-9"
+      },
+      "noite": {
+        "titulo": "Ainda que cause tristeza, contudo terá compaixão",
+        "referencia": "Êxodo 5:1-4, 6-23"
+      }
+    },
+    {
+      "data": "08-02",
+      "arquivo": "8-2.json",
+      "manha": {
+        "titulo": "A soberba precede a destruição",
+        "referencia": "Êxodo 7:1-5, 10-22"
+      },
+      "noite": {
+        "titulo": "O SENHOR destruirá a casa dos soberbos",
+        "referencia": "Salmo 105:24-38"
+      }
+    },
+    {
+      "data": "09-02",
+      "arquivo": "9-2.json",
+      "manha": {
+        "titulo": "Quando eu vir o sangue, passarei sobre vós",
+        "referencia": "Êxodo 12:1-15; 1 Coríntios 5:6-8"
+      },
+      "noite": {
+        "titulo": "O SENHOR remiu Jacó",
+        "referencia": "Êxodo 12:21-36"
+      }
+    },
+    {
+      "data": "10-02",
+      "arquivo": "10-2.json",
+      "manha": {
+        "titulo": "Ficai quietos, e vede a salvação do SENHOR",
+        "referencia": "Êxodo 13:17-18, 20-22; Êxodo 14:1-5, 8-14"
+      },
+      "noite": {
+        "titulo": "O SENHOR reinará para todo o sempre",
+        "referencia": "Êxodo 14:15-31"
+      }
+    },
+    {
+      "data": "11-02",
+      "arquivo": "11-2.json",
+      "manha": {
+        "titulo": "Triunfou gloriosamente",
+        "referencia": "Êxodo 15:1-21"
+      },
+      "noite": {
+        "titulo": "Tu és o Senhor que faz maravilhas",
+        "referencia": "Salmo 77:1-20"
+      }
+    },
+    {
+      "data": "12-02",
+      "arquivo": "12-2.json",
+      "manha": {
+        "titulo": "O SENHOR ouve as vossas murmurações",
+        "referencia": "Êxodo 15:22-27; Êxodo 16:1-10"
+      },
+      "noite": {
+        "titulo": "Eu sou o pão vivo",
+        "referencia": "Êxodo 16:11-31"
+      }
+    },
+    {
+      "data": "13-02",
+      "arquivo": "13-2.json",
+      "manha": {
+        "titulo": "Aquele que crê em mim tem a vida eterna",
+        "referencia": "Êxodo 16:32-35; João 6:47-58"
+      },
+      "noite": {
+        "titulo": "Não estejais inquietos por coisa alguma",
+        "referencia": "Mateus 6:25-34; Salmo 23:1-6"
+      }
+    },
+    {
+      "data": "14-02",
+      "arquivo": "14-2.json",
+      "manha": {
+        "titulo": "Dou águas no deserto",
+        "referencia": "Êxodo 17:1-7; Isaías 41:17-18; Isaías 43:18-21"
+      },
+      "noite": {
+        "titulo": "Vigiai e orai",
+        "referencia": "Êxodo 17:8-16; Deuteronômio 25:17-19"
+      }
+    },
+    {
+      "data": "15-02",
+      "arquivo": "15-2.json",
+      "manha": {
+        "titulo": "A Deus tudo é possível",
+        "referencia": "Salmo 78:13-32"
+      },
+      "noite": {
+        "titulo": "Cheguemos com confiança ao Trono",
+        "referencia": "Êxodo 19:1, 3-6, 10-11, 16-18, 20-23; Hebreus 12:18-26"
+      }
+    },
+    {
+      "data": "16-02",
+      "arquivo": "16-2.json",
+      "manha": {
+        "titulo": "Ó Deus, tem misericórdia de mim, pecador",
+        "referencia": "Êxodo 20:1-17"
+      },
+      "noite": {
+        "titulo": "Quem crer e for batizado será salvo",
+        "referencia": "Romanos 10:1-21"
+      }
+    },
+    {
+      "data": "17-02",
+      "arquivo": "17-2.json",
+      "manha": {
+        "titulo": "Temos entrada pela fé",
+        "referencia": "Hebreus 9:1-14"
+      },
+      "noite": {
+        "titulo": "A nossa comunhão é com o Pai",
+        "referencia": "Êxodo 24:1-15, 18"
+      }
+    },
+    {
+      "data": "18-02",
+      "arquivo": "18-2.json",
+      "manha": {
+        "titulo": "Sede santos",
+        "referencia": "Êxodo 30:11-16; 1 Pedro 1:15-21"
+      },
+      "noite": {
+        "titulo": "Guardai-vos dos ídolos",
+        "referencia": "Êxodo 32:1-14"
+      }
+    },
+    {
+      "data": "19-02",
+      "arquivo": "19-2.json",
+      "manha": {
+        "titulo": "Se alguém pecar, temos um advogado",
+        "referencia": "Êxodo 32:15-20, 30-35"
+      },
+      "noite": {
+        "titulo": "A minha presença irá contigo",
+        "referencia": "Êxodo 33:1-7, 12-23"
+      }
+    },
+    {
+      "data": "20-02",
+      "arquivo": "20-2.json",
+      "manha": {
+        "titulo": "Deus olha para o coração",
+        "referencia": "1 Coríntios 10:1-12; Salmo 95:1-11"
+      },
+      "noite": {
+        "titulo": "Faze resplandecer a tua face sobre o teu servo",
+        "referencia": "Êxodo 34:1-5, 28-35"
+      }
+    },
+    {
+      "data": "21-02",
+      "arquivo": "21-2.json",
+      "manha": {
+        "titulo": "Ele é todo desejável",
+        "referencia": "2 Coríntios 3:7-18"
+      },
+      "noite": {
+        "titulo": "Vós sois de Cristo",
+        "referencia": "Êxodo 35:4-5, 20-29; 2 Coríntios 9:6-8; 1 Coríntios 16:2"
+      }
+    },
+    {
+      "data": "22-02",
+      "arquivo": "22-2.json",
+      "manha": {
+        "titulo": "Ele acabou a transgressão",
+        "referencia": "Levítico 4:1-12; Hebreus 13:10-14"
+      },
+      "noite": {
+        "titulo": "O SENHOR teu Deus é um Deus zeloso",
+        "referencia": "Levítico 10:1-11"
+      }
+    },
+    {
+      "data": "23-02",
+      "arquivo": "23-2.json",
+      "manha": {
+        "titulo": "Todos nós somos como o imundo",
+        "referencia": "Levítico 13:12-17, 45-46"
+      },
+      "noite": {
+        "titulo": "Purifica-me com hissopo, e ficarei limpo",
+        "referencia": "Levítico 14:1-7; Marcos 1:40-45"
+      }
+    },
+    {
+      "data": "24-02",
+      "arquivo": "24-2.json",
+      "manha": {
+        "titulo": "Ele levou o pecado de muitos",
+        "referencia": "Levítico 16:1-10, 15-22"
+      },
+      "noite": {
+        "titulo": "Celebremos a festa",
+        "referencia": "Levítico 23:26-32, 37-43"
+      }
+    },
+    {
+      "data": "25-02",
+      "arquivo": "25-2.json",
+      "manha": {
+        "titulo": "Santificado seja o teu nome",
+        "referencia": "Levítico 24:10-16, 23; Hebreus 10:28-31"
+      },
+      "noite": {
+        "titulo": "O ano dos meus remidos é chegado",
+        "referencia": "Levítico 25:8-17, 25-28, 39-42"
+      }
+    },
+    {
+      "data": "26-02",
+      "arquivo": "26-2.json",
+      "manha": {
+        "titulo": "Alegrem-se os justos",
+        "referencia": "Números 10:29-36; Salmo 68:1-8"
+      },
+      "noite": {
+        "titulo": "Eu sou o teu Deus",
+        "referencia": "Números 11:4-5, 10-23"
+      }
+    },
+    {
+      "data": "27-02",
+      "arquivo": "27-2.json",
+      "manha": {
+        "titulo": "Não extingais o Espírito",
+        "referencia": "Números 11:24-34"
+      },
+      "noite": {
+        "titulo": "A caridade não é invejosa",
+        "referencia": "Números 12:1-15"
+      }
+    },
+    {
+      "data": "28-02",
+      "arquivo": "28-2.json",
+      "manha": {
+        "titulo": "Andamos por fé, e não por vista",
+        "referencia": "Números 13:1-2, 17-21, 23-33"
+      },
+      "noite": {
+        "titulo": "Tende fé em Deus",
+        "referencia": "Números 14:1-21"
+      }
+    },
+    {
+      "data": "29-02",
+      "arquivo": "29-2.json",
+      "manha": {
+        "titulo": "Quanto ao mais, irmãos meus, regozijai-vos no Senhor",
+        "referencia": "Filipenses 3:1-14"
+      },
+      "noite": {
+        "titulo": "O Senhor conhece os que são seus",
+        "referencia": "Apocalipse 7:1-10"
+      }
+    },
+    {
+      "data": "01-03",
+      "arquivo": "1-3.json",
+      "manha": {
+        "titulo": "O pecado, sendo consumado, gera a morte",
+        "referencia": "Números 14:26-32, 36-45"
+      },
+      "noite": {
+        "titulo": "Ele lembra-se de que somos pó",
+        "referencia": "Salmo 90:1-17"
+      }
+    },
+    {
+      "data": "02-03",
+      "arquivo": "2-3.json",
+      "manha": {
+        "titulo": "Abstende-vos de toda a aparência do mal",
+        "referencia": "Deuteronômio 14:1-21"
+      },
+      "noite": {
+        "titulo": "Não sejamos cobiçosos de vanglória",
+        "referencia": "Números 16:1-4, 16-24, 26-34"
+      }
+    },
+    {
+      "data": "03-03",
+      "arquivo": "3-3.json",
+      "manha": {
+        "titulo": "Ó, guarda a minha alma e livra-me",
+        "referencia": "Números 16:41-50"
+      },
+      "noite": {
+        "titulo": "Exaltei um escolhido dentre o povo",
+        "referencia": "Números 17:1-13"
+      }
+    },
+    {
+      "data": "04-03",
+      "arquivo": "4-3.json",
+      "manha": {
+        "titulo": "Eu, o SENHOR teu Deus, sou Deus zeloso",
+        "referencia": "Números 20:1-13"
+      },
+      "noite": {
+        "titulo": "Cantai em alta voz a Deus, a nossa força",
+        "referencia": "Salmo 81:1-16"
+      }
+    },
+    {
+      "data": "05-03",
+      "arquivo": "5-3.json",
+      "manha": {
+        "titulo": "Olhai para mim, e sede salvos",
+        "referencia": "Números 21:4-8; João 3:14-17"
+      },
+      "noite": {
+        "titulo": "Somos mais do que vencedores",
+        "referencia": "Deuteronômio 2:26-37; Deuteronômio 3:1-5"
+      }
+    },
+    {
+      "data": "06-03",
+      "arquivo": "6-3.json",
+      "manha": {
+        "titulo": "Nenhuma arma forjada contra ti prosperará",
+        "referencia": "Números 22:1-20"
+      },
+      "noite": {
+        "titulo": "Guardai-vos da avareza",
+        "referencia": "Números 22:21-35"
+      }
+    },
+    {
+      "data": "07-03",
+      "arquivo": "7-3.json",
+      "manha": {
+        "titulo": "Não há encantamento contra Jacó",
+        "referencia": "Números 23:13-24"
+      },
+      "noite": {
+        "titulo": "O SENHOR é tardio em irar-se",
+        "referencia": "Salmo 106:13-33"
+      }
+    },
+    {
+      "data": "08-03",
+      "arquivo": "8-3.json",
+      "manha": {
+        "titulo": "Guarda diligentemente a tua alma",
+        "referencia": "Deuteronômio 4:9-20, 23-24"
+      },
+      "noite": {
+        "titulo": "O homem não vive só de pão",
+        "referencia": "Deuteronômio 8:1-20"
+      }
+    },
+    {
+      "data": "09-03",
+      "arquivo": "9-3.json",
+      "manha": {
+        "titulo": "Sede misericordiosos",
+        "referencia": "Deuteronômio 21:22-23; Deuteronômio 22:1-12"
+      },
+      "noite": {
+        "titulo": "Todos os seus caminhos são juízo",
+        "referencia": "Deuteronômio 32:1-20"
+      }
+    },
+    {
+      "data": "10-03",
+      "arquivo": "10-3.json",
+      "manha": {
+        "titulo": "O Deus eterno é o teu refúgio",
+        "referencia": "Números 35:9-12, 14-16, 19, 22-28"
+      },
+      "noite": {
+        "titulo": "Todos os seus santos estão na tua mão",
+        "referencia": "Deuteronômio 33:1-3, 6-17"
+      }
+    },
+    {
+      "data": "11-03",
+      "arquivo": "11-3.json",
+      "manha": {
+        "titulo": "Debaixo estão os braços eternos",
+        "referencia": "Deuteronômio 33:18-29"
+      },
+      "noite": {
+        "titulo": "Seja feita a tua vontade",
+        "referencia": "Deuteronômio 1:34-38; Deuteronômio 3:23-28"
+      }
+    },
+    {
+      "data": "12-03",
+      "arquivo": "12-3.json",
+      "manha": {
+        "titulo": "Os teus olhos verão a terra que está muito longe",
+        "referencia": "Deuteronômio 34:1-12"
+      },
+      "noite": {
+        "titulo": "Considerai o Sumo Sacerdote da nossa profissão",
+        "referencia": "Hebreus 3:1-6; Atos 7:37-41, 44-45"
+      }
+    },
+    {
+      "data": "13-03",
+      "arquivo": "13-3.json",
+      "manha": {
+        "titulo": "Há de haver ressurreição dos mortos",
+        "referencia": "Jó 19:21-27; Isaías 26:19-21; Daniel 12:2-3, 13"
+      },
+      "noite": {
+        "titulo": "Eis o Cordeiro de Deus",
+        "referencia": "Marcos 15:16-38"
+      }
+    },
+    {
+      "data": "14-03",
+      "arquivo": "14-3.json",
+      "manha": {
+        "titulo": "Para vós, os que credes, ele é precioso",
+        "referencia": "1 Pedro 2:1-10"
+      },
+      "noite": {
+        "titulo": "Honra a teu pai e a tua mãe",
+        "referencia": "Efésios 6:1-10"
+      }
+    },
+    {
+      "data": "15-03",
+      "arquivo": "15-3.json",
+      "manha": {
+        "titulo": "Escondi a tua palavra no meu coração",
+        "referencia": "Salmo 119:1-16"
+      },
+      "noite": {
+        "titulo": "Cristo Jesus nos é feito sabedoria",
+        "referencia": "Provérbios 26:1-16"
+      }
+    },
+    {
+      "data": "16-03",
+      "arquivo": "16-3.json",
+      "manha": {
+        "titulo": "Sede prudentes como as serpentes, e inocentes como as pombas",
+        "referencia": "Provérbios 26:17-28"
+      },
+      "noite": {
+        "titulo": "Buscai o SENHOR enquanto se pode achar",
+        "referencia": "Isaías 55:1-13"
+      }
+    },
+    {
+      "data": "17-03",
+      "arquivo": "17-3.json",
+      "manha": {
+        "titulo": "Que vos ameis uns aos outros, assim como eu vos amei",
+        "referencia": "João 15:1-15"
+      },
+      "noite": {
+        "titulo": "O servo não é maior do que o seu senhor",
+        "referencia": "João 15:16-27"
+      }
+    },
+    {
+      "data": "18-03",
+      "arquivo": "18-3.json",
+      "manha": {
+        "titulo": "Não te deixarei, nem te desampararei",
+        "referencia": "Josué 1:1-9"
+      },
+      "noite": {
+        "titulo": "Pela graça sois salvos, por meio da fé",
+        "referencia": "Josué 2:1-21; Hebreus 11:31; Tiago 2:25-26"
+      }
+    },
+    {
+      "data": "19-03",
+      "arquivo": "19-3.json",
+      "manha": {
+        "titulo": "Quando passares pelas águas, eu serei contigo",
+        "referencia": "Josué 3:1-13"
+      },
+      "noite": {
+        "titulo": "Os rios não te submergirão",
+        "referencia": "Josué 3:14-17; Josué 4:4-11, 18"
+      }
+    },
+    {
+      "data": "20-03",
+      "arquivo": "20-3.json",
+      "manha": {
+        "titulo": "Fazei tudo quanto ele vos disser",
+        "referencia": "Josué 5:1, 10-15"
+      },
+      "noite": {
+        "titulo": "O meu poder se aperfeiçoa na fraqueza",
+        "referencia": "Josué 6:1-5, 12-21, 23, 25"
+      }
+    },
+    {
+      "data": "21-03",
+      "arquivo": "21-3.json",
+      "manha": {
+        "titulo": "O que se gloria, glorie-se no Senhor",
+        "referencia": "1 Coríntios 1:18-31"
+      },
+      "noite": {
+        "titulo": "Um só pecador destrói muito bem",
+        "referencia": "Josué 7:1-13, 15"
+      }
+    },
+    {
+      "data": "22-03",
+      "arquivo": "22-3.json",
+      "manha": {
+        "titulo": "Sabei que o vosso pecado vos há de achar",
+        "referencia": "Josué 7:16-26"
+      },
+      "noite": {
+        "titulo": "Fale cada um a verdade ao seu próximo",
+        "referencia": "Josué 9:3-21"
+      }
+    },
+    {
+      "data": "23-03",
+      "arquivo": "23-3.json",
+      "manha": {
+        "titulo": "Escolhi o caminho da verdade",
+        "referencia": "Salmo 15:1-5"
+      },
+      "noite": {
+        "titulo": "O SENHOR altíssimo é terrível",
+        "referencia": "Josué 10:1-6, 8-14"
+      }
+    },
+    {
+      "data": "24-03",
+      "arquivo": "24-3.json",
+      "manha": {
+        "titulo": "A sua misericórdia dura para sempre",
+        "referencia": "Salmo 136:1-26"
+      },
+      "noite": {
+        "titulo": "Correrei o caminho dos teus mandamentos",
+        "referencia": "Josué 14:6-14"
+      }
+    },
+    {
+      "data": "25-03",
+      "arquivo": "25-3.json",
+      "manha": {
+        "titulo": "Abre bem a tua boca, e eu a encherei",
+        "referencia": "Josué 15:13-19; Josué 21:3, 10-13"
+      },
+      "noite": {
+        "titulo": "Te levantarás na tua herança ao fim dos dias",
+        "referencia": "Josué 18:1-10"
+      }
+    },
+    {
+      "data": "26-03",
+      "arquivo": "26-3.json",
+      "manha": {
+        "titulo": "Não julgueis, para que não sejais julgados",
+        "referencia": "Josué 22:1-6, 10-20"
+      },
+      "noite": {
+        "titulo": "A resposta branda desvia a ira",
+        "referencia": "Josué 22:21-34"
+      }
+    },
+    {
+      "data": "27-03",
+      "arquivo": "27-3.json",
+      "manha": {
+        "titulo": "Ao SENHOR, vosso Deus, vos achegareis",
+        "referencia": "Josué 23:1-15"
+      },
+      "noite": {
+        "titulo": "Não me deixes desviar dos teus mandamentos",
+        "referencia": "Josué 24:11-26"
+      }
+    },
+    {
+      "data": "28-03",
+      "arquivo": "28-3.json",
+      "manha": {
+        "titulo": "Vivifica-me conforme a tua palavra",
+        "referencia": "Salmo 119:17-32"
+      },
+      "noite": {
+        "titulo": "Confio na tua palavra",
+        "referencia": "Salmo 119:33-48"
+      }
+    },
+    {
+      "data": "29-03",
+      "arquivo": "29-3.json",
+      "manha": {
+        "titulo": "O dever de orar sempre",
+        "referencia": "Lucas 18:1-14"
+      },
+      "noite": {
+        "titulo": "O SENHOR pesa os espíritos",
+        "referencia": "Provérbios 16:1-16"
+      }
+    },
+    {
+      "data": "30-03",
+      "arquivo": "30-3.json",
+      "manha": {
+        "titulo": "Quem confia no SENHOR, feliz é ele",
+        "referencia": "Provérbios 16:17-33"
+      },
+      "noite": {
+        "titulo": "A caridade nunca falha",
+        "referencia": "1 Coríntios 13:1-13"
+      }
+    },
+    {
+      "data": "31-03",
+      "arquivo": "31-3.json",
+      "manha": {
+        "titulo": "Temei a Deus. Honrai o rei",
+        "referencia": "1 Pedro 2:13-25"
+      },
+      "noite": {
+        "titulo": "Assim estaremos sempre com o Senhor",
+        "referencia": "1 Tessalonicenses 4:13-18; 1 Tessalonicenses 5:1-10"
+      }
+    },
+    {
+      "data": "01-04",
+      "arquivo": "1-4.json",
+      "manha": {
+        "titulo": "Produzi frutos dignos de arrependimento",
+        "referencia": "Juízes 2:6-16"
+      },
+      "noite": {
+        "titulo": "Eu vos escolhi do mundo",
+        "referencia": "Juízes 3:1-15, 31"
+      }
+    },
+    {
+      "data": "02-04",
+      "arquivo": "2-4.json",
+      "manha": {
+        "titulo": "Não saiu o SENHOR adiante de ti?",
+        "referencia": "Juízes 4:1-23"
+      },
+      "noite": {
+        "titulo": "Leva presos os teus prisioneiros",
+        "referencia": "Juízes 5:1-18"
+      }
+    },
+    {
+      "data": "03-04",
+      "arquivo": "3-4.json",
+      "manha": {
+        "titulo": "A destra do SENHOR faz proezas",
+        "referencia": "Juízes 5:19-31"
+      },
+      "noite": {
+        "titulo": "Levanta-te, ó Deus, defende a tua própria causa",
+        "referencia": "Salmo 83:1-18"
+      }
+    },
+    {
+      "data": "04-04",
+      "arquivo": "4-4.json",
+      "manha": {
+        "titulo": "A minha graça te basta",
+        "referencia": "Juízes 6:1-16"
+      },
+      "noite": {
+        "titulo": "Paz seja contigo; não temas",
+        "referencia": "Juízes 6:17-32"
+      }
+    },
+    {
+      "data": "05-04",
+      "arquivo": "5-4.json",
+      "manha": {
+        "titulo": "Bem-aventurados os que não viram, e creram",
+        "referencia": "Juízes 6:33-40; Juízes 7:1-8"
+      },
+      "noite": {
+        "titulo": "Mostra-me um sinal para o bem",
+        "referencia": "Juízes 7:9-21, 23-25"
+      }
+    },
+    {
+      "data": "06-04",
+      "arquivo": "6-4.json",
+      "manha": {
+        "titulo": "A resposta branda desvia a ira",
+        "referencia": "Juízes 8:1-3, 22-27, 32-35"
+      },
+      "noite": {
+        "titulo": "O meu povo está inclinado a desviar-se de mim",
+        "referencia": "Juízes 10:6-7, 9-18"
+      }
+    },
+    {
+      "data": "07-04",
+      "arquivo": "7-4.json",
+      "manha": {
+        "titulo": "Eu o dei por príncipe e comandante dos povos",
+        "referencia": "Juízes 11:5-7, 9-10, 12-21, 23-28"
+      },
+      "noite": {
+        "titulo": "Não te apresse o teu coração a proferir qualquer coisa diante de Deus",
+        "referencia": "Juízes 11:29-40"
+      }
+    },
+    {
+      "data": "08-04",
+      "arquivo": "8-4.json",
+      "manha": {
+        "titulo": "Ele lhes enviará um salvador, e um grande",
+        "referencia": "Juízes 14:1-20"
+      },
+      "noite": {
+        "titulo": "Ele dá força ao cansado",
+        "referencia": "Juízes 15:9-20"
+      }
+    },
+    {
+      "data": "09-04",
+      "arquivo": "9-4.json",
+      "manha": {
+        "titulo": "Guardai-vos de que também sejais arrastados pelo erro dos ímpios",
+        "referencia": "Juízes 16:6-20"
+      },
+      "noite": {
+        "titulo": "Mas a minha benignidade não retirarei de todo dele",
+        "referencia": "Juízes 16:21-31"
+      }
+    },
+    {
+      "data": "10-04",
+      "arquivo": "10-4.json",
+      "manha": {
+        "titulo": "Foge das paixões da mocidade",
+        "referencia": "Provérbios 7:1-18, 21-27"
+      },
+      "noite": {
+        "titulo": "Fugi da idolatria",
+        "referencia": "Juízes 17:1-13"
+      }
+    },
+    {
+      "data": "11-04",
+      "arquivo": "11-4.json",
+      "manha": {
+        "titulo": "O SENHOR é Deus",
+        "referencia": "Juízes 18:1-6, 14-20, 22-26"
+      },
+      "noite": {
+        "titulo": "O nosso Deus está nos céus",
+        "referencia": "Salmo 115:1-18"
+      }
+    },
+    {
+      "data": "12-04",
+      "arquivo": "12-4.json",
+      "manha": {
+        "titulo": "Fará o homem deuses para si?",
+        "referencia": "Isaías 44:9-20"
+      },
+      "noite": {
+        "titulo": "De todos os vossos ídolos vos purificarei",
+        "referencia": "Salmo 106:34-48"
+      }
+    },
+    {
+      "data": "13-04",
+      "arquivo": "13-4.json",
+      "manha": {
+        "titulo": "Não nos tornarás a vivificar?",
+        "referencia": "Salmo 80:1-19"
+      },
+      "noite": {
+        "titulo": "Quem nos separará do amor de Cristo?",
+        "referencia": "Rute 1:1-11, 14-18"
+      }
+    },
+    {
+      "data": "14-04",
+      "arquivo": "14-4.json",
+      "manha": {
+        "titulo": "O Senhor seja com todos vós",
+        "referencia": "Rute 1:19-22; Rute 2:1-7"
+      },
+      "noite": {
+        "titulo": "O SENHOR te recompense a tua obra",
+        "referencia": "Rute 2:8-23"
+      }
+    },
+    {
+      "data": "15-04",
+      "arquivo": "15-4.json",
+      "manha": {
+        "titulo": "Não temas; porque eu te remi",
+        "referencia": "Rute 4:1-17"
+      },
+      "noite": {
+        "titulo": "A tua palavra me vivificou",
+        "referencia": "Salmo 119:49-64"
+      }
+    },
+    {
+      "data": "16-04",
+      "arquivo": "16-4.json",
+      "manha": {
+        "titulo": "A tua lei é o meu deleite",
+        "referencia": "Salmo 119:65-80"
+      },
+      "noite": {
+        "titulo": "Vós, ó povo, derramai diante dele o vosso coração",
+        "referencia": "1 Samuel 1:1-3, 9-18"
+      }
+    },
+    {
+      "data": "17-04",
+      "arquivo": "17-4.json",
+      "manha": {
+        "titulo": "Tão somente confirme o SENHOR a sua palavra",
+        "referencia": "1 Samuel 1:19-28"
+      },
+      "noite": {
+        "titulo": "O meu coração se alegra no SENHOR",
+        "referencia": "1 Samuel 2:1-11"
+      }
+    },
+    {
+      "data": "18-04",
+      "arquivo": "18-4.json",
+      "manha": {
+        "titulo": "Corrige o teu filho, e ele te dará descanso",
+        "referencia": "1 Samuel 2:12-21, 23-26"
+      },
+      "noite": {
+        "titulo": "Aos que predestinou, a esses também chamou",
+        "referencia": "1 Samuel 3:1-18"
+      }
+    },
+    {
+      "data": "19-04",
+      "arquivo": "19-4.json",
+      "manha": {
+        "titulo": "Portai-vos varonilmente, fortalecei-vos",
+        "referencia": "1 Samuel 3:19-21; 1 Samuel 4:1-11"
+      },
+      "noite": {
+        "titulo": "Tu és a glória da sua força",
+        "referencia": "1 Samuel 4:12-18, 20-22; Provérbios 23:13-18"
+      }
+    },
+    {
+      "data": "20-04",
+      "arquivo": "20-4.json",
+      "manha": {
+        "titulo": "O SENHOR é um grande Rei acima de todos os deuses",
+        "referencia": "1 Samuel 5:1-4, 6-12; Salmo 78:58-66"
+      },
+      "noite": {
+        "titulo": "As nações temerão o nome do SENHOR",
+        "referencia": "1 Samuel 6:1-10, 12-15, 19-21"
+      }
+    },
+    {
+      "data": "21-04",
+      "arquivo": "21-4.json",
+      "manha": {
+        "titulo": "Até aqui nos ajudou o SENHOR",
+        "referencia": "1 Samuel 7:1-13, 15-17"
+      },
+      "noite": {
+        "titulo": "Não ponhais a vossa confiança em príncipes",
+        "referencia": "1 Samuel 8:1, 3-22"
+      }
+    },
+    {
+      "data": "22-04",
+      "arquivo": "22-4.json",
+      "manha": {
+        "titulo": "Ele conhece o caminho que sigo",
+        "referencia": "1 Samuel 9:1-6, 14-21, 26-27"
+      },
+      "noite": {
+        "titulo": "Deixaram a mim, a fonte das águas vivas",
+        "referencia": "1 Samuel 10:1, 17-27"
+      }
+    },
+    {
+      "data": "23-04",
+      "arquivo": "23-4.json",
+      "manha": {
+        "titulo": "O SENHOR não desamparará o seu povo",
+        "referencia": "1 Samuel 12:1-25"
+      },
+      "noite": {
+        "titulo": "O obedecer é melhor do que o sacrificar",
+        "referencia": "1 Samuel 13:1-14"
+      }
+    },
+    {
+      "data": "24-04",
+      "arquivo": "24-4.json",
+      "manha": {
+        "titulo": "Se me amais, guardai os meus mandamentos",
+        "referencia": "1 Samuel 15:1-3, 9-11, 13-23"
+      },
+      "noite": {
+        "titulo": "Rasgai o vosso coração, e não as vossas vestes",
+        "referencia": "Isaías 1:10-20; Miqueias 6:6-8"
+      }
+    },
+    {
+      "data": "25-04",
+      "arquivo": "25-4.json",
+      "manha": {
+        "titulo": "O SENHOR olha para o coração",
+        "referencia": "1 Samuel 16:1, 4-14, 22-23"
+      },
+      "noite": {
+        "titulo": "Convém que ele reine",
+        "referencia": "Salmo 78:67-72; Isaías 11:1-10"
+      }
+    },
+    {
+      "data": "26-04",
+      "arquivo": "26-4.json",
+      "manha": {
+        "titulo": "Ao SENHOR pertence a salvação",
+        "referencia": "1 Samuel 17:1-12, 14-18"
+      },
+      "noite": {
+        "titulo": "O qual nos livrou, e ainda nos livrará",
+        "referencia": "1 Samuel 17:20-37"
+      }
+    },
+    {
+      "data": "27-04",
+      "arquivo": "27-4.json",
+      "manha": {
+        "titulo": "Irei na força do Senhor DEUS",
+        "referencia": "1 Samuel 17:38-51"
+      },
+      "noite": {
+        "titulo": "A minha alma guardou os teus testemunhos",
+        "referencia": "1 Samuel 17:55-58; 1 Samuel 18:6-16, 28-30"
+      }
+    },
+    {
+      "data": "28-04",
+      "arquivo": "28-4.json",
+      "manha": {
+        "titulo": "O SENHOR guarda os simples",
+        "referencia": "1 Samuel 18:3-4; 1 Samuel 19:1, 4-18"
+      },
+      "noite": {
+        "titulo": "Deus é a minha defesa",
+        "referencia": "Salmo 59:1-17"
+      }
+    },
+    {
+      "data": "29-04",
+      "arquivo": "29-4.json",
+      "manha": {
+        "titulo": "Guarda a porta dos meus lábios",
+        "referencia": "1 Samuel 21:1-3, 6-7; 1 Samuel 22:9-23"
+      },
+      "noite": {
+        "titulo": "Para sempre te louvarei",
+        "referencia": "Salmo 52:1-9"
+      }
+    },
+    {
+      "data": "30-04",
+      "arquivo": "30-4.json",
+      "manha": {
+        "titulo": "No tempo em que temo, confiarei em ti",
+        "referencia": "1 Samuel 21:10-15; Salmo 56:1-13"
+      },
+      "noite": {
+        "titulo": "Guarda a tua língua do mal",
+        "referencia": "Salmo 34:1-22"
+      }
+    },
+    {
+      "data": "01-05",
+      "arquivo": "1-5.json",
+      "manha": {
+        "titulo": "Este homem recebe pecadores",
+        "referencia": "1 Samuel 22:1-2; 1 Crônicas 11:15-19"
+      },
+      "noite": {
+        "titulo": "Tu és o meu refúgio",
+        "referencia": "Salmo 142:1-7; Salmo 141:1-10"
+      }
+    },
+    {
+      "data": "02-05",
+      "arquivo": "2-5.json",
+      "manha": {
+        "titulo": "Tu me guiarás com o teu conselho",
+        "referencia": "1 Samuel 23:1-13"
+      },
+      "noite": {
+        "titulo": "Deus é o meu auxílio",
+        "referencia": "1 Samuel 23:19-29; Salmo 54:1-7"
+      }
+    },
+    {
+      "data": "03-05",
+      "arquivo": "3-5.json",
+      "manha": {
+        "titulo": "Guarda-me como à menina do olho",
+        "referencia": "Salmo 17:1-15"
+      },
+      "noite": {
+        "titulo": "Deus julga o justo",
+        "referencia": "Salmo 7:1-17"
+      }
+    },
+    {
+      "data": "04-05",
+      "arquivo": "4-5.json",
+      "manha": {
+        "titulo": "Vence o mal com o bem",
+        "referencia": "1 Samuel 24:1-7, 17-19"
+      },
+      "noite": {
+        "titulo": "Cantarei e darei louvores",
+        "referencia": "Salmo 57:1-11"
+      }
+    },
+    {
+      "data": "05-05",
+      "arquivo": "5-5.json",
+      "manha": {
+        "titulo": "Ó Deus, tu és o meu Deus",
+        "referencia": "Salmo 63:1-11"
+      },
+      "noite": {
+        "titulo": "Não vos vingueis a vós mesmos, amados",
+        "referencia": "1 Samuel 26:1-22, 25"
+      }
+    },
+    {
+      "data": "06-05",
+      "arquivo": "6-5.json",
+      "manha": {
+        "titulo": "Davi se fortaleceu no SENHOR seu Deus",
+        "referencia": "1 Samuel 30:1-13, 15-18"
+      },
+      "noite": {
+        "titulo": "Temo os teus juízos",
+        "referencia": "1 Samuel 31:1-5, 7-13; 1 Crônicas 10:13-14"
+      }
+    },
+    {
+      "data": "07-05",
+      "arquivo": "7-5.json",
+      "manha": {
+        "titulo": "O mal matará o ímpio",
+        "referencia": "2 Samuel 1:1-16"
+      },
+      "noite": {
+        "titulo": "Não o noticieis em Gate",
+        "referencia": "2 Samuel 1:17-27"
+      }
+    },
+    {
+      "data": "08-05",
+      "arquivo": "8-5.json",
+      "manha": {
+        "titulo": "Espera no SENHOR",
+        "referencia": "2 Samuel 5:1-3; 1 Crônicas 12:39-40; 2 Samuel 5:4-9"
+      },
+      "noite": {
+        "titulo": "Milita a boa milícia da fé",
+        "referencia": "2 Samuel 5:17-25; Salmo 101:1-8"
+      }
+    },
+    {
+      "data": "09-05",
+      "arquivo": "9-5.json",
+      "manha": {
+        "titulo": "Amar-te-ei, ó SENHOR, força minha",
+        "referencia": "Salmo 18:1-24"
+      },
+      "noite": {
+        "titulo": "Quanto a Deus, o seu caminho é perfeito",
+        "referencia": "Salmo 18:30-50"
+      }
+    },
+    {
+      "data": "10-05",
+      "arquivo": "10-5.json",
+      "manha": {
+        "titulo": "Deus é grandemente temido",
+        "referencia": "1 Crônicas 13:1-14"
+      },
+      "noite": {
+        "titulo": "Servi ao SENHOR com alegria",
+        "referencia": "2 Samuel 6:12-23"
+      }
+    },
+    {
+      "data": "11-05",
+      "arquivo": "11-5.json",
+      "manha": {
+        "titulo": "Deus não habita em templos feitos por mãos de homens",
+        "referencia": "2 Samuel 7:1-17"
+      },
+      "noite": {
+        "titulo": "Abençoa a casa do teu servo",
+        "referencia": "2 Samuel 7:18-29"
+      }
+    },
+    {
+      "data": "12-05",
+      "arquivo": "12-5.json",
+      "manha": {
+        "titulo": "O SENHOR te ouça no dia da angústia",
+        "referencia": "Salmo 20:1-9"
+      },
+      "noite": {
+        "titulo": "Grande é a sua glória na tua salvação",
+        "referencia": "Salmo 21:1-13"
+      }
+    },
+    {
+      "data": "13-05",
+      "arquivo": "13-5.json",
+      "manha": {
+        "titulo": "Há um amigo mais chegado do que um irmão",
+        "referencia": "2 Samuel 9:1-13"
+      },
+      "noite": {
+        "titulo": "Orai, para que não entreis em tentação",
+        "referencia": "2 Samuel 11:1-3, 6-10, 12-17, 26-27"
+      }
+    },
+    {
+      "data": "14-05",
+      "arquivo": "14-5.json",
+      "manha": {
+        "titulo": "Tem misericórdia de nós, ó SENHOR",
+        "referencia": "2 Samuel 12:1-10, 13-14"
+      },
+      "noite": {
+        "titulo": "Ajuntará os cordeiros com o seu braço",
+        "referencia": "2 Samuel 12:15-23"
+      }
+    },
+    {
+      "data": "15-05",
+      "arquivo": "15-5.json",
+      "manha": {
+        "titulo": "Limpa-me do meu pecado",
+        "referencia": "Salmo 51:1-19"
+      },
+      "noite": {
+        "titulo": "Bem-aventurado é aquele cuja transgressão é perdoada",
+        "referencia": "Salmo 32:1-11"
+      }
+    },
+    {
+      "data": "16-05",
+      "arquivo": "16-5.json",
+      "manha": {
+        "titulo": "A boca lisonjeira opera a ruína",
+        "referencia": "2 Samuel 15:1-12"
+      },
+      "noite": {
+        "titulo": "O rei também passou o ribeiro de Cedrom",
+        "referencia": "2 Samuel 15:13-16, 18-26"
+      }
+    },
+    {
+      "data": "17-05",
+      "arquivo": "17-5.json",
+      "manha": {
+        "titulo": "O Senhor corrige a quem ama",
+        "referencia": "2 Samuel 15:29-37; 2 Samuel 17:22, 24, 27-29"
+      },
+      "noite": {
+        "titulo": "A paciência tenha a sua obra perfeita",
+        "referencia": "2 Samuel 16:5-14"
+      }
+    },
+    {
+      "data": "18-05",
+      "arquivo": "18-5.json",
+      "manha": {
+        "titulo": "O meu gemido não te é oculto",
+        "referencia": "Salmo 38:1-22"
+      },
+      "noite": {
+        "titulo": "Maldito aquele que desprezar a seu pai",
+        "referencia": "2 Samuel 18:1, 5-18"
+      }
+    },
+    {
+      "data": "19-05",
+      "arquivo": "19-5.json",
+      "manha": {
+        "titulo": "Ele te sustentará",
+        "referencia": "Salmo 55:1-23"
+      },
+      "noite": {
+        "titulo": "Vede como o amava!",
+        "referencia": "2 Samuel 18:24-33; 2 Samuel 19:2, 4-8"
+      }
+    },
+    {
+      "data": "20-05",
+      "arquivo": "20-5.json",
+      "manha": {
+        "titulo": "Caiamos agora na mão do SENHOR",
+        "referencia": "2 Samuel 24:1-4, 9-15"
+      },
+      "noite": {
+        "titulo": "Basta; retém agora a tua mão",
+        "referencia": "2 Samuel 24:16-25"
+      }
+    },
+    {
+      "data": "21-05",
+      "arquivo": "21-5.json",
+      "manha": {
+        "titulo": "O SENHOR escolheu a Sião",
+        "referencia": "Salmo 132:1-18"
+      },
+      "noite": {
+        "titulo": "Ofereceram voluntariamente ao SENHOR",
+        "referencia": "1 Crônicas 29:1-9, 20-23"
+      }
+    },
+    {
+      "data": "22-05",
+      "arquivo": "22-5.json",
+      "manha": {
+        "titulo": "O seu nome se perpetuará enquanto durar o sol",
+        "referencia": "Salmo 72:1-20"
+      },
+      "noite": {
+        "titulo": "Bendize, ó minha alma, ao SENHOR",
+        "referencia": "Salmo 103:1-22"
+      }
+    },
+    {
+      "data": "23-05",
+      "arquivo": "23-5.json",
+      "manha": {
+        "titulo": "Ó SENHOR, Deus meu, tu és magnificentíssimo",
+        "referencia": "Salmo 104:1-35"
+      },
+      "noite": {
+        "titulo": "Espera somente em Deus",
+        "referencia": "Salmo 62:1-12"
+      }
+    },
+    {
+      "data": "24-05",
+      "arquivo": "24-5.json",
+      "manha": {
+        "titulo": "Dá, pois, ao teu servo um coração entendido",
+        "referencia": "1 Reis 3:1, 3-15"
+      },
+      "noite": {
+        "titulo": "O SENHOR reina; regozije-se a terra",
+        "referencia": "1 Reis 4:22-34; 1 Reis 10:14-15, 18-23"
+      }
+    },
+    {
+      "data": "25-05",
+      "arquivo": "25-5.json",
+      "manha": {
+        "titulo": "Vós sois o templo do Deus vivo",
+        "referencia": "1 Reis 5:1-11, 13-18"
+      },
+      "noite": {
+        "titulo": "Vós também, como pedras vivas, sois edificados casa espiritual",
+        "referencia": "2 Crônicas 3:1-17"
+      }
+    },
+    {
+      "data": "26-05",
+      "arquivo": "26-5.json",
+      "manha": {
+        "titulo": "Deus te abençoou para sempre",
+        "referencia": "Salmo 45:1-17"
+      },
+      "noite": {
+        "titulo": "Mas, na verdade, habitará Deus na terra?",
+        "referencia": "1 Reis 8:1-6, 10-11, 22-30"
+      }
+    },
+    {
+      "data": "27-05",
+      "arquivo": "27-5.json",
+      "manha": {
+        "titulo": "Bem-aventurados os que habitam na tua casa",
+        "referencia": "Salmo 84:1-12"
+      },
+      "noite": {
+        "titulo": "O meu amado é meu, e eu sou dele",
+        "referencia": "Cantares de Salomão 2:1-17"
+      }
+    },
+    {
+      "data": "28-05",
+      "arquivo": "28-5.json",
+      "manha": {
+        "titulo": "Agora cantarei ao meu amado uma canção",
+        "referencia": "Cantares de Salomão 3:6-11; Cantares de Salomão 4:1-7"
+      },
+      "noite": {
+        "titulo": "Vem comigo do Líbano, minha esposa",
+        "referencia": "Cantares de Salomão 4:8-16; Cantares de Salomão 5:1"
+      }
+    },
+    {
+      "data": "29-05",
+      "arquivo": "29-5.json",
+      "manha": {
+        "titulo": "Sim, ele é todo desejável",
+        "referencia": "Cantares de Salomão 5:2-16"
+      },
+      "noite": {
+        "titulo": "Ouvi, e a vossa alma viverá",
+        "referencia": "Provérbios 1:20-31"
+      }
+    },
+    {
+      "data": "30-05",
+      "arquivo": "30-5.json",
+      "manha": {
+        "titulo": "Os que cedo me buscam me acharão",
+        "referencia": "Provérbios 8:1-21"
+      },
+      "noite": {
+        "titulo": "A mão do diligente enriquece",
+        "referencia": "Provérbios 10:1-16"
+      }
+    },
+    {
+      "data": "31-05",
+      "arquivo": "31-5.json",
+      "manha": {
+        "titulo": "O desejo do justo será concedido",
+        "referencia": "Provérbios 10:17-32"
+      },
+      "noite": {
+        "titulo": "Não te glories do dia de amanhã",
+        "referencia": "Provérbios 27:1-18"
+      }
+    },
+    {
+      "data": "01-06",
+      "arquivo": "1-6.json",
+      "manha": {
+        "titulo": "Eis que está aqui quem é maior do que Salomão",
+        "referencia": "1 Reis 10:1-13; Mateus 12:42"
+      },
+      "noite": {
+        "titulo": "Abstende-vos das concupiscências carnais, que combatem contra a alma",
+        "referencia": "1 Reis 11:1-5, 9-13"
+      }
+    },
+    {
+      "data": "02-06",
+      "arquivo": "2-6.json",
+      "manha": {
+        "titulo": "Vaidade de vaidades, tudo é vaidade",
+        "referencia": "Eclesiastes 1:1-15"
+      },
+      "noite": {
+        "titulo": "Buscai primeiro o reino de Deus, e a sua justiça",
+        "referencia": "Eclesiastes 1:16-18; Eclesiastes 2:1-11"
+      }
+    },
+    {
+      "data": "03-06",
+      "arquivo": "3-6.json",
+      "manha": {
+        "titulo": "No dia da adversidade, considera",
+        "referencia": "Eclesiastes 7:1-14"
+      },
+      "noite": {
+        "titulo": "Afasta de ti os lábios malignos",
+        "referencia": "Eclesiastes 10:1-14"
+      }
+    },
+    {
+      "data": "04-06",
+      "arquivo": "4-6.json",
+      "manha": {
+        "titulo": "Ao tempo da tarde, haverá luz",
+        "referencia": "Eclesiastes 11:9-10; Eclesiastes 12:1-7, 13-14"
+      },
+      "noite": {
+        "titulo": "Sê brando para com todos",
+        "referencia": "2 Crônicas 9:31; 2 Crônicas 10:1-8, 10-16, 19"
+      }
+    },
+    {
+      "data": "05-06",
+      "arquivo": "5-6.json",
+      "manha": {
+        "titulo": "Não temas diante deles; porque eu estou contigo",
+        "referencia": "1 Reis 12:26-33; 1 Reis 13:1-10"
+      },
+      "noite": {
+        "titulo": "O SENHOR teu Deus é um Deus zeloso",
+        "referencia": "1 Reis 13:11-30"
+      }
+    },
+    {
+      "data": "06-06",
+      "arquivo": "6-6.json",
+      "manha": {
+        "titulo": "A raiz do assunto se acha nele",
+        "referencia": "1 Reis 14:1-9, 12-13, 17-18"
+      },
+      "noite": {
+        "titulo": "Deus mesmo está conosco por nosso capitão",
+        "referencia": "2 Crônicas 13:1-16, 18, 20"
+      }
+    },
+    {
+      "data": "07-06",
+      "arquivo": "7-6.json",
+      "manha": {
+        "titulo": "Mas graças a Deus, que nos dá a vitória",
+        "referencia": "2 Crônicas 14:1-4, 6-15"
+      },
+      "noite": {
+        "titulo": "Se o buscardes, será achado por vós",
+        "referencia": "2 Crônicas 15:1-17"
+      }
+    },
+    {
+      "data": "08-06",
+      "arquivo": "8-6.json",
+      "manha": {
+        "titulo": "Maldito o homem que confia no homem",
+        "referencia": "2 Crônicas 16:1-14"
+      },
+      "noite": {
+        "titulo": "Tu, ó SENHOR, abençoarás o justo",
+        "referencia": "2 Crônicas 17:1-11"
+      }
+    },
+    {
+      "data": "09-06",
+      "arquivo": "9-6.json",
+      "manha": {
+        "titulo": "Dar-se-lhe-á pão",
+        "referencia": "1 Reis 16:29-34; 1 Reis 17:1-6"
+      },
+      "noite": {
+        "titulo": "Verdadeiramente serás alimentado",
+        "referencia": "1 Reis 17:7-24"
+      }
+    },
+    {
+      "data": "10-06",
+      "arquivo": "10-6.json",
+      "manha": {
+        "titulo": "Falarei também dos teus testemunhos perante os reis",
+        "referencia": "1 Reis 18:1-15, 17-20"
+      },
+      "noite": {
+        "titulo": "Até quando coxeareis entre dois pensamentos?",
+        "referencia": "1 Reis 18:20-29"
+      }
+    },
+    {
+      "data": "11-06",
+      "arquivo": "11-6.json",
+      "manha": {
+        "titulo": "O SENHOR é Deus",
+        "referencia": "1 Reis 18:30-40"
+      },
+      "noite": {
+        "titulo": "Volta sete vezes",
+        "referencia": "1 Reis 18:41-46; 1 Reis 19:1-8"
+      }
+    },
+    {
+      "data": "12-06",
+      "arquivo": "12-6.json",
+      "manha": {
+        "titulo": "Há um remanescente, segundo a eleição da graça",
+        "referencia": "1 Reis 19:9-18"
+      },
+      "noite": {
+        "titulo": "Não fará Deus justiça aos seus escolhidos?",
+        "referencia": "1 Reis 21:1-16"
+      }
+    },
+    {
+      "data": "13-06",
+      "arquivo": "13-6.json",
+      "manha": {
+        "titulo": "Os malfeitores serão exterminados",
+        "referencia": "1 Reis 21:17-29"
+      },
+      "noite": {
+        "titulo": "Que concórdia tem Cristo com Belial?",
+        "referencia": "1 Reis 22:1-9, 13-14, 28, 30-35, 37-38"
+      }
+    },
+    {
+      "data": "14-06",
+      "arquivo": "14-6.json",
+      "manha": {
+        "titulo": "Ajudarias tu aos ímpios?",
+        "referencia": "2 Crônicas 19:1-11"
+      },
+      "noite": {
+        "titulo": "A batalha não é vossa, mas de Deus",
+        "referencia": "2 Crônicas 20:1-15, 17-19"
+      }
+    },
+    {
+      "data": "15-06",
+      "arquivo": "15-6.json",
+      "manha": {
+        "titulo": "Deus reina sobre os gentios",
+        "referencia": "2 Crônicas 20:20-30; Salmo 47:1-9"
+      },
+      "noite": {
+        "titulo": "O nosso Deus é um fogo consumidor",
+        "referencia": "2 Reis 1:2-13, 15-17"
+      }
+    },
+    {
+      "data": "16-06",
+      "arquivo": "16-6.json",
+      "manha": {
+        "titulo": "Nem todos dormiremos, mas todos seremos transformados",
+        "referencia": "2 Reis 2:1-14"
+      },
+      "noite": {
+        "titulo": "Quem vos recebe, a mim recebe",
+        "referencia": "2 Reis 4:1-14"
+      }
+    },
+    {
+      "data": "17-06",
+      "arquivo": "17-6.json",
+      "manha": {
+        "titulo": "Vai bem",
+        "referencia": "2 Reis 4:18-23, 25-37"
+      },
+      "noite": {
+        "titulo": "O ferro veio à superfície",
+        "referencia": "2 Reis 4:38-44; 2 Reis 6:1-7"
+      }
+    },
+    {
+      "data": "18-06",
+      "arquivo": "18-6.json",
+      "manha": {
+        "titulo": "Lava-te, e ficarás limpo",
+        "referencia": "2 Reis 5:1-14"
+      },
+      "noite": {
+        "titulo": "O que fala mentiras perecerá",
+        "referencia": "2 Reis 5:15-27"
+      }
+    },
+    {
+      "data": "19-06",
+      "arquivo": "19-6.json",
+      "manha": {
+        "titulo": "O Forte de Israel não mentirá",
+        "referencia": "2 Reis 7:1-17"
+      },
+      "noite": {
+        "titulo": "Enganoso é o coração, mais do que todas as coisas",
+        "referencia": "2 Reis 8:1-15"
+      }
+    },
+    {
+      "data": "20-06",
+      "arquivo": "20-6.json",
+      "manha": {
+        "titulo": "O SENHOR se dá a conhecer pelo juízo que executa",
+        "referencia": "2 Reis 9:1-7, 14, 21-26, 30-37"
+      },
+      "noite": {
+        "titulo": "Os ímpios são derribados, e não são mais",
+        "referencia": "2 Crônicas 21:1, 4, 6, 18-20; 2 Crônicas 22:1-9"
+      }
+    },
+    {
+      "data": "21-06",
+      "arquivo": "21-6.json",
+      "manha": {
+        "titulo": "Mas eu tenho posto o meu rei sobre o meu santo monte de Sião",
+        "referencia": "2 Reis 11:1-4, 10-18, 20"
+      },
+      "noite": {
+        "titulo": "De graça recebestes, de graça dai",
+        "referencia": "2 Reis 12:1-15"
+      }
+    },
+    {
+      "data": "22-06",
+      "arquivo": "22-6.json",
+      "manha": {
+        "titulo": "É bom que o coração seja confirmado com a graça",
+        "referencia": "2 Crônicas 24:2, 15-25"
+      },
+      "noite": {
+        "titulo": "Para onde fugirei da tua presença?",
+        "referencia": "Jonas 1:1-7"
+      }
+    },
+    {
+      "data": "23-06",
+      "arquivo": "23-6.json",
+      "manha": {
+        "titulo": "Também Cristo padeceu por nós",
+        "referencia": "Jonas 1:8-16"
+      },
+      "noite": {
+        "titulo": "Senhor, salva-nos, que perecemos",
+        "referencia": "Jonas 1:17; Jonas 2:1-10"
+      }
+    },
+    {
+      "data": "24-06",
+      "arquivo": "24-6.json",
+      "manha": {
+        "titulo": "Está aqui quem é maior do que Jonas",
+        "referencia": "Jonas 3:1-10; Mateus 12:38-41"
+      },
+      "noite": {
+        "titulo": "Não te apresses no teu espírito a te irares",
+        "referencia": "Jonas 4:1-11"
+      }
+    },
+    {
+      "data": "25-06",
+      "arquivo": "25-6.json",
+      "manha": {
+        "titulo": "Limitaram o Santo de Israel",
+        "referencia": "2 Reis 13:1-6, 9-11, 14-19"
+      },
+      "noite": {
+        "titulo": "O SENHOR pode dar-te muito mais do que isto",
+        "referencia": "2 Crônicas 25:1-11"
+      }
+    },
+    {
+      "data": "26-06",
+      "arquivo": "26-6.json",
+      "manha": {
+        "titulo": "Humilharás os olhares altivos",
+        "referencia": "2 Crônicas 25:14-24, 27-28"
+      },
+      "noite": {
+        "titulo": "Podem dois andar juntos, se não estiverem de acordo?",
+        "referencia": "2 Reis 14:23-27, 29; Amós 3:1-8"
+      }
+    },
+    {
+      "data": "27-06",
+      "arquivo": "27-6.json",
+      "manha": {
+        "titulo": "Odiai o mal",
+        "referencia": "Amós 5:14-27"
+      },
+      "noite": {
+        "titulo": "Cumpre plenamente o teu ministério",
+        "referencia": "Amós 7:1-17"
+      }
+    },
+    {
+      "data": "28-06",
+      "arquivo": "28-6.json",
+      "manha": {
+        "titulo": "Não o descobrirá Deus?",
+        "referencia": "Amós 9:1-15"
+      },
+      "noite": {
+        "titulo": "Desposar-te-ei comigo em justiça",
+        "referencia": "Oseias 2:14-23; Oseias 6:1-7"
+      }
+    },
+    {
+      "data": "29-06",
+      "arquivo": "29-6.json",
+      "manha": {
+        "titulo": "Quisera que fosses frio ou quente",
+        "referencia": "Oseias 7:1-16"
+      },
+      "noite": {
+        "titulo": "Une o meu coração ao temor do teu nome",
+        "referencia": "Oseias 10:1-15"
+      }
+    },
+    {
+      "data": "30-06",
+      "arquivo": "30-6.json",
+      "manha": {
+        "titulo": "Eu sararei a sua apostasia",
+        "referencia": "Oseias 11:1-11; Oseias 14:1-9"
+      },
+      "noite": {
+        "titulo": "Tu te destruíste; porém em mim está o teu socorro",
+        "referencia": "Oseias 13:1-14"
+      }
+    },
+    {
+      "data": "01-07",
+      "arquivo": "1-7.json",
+      "manha": {
+        "titulo": "O dia do SENHOR é grande e mui terrível",
+        "referencia": "Joel 2:1-14"
+      },
+      "noite": {
+        "titulo": "Há um só mediador entre Deus e os homens",
+        "referencia": "2 Crônicas 26:1, 4-8, 16-21"
+      }
+    },
+    {
+      "data": "02-07",
+      "arquivo": "2-7.json",
+      "manha": {
+        "titulo": "Eis-me aqui; envia-me a mim",
+        "referencia": "Isaías 6:1-13; João 12:37-41"
+      },
+      "noite": {
+        "titulo": "Preparou os seus caminhos diante do SENHOR seu Deus",
+        "referencia": "2 Crônicas 27:1-9"
+      }
+    },
+    {
+      "data": "03-07",
+      "arquivo": "3-7.json",
+      "manha": {
+        "titulo": "Ó SENHOR, eu te louvarei",
+        "referencia": "Isaías 5:1-7; Isaías 12:1-6; Isaías 26:1-4"
+      },
+      "noite": {
+        "titulo": "Todos nós, como ovelhas, nos desviamos",
+        "referencia": "2 Reis 16:1-4; Isaías 1:2-9"
+      }
+    },
+    {
+      "data": "04-07",
+      "arquivo": "4-7.json",
+      "manha": {
+        "titulo": "Emanuel, Deus conosco",
+        "referencia": "Isaías 7:1-17"
+      },
+      "noite": {
+        "titulo": "Não há convosco pecados contra o SENHOR?",
+        "referencia": "2 Crônicas 28:5-15"
+      }
+    },
+    {
+      "data": "05-07",
+      "arquivo": "5-7.json",
+      "manha": {
+        "titulo": "Vão é o auxílio do homem",
+        "referencia": "2 Crônicas 28:16-19; 2 Reis 16:7-11; 2 Crônicas 28:20, 22-25, 27"
+      },
+      "noite": {
+        "titulo": "A quem, pois, comparareis a Deus?",
+        "referencia": "Isaías 40:12-31"
+      }
+    },
+    {
+      "data": "06-07",
+      "arquivo": "6-7.json",
+      "manha": {
+        "titulo": "Não podeis servir a Deus e a Mamom",
+        "referencia": "2 Reis 17:1-7, 12-18, 24-29, 33"
+      },
+      "noite": {
+        "titulo": "Me fatigaste com as tuas iniquidades",
+        "referencia": "Isaías 42:24-25; Isaías 43:1-7, 22-28"
+      }
+    },
+    {
+      "data": "07-07",
+      "arquivo": "7-7.json",
+      "manha": {
+        "titulo": "Não sejais de dura cerviz",
+        "referencia": "2 Crônicas 29:1-5, 15-19; 2 Crônicas 30:1, 6-12"
+      },
+      "noite": {
+        "titulo": "Lançai fora o velho fermento",
+        "referencia": "2 Crônicas 30:13-15, 17-23, 26-27; 2 Crônicas 31:1-2"
+      }
+    },
+    {
+      "data": "08-07",
+      "arquivo": "8-7.json",
+      "manha": {
+        "titulo": "Em que confiais vós?",
+        "referencia": "2 Crônicas 32:1-3, 5-12, 14, 16-17, 19-20"
+      },
+      "noite": {
+        "titulo": "Em Judá é Deus conhecido; grande é o seu nome em Israel",
+        "referencia": "2 Reis 19:14-34"
+      }
+    },
+    {
+      "data": "09-07",
+      "arquivo": "9-7.json",
+      "manha": {
+        "titulo": "A ira do homem te louvará",
+        "referencia": "2 Reis 19:35-37; Salmo 76:1-12"
+      },
+      "noite": {
+        "titulo": "O seu lugar de defesa serão as fortalezas dos rochedos",
+        "referencia": "Isaías 33:1-2, 7-24"
+      }
+    },
+    {
+      "data": "10-07",
+      "arquivo": "10-7.json",
+      "manha": {
+        "titulo": "O SENHOR é bom, uma fortaleza no dia da angústia",
+        "referencia": "Naum 1:1-15"
+      },
+      "noite": {
+        "titulo": "Com que me apresentarei diante do SENHOR?",
+        "referencia": "Miqueias 4:1-13"
+      }
+    },
+    {
+      "data": "11-07",
+      "arquivo": "11-7.json",
+      "manha": {
+        "titulo": "Sede fortes, não temais",
+        "referencia": "Isaías 35:1-10"
+      },
+      "noite": {
+        "titulo": "Guiarei os cegos por um caminho que não conheciam",
+        "referencia": "Isaías 42:1-16"
+      }
+    },
+    {
+      "data": "12-07",
+      "arquivo": "12-7.json",
+      "manha": {
+        "titulo": "O Senhor DEUS me ajudará",
+        "referencia": "Isaías 50:1-11"
+      },
+      "noite": {
+        "titulo": "Não temais o opróbrio dos homens",
+        "referencia": "Isaías 51:1-13"
+      }
+    },
+    {
+      "data": "13-07",
+      "arquivo": "13-7.json",
+      "manha": {
+        "titulo": "Vem, Senhor Jesus!",
+        "referencia": "Isaías 60:1-22"
+      },
+      "noite": {
+        "titulo": "Grandemente me alegrarei no SENHOR",
+        "referencia": "Isaías 61:1-11"
+      }
+    },
+    {
+      "data": "14-07",
+      "arquivo": "14-7.json",
+      "manha": {
+        "titulo": "Certamente tu és meu pai",
+        "referencia": "Isaías 63:1-19"
+      },
+      "noite": {
+        "titulo": "Ouvi a tua oração, vi as tuas lágrimas",
+        "referencia": "2 Reis 20:1-19, 21"
+      }
+    },
+    {
+      "data": "15-07",
+      "arquivo": "15-7.json",
+      "manha": {
+        "titulo": "Todo pecado e blasfêmia serão perdoados aos homens",
+        "referencia": "2 Crônicas 33:1-6, 9-13, 15-16, 20-25"
+      },
+      "noite": {
+        "titulo": "Os ídolos ele exterminará completamente",
+        "referencia": "2 Crônicas 34:1-4; 2 Reis 23:15-20; 2 Reis 22:3-7"
+      }
+    },
+    {
+      "data": "16-07",
+      "arquivo": "16-7.json",
+      "manha": {
+        "titulo": "O meu coração teme a tua palavra",
+        "referencia": "2 Reis 22:8-20"
+      },
+      "noite": {
+        "titulo": "Seja o vosso coração íntegro para com o SENHOR nosso Deus",
+        "referencia": "2 Crônicas 35:1-2, 7-8, 10-18"
+      }
+    },
+    {
+      "data": "17-07",
+      "arquivo": "17-7.json",
+      "manha": {
+        "titulo": "Regozijar-se-á em ti com cânticos",
+        "referencia": "Sofonias 3:8-20"
+      },
+      "noite": {
+        "titulo": "Tu, ó SENHOR, permaneces para sempre",
+        "referencia": "2 Crônicas 35:20-27; Lamentações 5:15-22"
+      }
+    },
+    {
+      "data": "18-07",
+      "arquivo": "18-7.json",
+      "manha": {
+        "titulo": "O que aborrece a repreensão morrerá",
+        "referencia": "2 Reis 23:31-33; Ezequiel 19:1-4; Jeremias 22:1-5, 7-12"
+      },
+      "noite": {
+        "titulo": "O SENHOR Deus é a minha força",
+        "referencia": "Habacuque 3:2-19"
+      }
+    },
+    {
+      "data": "19-07",
+      "arquivo": "19-7.json",
+      "manha": {
+        "titulo": "Não oprimais o pobre",
+        "referencia": "2 Reis 23:34-37; Ezequiel 19:5-9; 2 Reis 24:1-4; Jeremias 22:13-19"
+      },
+      "noite": {
+        "titulo": "Sede imitadores de Deus, como filhos amados",
+        "referencia": "Jeremias 35:1-3, 5-19"
+      }
+    },
+    {
+      "data": "20-07",
+      "arquivo": "20-7.json",
+      "manha": {
+        "titulo": "Com grandes misericórdias te recolherei",
+        "referencia": "Jeremias 25:1-14"
+      },
+      "noite": {
+        "titulo": "Eu, o SENHOR, esquadrinho o coração",
+        "referencia": "Jeremias 17:1-17"
+      }
+    },
+    {
+      "data": "21-07",
+      "arquivo": "21-7.json",
+      "manha": {
+        "titulo": "Quer comais, quer bebais, fazei tudo para a glória de Deus",
+        "referencia": "Daniel 1:1-16"
+      },
+      "noite": {
+        "titulo": "Ele conhece o que está nas trevas",
+        "referencia": "Daniel 2:1-9, 12-24"
+      }
+    },
+    {
+      "data": "22-07",
+      "arquivo": "22-7.json",
+      "manha": {
+        "titulo": "Há um Deus no céu que revela os segredos",
+        "referencia": "Daniel 2:26-45, 48"
+      },
+      "noite": {
+        "titulo": "Não desprezeis as profecias",
+        "referencia": "Jeremias 36:5-6, 8, 21-31"
+      }
+    },
+    {
+      "data": "23-07",
+      "arquivo": "23-7.json",
+      "manha": {
+        "titulo": "O caminho dos ímpios perecerá",
+        "referencia": "2 Reis 24:6-9, 11-12; Jeremias 22:21-30"
+      },
+      "noite": {
+        "titulo": "Nos dias de fome serão fartos",
+        "referencia": "Jeremias 37:1-8, 11-21"
+      }
+    },
+    {
+      "data": "24-07",
+      "arquivo": "24-7.json",
+      "manha": {
+        "titulo": "Amando-vos fraternalmente, misericordiosos",
+        "referencia": "Jeremias 38:5-18, 24, 28"
+      },
+      "noite": {
+        "titulo": "Um pacto eterno, ordenado em todas as coisas, e seguro",
+        "referencia": "Jeremias 31:1-9, 31-37"
+      }
+    },
+    {
+      "data": "25-07",
+      "arquivo": "25-7.json",
+      "manha": {
+        "titulo": "Vê as abominações malignas que eles fazem",
+        "referencia": "Ezequiel 8:2-18"
+      },
+      "noite": {
+        "titulo": "Na ira lembra-te da misericórdia",
+        "referencia": "Ezequiel 9:1-11"
+      }
+    },
+    {
+      "data": "26-07",
+      "arquivo": "26-7.json",
+      "manha": {
+        "titulo": "O seu coração está firme, confiando no SENHOR",
+        "referencia": "Jeremias 32:1-15"
+      },
+      "noite": {
+        "titulo": "Ele se deleita na misericórdia",
+        "referencia": "Jeremias 32:16-17, 24-30, 36-44"
+      }
+    },
+    {
+      "data": "27-07",
+      "arquivo": "27-7.json",
+      "manha": {
+        "titulo": "O Todo-Poderoso será a tua defesa",
+        "referencia": "Jeremias 39:1, 4-18"
+      },
+      "noite": {
+        "titulo": "O reino será do SENHOR",
+        "referencia": "Obadias 1:1-12, 15-19, 21"
+      }
+    },
+    {
+      "data": "28-07",
+      "arquivo": "28-7.json",
+      "manha": {
+        "titulo": "O nosso Deus, a quem servimos, é capaz de nos livrar",
+        "referencia": "Daniel 3:1, 3, 7-9, 12-28, 30"
+      },
+      "noite": {
+        "titulo": "Aos que andam em soberba, ele é capaz de humilhar",
+        "referencia": "Daniel 4:20-30, 33-37"
+      }
+    },
+    {
+      "data": "29-07",
+      "arquivo": "29-7.json",
+      "manha": {
+        "titulo": "Eu lhes levantarei uma planta de renome",
+        "referencia": "Ezequiel 34:11-31"
+      },
+      "noite": {
+        "titulo": "Acaso podem viver estes ossos?",
+        "referencia": "Ezequiel 37:1-14; Salmo 137:1-6"
+      }
+    },
+    {
+      "data": "30-07",
+      "arquivo": "30-7.json",
+      "manha": {
+        "titulo": "Tudo viverá aonde o rio chegar",
+        "referencia": "Ezequiel 47:1-12"
+      },
+      "noite": {
+        "titulo": "Ainda um pouco, e o ímpio não existirá",
+        "referencia": "Daniel 5:1-8, 13, 16-28, 30"
+      }
+    },
+    {
+      "data": "31-07",
+      "arquivo": "31-7.json",
+      "manha": {
+        "titulo": "Pisarás o leão",
+        "referencia": "Daniel 6:4-24"
+      },
+      "noite": {
+        "titulo": "Ele soltará os meus cativos",
+        "referencia": "Esdras 1:1-11; Esdras 2:64-65, 68-69"
+      }
+    },
+    {
+      "data": "01-08",
+      "arquivo": "1-8.json",
+      "manha": {
+        "titulo": "Faze voltar o nosso cativeiro",
+        "referencia": "Salmo 85:1-13; Salmo 126:1-6"
+      },
+      "noite": {
+        "titulo": "Ajunta os desterrados de Israel",
+        "referencia": "Esdras 3:1-13"
+      }
+    },
+    {
+      "data": "02-08",
+      "arquivo": "2-8.json",
+      "manha": {
+        "titulo": "Tu és o meu Deus, eu te exaltarei",
+        "referencia": "Salmo 118:1-29"
+      },
+      "noite": {
+        "titulo": "Considerai os vossos caminhos",
+        "referencia": "Ageu 1:1-15"
+      }
+    },
+    {
+      "data": "03-08",
+      "arquivo": "3-8.json",
+      "manha": {
+        "titulo": "Deus está no meio dela; não será abalada",
+        "referencia": "Esdras 4:1-6; Esdras 6:6-14"
+      },
+      "noite": {
+        "titulo": "A prata é minha, e o ouro é meu",
+        "referencia": "Ageu 2:1-19"
+      }
+    },
+    {
+      "data": "04-08",
+      "arquivo": "4-8.json",
+      "manha": {
+        "titulo": "O SENHOR lutará por vós",
+        "referencia": "Zacarias 1:1-13, 18-21"
+      },
+      "noite": {
+        "titulo": "Não é este um tição arrancado do fogo?",
+        "referencia": "Zacarias 3:1-10"
+      }
+    },
+    {
+      "data": "05-08",
+      "arquivo": "5-8.json",
+      "manha": {
+        "titulo": "Haverá uma fonte aberta",
+        "referencia": "Zacarias 4:1-10; Zacarias 12:9-14; Zacarias 13:1"
+      },
+      "noite": {
+        "titulo": "Livra-nos do mal",
+        "referencia": "Ester 3:1-13"
+      }
+    },
+    {
+      "data": "06-08",
+      "arquivo": "6-8.json",
+      "manha": {
+        "titulo": "E então entrarei ao rei",
+        "referencia": "Ester 4:1-17"
+      },
+      "noite": {
+        "titulo": "Se tendes amarga inveja nos vossos corações, não vos glorieis",
+        "referencia": "Ester 5:1-14"
+      }
+    },
+    {
+      "data": "07-08",
+      "arquivo": "7-8.json",
+      "manha": {
+        "titulo": "Ele apanha os sábios na sua própria astúcia",
+        "referencia": "Ester 6:1-14"
+      },
+      "noite": {
+        "titulo": "Assim pereçam todos os teus inimigos, ó SENHOR",
+        "referencia": "Ester 7:1-10; Ester 8:3-8, 10-11, 15-16"
+      }
+    },
+    {
+      "data": "08-08",
+      "arquivo": "8-8.json",
+      "manha": {
+        "titulo": "O SENHOR teu Deus te fará voltar do teu cativeiro",
+        "referencia": "Esdras 8:15-25, 28-35"
+      },
+      "noite": {
+        "titulo": "Dai graças ao SENHOR, porque ele é bom",
+        "referencia": "Neemias 1:1-4; Neemias 2:1-13"
+      }
+    },
+    {
+      "data": "09-08",
+      "arquivo": "9-8.json",
+      "manha": {
+        "titulo": "Veja cada um como edifica",
+        "referencia": "Neemias 3:1-3, 5, 8, 10, 12, 20, 27-29, 31-32"
+      },
+      "noite": {
+        "titulo": "Os edificadores, cada um trazia a espada cingida ao lado",
+        "referencia": "Neemias 4:1-9, 11-15, 17-21"
+      }
+    },
+    {
+      "data": "10-08",
+      "arquivo": "10-8.json",
+      "manha": {
+        "titulo": "Faça-se tudo para edificação",
+        "referencia": "Neemias 8:1-17"
+      },
+      "noite": {
+        "titulo": "Lembra-te de mim, ó meu Deus, para o bem",
+        "referencia": "Neemias 13:15-31"
+      }
+    },
+    {
+      "data": "11-08",
+      "arquivo": "11-8.json",
+      "manha": {
+        "titulo": "Se eu sou pai, onde está a minha honra?",
+        "referencia": "Malaquias 1:1-14"
+      },
+      "noite": {
+        "titulo": "Quem poderá suportar o dia da sua vinda?",
+        "referencia": "Malaquias 3:1-12"
+      }
+    },
+    {
+      "data": "12-08",
+      "arquivo": "12-8.json",
+      "manha": {
+        "titulo": "O Senhor virá de repente ao seu templo",
+        "referencia": "Malaquias 3:13-18; Malaquias 4:1-6"
+      },
+      "noite": {
+        "titulo": "Se somos infiéis, ele permanece fiel",
+        "referencia": "Lucas 1:5-25"
+      }
+    },
+    {
+      "data": "13-08",
+      "arquivo": "13-8.json",
+      "manha": {
+        "titulo": "A minha alma engrandece ao Senhor",
+        "referencia": "Lucas 1:26-33, 35, 38-40, 46-55"
+      },
+      "noite": {
+        "titulo": "Ele visitou e remiu o seu povo",
+        "referencia": "Lucas 1:58-80"
+      }
+    },
+    {
+      "data": "14-08",
+      "arquivo": "14-8.json",
+      "manha": {
+        "titulo": "Glória a Deus nas alturas",
+        "referencia": "Lucas 2:1-20"
+      },
+      "noite": {
+        "titulo": "Eis que este é o nosso Deus; por ele esperamos",
+        "referencia": "Lucas 2:21-22, 24-38"
+      }
+    },
+    {
+      "data": "15-08",
+      "arquivo": "15-8.json",
+      "manha": {
+        "titulo": "Porque um menino nos nasceu, um filho se nos deu",
+        "referencia": "Mateus 2:1-18"
+      },
+      "noite": {
+        "titulo": "Me convém tratar dos negócios de meu Pai",
+        "referencia": "Mateus 2:19-23; Lucas 2:40-52"
+      }
+    },
+    {
+      "data": "16-08",
+      "arquivo": "16-8.json",
+      "manha": {
+        "titulo": "Ele recebeu de Deus Pai honra e glória",
+        "referencia": "Mateus 3:1-17"
+      },
+      "noite": {
+        "titulo": "Foi tentado em todas as coisas",
+        "referencia": "Mateus 4:1-11"
+      }
+    },
+    {
+      "data": "17-08",
+      "arquivo": "17-8.json",
+      "manha": {
+        "titulo": "Eis o Cordeiro de Deus",
+        "referencia": "João 1:19-42"
+      },
+      "noite": {
+        "titulo": "Segue-me",
+        "referencia": "João 1:43-51; João 2:1-12"
+      }
+    },
+    {
+      "data": "18-08",
+      "arquivo": "18-8.json",
+      "manha": {
+        "titulo": "Não façais da casa de meu Pai casa de negócio",
+        "referencia": "João 2:13-25"
+      },
+      "noite": {
+        "titulo": "Necessário vos é nascer de novo",
+        "referencia": "João 3:1-21"
+      }
+    },
+    {
+      "data": "19-08",
+      "arquivo": "19-8.json",
+      "manha": {
+        "titulo": "Aquele que crê no Filho tem a vida eterna",
+        "referencia": "João 3:22-36; Lucas 3:18-20"
+      },
+      "noite": {
+        "titulo": "Deus é Espírito",
+        "referencia": "João 4:1-26"
+      }
+    },
+    {
+      "data": "20-08",
+      "arquivo": "20-8.json",
+      "manha": {
+        "titulo": "Chamarei meu povo ao que não era meu povo",
+        "referencia": "João 4:27-42"
+      },
+      "noite": {
+        "titulo": "Terei misericórdia de quem eu tiver misericórdia",
+        "referencia": "Lucas 4:14-30"
+      }
+    },
+    {
+      "data": "21-08",
+      "arquivo": "21-8.json",
+      "manha": {
+        "titulo": "De agora em diante serás pescador de homens",
+        "referencia": "João 4:46-54; Lucas 5:1-11"
+      },
+      "noite": {
+        "titulo": "Andou fazendo o bem",
+        "referencia": "Marcos 1:21-39; Mateus 4:23-25"
+      }
+    },
+    {
+      "data": "22-08",
+      "arquivo": "22-8.json",
+      "manha": {
+        "titulo": "Bem-aventurados os pobres de espírito",
+        "referencia": "Mateus 5:1-12"
+      },
+      "noite": {
+        "titulo": "Vós sois o sal da terra",
+        "referencia": "Mateus 5:13-30"
+      }
+    },
+    {
+      "data": "23-08",
+      "arquivo": "23-8.json",
+      "manha": {
+        "titulo": "Amai os vossos inimigos",
+        "referencia": "Mateus 5:33-48"
+      },
+      "noite": {
+        "titulo": "Pai nosso, que estás nos céus, santificado seja o teu nome",
+        "referencia": "Mateus 6:1-15"
+      }
+    },
+    {
+      "data": "24-08",
+      "arquivo": "24-8.json",
+      "manha": {
+        "titulo": "Guarda o teu coração com toda a diligência",
+        "referencia": "Mateus 6:19-24; Mateus 7:1-12"
+      },
+      "noite": {
+        "titulo": "Entrai pela porta estreita",
+        "referencia": "Mateus 7:13-29"
+      }
+    },
+    {
+      "data": "25-08",
+      "arquivo": "25-8.json",
+      "manha": {
+        "titulo": "Saiu e foi para um lugar deserto, e ali orava",
+        "referencia": "Marcos 1:35-45"
+      },
+      "noite": {
+        "titulo": "O Filho do homem veio salvar o que se havia perdido",
+        "referencia": "Marcos 2:1-22"
+      }
+    },
+    {
+      "data": "26-08",
+      "arquivo": "26-8.json",
+      "manha": {
+        "titulo": "Crê somente",
+        "referencia": "João 5:1-14"
+      },
+      "noite": {
+        "titulo": "Jesus Cristo é o Senhor",
+        "referencia": "João 5:17-42"
+      }
+    },
+    {
+      "data": "27-08",
+      "arquivo": "27-8.json",
+      "manha": {
+        "titulo": "Guardareis os meus sábados",
+        "referencia": "Mateus 12:1-21"
+      },
+      "noite": {
+        "titulo": "Saía dele virtude",
+        "referencia": "Lucas 6:12-36"
+      }
+    },
+    {
+      "data": "28-08",
+      "arquivo": "28-8.json",
+      "manha": {
+        "titulo": "Aos pobres é pregado o evangelho",
+        "referencia": "Mateus 11:2-19"
+      },
+      "noite": {
+        "titulo": "O Filho vivifica aqueles que quer",
+        "referencia": "Lucas 7:1-17"
+      }
+    },
+    {
+      "data": "29-08",
+      "arquivo": "29-8.json",
+      "manha": {
+        "titulo": "Tudo quanto o Pai me dá virá a mim",
+        "referencia": "Mateus 11:20-30"
+      },
+      "noite": {
+        "titulo": "Muito amou",
+        "referencia": "Lucas 7:36-50"
+      }
+    },
+    {
+      "data": "30-08",
+      "arquivo": "30-8.json",
+      "manha": {
+        "titulo": "Pelo fruto se conhece a árvore",
+        "referencia": "Mateus 12:22-37"
+      },
+      "noite": {
+        "titulo": "Não se envergonha de lhes chamar irmãos",
+        "referencia": "Lucas 8:1-3; Mateus 12:38-40, 43-50"
+      }
+    },
+    {
+      "data": "31-08",
+      "arquivo": "31-8.json",
+      "manha": {
+        "titulo": "A minha palavra não voltará para mim vazia",
+        "referencia": "Mateus 13:1-23"
+      },
+      "noite": {
+        "titulo": "Apartará uns dos outros",
+        "referencia": "Mateus 13:24-30, 36-43"
+      }
+    },
+    {
+      "data": "01-09",
+      "arquivo": "1-9.json",
+      "manha": {
+        "titulo": "Maravilhou-se por causa da incredulidade deles",
+        "referencia": "Mateus 13:31-33, 44-58"
+      },
+      "noite": {
+        "titulo": "Até o vento e o mar lhe obedecem",
+        "referencia": "Mateus 8:18-22; Marcos 4:35-41"
+      }
+    },
+    {
+      "data": "02-09",
+      "arquivo": "2-9.json",
+      "manha": {
+        "titulo": "O Deus de paz esmagará em breve Satanás debaixo dos vossos pés",
+        "referencia": "Marcos 5:1-21"
+      },
+      "noite": {
+        "titulo": "Se tão somente tocar nas suas vestes, serei salva",
+        "referencia": "Marcos 5:22-43"
+      }
+    },
+    {
+      "data": "03-09",
+      "arquivo": "3-9.json",
+      "manha": {
+        "titulo": "Pregai o evangelho a toda a criatura",
+        "referencia": "Mateus 9:27-33, 35-38; Mateus 10:1-15"
+      },
+      "noite": {
+        "titulo": "Não temais os que matam o corpo",
+        "referencia": "Mateus 10:16-39"
+      }
+    },
+    {
+      "data": "04-09",
+      "arquivo": "4-9.json",
+      "manha": {
+        "titulo": "Foram e o anunciaram a Jesus",
+        "referencia": "Marcos 6:14-29"
+      },
+      "noite": {
+        "titulo": "Quem farta a tua boca de coisas boas",
+        "referencia": "Marcos 6:30-44"
+      }
+    },
+    {
+      "data": "05-09",
+      "arquivo": "5-9.json",
+      "manha": {
+        "titulo": "Salva, SENHOR",
+        "referencia": "João 6:14-17; Mateus 14:24-33"
+      },
+      "noite": {
+        "titulo": "Senhor, dá-nos sempre deste pão",
+        "referencia": "João 6:22-34"
+      }
+    },
+    {
+      "data": "06-09",
+      "arquivo": "6-9.json",
+      "manha": {
+        "titulo": "Eu sou o pão da vida",
+        "referencia": "João 6:35-50"
+      },
+      "noite": {
+        "titulo": "Quereis vós também retirar-vos?",
+        "referencia": "João 6:51-64, 66-71"
+      }
+    },
+    {
+      "data": "07-09",
+      "arquivo": "7-9.json",
+      "manha": {
+        "titulo": "Disponde o vosso coração e a vossa alma para buscar ao SENHOR vosso Deus",
+        "referencia": "Marcos 7:1-23"
+      },
+      "noite": {
+        "titulo": "Senhor, socorre-me",
+        "referencia": "Mateus 15:21-28; Marcos 7:31-37"
+      }
+    },
+    {
+      "data": "08-09",
+      "arquivo": "8-9.json",
+      "manha": {
+        "titulo": "O meu Deus suprirá todas as vossas necessidades",
+        "referencia": "Marcos 8:1-9; Mateus 15:39; Mateus 16:1-12"
+      },
+      "noite": {
+        "titulo": "O SENHOR abre os olhos aos cegos",
+        "referencia": "Marcos 8:22-38"
+      }
+    },
+    {
+      "data": "09-09",
+      "arquivo": "9-9.json",
+      "manha": {
+        "titulo": "O seu rosto era como o sol, quando resplandece na sua força",
+        "referencia": "Mateus 17:1-9; 2 Pedro 1:16-18"
+      },
+      "noite": {
+        "titulo": "Senhor, eu creio; ajuda tu a minha incredulidade",
+        "referencia": "Marcos 9:14-29"
+      }
+    },
+    {
+      "data": "10-09",
+      "arquivo": "10-9.json",
+      "manha": {
+        "titulo": "Tende sal em vós mesmos",
+        "referencia": "Marcos 9:33-44, 49-50"
+      },
+      "noite": {
+        "titulo": "Quando estiverdes orando, perdoai",
+        "referencia": "Mateus 17:22-27; Mateus 18:21-35"
+      }
+    },
+    {
+      "data": "11-09",
+      "arquivo": "11-9.json",
+      "manha": {
+        "titulo": "Não julgueis segundo a aparência",
+        "referencia": "João 7:2-24"
+      },
+      "noite": {
+        "titulo": "Se alguém tem sede, venha a mim, e beba",
+        "referencia": "João 7:25-39"
+      }
+    },
+    {
+      "data": "12-09",
+      "arquivo": "12-9.json",
+      "manha": {
+        "titulo": "Nunca homem algum falou assim como este homem",
+        "referencia": "João 7:40-53; João 8:1"
+      },
+      "noite": {
+        "titulo": "Vai, e não peques mais",
+        "referencia": "João 8:2-11"
+      }
+    },
+    {
+      "data": "13-09",
+      "arquivo": "13-9.json",
+      "manha": {
+        "titulo": "Antes que Abraão existisse, eu sou",
+        "referencia": "João 8:31-59"
+      },
+      "noite": {
+        "titulo": "Os olhos dos cegos verão",
+        "referencia": "João 9:1-23"
+      }
+    },
+    {
+      "data": "14-09",
+      "arquivo": "14-9.json",
+      "manha": {
+        "titulo": "Uma coisa sei",
+        "referencia": "João 9:24-41"
+      },
+      "noite": {
+        "titulo": "Conheço as minhas ovelhas, e das minhas sou conhecido",
+        "referencia": "João 10:1-18"
+      }
+    },
+    {
+      "data": "15-09",
+      "arquivo": "15-9.json",
+      "manha": {
+        "titulo": "As minhas ovelhas ouvem a minha voz",
+        "referencia": "João 10:19-40"
+      },
+      "noite": {
+        "titulo": "Está doente aquele a quem amas",
+        "referencia": "João 11:1-19"
+      }
+    },
+    {
+      "data": "16-09",
+      "arquivo": "16-9.json",
+      "manha": {
+        "titulo": "Crês tu isto?",
+        "referencia": "João 11:20-37"
+      },
+      "noite": {
+        "titulo": "Tenho as chaves do inferno e da morte",
+        "referencia": "João 11:38-57"
+      }
+    },
+    {
+      "data": "17-09",
+      "arquivo": "17-9.json",
+      "manha": {
+        "titulo": "A caridade é sofredora, é benigna",
+        "referencia": "Lucas 9:51-62; 1 João 4:10-14"
+      },
+      "noite": {
+        "titulo": "Paz seja nesta casa",
+        "referencia": "Lucas 10:1-20"
+      }
+    },
+    {
+      "data": "18-09",
+      "arquivo": "18-9.json",
+      "manha": {
+        "titulo": "Amarás o Senhor teu Deus de todo o teu coração",
+        "referencia": "Lucas 10:23-37"
+      },
+      "noite": {
+        "titulo": "Uma só coisa é necessária",
+        "referencia": "Lucas 10:38-42; Lucas 11:1-13"
+      }
+    },
+    {
+      "data": "19-09",
+      "arquivo": "19-9.json",
+      "manha": {
+        "titulo": "Na parte oculta me farás conhecer a sabedoria",
+        "referencia": "Lucas 11:37-54"
+      },
+      "noite": {
+        "titulo": "Nada há encoberto que não haja de ser revelado",
+        "referencia": "Lucas 12:1-21"
+      }
+    },
+    {
+      "data": "20-09",
+      "arquivo": "20-9.json",
+      "manha": {
+        "titulo": "Estejam cingidos os vossos lombos",
+        "referencia": "Lucas 12:35-48"
+      },
+      "noite": {
+        "titulo": "Estás livre da tua enfermidade",
+        "referencia": "Lucas 13:11-17; Isaías 49:13-16; Hebreus 2:14-18"
+      }
+    },
+    {
+      "data": "21-09",
+      "arquivo": "21-9.json",
+      "manha": {
+        "titulo": "Esforçai-vos por entrar pela porta estreita",
+        "referencia": "Lucas 13:23-35"
+      },
+      "noite": {
+        "titulo": "Tudo já está preparado",
+        "referencia": "Lucas 14:1, 7-24"
+      }
+    },
+    {
+      "data": "22-09",
+      "arquivo": "22-9.json",
+      "manha": {
+        "titulo": "O mundo está crucificado para mim, e eu para o mundo",
+        "referencia": "Lucas 14:25-35; Filipenses 3:7-11"
+      },
+      "noite": {
+        "titulo": "Este homem recebe pecadores",
+        "referencia": "Lucas 15:1-10"
+      }
+    },
+    {
+      "data": "23-09",
+      "arquivo": "23-9.json",
+      "manha": {
+        "titulo": "Pai, pequei",
+        "referencia": "Lucas 15:11-32"
+      },
+      "noite": {
+        "titulo": "Quanto deves ao meu senhor?",
+        "referencia": "Lucas 16:1-17"
+      }
+    },
+    {
+      "data": "24-09",
+      "arquivo": "24-9.json",
+      "manha": {
+        "titulo": "Não te indignes por causa dos malfeitores",
+        "referencia": "Lucas 16:19-31"
+      },
+      "noite": {
+        "titulo": "Não te esqueças de nenhum dos seus benefícios",
+        "referencia": "Lucas 17:3-19"
+      }
+    },
+    {
+      "data": "25-09",
+      "arquivo": "25-9.json",
+      "manha": {
+        "titulo": "O reino de Deus está dentro de vós",
+        "referencia": "Mateus 19:1-2; Lucas 17:20-37"
+      },
+      "noite": {
+        "titulo": "Deixai vir a mim os meninos",
+        "referencia": "Marcos 10:13-16; Salmo 131:1-3; Isaías 40:10-11; Salmo 128:1-6"
+      }
+    },
+    {
+      "data": "26-09",
+      "arquivo": "26-9.json",
+      "manha": {
+        "titulo": "Toma a cruz",
+        "referencia": "Marcos 10:17-31"
+      },
+      "noite": {
+        "titulo": "Por que estais aqui ociosos todo o dia?",
+        "referencia": "Mateus 20:1-16"
+      }
+    },
+    {
+      "data": "27-09",
+      "arquivo": "27-9.json",
+      "manha": {
+        "titulo": "Em verdade bebereis o cálice que eu bebo",
+        "referencia": "Marcos 10:32-45"
+      },
+      "noite": {
+        "titulo": "Hoje me convém ficar em tua casa",
+        "referencia": "Lucas 19:1-10; Marcos 10:46-52"
+      }
+    },
+    {
+      "data": "28-09",
+      "arquivo": "28-9.json",
+      "manha": {
+        "titulo": "Negociai, até que eu venha",
+        "referencia": "Lucas 19:11-27"
+      },
+      "noite": {
+        "titulo": "Muito amou",
+        "referencia": "João 12:1-11"
+      }
+    },
+    {
+      "data": "29-09",
+      "arquivo": "29-9.json",
+      "manha": {
+        "titulo": "Quem é este?",
+        "referencia": "Mateus 21:1-16"
+      },
+      "noite": {
+        "titulo": "Queríamos ver Jesus",
+        "referencia": "João 12:20-36; Mateus 21:17"
+      }
+    },
+    {
+      "data": "30-09",
+      "arquivo": "30-9.json",
+      "manha": {
+        "titulo": "Perdoai, se tiverdes alguma coisa contra alguém",
+        "referencia": "Marcos 11:12-26"
+      },
+      "noite": {
+        "titulo": "Meu é o conselho, e a verdadeira sabedoria",
+        "referencia": "Mateus 21:23-46"
+      }
+    },
+    {
+      "data": "01-10",
+      "arquivo": "1-10.json",
+      "manha": {
+        "titulo": "Revesti-vos do Senhor Jesus",
+        "referencia": "Mateus 22:1-14"
+      },
+      "noite": {
+        "titulo": "Que vos parece do Cristo?",
+        "referencia": "Mateus 22:15-46"
+      }
+    },
+    {
+      "data": "02-10",
+      "arquivo": "2-10.json",
+      "manha": {
+        "titulo": "Quem creu na nossa pregação?",
+        "referencia": "Marcos 12:38-44; João 12:37-50"
+      },
+      "noite": {
+        "titulo": "Não façais a vossa esmola diante dos homens, para serdes vistos por eles",
+        "referencia": "Mateus 23:1-12, 23-31"
+      }
+    },
+    {
+      "data": "03-10",
+      "arquivo": "3-10.json",
+      "manha": {
+        "titulo": "Aquele que perseverar até o fim, esse será salvo",
+        "referencia": "Marcos 13:1-12; Mateus 24:11-13"
+      },
+      "noite": {
+        "titulo": "As minhas palavras não passarão",
+        "referencia": "Mateus 24:15-35"
+      }
+    },
+    {
+      "data": "04-10",
+      "arquivo": "4-10.json",
+      "manha": {
+        "titulo": "Eis que venho depressa",
+        "referencia": "Mateus 24:36-51"
+      },
+      "noite": {
+        "titulo": "Eis que o esposo vem",
+        "referencia": "Mateus 25:1-13"
+      }
+    },
+    {
+      "data": "05-10",
+      "arquivo": "5-10.json",
+      "manha": {
+        "titulo": "Veio o senhor daqueles servos e fez contas com eles",
+        "referencia": "Mateus 25:14-30"
+      },
+      "noite": {
+        "titulo": "Seja a tua misericórdia, ó SENHOR, sobre nós",
+        "referencia": "Mateus 25:31-46"
+      }
+    },
+    {
+      "data": "06-10",
+      "arquivo": "6-10.json",
+      "manha": {
+        "titulo": "Se alguém abrir a porta, entrarei na sua casa",
+        "referencia": "Mateus 26:1-5, 14-16; Marcos 14:12-16"
+      },
+      "noite": {
+        "titulo": "Amou-os até ao fim",
+        "referencia": "Lucas 22:14-18, 24-30; João 13:1-19"
+      }
+    },
+    {
+      "data": "07-10",
+      "arquivo": "7-10.json",
+      "manha": {
+        "titulo": "Senhor, sou eu?",
+        "referencia": "João 13:21-30"
+      },
+      "noite": {
+        "titulo": "Que vos ameis uns aos outros",
+        "referencia": "João 13:31-37; Lucas 22:31-38"
+      }
+    },
+    {
+      "data": "08-10",
+      "arquivo": "8-10.json",
+      "manha": {
+        "titulo": "Fazei isto em memória de mim",
+        "referencia": "Mateus 26:26-30; 1 Coríntios 11:23-29"
+      },
+      "noite": {
+        "titulo": "Não se turbe o vosso coração",
+        "referencia": "João 14:1-14"
+      }
+    },
+    {
+      "data": "09-10",
+      "arquivo": "9-10.json",
+      "manha": {
+        "titulo": "Se me amais, guardai os meus mandamentos",
+        "referencia": "João 14:15-31"
+      },
+      "noite": {
+        "titulo": "Ele vos dará outro Consolador",
+        "referencia": "João 16:1-15"
+      }
+    },
+    {
+      "data": "10-10",
+      "arquivo": "10-10.json",
+      "manha": {
+        "titulo": "A vossa tristeza se converterá em alegria",
+        "referencia": "João 16:16-33"
+      },
+      "noite": {
+        "titulo": "Eu te glorifiquei na terra",
+        "referencia": "João 17:1-12"
+      }
+    },
+    {
+      "data": "11-10",
+      "arquivo": "11-10.json",
+      "manha": {
+        "titulo": "Tu os amaste, assim como amaste a mim",
+        "referencia": "João 17:13-26"
+      },
+      "noite": {
+        "titulo": "O seu suor era como grandes gotas de sangue",
+        "referencia": "Marcos 14:32-42; Mateus 26:47-56"
+      }
+    },
+    {
+      "data": "12-10",
+      "arquivo": "12-10.json",
+      "manha": {
+        "titulo": "Pedro o seguiu de longe",
+        "referencia": "Mateus 26:57-75"
+      },
+      "noite": {
+        "titulo": "Perseguem aquele a quem tu feriste",
+        "referencia": "Lucas 22:66-71; Mateus 27:1-10"
+      }
+    },
+    {
+      "data": "13-10",
+      "arquivo": "13-10.json",
+      "manha": {
+        "titulo": "O meu reino não é deste mundo",
+        "referencia": "João 18:28-40"
+      },
+      "noite": {
+        "titulo": "Não achei culpa alguma neste homem",
+        "referencia": "Lucas 23:5-16; Mateus 27:19-20, 24-25"
+      }
+    },
+    {
+      "data": "14-10",
+      "arquivo": "14-10.json",
+      "manha": {
+        "titulo": "Eis o homem",
+        "referencia": "João 19:1-15"
+      },
+      "noite": {
+        "titulo": "Pai, perdoa-lhes; porque não sabem o que fazem",
+        "referencia": "Lucas 23:24-34; João 19:19-27"
+      }
+    },
+    {
+      "data": "15-10",
+      "arquivo": "15-10.json",
+      "manha": {
+        "titulo": "Senhor, lembra-te de mim quando vieres no teu reino",
+        "referencia": "Lucas 23:39-43; Mateus 27:45-49; João 19:28-30; Mateus 27:51-54"
+      },
+      "noite": {
+        "titulo": "Olharão para aquele que traspassaram",
+        "referencia": "João 19:31-42; Mateus 27:62-66"
+      }
+    },
+    {
+      "data": "16-10",
+      "arquivo": "16-10.json",
+      "manha": {
+        "titulo": "A afronta quebrou o meu coração",
+        "referencia": "Salmo 69:1-4, 6-21"
+      },
+      "noite": {
+        "titulo": "Deus meu, Deus meu, por que me desamparaste?",
+        "referencia": "Salmo 22:1-3, 11-24, 27-28, 30-31"
+      }
+    },
+    {
+      "data": "17-10",
+      "arquivo": "17-10.json",
+      "manha": {
+        "titulo": "Ressuscitou, na verdade, o Senhor",
+        "referencia": "João 20:1-17"
+      },
+      "noite": {
+        "titulo": "O próprio Jesus se aproximou",
+        "referencia": "Lucas 24:13-35"
+      }
+    },
+    {
+      "data": "18-10",
+      "arquivo": "18-10.json",
+      "manha": {
+        "titulo": "Não sejas incrédulo, mas crente",
+        "referencia": "João 20:19-31"
+      },
+      "noite": {
+        "titulo": "Amas-me?",
+        "referencia": "João 21:1-6, 9-13, 15-19"
+      }
+    },
+    {
+      "data": "19-10",
+      "arquivo": "19-10.json",
+      "manha": {
+        "titulo": "Se não há ressurreição dos mortos, também Cristo não ressuscitou",
+        "referencia": "1 Coríntios 15:1-18"
+      },
+      "noite": {
+        "titulo": "Mas agora Cristo ressuscitou dentre os mortos",
+        "referencia": "1 Coríntios 15:19-34"
+      }
+    },
+    {
+      "data": "20-10",
+      "arquivo": "20-10.json",
+      "manha": {
+        "titulo": "Onde está, ó morte, o teu aguilhão?",
+        "referencia": "1 Coríntios 15:35-58"
+      },
+      "noite": {
+        "titulo": "É bom cantar louvores ao nosso Deus",
+        "referencia": "Salmo 147:1-20"
+      }
+    },
+    {
+      "data": "21-10",
+      "arquivo": "21-10.json",
+      "manha": {
+        "titulo": "Satisfaz a alma sedenta",
+        "referencia": "Salmo 107:1-22"
+      },
+      "noite": {
+        "titulo": "Levanta o pobre da aflição",
+        "referencia": "Salmo 107:23-43"
+      }
+    },
+    {
+      "data": "22-10",
+      "arquivo": "22-10.json",
+      "manha": {
+        "titulo": "Ajuda-me tu",
+        "referencia": "Salmo 119:81-104"
+      },
+      "noite": {
+        "titulo": "Sou o teu servo; dá-me entendimento",
+        "referencia": "Salmo 119:105-128"
+      }
+    },
+    {
+      "data": "23-10",
+      "arquivo": "23-10.json",
+      "manha": {
+        "titulo": "A minha alma tem sede de Deus",
+        "referencia": "Salmo 42:1-11"
+      },
+      "noite": {
+        "titulo": "Espera, digo, no SENHOR",
+        "referencia": "Salmo 27:1-14"
+      }
+    },
+    {
+      "data": "24-10",
+      "arquivo": "24-10.json",
+      "manha": {
+        "titulo": "Subiste ao alto",
+        "referencia": "Atos 1:1-12, 14-26"
+      },
+      "noite": {
+        "titulo": "Levantai, ó portas, as vossas cabeças",
+        "referencia": "Salmo 24:1-10"
+      }
+    },
+    {
+      "data": "25-10",
+      "arquivo": "25-10.json",
+      "manha": {
+        "titulo": "Derramarei do meu Espírito sobre toda a carne",
+        "referencia": "Atos 2:1-21"
+      },
+      "noite": {
+        "titulo": "Quem são estes que voam como nuvem, e como pombas para as suas janelas?",
+        "referencia": "Atos 2:22-42, 47"
+      }
+    },
+    {
+      "data": "26-10",
+      "arquivo": "26-10.json",
+      "manha": {
+        "titulo": "Declarai a sua glória entre as nações",
+        "referencia": "Salmo 96:1-13; Salmo 97:1-12"
+      },
+      "noite": {
+        "titulo": "Deus lhe deu um nome que é sobre todo o nome",
+        "referencia": "Atos 3:1-21"
+      }
+    },
+    {
+      "data": "27-10",
+      "arquivo": "27-10.json",
+      "manha": {
+        "titulo": "Não podemos deixar de falar do que temos visto e ouvido",
+        "referencia": "Atos 4:1-21, 23-30"
+      },
+      "noite": {
+        "titulo": "É tempo de que o julgamento comece pela casa de Deus",
+        "referencia": "Atos 4:32-37; Atos 5:1-14"
+      }
+    },
+    {
+      "data": "28-10",
+      "arquivo": "28-10.json",
+      "manha": {
+        "titulo": "Mais importa obedecer a Deus do que aos homens",
+        "referencia": "Atos 5:17-36, 38-42"
+      },
+      "noite": {
+        "titulo": "Não lhes imputes este pecado",
+        "referencia": "Atos 6:1-15; Atos 7:54-60"
+      }
+    },
+    {
+      "data": "29-10",
+      "arquivo": "29-10.json",
+      "manha": {
+        "titulo": "Os que foram dispersos iam por toda parte pregando a palavra",
+        "referencia": "Atos 8:1-24"
+      },
+      "noite": {
+        "titulo": "Seguia o seu caminho alegre",
+        "referencia": "Atos 8:26-40"
+      }
+    },
+    {
+      "data": "30-10",
+      "arquivo": "30-10.json",
+      "manha": {
+        "titulo": "Eis que ele está orando",
+        "referencia": "Atos 9:1-22"
+      },
+      "noite": {
+        "titulo": "Jesus Cristo te sara",
+        "referencia": "Atos 9:23-43"
+      }
+    },
+    {
+      "data": "31-10",
+      "arquivo": "31-10.json",
+      "manha": {
+        "titulo": "O que Deus purificou, tu não o chames de comum",
+        "referencia": "Atos 10:1-23"
+      },
+      "noite": {
+        "titulo": "Que os gentios são coerdeiros, e de um mesmo corpo",
+        "referencia": "Atos 10:23-29, 33-48"
+      }
+    },
+    {
+      "data": "01-11",
+      "arquivo": "1-11.json",
+      "manha": {
+        "titulo": "Por ele ambos temos acesso ao Pai, em um só Espírito",
+        "referencia": "Atos 11:1-4, 18-30"
+      },
+      "noite": {
+        "titulo": "A oração fervorosa e eficaz do homem justo pode muito",
+        "referencia": "Atos 12:1-19"
+      }
+    },
+    {
+      "data": "02-11",
+      "arquivo": "2-11.json",
+      "manha": {
+        "titulo": "Nós pregamos a Cristo crucificado",
+        "referencia": "Atos 13:1-16, 38-42"
+      },
+      "noite": {
+        "titulo": "A sua justiça ele mostrou abertamente à vista das nações",
+        "referencia": "Atos 13:43-52; Atos 14:1-7"
+      }
+    },
+    {
+      "data": "03-11",
+      "arquivo": "3-11.json",
+      "manha": {
+        "titulo": "Graças, porém, a Deus, que sempre nos faz triunfar em Cristo",
+        "referencia": "Atos 14:8-27"
+      },
+      "noite": {
+        "titulo": "Não estamos debaixo da lei, mas debaixo da graça",
+        "referencia": "Atos 15:1-2, 4-20, 30-31"
+      }
+    },
+    {
+      "data": "04-11",
+      "arquivo": "4-11.json",
+      "manha": {
+        "titulo": "Passa e ajuda-nos",
+        "referencia": "Atos 15:35-41; Atos 16:1-12"
+      },
+      "noite": {
+        "titulo": "Em meu nome expulsarão demônios",
+        "referencia": "Atos 16:13-24"
+      }
+    },
+    {
+      "data": "05-11",
+      "arquivo": "5-11.json",
+      "manha": {
+        "titulo": "Crê no Senhor Jesus Cristo, e serás salvo, tu e a tua casa",
+        "referencia": "Atos 16:25-40"
+      },
+      "noite": {
+        "titulo": "É ele Deus somente dos judeus? Não é também dos gentios?",
+        "referencia": "Atos 17:1-15"
+      }
+    },
+    {
+      "data": "06-11",
+      "arquivo": "6-11.json",
+      "manha": {
+        "titulo": "Nele vivemos, e nos movemos, e existimos",
+        "referencia": "Atos 17:16-34"
+      },
+      "noite": {
+        "titulo": "Tenho muito povo nesta cidade",
+        "referencia": "Atos 18:1-17"
+      }
+    },
+    {
+      "data": "07-11",
+      "arquivo": "7-11.json",
+      "manha": {
+        "titulo": "Recebestes vós o Espírito Santo quando crestes?",
+        "referencia": "Atos 19:1-20"
+      },
+      "noite": {
+        "titulo": "Por que se amotinam os gentios?",
+        "referencia": "Atos 19:23-41"
+      }
+    },
+    {
+      "data": "08-11",
+      "arquivo": "8-11.json",
+      "manha": {
+        "titulo": "Não durmamos como os demais",
+        "referencia": "Atos 20:1-16"
+      },
+      "noite": {
+        "titulo": "Mais bem-aventurada coisa é dar do que receber",
+        "referencia": "Atos 20:17-38"
+      }
+    },
+    {
+      "data": "09-11",
+      "arquivo": "9-11.json",
+      "manha": {
+        "titulo": "Que luteis comigo nas vossas orações",
+        "referencia": "Romanos 15:18-33"
+      },
+      "noite": {
+        "titulo": "Sigamos as coisas que servem para a paz",
+        "referencia": "Atos 21:17-24, 26-28, 30-36"
+      }
+    },
+    {
+      "data": "10-11",
+      "arquivo": "10-11.json",
+      "manha": {
+        "titulo": "O desejo do meu coração e a minha oração a Deus, por Israel, são para que sejam salvos",
+        "referencia": "Atos 21:37-40; Atos 22:1, 3-18, 21-22"
+      },
+      "noite": {
+        "titulo": "Apresentou-se-lhe o Senhor",
+        "referencia": "Atos 22:23-30; Atos 23:1-11"
+      }
+    },
+    {
+      "data": "11-11",
+      "arquivo": "11-11.json",
+      "manha": {
+        "titulo": "Perseguidos, mas não desamparados",
+        "referencia": "Atos 23:12-30, 34-35"
+      },
+      "noite": {
+        "titulo": "O desvio dos simples os matará",
+        "referencia": "Atos 24:1-19, 22, 24-27"
+      }
+    },
+    {
+      "data": "12-11",
+      "arquivo": "12-11.json",
+      "manha": {
+        "titulo": "Convertei-vos à minha repreensão",
+        "referencia": "Atos 26:1-31"
+      },
+      "noite": {
+        "titulo": "Creio em Deus, que há de ser assim como me foi dito",
+        "referencia": "Atos 27:1-26"
+      }
+    },
+    {
+      "data": "13-11",
+      "arquivo": "13-11.json",
+      "manha": {
+        "titulo": "O SENHOR nas alturas é mais poderoso que o estrondo de muitas águas",
+        "referencia": "Atos 27:27-44"
+      },
+      "noite": {
+        "titulo": "Pisarás o leão e a áspide",
+        "referencia": "Atos 28:1-15"
+      }
+    },
+    {
+      "data": "14-11",
+      "arquivo": "14-11.json",
+      "manha": {
+        "titulo": "A palavra de Deus não está presa",
+        "referencia": "Atos 28:16-31"
+      },
+      "noite": {
+        "titulo": "Cristo é poder de Deus, e sabedoria de Deus",
+        "referencia": "Romanos 1:1-23"
+      }
+    },
+    {
+      "data": "15-11",
+      "arquivo": "15-11.json",
+      "manha": {
+        "titulo": "Temos paz com Deus",
+        "referencia": "Romanos 5:1-11"
+      },
+      "noite": {
+        "titulo": "O nosso velho homem foi crucificado com ele",
+        "referencia": "Romanos 6:1-23"
+      }
+    },
+    {
+      "data": "16-11",
+      "arquivo": "16-11.json",
+      "manha": {
+        "titulo": "Quando quero fazer o bem, o mal está presente comigo",
+        "referencia": "Romanos 7:1-25"
+      },
+      "noite": {
+        "titulo": "Se filhos, também herdeiros",
+        "referencia": "Romanos 8:1-18"
+      }
+    },
+    {
+      "data": "17-11",
+      "arquivo": "17-11.json",
+      "manha": {
+        "titulo": "Também o Espírito ajuda as nossas fraquezas",
+        "referencia": "Romanos 8:26-39"
+      },
+      "noite": {
+        "titulo": "Deus não rejeitou o seu povo, que dantes conheceu",
+        "referencia": "Romanos 11:1-12, 25-36"
+      }
+    },
+    {
+      "data": "18-11",
+      "arquivo": "18-11.json",
+      "manha": {
+        "titulo": "Transformai-vos",
+        "referencia": "Romanos 12:1-21"
+      },
+      "noite": {
+        "titulo": "Por que julgas o teu irmão?",
+        "referencia": "Romanos 14:1-23"
+      }
+    },
+    {
+      "data": "19-11",
+      "arquivo": "19-11.json",
+      "manha": {
+        "titulo": "Recebei-vos uns aos outros, como também Cristo nos recebeu",
+        "referencia": "Romanos 15:1-16"
+      },
+      "noite": {
+        "titulo": "Amai-vos uns aos outros",
+        "referencia": "Romanos 16:1-27"
+      }
+    },
+    {
+      "data": "20-11",
+      "arquivo": "20-11.json",
+      "manha": {
+        "titulo": "Que sejais perfeitamente unidos no mesmo pensamento",
+        "referencia": "1 Coríntios 1:1-17"
+      },
+      "noite": {
+        "titulo": "O cuidado do Espírito é vida e paz",
+        "referencia": "1 Coríntios 2:1-16"
+      }
+    },
+    {
+      "data": "21-11",
+      "arquivo": "21-11.json",
+      "manha": {
+        "titulo": "Ninguém se glorie nos homens",
+        "referencia": "1 Coríntios 3:1-23"
+      },
+      "noite": {
+        "titulo": "O que cuida estar em pé cuide-se para que não caia",
+        "referencia": "1 Coríntios 10:12-33"
+      }
+    },
+    {
+      "data": "22-11",
+      "arquivo": "22-11.json",
+      "manha": {
+        "titulo": "Todos nós fomos batizados em um só Espírito, formando um corpo",
+        "referencia": "1 Coríntios 12:1-31"
+      },
+      "noite": {
+        "titulo": "Vigiai, estai firmes na fé",
+        "referencia": "1 Coríntios 16:1-2, 6-24"
+      }
+    },
+    {
+      "data": "23-11",
+      "arquivo": "23-11.json",
+      "manha": {
+        "titulo": "Em tudo somos atribulados, mas não angustiados",
+        "referencia": "2 Coríntios 4:1-18"
+      },
+      "noite": {
+        "titulo": "Desejando antes deixar este corpo, para habitar com o Senhor",
+        "referencia": "2 Coríntios 5:1-21"
+      }
+    },
+    {
+      "data": "24-11",
+      "arquivo": "24-11.json",
+      "manha": {
+        "titulo": "E que consenso tem o templo de Deus com os ídolos?",
+        "referencia": "2 Coríntios 6:1-18"
+      },
+      "noite": {
+        "titulo": "Não a nós, ó SENHOR, mas ao teu nome dá glória",
+        "referencia": "2 Coríntios 11:1-9, 23-30"
+      }
+    },
+    {
+      "data": "25-11",
+      "arquivo": "25-11.json",
+      "manha": {
+        "titulo": "Certamente não me convém gloriar-me",
+        "referencia": "2 Coríntios 12:1-19"
+      },
+      "noite": {
+        "titulo": "Glorificavam a Deus em mim",
+        "referencia": "Gálatas 1:1-24"
+      }
+    },
+    {
+      "data": "26-11",
+      "arquivo": "26-11.json",
+      "manha": {
+        "titulo": "O homem não é justificado pelas obras da lei",
+        "referencia": "Gálatas 2:1-21"
+      },
+      "noite": {
+        "titulo": "Cristo nos resgatou da maldição da lei",
+        "referencia": "Gálatas 3:1-5, 19-29"
+      }
+    },
+    {
+      "data": "27-11",
+      "arquivo": "27-11.json",
+      "manha": {
+        "titulo": "Estai firmes na liberdade com que Cristo nos libertou",
+        "referencia": "Gálatas 4:1-20"
+      },
+      "noite": {
+        "titulo": "Se sois guiados pelo Espírito, não estais sob a lei",
+        "referencia": "Gálatas 5:7-26"
+      }
+    },
+    {
+      "data": "28-11",
+      "arquivo": "28-11.json",
+      "manha": {
+        "titulo": "Levai as cargas uns dos outros",
+        "referencia": "Gálatas 6:1-18"
+      },
+      "noite": {
+        "titulo": "Agradáveis a si no Amado",
+        "referencia": "Efésios 1:1-23"
+      }
+    },
+    {
+      "data": "29-11",
+      "arquivo": "29-11.json",
+      "manha": {
+        "titulo": "Pela graça sois salvos",
+        "referencia": "Efésios 2:1-22"
+      },
+      "noite": {
+        "titulo": "A palavra de Cristo habite em vós abundantemente",
+        "referencia": "Efésios 3:1-21"
+      }
+    },
+    {
+      "data": "30-11",
+      "arquivo": "30-11.json",
+      "manha": {
+        "titulo": "Que andeis de um modo digno da vocação com que fostes chamados",
+        "referencia": "Efésios 4:1-8, 11-32"
+      },
+      "noite": {
+        "titulo": "Enchei-vos do Espírito",
+        "referencia": "Efésios 5:1-21"
+      }
+    },
+    {
+      "data": "01-12",
+      "arquivo": "1-12.json",
+      "manha": {
+        "titulo": "Revesti-vos de toda a armadura de Deus",
+        "referencia": "Efésios 6:11-24"
+      },
+      "noite": {
+        "titulo": "Aquele que começou em vós a boa obra a aperfeiçoará",
+        "referencia": "Filipenses 1:1-26"
+      }
+    },
+    {
+      "data": "02-12",
+      "arquivo": "2-12.json",
+      "manha": {
+        "titulo": "Efetuai a vossa própria salvação com temor e tremor",
+        "referencia": "Filipenses 1:27-30; Filipenses 2:1-16"
+      },
+      "noite": {
+        "titulo": "Estai firmes no Senhor",
+        "referencia": "Filipenses 4:1-23"
+      }
+    },
+    {
+      "data": "03-12",
+      "arquivo": "3-12.json",
+      "manha": {
+        "titulo": "Foi do agrado do Pai que nele habitasse toda a plenitude",
+        "referencia": "Colossenses 1:1-20"
+      },
+      "noite": {
+        "titulo": "Cristo em vós, a esperança da glória",
+        "referencia": "Colossenses 1:21-29; Colossenses 2:1-7"
+      }
+    },
+    {
+      "data": "04-12",
+      "arquivo": "4-12.json",
+      "manha": {
+        "titulo": "Estais completos nele",
+        "referencia": "Colossenses 2:8-23"
+      },
+      "noite": {
+        "titulo": "Fazei-o tudo em nome do Senhor Jesus",
+        "referencia": "Colossenses 3:1-25; Colossenses 4:1"
+      }
+    },
+    {
+      "data": "05-12",
+      "arquivo": "5-12.json",
+      "manha": {
+        "titulo": "Andai dignamente diante de Deus, que vos chama",
+        "referencia": "1 Tessalonicenses 2:1-16"
+      },
+      "noite": {
+        "titulo": "Regozijai-vos sempre",
+        "referencia": "1 Tessalonicenses 5:1-28"
+      }
+    },
+    {
+      "data": "06-12",
+      "arquivo": "6-12.json",
+      "manha": {
+        "titulo": "Ninguém vos engane de maneira alguma",
+        "referencia": "2 Tessalonicenses 2:1-17"
+      },
+      "noite": {
+        "titulo": "O próprio Senhor da paz vos dê sempre paz em toda a maneira",
+        "referencia": "2 Tessalonicenses 3:1-18"
+      }
+    },
+    {
+      "data": "07-12",
+      "arquivo": "7-12.json",
+      "manha": {
+        "titulo": "Cristo Jesus veio ao mundo para salvar os pecadores",
+        "referencia": "1 Timóteo 1:1-20"
+      },
+      "noite": {
+        "titulo": "Tem cuidado de ti mesmo e da doutrina",
+        "referencia": "1 Timóteo 4:1-16"
+      }
+    },
+    {
+      "data": "08-12",
+      "arquivo": "8-12.json",
+      "manha": {
+        "titulo": "O amor ao dinheiro é a raiz de todos os males",
+        "referencia": "1 Timóteo 6:1-21"
+      },
+      "noite": {
+        "titulo": "Retém a forma das sãs palavras",
+        "referencia": "2 Timóteo 1:1-18"
+      }
+    },
+    {
+      "data": "09-12",
+      "arquivo": "9-12.json",
+      "manha": {
+        "titulo": "Aparte-se da iniquidade todo aquele que nomeia o nome de Cristo",
+        "referencia": "2 Timóteo 2:1-26"
+      },
+      "noite": {
+        "titulo": "Permanece nas coisas que aprendeste",
+        "referencia": "2 Timóteo 3:1-17"
+      }
+    },
+    {
+      "data": "10-12",
+      "arquivo": "10-12.json",
+      "manha": {
+        "titulo": "O Senhor me livrará de toda obra maligna",
+        "referencia": "2 Timóteo 4:1-18"
+      },
+      "noite": {
+        "titulo": "Sede vós perfeitos, como é perfeito o vosso Pai, que está nos céus",
+        "referencia": "Tito 1:1-9; Tito 2:1-14"
+      }
+    },
+    {
+      "data": "11-12",
+      "arquivo": "11-12.json",
+      "manha": {
+        "titulo": "Irmão, que eu receba de ti este benefício no Senhor",
+        "referencia": "Filemom 1:1-25"
+      },
+      "noite": {
+        "titulo": "Mas do Filho diz: O teu trono, ó Deus, é para todo o sempre",
+        "referencia": "Hebreus 1:1-14"
+      }
+    },
+    {
+      "data": "12-12",
+      "arquivo": "12-12.json",
+      "manha": {
+        "titulo": "Convinha que fosse feito semelhante aos seus irmãos",
+        "referencia": "Hebreus 2:1-18"
+      },
+      "noite": {
+        "titulo": "Esforcemo-nos, pois, por entrar naquele repouso",
+        "referencia": "Hebreus 3:12-19; Hebreus 4:1-6, 9-16"
+      }
+    },
+    {
+      "data": "13-12",
+      "arquivo": "13-12.json",
+      "manha": {
+        "titulo": "Tornou-se o autor da salvação eterna para todos os que lhe obedecem",
+        "referencia": "Hebreus 5:1-14"
+      },
+      "noite": {
+        "titulo": "Dentro do véu, onde nosso precursor entrou por nós",
+        "referencia": "Hebreus 6:1-20"
+      }
+    },
+    {
+      "data": "14-12",
+      "arquivo": "14-12.json",
+      "manha": {
+        "titulo": "Sem derramamento de sangue não há remissão",
+        "referencia": "Hebreus 9:15-28"
+      },
+      "noite": {
+        "titulo": "Por uma única oferta, aperfeiçoou para sempre os que são santificados",
+        "referencia": "Hebreus 10:1-31"
+      }
+    },
+    {
+      "data": "15-12",
+      "arquivo": "15-12.json",
+      "manha": {
+        "titulo": "Corramos com paciência",
+        "referencia": "Hebreus 12:1-14; Hebreus 13:16-21"
+      },
+      "noite": {
+        "titulo": "A prova da vossa fé produz paciência",
+        "referencia": "Tiago 1:1-27"
+      }
+    },
+    {
+      "data": "16-12",
+      "arquivo": "16-12.json",
+      "manha": {
+        "titulo": "Não escolheu Deus aos pobres deste mundo para serem ricos em fé?",
+        "referencia": "Tiago 2:1-26"
+      },
+      "noite": {
+        "titulo": "Ó Senhor, abre os meus lábios",
+        "referencia": "Tiago 3:1-18"
+      }
+    },
+    {
+      "data": "17-12",
+      "arquivo": "17-12.json",
+      "manha": {
+        "titulo": "Não faleis mal uns dos outros, irmãos",
+        "referencia": "Tiago 4:1-17"
+      },
+      "noite": {
+        "titulo": "Fortalecei os vossos corações; porque a vinda do Senhor se aproxima",
+        "referencia": "Tiago 5:1-20"
+      }
+    },
+    {
+      "data": "18-12",
+      "arquivo": "18-12.json",
+      "manha": {
+        "titulo": "Esperai perfeitamente",
+        "referencia": "1 Pedro 1:1-16"
+      },
+      "noite": {
+        "titulo": "Se padecerdes por causa da justiça, bem-aventurados sois",
+        "referencia": "1 Pedro 3:1-22"
+      }
+    },
+    {
+      "data": "19-12",
+      "arquivo": "19-12.json",
+      "manha": {
+        "titulo": "Se padecer como cristão, não se envergonhe",
+        "referencia": "1 Pedro 4:1-19"
+      },
+      "noite": {
+        "titulo": "Ele tem cuidado de vós",
+        "referencia": "1 Pedro 5:1-14"
+      }
+    },
+    {
+      "data": "20-12",
+      "arquivo": "20-12.json",
+      "manha": {
+        "titulo": "Fazei firme a vossa vocação e eleição",
+        "referencia": "2 Pedro 1:1-21"
+      },
+      "noite": {
+        "titulo": "A justiça livra da morte",
+        "referencia": "2 Pedro 2:1-22"
+      }
+    },
+    {
+      "data": "21-12",
+      "arquivo": "21-12.json",
+      "manha": {
+        "titulo": "O dia do Senhor virá como o ladrão de noite",
+        "referencia": "2 Pedro 3:1-18"
+      },
+      "noite": {
+        "titulo": "A nossa comunhão é verdadeiramente com o Pai, e com o seu Filho Jesus Cristo",
+        "referencia": "1 João 1:1-10; 1 João 2:1-11"
+      }
+    },
+    {
+      "data": "22-12",
+      "arquivo": "22-12.json",
+      "manha": {
+        "titulo": "Vós tendes a unção do Santo",
+        "referencia": "1 João 2:12-28"
+      },
+      "noite": {
+        "titulo": "Amados, agora somos filhos de Deus",
+        "referencia": "1 João 3:1-24"
+      }
+    },
+    {
+      "data": "23-12",
+      "arquivo": "23-12.json",
+      "manha": {
+        "titulo": "Deus é amor",
+        "referencia": "1 João 4:1-21"
+      },
+      "noite": {
+        "titulo": "Todo aquele que crê que Jesus é o Cristo é nascido de Deus",
+        "referencia": "1 João 5:1-21"
+      }
+    },
+    {
+      "data": "24-12",
+      "arquivo": "24-12.json",
+      "manha": {
+        "titulo": "Este é o amor, que andemos segundo os seus mandamentos",
+        "referencia": "2 João 1:1-13"
+      },
+      "noite": {
+        "titulo": "Aquele que faz o bem é de Deus",
+        "referencia": "3 João 1:1-14"
+      }
+    },
+    {
+      "data": "25-12",
+      "arquivo": "25-12.json",
+      "manha": {
+        "titulo": "Combatei seriamente pela fé que uma vez foi entregue aos santos",
+        "referencia": "Judas 1:1-25"
+      },
+      "noite": {
+        "titulo": "Eis que ele vem com as nuvens",
+        "referencia": "Apocalipse 1:1-20"
+      }
+    },
+    {
+      "data": "26-12",
+      "arquivo": "26-12.json",
+      "manha": {
+        "titulo": "Ao que vencer darei a comer do maná escondido",
+        "referencia": "Apocalipse 2:1-17"
+      },
+      "noite": {
+        "titulo": "Retende firmemente o que tendes, até que eu venha",
+        "referencia": "Apocalipse 2:18-29; Apocalipse 3:1-6"
+      }
+    },
+    {
+      "data": "27-12",
+      "arquivo": "27-12.json",
+      "manha": {
+        "titulo": "Eu repreendo e castigo a todos os que amo",
+        "referencia": "Apocalipse 3:7-22"
+      },
+      "noite": {
+        "titulo": "Havia um arco-íris ao redor do trono",
+        "referencia": "Apocalipse 4:1-11; Apocalipse 5:1-14"
+      }
+    },
+    {
+      "data": "28-12",
+      "arquivo": "28-12.json",
+      "manha": {
+        "titulo": "Deus lhes enxugará dos olhos toda lágrima",
+        "referencia": "Apocalipse 7:1-17"
+      },
+      "noite": {
+        "titulo": "Caiu, caiu Babilônia",
+        "referencia": "Apocalipse 14:6-20"
+      }
+    },
+    {
+      "data": "29-12",
+      "arquivo": "29-12.json",
+      "manha": {
+        "titulo": "O mistério da injustiça já opera",
+        "referencia": "Apocalipse 17:3-18"
+      },
+      "noite": {
+        "titulo": "Sai dela, povo meu",
+        "referencia": "Apocalipse 18:4-5, 8-13, 15-21, 24"
+      }
+    },
+    {
+      "data": "30-12",
+      "arquivo": "30-12.json",
+      "manha": {
+        "titulo": "Aleluia; porque reina o SENHOR Deus onipotente",
+        "referencia": "Apocalipse 19:1-21"
+      },
+      "noite": {
+        "titulo": "Bem-aventurado e santo é aquele que tem parte na primeira ressurreição",
+        "referencia": "Apocalipse 20:1-15"
+      }
+    },
+    {
+      "data": "31-12",
+      "arquivo": "31-12.json",
+      "manha": {
+        "titulo": "Já não haverá morte, nem pranto, nem clamor",
+        "referencia": "Apocalipse 21:1-12, 14-16, 18-19, 21-23, 25-27"
+      },
+      "noite": {
+        "titulo": "Certamente, venho depressa. Amém",
+        "referencia": "Apocalipse 22:1-21"
+      }
+    }
+  ]
+}

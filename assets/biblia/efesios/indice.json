@@ -1,0 +1,43 @@
+{
+  "slug": "efesios",
+  "nome": "Efésios",
+  "abbrev": "Ef",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 23
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 21
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 32
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 33
+    },
+    {
+      "numero": 6,
+      "titulo": "",
+      "arquivo": "6.json",
+      "versiculos": 24
+    }
+  ]
+}

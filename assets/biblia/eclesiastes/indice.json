@@ -1,0 +1,79 @@
+{
+  "slug": "eclesiastes",
+  "nome": "Eclesiastes",
+  "abbrev": "Ec",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 26
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 22
+    },
+    {
+      "numero": 4,
+      "titulo": "",
+      "arquivo": "4.json",
+      "versiculos": 16
+    },
+    {
+      "numero": 5,
+      "titulo": "",
+      "arquivo": "5.json",
+      "versiculos": 20
+    },
+    {
+      "numero": 6,
+      "titulo": "",
+      "arquivo": "6.json",
+      "versiculos": 12
+    },
+    {
+      "numero": 7,
+      "titulo": "",
+      "arquivo": "7.json",
+      "versiculos": 29
+    },
+    {
+      "numero": 8,
+      "titulo": "",
+      "arquivo": "8.json",
+      "versiculos": 17
+    },
+    {
+      "numero": 9,
+      "titulo": "",
+      "arquivo": "9.json",
+      "versiculos": 18
+    },
+    {
+      "numero": 10,
+      "titulo": "",
+      "arquivo": "10.json",
+      "versiculos": 20
+    },
+    {
+      "numero": 11,
+      "titulo": "",
+      "arquivo": "11.json",
+      "versiculos": 10
+    },
+    {
+      "numero": 12,
+      "titulo": "",
+      "arquivo": "12.json",
+      "versiculos": 14
+    }
+  ]
+}

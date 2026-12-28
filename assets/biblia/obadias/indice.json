@@ -1,0 +1,13 @@
+{
+  "slug": "obadias",
+  "nome": "Obadias",
+  "abbrev": "Ob",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 21
+    }
+  ]
+}

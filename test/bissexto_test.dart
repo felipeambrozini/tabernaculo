@@ -63,18 +63,20 @@ void main() {
         // Manhã e Noite e Promessas de Deus são obras de 366 dias e trazem o dia
         // extra; o cronograma de leitura em ano comum tem 365 entradas e não o
         // prevê. O ano bissexto usa a variante própria, testada abaixo.
-        expect(
-          ler(
-            'assets/devocionais/manha_noite/manha_e_noite.json',
-          ).containsKey('29-02'),
-          isTrue,
-        );
-        expect(
-          ler(
-            'assets/devocionais/promessas/promessas_de_deus.json',
-          ).containsKey('29-02'),
-          isTrue,
-        );
+        // Um arquivo por dia no dividido (29-02.json), a chave no JSON
+        // único da transição: os dois formatos têm o dia extra.
+        for (final (pasta, antigo) in [
+          ('manha_noite', 'manha_e_noite.json'),
+          ('promessas', 'promessas_de_deus.json'),
+        ]) {
+          final dividido = File('assets/devocionais/$pasta/29-02.json');
+          expect(
+            dividido.existsSync() ||
+                ler('assets/devocionais/$pasta/$antigo').containsKey('29-02'),
+            isTrue,
+            reason: pasta,
+          );
+        }
 
         final plano =
             json.decode(

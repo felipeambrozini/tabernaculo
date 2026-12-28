@@ -127,13 +127,18 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   Metropolitano* passa de 100 MB inteiro, então ele é dividido, um JSON por
   sermão, e é assim que ele fica traduzido (desenho do usuário, 28/12/2026):
   na pasta `assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/`,
-  um arquivo por capítulo na ordem (`0001.json` a `3225.json`, cada um
+  um arquivo por capítulo na ordem (`1.json` a `3225.json`, sem zero à
+  esquerda, cada um
   `{titulo, numero, ano, tema, paragrafos}`) e `indice.json` ao lado
   (`{slug, capitulos: [{titulo, numero, ano, tema, arquivo, inicio}]}`,
   `inicio` com os 4 primeiros parágrafos, para o sumário e os filtros sem
   ler os 3.225 arquivos; o app lê o índice no sumário e um sermão por vez no
   leitor, `Biblioteca.capitulo`). Enquanto está em inglês, os arquivos levam
-  `_en` (`indice_en.json`, `0001_en.json`...). Os divididos do
+  `_en` (`indice_en.json`, `1_en.json`...). A divisão dele foi feita com
+  zero (`0001_en.json`...), antes da regra do nome sem zero: o
+  `tools/biblioteca/ajustar_metropolitano.py` renomeia os arquivos e o
+  `arquivo` do índice, conferindo índice e contagem antes e depois, e é
+  idempotente; o app aceita os dois nomes na transição. Os divididos do
   *Metropolitano* sobem no git, porque são recurso extra e só o usuário tem
   acesso, e nenhum arquivo chega perto do limite do GitHub; o `_en`
   completo continua fora. Criados os JSON por sermão a partir do `_en`
@@ -141,12 +146,55 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   carregamento no app, e o `_en` completo sai de `assets/` e volta para
   `tools/biblioteca/`, fora de `assets/`: ele é só a fonte da divisão, não
   o formato de trabalho. Nada se traduz na divisão.
+- Divisão por tamanho (decisão do usuário em 28/12/2026): ao dividir
+  obras da Biblioteca, a ordem é crescente de tamanho, da menor para a
+  maior. Se a divisão da seção inteira do jeito combinado não couber,
+  a entrega é um script `.py` por JSON, igual ao do *Tabernáculo
+  Metropolitano* (`tools/biblioteca/dividir_metropolitano.py`), para o
+  usuário rodar no PC dele, obra por obra. É o caso desta fase: o script
+  é o `tools/biblioteca/dividir_biblioteca.py`, que divide livros (40),
+  sermões (8 mais os dois púlpitos) e revista juntos, do menor para o
+  maior, conferindo contagem e conteúdo capítulo a capítulo antes de
+  tirar o JSON único, e é idempotente. O formato dividido vale para toda
+  obra: pasta da obra dentro da seção
+  (`assets/biblioteca/<seção>/<slug>/`), `indice.json` leve ao lado
+  (título, metadados, `arquivo` e `inicio` de cada capítulo; `inicio`
+  com os 4 primeiros parágrafos nos sermões, onde o filtro pelo livro
+  da Bíblia precisa deles, e só o primeiro nos livros comuns e na
+  revista) e um JSON por
+  capítulo sem zero à esquerda (`1.json`, `2.json`...). A revista divide
+  por ano: uma pasta por ano dentro da pasta dela
+  (`1865/1_en.json`...`1892/N_en.json`, numerando dentro do ano, com o
+  `arquivo` do índice levando a pasta junto), e o ano sai do campo `ano`
+  ou do título. Em inglês é `indice_en.json` mais `1_en.json`..., fora
+  do git, com a exceção dos divididos do *Metropolitano*; conferida a
+  divisão, o `_en` inteiro volta para `tools/biblioteca/`, só como fonte.
+  O app lê o dividido primeiro e cai para o JSON único antigo
+  (`<slug>.json` ou `<slug>_en.json`) enquanto a obra não dividiu, então
+  a divisão entra obra por obra sem quebrar as outras; sumário, busca
+  por título ou número e filtros trabalham sobre o índice leve, sem
+  baixar a obra toda, e a busca no texto lê um capítulo por vez. O
+  script acrescenta ao `pubspec.yaml` a entrada de asset de cada pasta
+  criada (a da obra e, na revista, a de cada ano) só depois de ela
+  existir: antes da divisão o `pubspec.yaml` não muda e o app não quebra.
+- Nome sem zero à esquerda (decisão do usuário em 28/12/2026): arquivo
+  dividido se chama `1`, não `0001`, na Biblioteca, na Bíblia
+  (`assets/biblia/<slug>/1.json`) e nos devocionais
+  (`assets/devocionais/<livro>/1-1.json`; a chave `data` do índice
+  continua `DD-MM`). Os scripts de divisão geram sem zero
+  (`dividir_biblioteca.py`, `dividir_metropolitano.py`,
+  `tools/biblia/dividir_biblia.py` e
+  `tools/devocionais/dividir_devocionais.py`), divisão já rodada com
+  zero continua conferida e aceita como está, e o carregamento aceita os
+  dois nomes na transição (`lerAssetAceitandoZero`), para não quebrar o
+  que já foi rodado. Só o *Metropolitano* é renomeado, pelo
+  `ajustar_metropolitano.py`.
 - Tradução de obra dividida (decisão do usuário em 28/12/2026): a tradução
   é feita nesses JSON divididos, um arquivo por sermão ou texto, e não no
   `_en` completo. Vale para o *Tabernáculo Metropolitano*, já dividido, e
   para qualquer obra que dividir depois, como o *New Park Street* e a
   revista. Cada arquivo em inglês é a tarefa e a fonte da conferência
-  (`0001_en.json` vira `0001.json` traduzido, com `tema` classificado, e a
+  (`1_en.json` vira `1.json` traduzido, com `tema` classificado, e a
   entrada dele no `indice.json` acompanha); não se traduz, revisa nem monta
   a obra a partir do `_en` completo, que fica em `tools/biblioteca/` só
   como fonte da divisão. Sermão ou texto traduzido entra no git sozinho.
@@ -264,9 +312,11 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   - *New Park Street* e *A Espada e a Colher de Pedreiro* ficam nos assets do
     app. *O Púlpito do Tabernáculo Metropolitano* (cerca de 140 MB) fica no
     Storage, como os mp3, só com o índice no app;
-  - nos assets, cada obra é uma pasta `assets/livros/<slug>/`, declarada no
-    `pubspec.yaml`, com o índice e os textos. Os livros comuns continuam num
-    `<slug>.json` montado;
+  - nos assets, cada obra é uma pasta `assets/biblioteca/<seção>/<slug>/`,
+    declarada no `pubspec.yaml` pelo script de divisão, com o índice e os
+    textos. Desde 28/12/2026 o formato dividido vale também para os
+    livros comuns (ver "Divisão por tamanho" acima), não só para os
+    sermões e a revista;
   - os textos do *Tabernáculo Metropolitano* ficam em
     `tools/biblioteca/o_pulpito_do_tabernaculo_metropolitano_pt/`, que está
     no `.git/info/exclude`, e nunca em `assets/`. Só o índice vai para
@@ -277,10 +327,11 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   - antes de publicar o app com esse índice, confira se todos os textos
     subiram e libere a leitura de `textos/` no `storage.rules` (hoje só
     `audio/` é pública);
-  - nome do arquivo: o número do sermão no título (`21.json`; os duplos,
-    `7-8.json`; os com letra, `1451A.json`). O mp3 leva o mesmo nome. Na
-    revista, o número segue a ordem dos textos. O índice se chama
-    `indice.json`;
+  - nome do arquivo: a posição do capítulo na obra, sem zero à esquerda
+    (`1.json`, `2.json`...), e o `arquivo` do índice aponta para ele. Na
+    revista, a pasta é a do ano e o número segue a ordem dos textos
+    dentro do ano (`1865/1.json`). O índice se chama `indice.json`
+    (`indice_en.json` em inglês);
   - para o áudio, copie a pasta (os três, inclusive o *Tabernáculo
     Metropolitano*) para `audio_gen/assets/livros/<slug>/`. O
     `gerar_livros.py` lê a pasta, e a variável `FAIXA` ("348-1900") divide
@@ -360,11 +411,11 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
     Sermões*: um tema por capítulo, da lista dos sermões, gravado nos
     metadados do capítulo, para o filtro por tema valer neles também;
   - enquanto a tradução não termina, a revista e os dois púlpitos abrem pelo
-    original em inglês atrás da Biblioteca dividida: o app lê
-    `assets/biblioteca/<seção>/<slug>.json` primeiro e, sem ele, cai para
-    `assets/biblioteca/<seção>/<slug>_en.json` (o *Tabernáculo
-    Metropolitano*, dividido, lê `indice_en.json` e um `NNNN_en.json` por
-    sermão na pasta dele, em `assets/biblioteca/sermoes/`). Os `_en`
+    original em inglês atrás da Biblioteca dividida: o app lê o dividido
+    final (`<slug>/indice.json`), depois o dividido em inglês
+    (`<slug>/indice_en.json` mais um `N_en.json` por texto, sem zero à
+    esquerda; na revista, `1865/1_en.json`...), e só então os JSON
+    únicos da transição (`<slug>.json` e `<slug>_en.json`). Os `_en`
     inteiros são locais, fora do git
     (`assets/biblioteca/**/*_en.json` no `.gitignore`), e nada deles vaza
     no pacote publicado; a exceção são os JSON divididos do
@@ -452,8 +503,9 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
   mensagem segue o formato de notas de versão ("Versão X.Y.Z: ...", corpo para
   quem lê ou testa), porque o `distribute-android.yml` usa o último commit como
   release notes. Commit e push só com o OK do usuário.
-- Depois que o livro estiver em `assets/biblioteca/<seção>/`, copie `<slug>.json` para
-  `../audio_gen/assets/livros/` (fora deste repositório), onde o
+- Depois que o livro estiver em `assets/biblioteca/<seção>/`, copie o
+  `<slug>.json` para `../audio_gen/assets/livros/` (fora deste
+  repositório), onde o
   `gerar_livros.py` gera os mp3 (`LIVROS=<slug>`).
 
 ## Fidelidade

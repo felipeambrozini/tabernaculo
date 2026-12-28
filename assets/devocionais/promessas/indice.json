@@ -1,0 +1,2201 @@
+{
+  "livro": "promessas",
+  "dias": [
+    {
+      "data": "01-01",
+      "arquivo": "1-1.json",
+      "titulo": "A primeira promessa da Bíblia",
+      "referencia": "Gênesis 3:15"
+    },
+    {
+      "data": "02-01",
+      "arquivo": "2-1.json",
+      "titulo": "Da conquista à vitória",
+      "referencia": "Romanos 16:20"
+    },
+    {
+      "data": "03-01",
+      "arquivo": "3-1.json",
+      "titulo": "Descanso sobre uma promessa",
+      "referencia": "Gênesis 28:13"
+    },
+    {
+      "data": "04-01",
+      "arquivo": "4-1.json",
+      "titulo": "Em calmo repouso",
+      "referencia": "Oseias 2:18"
+    },
+    {
+      "data": "05-01",
+      "arquivo": "5-1.json",
+      "titulo": "Uma maravilhosa garantia",
+      "referencia": "Isaías 41:10"
+    },
+    {
+      "data": "06-01",
+      "arquivo": "6-1.json",
+      "titulo": "Ajuda de fora",
+      "referencia": "Isaías 41:10"
+    },
+    {
+      "data": "07-01",
+      "arquivo": "7-1.json",
+      "titulo": "Sempre crescendo",
+      "referencia": "João 1:50"
+    },
+    {
+      "data": "08-01",
+      "arquivo": "8-1.json",
+      "titulo": "Pureza de coração e de vida",
+      "referencia": "Mateus 5:8"
+    },
+    {
+      "data": "09-01",
+      "arquivo": "9-1.json",
+      "titulo": "Ganhar dando",
+      "referencia": "Provérbios 11:25"
+    },
+    {
+      "data": "10-01",
+      "arquivo": "10-1.json",
+      "titulo": "Recompensa divina",
+      "referencia": "Provérbios 11:25"
+    },
+    {
+      "data": "11-01",
+      "arquivo": "11-1.json",
+      "titulo": "A fé vê o arco",
+      "referencia": "Gênesis 9:14"
+    },
+    {
+      "data": "12-01",
+      "arquivo": "12-1.json",
+      "titulo": "Amor até o fim",
+      "referencia": "Lamentações 3:31"
+    },
+    {
+      "data": "13-01",
+      "arquivo": "13-1.json",
+      "titulo": "Nunca lançado fora",
+      "referencia": "João 6:37"
+    },
+    {
+      "data": "14-01",
+      "arquivo": "14-1.json",
+      "titulo": "O descanso é um dom",
+      "referencia": "Mateus 11:28"
+    },
+    {
+      "data": "15-01",
+      "arquivo": "15-1.json",
+      "titulo": "Enriquecidos pela fé",
+      "referencia": "Salmo 9:18"
+    },
+    {
+      "data": "16-01",
+      "arquivo": "16-1.json",
+      "titulo": "Até o mais débil clamor",
+      "referencia": "Joel 2:32"
+    },
+    {
+      "data": "17-01",
+      "arquivo": "17-1.json",
+      "titulo": "Um homem sem medo",
+      "referencia": "Êxodo 3:12"
+    },
+    {
+      "data": "18-01",
+      "arquivo": "18-1.json",
+      "titulo": "Cristo e Seus filhos",
+      "referencia": "Isaías 53:10"
+    },
+    {
+      "data": "19-01",
+      "arquivo": "19-1.json",
+      "titulo": "Confissão com a boca; crença com o coração",
+      "referencia": "Romanos 10:9"
+    },
+    {
+      "data": "20-01",
+      "arquivo": "20-1.json",
+      "titulo": "O vencedor",
+      "referencia": "Apocalipse 2:7"
+    },
+    {
+      "data": "21-01",
+      "arquivo": "21-1.json",
+      "titulo": "Os inimigos de Deus se dobrarão",
+      "referencia": "Êxodo 7:5"
+    },
+    {
+      "data": "22-01",
+      "arquivo": "22-1.json",
+      "titulo": "Liberalidade cristã",
+      "referencia": "Salmo 41:1"
+    },
+    {
+      "data": "23-01",
+      "arquivo": "23-1.json",
+      "titulo": "Um sacrifício completo",
+      "referencia": "Levítico 1:4"
+    },
+    {
+      "data": "24-01",
+      "arquivo": "24-1.json",
+      "titulo": "Cuidado com os nossos pés",
+      "referencia": "1 Samuel 2:9"
+    },
+    {
+      "data": "25-01",
+      "arquivo": "25-1.json",
+      "titulo": "Ele age sobre a confissão honesta",
+      "referencia": "Jó 33:27,28"
+    },
+    {
+      "data": "26-01",
+      "arquivo": "26-1.json",
+      "titulo": "Deus põe em fuga o medo",
+      "referencia": "Números 23:23"
+    },
+    {
+      "data": "27-01",
+      "arquivo": "27-1.json",
+      "titulo": "Arrependimento precioso",
+      "referencia": "Ezequiel 20:43"
+    },
+    {
+      "data": "28-01",
+      "arquivo": "28-1.json",
+      "titulo": "As lágrimas cessarão",
+      "referencia": "Apocalipse 21:4"
+    },
+    {
+      "data": "29-01",
+      "arquivo": "29-1.json",
+      "titulo": "A obediência traz bênção",
+      "referencia": "Deuteronômio 12:28"
+    },
+    {
+      "data": "30-01",
+      "arquivo": "30-1.json",
+      "titulo": "Uma escolta celestial",
+      "referencia": "Gênesis 28:15"
+    },
+    {
+      "data": "31-01",
+      "arquivo": "31-1.json",
+      "titulo": "Deus sempre ouve",
+      "referencia": "Miqueias 7:7"
+    },
+    {
+      "data": "01-02",
+      "arquivo": "1-2.json",
+      "titulo": "Nunca desesperes",
+      "referencia": "Malaquias 4:2"
+    },
+    {
+      "data": "02-02",
+      "arquivo": "2-2.json",
+      "titulo": "Cresce",
+      "referencia": "Malaquias 4:2"
+    },
+    {
+      "data": "03-02",
+      "arquivo": "3-2.json",
+      "titulo": "Ele dá livremente",
+      "referencia": "Romanos 8:32"
+    },
+    {
+      "data": "04-02",
+      "arquivo": "4-2.json",
+      "titulo": "Ele voltará",
+      "referencia": "João 14:18"
+    },
+    {
+      "data": "05-02",
+      "arquivo": "5-2.json",
+      "titulo": "Justiça satisfeita",
+      "referencia": "Êxodo 12:13"
+    },
+    {
+      "data": "06-02",
+      "arquivo": "6-2.json",
+      "titulo": "Bênção na cidade",
+      "referencia": "Deuteronômio 28:2,3"
+    },
+    {
+      "data": "07-02",
+      "arquivo": "7-2.json",
+      "titulo": "Volta do desvio",
+      "referencia": "Jó 22:23"
+    },
+    {
+      "data": "08-02",
+      "arquivo": "8-2.json",
+      "titulo": "Segurança alegre",
+      "referencia": "Isaías 41:10"
+    },
+    {
+      "data": "09-02",
+      "arquivo": "9-2.json",
+      "titulo": "A escória purificada",
+      "referencia": "Zacarias 13:9"
+    },
+    {
+      "data": "10-02",
+      "arquivo": "10-2.json",
+      "titulo": "Uma testemunha constante",
+      "referencia": "Atos 22:15"
+    },
+    {
+      "data": "11-02",
+      "arquivo": "11-2.json",
+      "titulo": "Estão os filhos dentro?",
+      "referencia": "Isaías 44:3"
+    },
+    {
+      "data": "12-02",
+      "arquivo": "12-2.json",
+      "titulo": "Deus se compraz em dar",
+      "referencia": "Gênesis 13:14,15"
+    },
+    {
+      "data": "13-02",
+      "arquivo": "13-2.json",
+      "titulo": "Bendito no campo",
+      "referencia": "Deuteronômio 28:3"
+    },
+    {
+      "data": "14-02",
+      "arquivo": "14-2.json",
+      "titulo": "Misericórdia ao que não a merece",
+      "referencia": "Salmo 32:10"
+    },
+    {
+      "data": "15-02",
+      "arquivo": "15-2.json",
+      "titulo": "Sempre lembrado",
+      "referencia": "Salmo 115:12"
+    },
+    {
+      "data": "16-02",
+      "arquivo": "16-2.json",
+      "titulo": "Tu lidas com Deus",
+      "referencia": "Oseias 11:9"
+    },
+    {
+      "data": "17-02",
+      "arquivo": "17-2.json",
+      "titulo": "Deus pode te tornar forte",
+      "referencia": "2 Crônicas 15:7"
+    },
+    {
+      "data": "18-02",
+      "arquivo": "18-2.json",
+      "titulo": "Deus responderá",
+      "referencia": "Salmo 145:19"
+    },
+    {
+      "data": "19-02",
+      "arquivo": "19-2.json",
+      "titulo": "Melhor mais adiante",
+      "referencia": "Naum 1:12"
+    },
+    {
+      "data": "20-02",
+      "arquivo": "20-2.json",
+      "titulo": "Guia contínuo",
+      "referencia": "Isaías 58:11"
+    },
+    {
+      "data": "21-02",
+      "arquivo": "21-2.json",
+      "titulo": "Bênção sobre a pequenez",
+      "referencia": "Salmo 115:13"
+    },
+    {
+      "data": "22-02",
+      "arquivo": "22-2.json",
+      "titulo": "O livramento passado gera fé",
+      "referencia": "1 Samuel 17:37"
+    },
+    {
+      "data": "23-02",
+      "arquivo": "23-2.json",
+      "titulo": "A comunhão ininterrupta é essencial",
+      "referencia": "João 15:7"
+    },
+    {
+      "data": "24-02",
+      "arquivo": "24-2.json",
+      "titulo": "Ouvir para ser ouvido",
+      "referencia": "João 15:7"
+    },
+    {
+      "data": "25-02",
+      "arquivo": "25-2.json",
+      "titulo": "Separados",
+      "referencia": "Isaías 61:6"
+    },
+    {
+      "data": "26-02",
+      "arquivo": "26-2.json",
+      "titulo": "A verdade estabelecida",
+      "referencia": "Provérbios 12:19"
+    },
+    {
+      "data": "27-02",
+      "arquivo": "27-2.json",
+      "titulo": "Confiança inabalável",
+      "referencia": "Salmo 112:7"
+    },
+    {
+      "data": "28-02",
+      "arquivo": "28-2.json",
+      "titulo": "Propriedade imóvel no céu",
+      "referencia": "Hebreus 10:34"
+    },
+    {
+      "data": "29-02",
+      "arquivo": "29-2.json",
+      "titulo": "O que nos segue",
+      "referencia": "Salmo 23:6"
+    },
+    {
+      "data": "01-03",
+      "arquivo": "1-3.json",
+      "titulo": "Alegria para o repudiado",
+      "referencia": "Isaías 66:5"
+    },
+    {
+      "data": "02-03",
+      "arquivo": "2-3.json",
+      "titulo": "Dar sem um sussurro",
+      "referencia": "Mateus 6:3,4"
+    },
+    {
+      "data": "03-03",
+      "arquivo": "3-3.json",
+      "titulo": "Não deixado a perecer",
+      "referencia": "Salmo 16:10"
+    },
+    {
+      "data": "04-03",
+      "arquivo": "4-3.json",
+      "titulo": "Honrai a Deus",
+      "referencia": "1 Samuel 2:30"
+    },
+    {
+      "data": "05-03",
+      "arquivo": "5-3.json",
+      "titulo": "Bênçãos domésticas",
+      "referencia": "Provérbios 3:33"
+    },
+    {
+      "data": "06-03",
+      "arquivo": "6-3.json",
+      "titulo": "Guardião dos órfãos",
+      "referencia": "Oseias 14:3"
+    },
+    {
+      "data": "07-03",
+      "arquivo": "7-3.json",
+      "titulo": "Livres dos grilhões",
+      "referencia": "Salmo 146:7"
+    },
+    {
+      "data": "08-03",
+      "arquivo": "8-3.json",
+      "titulo": "Os nossos bens abençoados",
+      "referencia": "Deuteronômio 28:5"
+    },
+    {
+      "data": "09-03",
+      "arquivo": "9-3.json",
+      "titulo": "Oração pela paz",
+      "referencia": "Jeremias 29:7"
+    },
+    {
+      "data": "10-03",
+      "arquivo": "10-3.json",
+      "titulo": "Andai na luz",
+      "referencia": "João 12:46"
+    },
+    {
+      "data": "11-03",
+      "arquivo": "11-3.json",
+      "titulo": "De quem é a batalha?",
+      "referencia": "1 Samuel 17:47"
+    },
+    {
+      "data": "12-03",
+      "arquivo": "12-3.json",
+      "titulo": "Saindo com alegria",
+      "referencia": "Deuteronômio 33:18"
+    },
+    {
+      "data": "13-03",
+      "arquivo": "13-3.json",
+      "titulo": "Não desprezes a tua juventude",
+      "referencia": "Jeremias 1:6,7"
+    },
+    {
+      "data": "14-03",
+      "arquivo": "14-3.json",
+      "titulo": "Conforto tenro",
+      "referencia": "Isaías 66:13"
+    },
+    {
+      "data": "15-03",
+      "arquivo": "15-3.json",
+      "titulo": "Deus é um santuário",
+      "referencia": "Ezequiel 11:16"
+    },
+    {
+      "data": "16-03",
+      "arquivo": "16-3.json",
+      "titulo": "Para os outros, um \"exemplo\"",
+      "referencia": "Filipenses 4:9"
+    },
+    {
+      "data": "17-03",
+      "arquivo": "17-3.json",
+      "titulo": "Temer o temor",
+      "referencia": "Jeremias 1:8"
+    },
+    {
+      "data": "18-03",
+      "arquivo": "18-3.json",
+      "titulo": "Permanecei retos",
+      "referencia": "Provérbios 15:8"
+    },
+    {
+      "data": "19-03",
+      "arquivo": "19-3.json",
+      "titulo": "Tornando-se apto para a glória",
+      "referencia": "Salmo 84:11"
+    },
+    {
+      "data": "20-03",
+      "arquivo": "20-3.json",
+      "titulo": "Provisão divina",
+      "referencia": "Mateus 6:30"
+    },
+    {
+      "data": "21-03",
+      "arquivo": "21-3.json",
+      "titulo": "Evita esse tropeço",
+      "referencia": "Provérbios 3:23"
+    },
+    {
+      "data": "22-03",
+      "arquivo": "22-3.json",
+      "titulo": "Graça para os humildes",
+      "referencia": "Tiago 4:6"
+    },
+    {
+      "data": "23-03",
+      "arquivo": "23-3.json",
+      "titulo": "Um guia seguro",
+      "referencia": "Isaías 42:16"
+    },
+    {
+      "data": "24-03",
+      "arquivo": "24-3.json",
+      "titulo": "Estabelecidos e guardados",
+      "referencia": "2 Tessalonicenses 3:3"
+    },
+    {
+      "data": "25-03",
+      "arquivo": "25-3.json",
+      "titulo": "Sono repousante",
+      "referencia": "Provérbios 3:24"
+    },
+    {
+      "data": "26-03",
+      "arquivo": "26-3.json",
+      "titulo": "O cuidado dos pobres",
+      "referencia": "Salmo 41:3"
+    },
+    {
+      "data": "27-03",
+      "arquivo": "27-3.json",
+      "titulo": "Aproximando-se de Deus",
+      "referencia": "Tiago 4:8"
+    },
+    {
+      "data": "28-03",
+      "arquivo": "28-3.json",
+      "titulo": "Liderai o caminho",
+      "referencia": "Deuteronômio 28:13"
+    },
+    {
+      "data": "29-03",
+      "arquivo": "29-3.json",
+      "titulo": "Fé intrépida",
+      "referencia": "Atos 18:10"
+    },
+    {
+      "data": "30-03",
+      "arquivo": "30-3.json",
+      "titulo": "Oração, ação de graças, louvor",
+      "referencia": "Filipenses 4:6,7"
+    },
+    {
+      "data": "31-03",
+      "arquivo": "31-3.json",
+      "titulo": "Presença de espírito",
+      "referencia": "Provérbios 3:25,26"
+    },
+    {
+      "data": "01-04",
+      "arquivo": "1-4.json",
+      "titulo": "A estrada do rei",
+      "referencia": "Isaías 35:8"
+    },
+    {
+      "data": "02-04",
+      "arquivo": "2-4.json",
+      "titulo": "Verdadeira energia do coração",
+      "referencia": "1 Timóteo 4:15"
+    },
+    {
+      "data": "03-04",
+      "arquivo": "3-4.json",
+      "titulo": "Sensível ao aviso",
+      "referencia": "2 Reis 22:19"
+    },
+    {
+      "data": "04-04",
+      "arquivo": "4-4.json",
+      "titulo": "As vespas de Deus",
+      "referencia": "Êxodo 23:28"
+    },
+    {
+      "data": "05-04",
+      "arquivo": "5-4.json",
+      "titulo": "Não esquecido",
+      "referencia": "Isaías 44:21"
+    },
+    {
+      "data": "06-04",
+      "arquivo": "6-4.json",
+      "titulo": "Um rei, um Senhor",
+      "referencia": "Zacarias 14:9"
+    },
+    {
+      "data": "07-04",
+      "arquivo": "7-4.json",
+      "titulo": "Sem medo do homem",
+      "referencia": "Deuteronômio 28:10"
+    },
+    {
+      "data": "08-04",
+      "arquivo": "8-4.json",
+      "titulo": "Preservado até o fim da obra",
+      "referencia": "Atos 23:11"
+    },
+    {
+      "data": "09-04",
+      "arquivo": "9-4.json",
+      "titulo": "O lugar supremo da Bíblia",
+      "referencia": "Salmo 119:165"
+    },
+    {
+      "data": "10-04",
+      "arquivo": "10-4.json",
+      "titulo": "Olha e vive",
+      "referencia": "Números 21:8"
+    },
+    {
+      "data": "11-04",
+      "arquivo": "11-4.json",
+      "titulo": "Comunhão íntima",
+      "referencia": "Jeremias 31:34"
+    },
+    {
+      "data": "12-04",
+      "arquivo": "12-4.json",
+      "titulo": "Ele não se lembra mais",
+      "referencia": "Jeremias 31:34"
+    },
+    {
+      "data": "13-04",
+      "arquivo": "13-4.json",
+      "titulo": "Este corpo reformado",
+      "referencia": "Filipenses 3:21"
+    },
+    {
+      "data": "14-04",
+      "arquivo": "14-4.json",
+      "titulo": "A minha escolha é a Sua escolha",
+      "referencia": "Salmo 47:4"
+    },
+    {
+      "data": "15-04",
+      "arquivo": "15-4.json",
+      "titulo": "Os desejos do justo concedidos",
+      "referencia": "Provérbios 10:24"
+    },
+    {
+      "data": "16-04",
+      "arquivo": "16-4.json",
+      "titulo": "Tudo voltado para a santidade",
+      "referencia": "Zacarias 14:20"
+    },
+    {
+      "data": "17-04",
+      "arquivo": "17-4.json",
+      "titulo": "Inimigos em paz",
+      "referencia": "Provérbios 16:7"
+    },
+    {
+      "data": "18-04",
+      "arquivo": "18-4.json",
+      "titulo": "Ele nunca falha",
+      "referencia": "Josué 1:5"
+    },
+    {
+      "data": "19-04",
+      "arquivo": "19-4.json",
+      "titulo": "Um buscador perito",
+      "referencia": "Ezequiel 34:11"
+    },
+    {
+      "data": "20-04",
+      "arquivo": "20-4.json",
+      "titulo": "Pela fé, não pela sensação",
+      "referencia": "Romanos 1:17"
+    },
+    {
+      "data": "21-04",
+      "arquivo": "21-4.json",
+      "titulo": "Deus paga",
+      "referencia": "Provérbios 19:17"
+    },
+    {
+      "data": "22-04",
+      "arquivo": "22-4.json",
+      "titulo": "Poder para levantar",
+      "referencia": "Salmo 146:8"
+    },
+    {
+      "data": "23-04",
+      "arquivo": "23-4.json",
+      "titulo": "Sem medo da morte",
+      "referencia": "Apocalipse 2:11"
+    },
+    {
+      "data": "24-04",
+      "arquivo": "24-4.json",
+      "titulo": "Condição da bênção",
+      "referencia": "Malaquias 3:10"
+    },
+    {
+      "data": "25-04",
+      "arquivo": "25-4.json",
+      "titulo": "O que deixar aos filhos",
+      "referencia": "Provérbios 20:7"
+    },
+    {
+      "data": "26-04",
+      "arquivo": "26-4.json",
+      "titulo": "Trato gracioso",
+      "referencia": "Deuteronômio 15:18"
+    },
+    {
+      "data": "27-04",
+      "arquivo": "27-4.json",
+      "titulo": "Deus termina a Sua obra",
+      "referencia": "Salmo 138:8"
+    },
+    {
+      "data": "28-04",
+      "arquivo": "28-4.json",
+      "titulo": "Torna-se mútuo",
+      "referencia": "2 Coríntios 6:16"
+    },
+    {
+      "data": "29-04",
+      "arquivo": "29-4.json",
+      "titulo": "Esquece e perdoa",
+      "referencia": "Provérbios 20:22"
+    },
+    {
+      "data": "30-04",
+      "arquivo": "30-4.json",
+      "titulo": "A recompensa do vencedor",
+      "referencia": "Apocalipse 2:17"
+    },
+    {
+      "data": "01-05",
+      "arquivo": "1-5.json",
+      "titulo": "Cheio de cântico",
+      "referencia": "Isaías 55:12"
+    },
+    {
+      "data": "02-05",
+      "arquivo": "2-5.json",
+      "titulo": "Semear espiritual",
+      "referencia": "Gálatas 6:8"
+    },
+    {
+      "data": "03-05",
+      "arquivo": "3-5.json",
+      "titulo": "Ouve o sinal",
+      "referencia": "2 Samuel 5:24"
+    },
+    {
+      "data": "04-05",
+      "arquivo": "4-5.json",
+      "titulo": "Vitória nos reveses",
+      "referencia": "Miqueias 7:8"
+    },
+    {
+      "data": "05-05",
+      "arquivo": "5-5.json",
+      "titulo": "Por que permanecer cativo?",
+      "referencia": "Deuteronômio 30:3"
+    },
+    {
+      "data": "06-05",
+      "arquivo": "6-5.json",
+      "titulo": "A cura para a inveja",
+      "referencia": "Provérbios 23:17,18"
+    },
+    {
+      "data": "07-05",
+      "arquivo": "7-5.json",
+      "titulo": "Não deixes nenhum mal",
+      "referencia": "Deuteronômio 13:17"
+    },
+    {
+      "data": "08-05",
+      "arquivo": "8-5.json",
+      "titulo": "Precisa-se de ajuda",
+      "referencia": "Mateus 20:7"
+    },
+    {
+      "data": "09-05",
+      "arquivo": "9-5.json",
+      "titulo": "Confiar significa alegria",
+      "referencia": "Salmo 33:21"
+    },
+    {
+      "data": "10-05",
+      "arquivo": "10-5.json",
+      "titulo": "Teme somente a Deus",
+      "referencia": "Hebreus 13:6"
+    },
+    {
+      "data": "11-05",
+      "arquivo": "11-5.json",
+      "titulo": "Espera pelo fim",
+      "referencia": "Gênesis 49:19"
+    },
+    {
+      "data": "12-05",
+      "arquivo": "12-5.json",
+      "titulo": "Servos honrados",
+      "referencia": "Provérbios 27:18"
+    },
+    {
+      "data": "13-05",
+      "arquivo": "13-5.json",
+      "titulo": "O dia está perto",
+      "referencia": "Apocalipse 2:28"
+    },
+    {
+      "data": "14-05",
+      "arquivo": "14-5.json",
+      "titulo": "Cirurgia para a cura",
+      "referencia": "Oseias 6:1"
+    },
+    {
+      "data": "15-05",
+      "arquivo": "15-5.json",
+      "titulo": "Os lugares altos de Deus",
+      "referencia": "Salmo 91:14"
+    },
+    {
+      "data": "16-05",
+      "arquivo": "16-5.json",
+      "titulo": "Recebemos como damos",
+      "referencia": "Mateus 5:7"
+    },
+    {
+      "data": "17-05",
+      "arquivo": "17-5.json",
+      "titulo": "Não há necessidade de racionar",
+      "referencia": "Provérbios 28:10"
+    },
+    {
+      "data": "18-05",
+      "arquivo": "18-5.json",
+      "titulo": "Perdas superadas",
+      "referencia": "Joel 2:25"
+    },
+    {
+      "data": "19-05",
+      "arquivo": "19-5.json",
+      "titulo": "Podemos falar por Deus",
+      "referencia": "Jeremias 15:19"
+    },
+    {
+      "data": "20-05",
+      "arquivo": "20-5.json",
+      "titulo": "Não ousamos duvidar",
+      "referencia": "Isaías 45:2"
+    },
+    {
+      "data": "21-05",
+      "arquivo": "21-5.json",
+      "titulo": "Chuva sem nuvens? Nunca!",
+      "referencia": "Eclesiastes 11:3"
+    },
+    {
+      "data": "22-05",
+      "arquivo": "22-5.json",
+      "titulo": "Cântico de confiança",
+      "referencia": "Salmo 138:7"
+    },
+    {
+      "data": "23-05",
+      "arquivo": "23-5.json",
+      "titulo": "Total confiança em Deus",
+      "referencia": "Salmo 72:12"
+    },
+    {
+      "data": "24-05",
+      "arquivo": "24-5.json",
+      "titulo": "Um é maioria!",
+      "referencia": "Josué 23:10"
+    },
+    {
+      "data": "25-05",
+      "arquivo": "25-5.json",
+      "titulo": "O tesouro de Deus",
+      "referencia": "Deuteronômio 28:12"
+    },
+    {
+      "data": "26-05",
+      "arquivo": "26-5.json",
+      "titulo": "As coisas mais comuns abençoadas",
+      "referencia": "Êxodo 23:25"
+    },
+    {
+      "data": "27-05",
+      "arquivo": "27-5.json",
+      "titulo": "Como é a vida, assim é o fruto",
+      "referencia": "2 Pedro 1:8"
+    },
+    {
+      "data": "28-05",
+      "arquivo": "28-5.json",
+      "titulo": "Lembra a Deus da Sua promessa",
+      "referencia": "Gênesis 32:12"
+    },
+    {
+      "data": "29-05",
+      "arquivo": "29-5.json",
+      "titulo": "Os pescadores o seguem",
+      "referencia": "Marcos 1:17"
+    },
+    {
+      "data": "30-05",
+      "arquivo": "30-5.json",
+      "titulo": "Santa previsão",
+      "referencia": "Mateus 26:64"
+    },
+    {
+      "data": "31-05",
+      "arquivo": "31-5.json",
+      "titulo": "\"Tende bom ânimo\"",
+      "referencia": "João 16:33"
+    },
+    {
+      "data": "01-06",
+      "arquivo": "1-6.json",
+      "titulo": "A promessa de Deus se cumpre",
+      "referencia": "Eclesiastes 11:1"
+    },
+    {
+      "data": "02-06",
+      "arquivo": "2-6.json",
+      "titulo": "Libertação imediata",
+      "referencia": "Naum 1:13"
+    },
+    {
+      "data": "03-06",
+      "arquivo": "3-6.json",
+      "titulo": "Pisada certa",
+      "referencia": "Habacuque 3:19"
+    },
+    {
+      "data": "04-06",
+      "arquivo": "4-6.json",
+      "titulo": "Extremamente precioso",
+      "referencia": "Malaquias 3:17"
+    },
+    {
+      "data": "05-06",
+      "arquivo": "5-6.json",
+      "titulo": "Haverá diferença?",
+      "referencia": "Êxodo 11:7"
+    },
+    {
+      "data": "06-06",
+      "arquivo": "6-6.json",
+      "titulo": "Ele sempre ouve",
+      "referencia": "Salmo 6:9"
+    },
+    {
+      "data": "07-06",
+      "arquivo": "7-6.json",
+      "titulo": "O lugar mais seguro",
+      "referencia": "João 10:28"
+    },
+    {
+      "data": "08-06",
+      "arquivo": "8-6.json",
+      "titulo": "Sabedoria para pedir",
+      "referencia": "Tiago 1:5"
+    },
+    {
+      "data": "09-06",
+      "arquivo": "9-6.json",
+      "titulo": "Um nome digno de confiança",
+      "referencia": "Sofonias 3:12"
+    },
+    {
+      "data": "10-06",
+      "arquivo": "10-6.json",
+      "titulo": "Um pastor os garante",
+      "referencia": "Sofonias 3:13"
+    },
+    {
+      "data": "11-06",
+      "arquivo": "11-6.json",
+      "titulo": "Sem motivo para corar",
+      "referencia": "Isaías 54:4"
+    },
+    {
+      "data": "12-06",
+      "arquivo": "12-6.json",
+      "titulo": "Morando seguro à parte",
+      "referencia": "Deuteronômio 33:28"
+    },
+    {
+      "data": "13-06",
+      "arquivo": "13-6.json",
+      "titulo": "Cultivo divino",
+      "referencia": "Isaías 27:3"
+    },
+    {
+      "data": "14-06",
+      "arquivo": "14-6.json",
+      "titulo": "Ele permanece sempre",
+      "referencia": "1 Samuel 12:22"
+    },
+    {
+      "data": "15-06",
+      "arquivo": "15-6.json",
+      "titulo": "Bênçãos do lar estendidas",
+      "referencia": "Salmo 128:5"
+    },
+    {
+      "data": "16-06",
+      "arquivo": "16-6.json",
+      "titulo": "Possuir, não apenas professar",
+      "referencia": "Mateus 13:12"
+    },
+    {
+      "data": "17-06",
+      "arquivo": "17-6.json",
+      "titulo": "O nosso campo de batalha",
+      "referencia": "Deuteronômio 20:4"
+    },
+    {
+      "data": "18-06",
+      "arquivo": "18-6.json",
+      "titulo": "O próprio Deus obra",
+      "referencia": "Isaías 33:10"
+    },
+    {
+      "data": "19-06",
+      "arquivo": "19-6.json",
+      "titulo": "Um coração são",
+      "referencia": "Salmos 119:80"
+    },
+    {
+      "data": "20-06",
+      "arquivo": "20-6.json",
+      "titulo": "O Senhor, nosso companheiro",
+      "referencia": "Salmo 23:4"
+    },
+    {
+      "data": "21-06",
+      "arquivo": "21-6.json",
+      "titulo": "Uma guerra de mulher",
+      "referencia": "Juízes 4:9"
+    },
+    {
+      "data": "22-06",
+      "arquivo": "22-6.json",
+      "titulo": "Ele conosco; nós com Ele",
+      "referencia": "Provérbios 10:27"
+    },
+    {
+      "data": "23-06",
+      "arquivo": "23-6.json",
+      "titulo": "O inimigo em primeira mão",
+      "referencia": "2 Reis 19:32"
+    },
+    {
+      "data": "24-06",
+      "arquivo": "24-6.json",
+      "titulo": "O \"muito mais\" do Senhor",
+      "referencia": "2 Crônicas 25:9"
+    },
+    {
+      "data": "25-06",
+      "arquivo": "25-6.json",
+      "titulo": "Uma escada para o céu",
+      "referencia": "João 1:51"
+    },
+    {
+      "data": "26-06",
+      "arquivo": "26-6.json",
+      "titulo": "Não falta muito",
+      "referencia": "Tiago 5:8"
+    },
+    {
+      "data": "27-06",
+      "arquivo": "27-6.json",
+      "titulo": "Agradece-lhe; habita aceitável",
+      "referencia": "Salmo 140:13"
+    },
+    {
+      "data": "28-06",
+      "arquivo": "28-6.json",
+      "titulo": "Um olhar do Senhor",
+      "referencia": "Juízes 6:14"
+    },
+    {
+      "data": "29-06",
+      "arquivo": "29-6.json",
+      "titulo": "Convite à oração",
+      "referencia": "Jeremias 33:3"
+    },
+    {
+      "data": "30-06",
+      "arquivo": "30-6.json",
+      "titulo": "De volta para trás, para frente",
+      "referencia": "Ezequiel 16:60"
+    },
+    {
+      "data": "01-07",
+      "arquivo": "1-7.json",
+      "titulo": "Deus conosco",
+      "referencia": "Gênesis 48:21"
+    },
+    {
+      "data": "02-07",
+      "arquivo": "2-7.json",
+      "titulo": "Sono refrescante",
+      "referencia": "Salmos 127:2"
+    },
+    {
+      "data": "03-07",
+      "arquivo": "3-7.json",
+      "titulo": "Um guia todo o caminho",
+      "referencia": "Salmo 48:14"
+    },
+    {
+      "data": "04-07",
+      "arquivo": "4-7.json",
+      "titulo": "A palavra, alimento necessário",
+      "referencia": "Mateus 4:4"
+    },
+    {
+      "data": "05-07",
+      "arquivo": "5-7.json",
+      "titulo": "Libertação completa",
+      "referencia": "Jeremias 39:17"
+    },
+    {
+      "data": "06-07",
+      "arquivo": "6-7.json",
+      "titulo": "Seu amor; Seu dom; Seu Filho",
+      "referencia": "João 3:16"
+    },
+    {
+      "data": "07-07",
+      "arquivo": "7-7.json",
+      "titulo": "Um coro de montanhas",
+      "referencia": "Isaías 49:13"
+    },
+    {
+      "data": "08-07",
+      "arquivo": "8-7.json",
+      "titulo": "Um acampamento de anjos",
+      "referencia": "Salmo 34:7"
+    },
+    {
+      "data": "09-07",
+      "arquivo": "9-7.json",
+      "titulo": "Fiéis e úteis",
+      "referencia": "Salmo 101:6"
+    },
+    {
+      "data": "10-07",
+      "arquivo": "10-7.json",
+      "titulo": "Amai a igreja",
+      "referencia": "Salmo 102:13,14"
+    },
+    {
+      "data": "11-07",
+      "arquivo": "11-7.json",
+      "titulo": "Nunca separados de Deus",
+      "referencia": "João 11:26"
+    },
+    {
+      "data": "12-07",
+      "arquivo": "12-7.json",
+      "titulo": "Quem, quando, como libertar",
+      "referencia": "2 Pedro 2:9"
+    },
+    {
+      "data": "13-07",
+      "arquivo": "13-7.json",
+      "titulo": "Confiança implícita",
+      "referencia": "Jeremias 39:18"
+    },
+    {
+      "data": "14-07",
+      "arquivo": "14-7.json",
+      "titulo": "Fardos lançados sobre Ele",
+      "referencia": "Salmo 55:22"
+    },
+    {
+      "data": "15-07",
+      "arquivo": "15-7.json",
+      "titulo": "O enlutado consolado",
+      "referencia": "Mateus 5:4"
+    },
+    {
+      "data": "16-07",
+      "arquivo": "16-7.json",
+      "titulo": "Palavra ao que manca",
+      "referencia": "Sofonias 3:19"
+    },
+    {
+      "data": "17-07",
+      "arquivo": "17-7.json",
+      "titulo": "Valentes pela verdade",
+      "referencia": "Daniel 11:32"
+    },
+    {
+      "data": "18-07",
+      "arquivo": "18-7.json",
+      "titulo": "Comunhão no deserto",
+      "referencia": "Oseias 2:14"
+    },
+    {
+      "data": "19-07",
+      "arquivo": "19-7.json",
+      "titulo": "Sapatos de trabalho pesado",
+      "referencia": "Deuteronômio 33:25"
+    },
+    {
+      "data": "20-07",
+      "arquivo": "20-7.json",
+      "titulo": "Esperando por Ele",
+      "referencia": "Hebreus 9:28"
+    },
+    {
+      "data": "21-07",
+      "arquivo": "21-7.json",
+      "titulo": "Brilhar como muitas estrelas",
+      "referencia": "Daniel 12:3"
+    },
+    {
+      "data": "22-07",
+      "arquivo": "22-7.json",
+      "titulo": "Uma prenda eterna",
+      "referencia": "Oseias 2:19,20"
+    },
+    {
+      "data": "23-07",
+      "arquivo": "23-7.json",
+      "titulo": "Absolutamente nenhuma lembrança",
+      "referencia": "Hebreus 10:17"
+    },
+    {
+      "data": "24-07",
+      "arquivo": "24-7.json",
+      "titulo": "Pureza perfeita",
+      "referencia": "Apocalipse 3:5"
+    },
+    {
+      "data": "25-07",
+      "arquivo": "25-7.json",
+      "titulo": "Nada para nos alarmar",
+      "referencia": "Daniel 12:13"
+    },
+    {
+      "data": "26-07",
+      "arquivo": "26-7.json",
+      "titulo": "Uma mudança de nome",
+      "referencia": "Oseias 2:16,17"
+    },
+    {
+      "data": "27-07",
+      "arquivo": "27-7.json",
+      "titulo": "Mais que meras palavras",
+      "referencia": "Atos 13:34"
+    },
+    {
+      "data": "28-07",
+      "arquivo": "28-7.json",
+      "titulo": "Abaixa-te; sê elevado",
+      "referencia": "1 Pedro 5:6"
+    },
+    {
+      "data": "29-07",
+      "arquivo": "29-7.json",
+      "titulo": "Ele repulsa o nosso inimigo",
+      "referencia": "Sofonias 3:15"
+    },
+    {
+      "data": "30-07",
+      "arquivo": "30-7.json",
+      "titulo": "Promessa de encontro futuro",
+      "referencia": "João 16:22"
+    },
+    {
+      "data": "31-07",
+      "arquivo": "31-7.json",
+      "titulo": "Um apelo; libertação",
+      "referencia": "Salmo 50:15"
+    },
+    {
+      "data": "01-08",
+      "arquivo": "1-8.json",
+      "titulo": "A aliança alcança os filhos",
+      "referencia": "Gênesis 17:7"
+    },
+    {
+      "data": "02-08",
+      "arquivo": "2-8.json",
+      "titulo": "Fala o que Ele ensina",
+      "referencia": "Êxodo 4:12"
+    },
+    {
+      "data": "03-08",
+      "arquivo": "3-8.json",
+      "titulo": "O direito às coisas santas",
+      "referencia": "Levítico 22:11"
+    },
+    {
+      "data": "04-08",
+      "arquivo": "4-8.json",
+      "titulo": "Ele abençoa e guarda",
+      "referencia": "Números 6:24"
+    },
+    {
+      "data": "05-08",
+      "arquivo": "5-8.json",
+      "titulo": "A lei no coração",
+      "referencia": "Salmo 37:31"
+    },
+    {
+      "data": "06-08",
+      "arquivo": "6-8.json",
+      "titulo": "Vai; toma a tua propriedade",
+      "referencia": "Deuteronômio 1:21"
+    },
+    {
+      "data": "07-08",
+      "arquivo": "7-8.json",
+      "titulo": "Regras para a prosperidade",
+      "referencia": "Josué 1:7"
+    },
+    {
+      "data": "08-08",
+      "arquivo": "8-8.json",
+      "titulo": "Confiança não mal colocada",
+      "referencia": "Isaías 50:7"
+    },
+    {
+      "data": "09-08",
+      "arquivo": "9-8.json",
+      "titulo": "Poda para frutificar",
+      "referencia": "João 15:2"
+    },
+    {
+      "data": "10-08",
+      "arquivo": "10-8.json",
+      "titulo": "Ele abate para elevar",
+      "referencia": "1 Samuel 2:7"
+    },
+    {
+      "data": "11-08",
+      "arquivo": "11-8.json",
+      "titulo": "Esperando, não correndo",
+      "referencia": "Salmo 62:1"
+    },
+    {
+      "data": "12-08",
+      "arquivo": "12-8.json",
+      "titulo": "Luz nas trevas",
+      "referencia": "2 Samuel 22:29"
+    },
+    {
+      "data": "13-08",
+      "arquivo": "13-8.json",
+      "titulo": "Antes e durante a oração",
+      "referencia": "Isaías 65:24"
+    },
+    {
+      "data": "14-08",
+      "arquivo": "14-8.json",
+      "titulo": "O castigo do filho não é para sempre",
+      "referencia": "1 Reis 11:39"
+    },
+    {
+      "data": "15-08",
+      "arquivo": "15-8.json",
+      "titulo": "Uma garantia em nome",
+      "referencia": "João 14:13"
+    },
+    {
+      "data": "16-08",
+      "arquivo": "16-8.json",
+      "titulo": "Descobre e confessa o pecado",
+      "referencia": "Provérbios 28:13"
+    },
+    {
+      "data": "17-08",
+      "arquivo": "17-8.json",
+      "titulo": "Quem tem a maioria?",
+      "referencia": "2 Reis 6:16"
+    },
+    {
+      "data": "18-08",
+      "arquivo": "18-8.json",
+      "titulo": "Os buscadores acham",
+      "referencia": "1 Crônicas 28:9"
+    },
+    {
+      "data": "19-08",
+      "arquivo": "19-8.json",
+      "titulo": "Recompensa para os justos",
+      "referencia": "Salmo 58:11"
+    },
+    {
+      "data": "20-08",
+      "arquivo": "20-8.json",
+      "titulo": "A libertação não é limitada",
+      "referencia": "Jó 5:19"
+    },
+    {
+      "data": "21-08",
+      "arquivo": "21-8.json",
+      "titulo": "Noite de choro; dia alegre",
+      "referencia": "Salmo 30:5"
+    },
+    {
+      "data": "22-08",
+      "arquivo": "22-8.json",
+      "titulo": "A ira para a glória de Deus",
+      "referencia": "Salmo 76:10"
+    },
+    {
+      "data": "23-08",
+      "arquivo": "23-8.json",
+      "titulo": "Ama e busca a verdadeira sabedoria",
+      "referencia": "Provérbios 8:17"
+    },
+    {
+      "data": "24-08",
+      "arquivo": "24-8.json",
+      "titulo": "Deus acima da filosofia humana",
+      "referencia": "1 Coríntios 1:19"
+    },
+    {
+      "data": "25-08",
+      "arquivo": "25-8.json",
+      "titulo": "Alimento e descanso",
+      "referencia": "Ezequiel 34:15"
+    },
+    {
+      "data": "26-08",
+      "arquivo": "26-8.json",
+      "titulo": "O de terna consciência",
+      "referencia": "Ezequiel 34:22"
+    },
+    {
+      "data": "27-08",
+      "arquivo": "27-8.json",
+      "titulo": "Homens escolhidos",
+      "referencia": "Isaías 48:10"
+    },
+    {
+      "data": "28-08",
+      "arquivo": "28-8.json",
+      "titulo": "Fora de qualquer circunstância",
+      "referencia": "Salmo 55:16"
+    },
+    {
+      "data": "29-08",
+      "arquivo": "29-8.json",
+      "titulo": "Refrigério abundante",
+      "referencia": "Jeremias 31:12"
+    },
+    {
+      "data": "30-08",
+      "arquivo": "30-8.json",
+      "titulo": "Consolo, segurança, satisfação",
+      "referencia": "2 Samuel 23:5"
+    },
+    {
+      "data": "31-08",
+      "arquivo": "31-8.json",
+      "titulo": "Divino, vivo, imutável",
+      "referencia": "1 Pedro 1:25"
+    },
+    {
+      "data": "01-09",
+      "arquivo": "1-9.json",
+      "titulo": "Permanecer na obediência, no amor",
+      "referencia": "João 15:10"
+    },
+    {
+      "data": "02-09",
+      "arquivo": "2-9.json",
+      "titulo": "Seguir para conhecer",
+      "referencia": "Oseias 6:3"
+    },
+    {
+      "data": "03-09",
+      "arquivo": "3-9.json",
+      "titulo": "Fora da morte espiritual",
+      "referencia": "Ezequiel 37:13"
+    },
+    {
+      "data": "04-09",
+      "arquivo": "4-9.json",
+      "titulo": "Vitória sem batalha",
+      "referencia": "Oseias 1:7"
+    },
+    {
+      "data": "05-09",
+      "arquivo": "5-9.json",
+      "titulo": "Comigo onde quer que eu esteja",
+      "referencia": "2 Crônicas 20:17"
+    },
+    {
+      "data": "06-09",
+      "arquivo": "6-9.json",
+      "titulo": "Um coração forte",
+      "referencia": "Salmo 27:14"
+    },
+    {
+      "data": "07-09",
+      "arquivo": "7-9.json",
+      "titulo": "O alcance da graça todo-poderosa",
+      "referencia": "Oseias 1:10"
+    },
+    {
+      "data": "08-09",
+      "arquivo": "8-9.json",
+      "titulo": "Quebrado e fumegante",
+      "referencia": "Isaías 42:3"
+    },
+    {
+      "data": "09-09",
+      "arquivo": "9-9.json",
+      "titulo": "O temor tem o seu lugar",
+      "referencia": "Provérbios 28:14"
+    },
+    {
+      "data": "10-09",
+      "arquivo": "10-9.json",
+      "titulo": "Ao entrar; ao sair",
+      "referencia": "Deuteronômio 28:6"
+    },
+    {
+      "data": "11-09",
+      "arquivo": "11-9.json",
+      "titulo": "Os que sofrem tornam-se fortes crentes",
+      "referencia": "Lamentações 3:27"
+    },
+    {
+      "data": "12-09",
+      "arquivo": "12-9.json",
+      "titulo": "E a minha casa?",
+      "referencia": "Atos 16:31"
+    },
+    {
+      "data": "13-09",
+      "arquivo": "13-9.json",
+      "titulo": "O orvalho do céu",
+      "referencia": "Deuteronômio 33:28"
+    },
+    {
+      "data": "14-09",
+      "arquivo": "14-9.json",
+      "titulo": "A marca da aprovação divina",
+      "referencia": "Tiago 1:12"
+    },
+    {
+      "data": "15-09",
+      "arquivo": "15-9.json",
+      "titulo": "O abrigo mais seguro",
+      "referencia": "Isaías 32:2"
+    },
+    {
+      "data": "16-09",
+      "arquivo": "16-9.json",
+      "titulo": "A recompensa é certa",
+      "referencia": "Mateus 10:42"
+    },
+    {
+      "data": "17-09",
+      "arquivo": "17-9.json",
+      "titulo": "Como a palmeira e o cedro",
+      "referencia": "Salmo 92:12"
+    },
+    {
+      "data": "18-09",
+      "arquivo": "18-9.json",
+      "titulo": "Segurança completa",
+      "referencia": "Deuteronômio 33:12"
+    },
+    {
+      "data": "19-09",
+      "arquivo": "19-9.json",
+      "titulo": "A razão para cantar",
+      "referencia": "Sofonias 3:17"
+    },
+    {
+      "data": "20-09",
+      "arquivo": "20-9.json",
+      "titulo": "Disposição perfeita",
+      "referencia": "Salmo 110:3"
+    },
+    {
+      "data": "21-09",
+      "arquivo": "21-9.json",
+      "titulo": "Que as provações abençoem",
+      "referencia": "Romanos 5:3"
+    },
+    {
+      "data": "22-09",
+      "arquivo": "22-9.json",
+      "titulo": "Rios largos sem galés",
+      "referencia": "Isaías 33:21"
+    },
+    {
+      "data": "23-09",
+      "arquivo": "23-9.json",
+      "titulo": "Livramento do pó e da palha",
+      "referencia": "Amós 9:9"
+    },
+    {
+      "data": "24-09",
+      "arquivo": "24-9.json",
+      "titulo": "A corrente que dá vida",
+      "referencia": "Ezequiel 47:9"
+    },
+    {
+      "data": "25-09",
+      "arquivo": "25-9.json",
+      "titulo": "O sacrifício foi aceito",
+      "referencia": "Juízes 13:23"
+    },
+    {
+      "data": "26-09",
+      "arquivo": "26-9.json",
+      "titulo": "Entre os remidos",
+      "referencia": "Números 23:9"
+    },
+    {
+      "data": "27-09",
+      "arquivo": "27-9.json",
+      "titulo": "A luz divina nas trevas",
+      "referencia": "Salmo 18:28"
+    },
+    {
+      "data": "28-09",
+      "arquivo": "28-9.json",
+      "titulo": "A obra está feita; descansa nele",
+      "referencia": "Hebreus 4:9"
+    },
+    {
+      "data": "29-09",
+      "arquivo": "29-9.json",
+      "titulo": "Glorificar a Cristo Jesus",
+      "referencia": "João 16:14"
+    },
+    {
+      "data": "30-09",
+      "arquivo": "30-9.json",
+      "titulo": "Necessidades para abrir as nossas bocas",
+      "referencia": "Salmo 81:10"
+    },
+    {
+      "data": "01-10",
+      "arquivo": "1-10.json",
+      "titulo": "Uma aliança de que Ele se lembra",
+      "referencia": "Salmo 111:5"
+    },
+    {
+      "data": "02-10",
+      "arquivo": "2-10.json",
+      "titulo": "Conforto a caminho de casa",
+      "referencia": "Gênesis 50:24"
+    },
+    {
+      "data": "03-10",
+      "arquivo": "3-10.json",
+      "titulo": "Reflexos da beleza do Senhor",
+      "referencia": "Salmo 17:15"
+    },
+    {
+      "data": "04-10",
+      "arquivo": "4-10.json",
+      "titulo": "O poderoso ímã",
+      "referencia": "João 12:32"
+    },
+    {
+      "data": "05-10",
+      "arquivo": "5-10.json",
+      "titulo": "À ordem de Deus",
+      "referencia": "Miqueias 5:7"
+    },
+    {
+      "data": "06-10",
+      "arquivo": "6-10.json",
+      "titulo": "A liderança do nosso guia",
+      "referencia": "João 16:13"
+    },
+    {
+      "data": "07-10",
+      "arquivo": "7-10.json",
+      "titulo": "Sempre primeiro na comunhão",
+      "referencia": "Marcos 16:7"
+    },
+    {
+      "data": "08-10",
+      "arquivo": "8-10.json",
+      "titulo": "Nunca sozinho",
+      "referencia": "Isaías 62:4"
+    },
+    {
+      "data": "09-10",
+      "arquivo": "9-10.json",
+      "titulo": "O que santifica as nossas ofertas?",
+      "referencia": "Levítico 4:7"
+    },
+    {
+      "data": "10-10",
+      "arquivo": "10-10.json",
+      "titulo": "Porta aberta de comunhão",
+      "referencia": "Apocalipse 3:8"
+    },
+    {
+      "data": "11-10",
+      "arquivo": "11-10.json",
+      "titulo": "Livres para viajar",
+      "referencia": "Zacarias 10:12"
+    },
+    {
+      "data": "12-10",
+      "arquivo": "12-10.json",
+      "titulo": "Marca da graça da aliança",
+      "referencia": "Deuteronômio 30:6"
+    },
+    {
+      "data": "13-10",
+      "arquivo": "13-10.json",
+      "titulo": "Se, e uma tríplice promessa",
+      "referencia": "2 Crônicas 7:14"
+    },
+    {
+      "data": "14-10",
+      "arquivo": "14-10.json",
+      "titulo": "Nunca envergonhado",
+      "referencia": "Mateus 10:32"
+    },
+    {
+      "data": "15-10",
+      "arquivo": "15-10.json",
+      "titulo": "Sustentado pela alimentação",
+      "referencia": "João 6:57"
+    },
+    {
+      "data": "16-10",
+      "arquivo": "16-10.json",
+      "titulo": "Um com Cristo Jesus",
+      "referencia": "João 14:19"
+    },
+    {
+      "data": "17-10",
+      "arquivo": "17-10.json",
+      "titulo": "Santo temor",
+      "referencia": "Provérbios 13:13"
+    },
+    {
+      "data": "18-10",
+      "arquivo": "18-10.json",
+      "titulo": "Lágrimas, e então ceifa alegre",
+      "referencia": "Salmo 126:5"
+    },
+    {
+      "data": "19-10",
+      "arquivo": "19-10.json",
+      "titulo": "Castigo regulado",
+      "referencia": "Jeremias 30:11"
+    },
+    {
+      "data": "20-10",
+      "arquivo": "20-10.json",
+      "titulo": "De todo pecado",
+      "referencia": "Mateus 1:21"
+    },
+    {
+      "data": "21-10",
+      "arquivo": "21-10.json",
+      "titulo": "A tabela de multiplicação de Deus",
+      "referencia": "Isaías 60:22"
+    },
+    {
+      "data": "22-10",
+      "arquivo": "22-10.json",
+      "titulo": "Pleiteia a Sua própria promessa",
+      "referencia": "2 Samuel 7:29"
+    },
+    {
+      "data": "23-10",
+      "arquivo": "23-10.json",
+      "titulo": "Ceifa de luz e alegria",
+      "referencia": "Salmo 97:11"
+    },
+    {
+      "data": "24-10",
+      "arquivo": "24-10.json",
+      "titulo": "Estabilidade piedosa",
+      "referencia": "Jeremias 15:20"
+    },
+    {
+      "data": "25-10",
+      "arquivo": "25-10.json",
+      "titulo": "Deus primeiro, e então o mais",
+      "referencia": "Mateus 6:33"
+    },
+    {
+      "data": "26-10",
+      "arquivo": "26-10.json",
+      "titulo": "Por causa de nós",
+      "referencia": "Mateus 24:22"
+    },
+    {
+      "data": "27-10",
+      "arquivo": "27-10.json",
+      "titulo": "Seu serviço, face, nome",
+      "referencia": "Apocalipse 22:3,4"
+    },
+    {
+      "data": "28-10",
+      "arquivo": "28-10.json",
+      "titulo": "Pecados de ignorância",
+      "referencia": "Números 15:25"
+    },
+    {
+      "data": "29-10",
+      "arquivo": "29-10.json",
+      "titulo": "Mantém a distinção",
+      "referencia": "Êxodo 8:23"
+    },
+    {
+      "data": "30-10",
+      "arquivo": "30-10.json",
+      "titulo": "Purificação completa",
+      "referencia": "Ezequiel 36:25"
+    },
+    {
+      "data": "31-10",
+      "arquivo": "31-10.json",
+      "titulo": "Imortal até a obra terminar",
+      "referencia": "Salmo 118:17"
+    },
+    {
+      "data": "01-11",
+      "arquivo": "1-11.json",
+      "titulo": "Perfeição e preservação",
+      "referencia": "1 Tessalonicenses 5:24"
+    },
+    {
+      "data": "02-11",
+      "arquivo": "2-11.json",
+      "titulo": "Riqueza celestial",
+      "referencia": "Salmo 84:11"
+    },
+    {
+      "data": "03-11",
+      "arquivo": "3-11.json",
+      "titulo": "No tempo de Deus",
+      "referencia": "Habacuque 2:3"
+    },
+    {
+      "data": "04-11",
+      "arquivo": "4-11.json",
+      "titulo": "Tu abres as valas",
+      "referencia": "2 Reis 3:16,17"
+    },
+    {
+      "data": "05-11",
+      "arquivo": "5-11.json",
+      "titulo": "O que dói terminará",
+      "referencia": "Isaías 57:16"
+    },
+    {
+      "data": "06-11",
+      "arquivo": "6-11.json",
+      "titulo": "Deleite e desejos",
+      "referencia": "Salmo 37:4"
+    },
+    {
+      "data": "07-11",
+      "arquivo": "7-11.json",
+      "titulo": "A verdadeira humildade recompensada",
+      "referencia": "Lucas 18:14"
+    },
+    {
+      "data": "08-11",
+      "arquivo": "8-11.json",
+      "titulo": "A grandeza da graça",
+      "referencia": "2 Coríntios 12:9"
+    },
+    {
+      "data": "09-11",
+      "arquivo": "9-11.json",
+      "titulo": "Conhecimento necessário",
+      "referencia": "Ezequiel 34:30"
+    },
+    {
+      "data": "10-11",
+      "arquivo": "10-11.json",
+      "titulo": "Andar sem tropeçar",
+      "referencia": "Salmos 121:3"
+    },
+    {
+      "data": "11-11",
+      "arquivo": "11-11.json",
+      "titulo": "Os homens livres do Senhor",
+      "referencia": "Romanos 6:14"
+    },
+    {
+      "data": "12-11",
+      "arquivo": "12-11.json",
+      "titulo": "Almas santificadas são satisfeitas",
+      "referencia": "Jeremias 31:14"
+    },
+    {
+      "data": "13-11",
+      "arquivo": "13-11.json",
+      "titulo": "A vigília ininterrupta",
+      "referencia": "Salmo 121:4"
+    },
+    {
+      "data": "14-11",
+      "arquivo": "14-11.json",
+      "titulo": "O nome a usar",
+      "referencia": "João 14:14"
+    },
+    {
+      "data": "15-11",
+      "arquivo": "15-11.json",
+      "titulo": "Riquezas sem limites",
+      "referencia": "Filipenses 4:19"
+    },
+    {
+      "data": "16-11",
+      "arquivo": "16-11.json",
+      "titulo": "Armas condenadas ao fracasso",
+      "referencia": "Isaías 54:17"
+    },
+    {
+      "data": "17-11",
+      "arquivo": "17-11.json",
+      "titulo": "Deus nunca abandona",
+      "referencia": "Salmo 94:14"
+    },
+    {
+      "data": "18-11",
+      "arquivo": "18-11.json",
+      "titulo": "Claramente sobrenatural",
+      "referencia": "Zacarias 12:8"
+    },
+    {
+      "data": "19-11",
+      "arquivo": "19-11.json",
+      "titulo": "Da obediência à bênção",
+      "referencia": "Ageu 2:19"
+    },
+    {
+      "data": "20-11",
+      "arquivo": "20-11.json",
+      "titulo": "A fome satisfeita",
+      "referencia": "Salmo 107:9"
+    },
+    {
+      "data": "21-11",
+      "arquivo": "21-11.json",
+      "titulo": "O olhar para fora, para cima",
+      "referencia": "Isaías 45:22"
+    },
+    {
+      "data": "22-11",
+      "arquivo": "22-11.json",
+      "titulo": "Nenhuma condenação",
+      "referencia": "Jeremias 50:20"
+    },
+    {
+      "data": "23-11",
+      "arquivo": "23-11.json",
+      "titulo": "Adquirindo perseverança",
+      "referencia": "Deuteronômio 7:22"
+    },
+    {
+      "data": "24-11",
+      "arquivo": "24-11.json",
+      "titulo": "Perdão e remissão",
+      "referencia": "Salmo 103:9"
+    },
+    {
+      "data": "25-11",
+      "arquivo": "25-11.json",
+      "titulo": "Montanhas tornadas planícies",
+      "referencia": "Zacarias 4:7"
+    },
+    {
+      "data": "26-11",
+      "arquivo": "26-11.json",
+      "titulo": "Alquimia celestial",
+      "referencia": "João 16:20"
+    },
+    {
+      "data": "27-11",
+      "arquivo": "27-11.json",
+      "titulo": "Descanso em todos os teus caminhos",
+      "referencia": "Êxodo 33:14"
+    },
+    {
+      "data": "28-11",
+      "arquivo": "28-11.json",
+      "titulo": "Fazer o que Deus pode abençoar",
+      "referencia": "Deuteronômio 28:8"
+    },
+    {
+      "data": "29-11",
+      "arquivo": "29-11.json",
+      "titulo": "Saber como esperar",
+      "referencia": "Isaías 28:16"
+    },
+    {
+      "data": "30-11",
+      "arquivo": "30-11.json",
+      "titulo": "Deus está na linha de frente",
+      "referencia": "Deuteronômio 31:8"
+    },
+    {
+      "data": "01-12",
+      "arquivo": "1-12.json",
+      "titulo": "Postura correta de andar",
+      "referencia": "Provérbios 10:9"
+    },
+    {
+      "data": "02-12",
+      "arquivo": "2-12.json",
+      "titulo": "O nosso mais santo exemplo",
+      "referencia": "Salmo 16:8"
+    },
+    {
+      "data": "03-12",
+      "arquivo": "3-12.json",
+      "titulo": "Paz qualquer que seja a exposição",
+      "referencia": "Ezequiel 34:25"
+    },
+    {
+      "data": "04-12",
+      "arquivo": "4-12.json",
+      "titulo": "Coberto e protegido",
+      "referencia": "Salmo 91:4"
+    },
+    {
+      "data": "05-12",
+      "arquivo": "5-12.json",
+      "titulo": "Lugares altos de defesa",
+      "referencia": "Isaías 33:16"
+    },
+    {
+      "data": "06-12",
+      "arquivo": "6-12.json",
+      "titulo": "Através, não submergido",
+      "referencia": "Isaías 43:2"
+    },
+    {
+      "data": "07-12",
+      "arquivo": "7-12.json",
+      "titulo": "Dom de força; paz para abençoar",
+      "referencia": "Salmo 29:11"
+    },
+    {
+      "data": "08-12",
+      "arquivo": "8-12.json",
+      "titulo": "Seguir conduz à honra",
+      "referencia": "João 12:26"
+    },
+    {
+      "data": "09-12",
+      "arquivo": "9-12.json",
+      "titulo": "O tudo da crença",
+      "referencia": "Marcos 9:23"
+    },
+    {
+      "data": "10-12",
+      "arquivo": "10-12.json",
+      "titulo": "Deus é o nosso aliado",
+      "referencia": "Êxodo 23:22"
+    },
+    {
+      "data": "11-12",
+      "arquivo": "11-12.json",
+      "titulo": "Confia e faze; faze e confia",
+      "referencia": "Salmo 37:3"
+    },
+    {
+      "data": "12-12",
+      "arquivo": "12-12.json",
+      "titulo": "Um coração tranquilo",
+      "referencia": "Isaías 30:15"
+    },
+    {
+      "data": "13-12",
+      "arquivo": "13-12.json",
+      "titulo": "A tarde clareia em dia",
+      "referencia": "Zacarias 14:7"
+    },
+    {
+      "data": "14-12",
+      "arquivo": "14-12.json",
+      "titulo": "Nada velho",
+      "referencia": "Apocalipse 21:5"
+    },
+    {
+      "data": "15-12",
+      "arquivo": "15-12.json",
+      "titulo": "Concórdia mundial",
+      "referencia": "Isaías 2:4"
+    },
+    {
+      "data": "16-12",
+      "arquivo": "16-12.json",
+      "titulo": "Expulsão divina",
+      "referencia": "Josué 17:18"
+    },
+    {
+      "data": "17-12",
+      "arquivo": "17-12.json",
+      "titulo": "Comunhão mais íntima e mais querida",
+      "referencia": "1 Tessalonicenses 4:17"
+    },
+    {
+      "data": "18-12",
+      "arquivo": "18-12.json",
+      "titulo": "Defendido e coberto",
+      "referencia": "Isaías 31:5"
+    },
+    {
+      "data": "19-12",
+      "arquivo": "19-12.json",
+      "titulo": "Aflições, mas nenhum osso quebrado",
+      "referencia": "Salmo 34:20"
+    },
+    {
+      "data": "20-12",
+      "arquivo": "20-12.json",
+      "titulo": "Homens como homens; Deus como Deus",
+      "referencia": "Isaías 51:12,13"
+    },
+    {
+      "data": "21-12",
+      "arquivo": "21-12.json",
+      "titulo": "Da ira ao amor",
+      "referencia": "Miqueias 7:19"
+    },
+    {
+      "data": "22-12",
+      "arquivo": "22-12.json",
+      "titulo": "Imediatamente presente",
+      "referencia": "Salmo 46:1"
+    },
+    {
+      "data": "23-12",
+      "arquivo": "23-12.json",
+      "titulo": "Coisas preciosas",
+      "referencia": "Deuteronômio 33:13"
+    },
+    {
+      "data": "24-12",
+      "arquivo": "24-12.json",
+      "titulo": "Sobre o Jordão com cânticos",
+      "referencia": "Deuteronômio 33:29"
+    },
+    {
+      "data": "25-12",
+      "arquivo": "25-12.json",
+      "titulo": "Ele veio; Ele vem",
+      "referencia": "Atos 1:11"
+    },
+    {
+      "data": "26-12",
+      "arquivo": "26-12.json",
+      "titulo": "Somente em Deus podeis confiar",
+      "referencia": "Mateus 26:33"
+    },
+    {
+      "data": "27-12",
+      "arquivo": "27-12.json",
+      "titulo": "A Sua benignidade e aliança",
+      "referencia": "Isaías 54:10"
+    },
+    {
+      "data": "28-12",
+      "arquivo": "28-12.json",
+      "titulo": "Garantia absoluta",
+      "referencia": "Hebreus 13:5"
+    },
+    {
+      "data": "29-12",
+      "arquivo": "29-12.json",
+      "titulo": "Ele nos levará para casa",
+      "referencia": "Isaías 46:4"
+    },
+    {
+      "data": "30-12",
+      "arquivo": "30-12.json",
+      "titulo": "Amado até à perfeição",
+      "referencia": "João 13:1"
+    },
+    {
+      "data": "31-12",
+      "arquivo": "31-12.json",
+      "titulo": "Nenhum estrangeiro no céu",
+      "referencia": "Salmo 73:24"
+    }
+  ]
+}

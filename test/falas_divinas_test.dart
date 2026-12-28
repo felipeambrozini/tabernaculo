@@ -11,6 +11,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  /// Os capítulos de um livro como mapa número -> {titulo, versiculos},
+  /// do formato dividido (índice mais um JSON por capítulo) ou, na
+  /// transição, do JSON único. As falas divinas continuam um JSON por
+  /// livro, sem dividir.
+  Map<String, dynamic> capitulosDoLivro(String slug) {
+    final indice = File('assets/biblia/$slug/indice.json');
+    if (!indice.existsSync()) {
+      final dados =
+          json.decode(File('assets/biblia/$slug.json').readAsStringSync())
+              as Map<String, dynamic>;
+      return dados['capitulos'] as Map<String, dynamic>;
+    }
+    final dados =
+        json.decode(indice.readAsStringSync()) as Map<String, dynamic>;
+    return {
+      for (final cru in dados['capitulos'] as List)
+        '${(cru as Map<String, dynamic>)['numero']}':
+            json.decode(
+                  File(
+                    'assets/biblia/$slug/${cru['arquivo']}',
+                  ).readAsStringSync(),
+                )
+                as Map<String, dynamic>,
+    };
+  }
+
   group('partesDoVersiculo', () {
     test('separa introdução narrada, fala e narração final', () {
       expect(
@@ -43,12 +69,7 @@ void main() {
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
-      final capitulos =
-          (json.decode(
-                    File('assets/biblia/${livro.slug}.json').readAsStringSync(),
-                  )
-                  as Map<String, dynamic>)['capitulos']
-              as Map<String, dynamic>;
+      final capitulos = capitulosDoLivro(livro.slug);
       for (final MapEntry(key: cap, value: versiculos) in falas.entries) {
         for (final MapEntry(key: v, value: trechos)
             in (versiculos as Map<String, dynamic>).entries) {
@@ -84,10 +105,7 @@ void main() {
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
-      final capitulos =
-          (json.decode(File('assets/biblia/$slug.json').readAsStringSync())
-                  as Map<String, dynamic>)['capitulos']
-              as Map<String, dynamic>;
+      final capitulos = capitulosDoLivro(slug);
       for (final MapEntry(key: cap, value: versiculos) in correcoes.entries) {
         for (final MapEntry(key: v, value: trechos)
             in (versiculos as Map<String, dynamic>).entries) {

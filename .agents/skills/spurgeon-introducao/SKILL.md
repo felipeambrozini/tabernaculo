@@ -194,7 +194,8 @@ frase nem título, que vêm sempre da tradução do app.
 
 Os campos de destino, um só por introdução:
 
-- Biblioteca: `quoteWork` (o slug do livro em `assets/biblioteca/<seção>/<slug>.json`) e
+- Biblioteca: `quoteWork` (o slug do livro na pasta dele em
+  `assets/biblioteca/<seção>/<slug>/`) e
   `quoteChapter` (o capítulo a partir de 1, como a Biblioteca numera, não o
   número do sermão: alguns capítulos juntam dois sermões). O título do
   capítulo tem de bater com o `quoteSource`.

@@ -7,7 +7,7 @@ class MarcoDaVida {
   final String titulo;
   final String texto;
 
-  /// O capítulo em `assets/biblioteca/livros/autobiografia.json`, a partir de 1.
+  /// O capítulo da *Autobiografia* na Biblioteca, a partir de 1.
   final int capitulo;
 }
 

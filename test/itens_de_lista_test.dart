@@ -11,16 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('divide', () {
     test('o devocional da noite de 17/12: introdução e os quatro pontos', () {
-      final devocionais =
-          jsonDecode(
-                File(
-                  'assets/devocionais/manha_noite/manha_e_noite.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
+      final dia = _diaDoDevocional(
+        'manha_noite',
+        'manha_e_noite.json',
+        '17-12',
+      );
       final texto =
-          (devocionais['17-12'] as Map<String, dynamic>)['noite']['devocional']
-              as String;
+          (dia['noite'] as Map<String, dynamic>)['devocional'] as String;
 
       final itens = itensDeLista(texto);
 
@@ -165,11 +162,11 @@ void main() {
   test('em todos os devocionais e livros, juntar os itens devolve o texto '
       'original', () {
     final textos = <String>[
-      for (final arquivo in [
-        'manha_noite/manha_e_noite',
-        'promessas/promessas_de_deus',
+      for (final (pasta, antigo) in [
+        ('manha_noite', 'manha_e_noite.json'),
+        ('promessas', 'promessas_de_deus.json'),
       ])
-        ..._textosDeDevocionais('assets/devocionais/$arquivo.json'),
+        ..._textosDeDevocionais(pasta, antigo),
       for (final arquivo in Directory(
         'assets/biblioteca',
       ).listSync(recursive: true).whereType<File>())
@@ -199,11 +196,49 @@ void main() {
   });
 }
 
-Iterable<String> _textosDeDevocionais(String caminho) sync* {
+/// Um dia de devocional: do arquivo do dia no dividido, da chave no
+/// JSON único da transição.
+Map<String, dynamic> _diaDoDevocional(
+  String pasta,
+  String antigo,
+  String chave,
+) {
+  final dividido = File('assets/devocionais/$pasta/$chave.json');
+  if (dividido.existsSync()) {
+    return jsonDecode(dividido.readAsStringSync()) as Map<String, dynamic>;
+  }
   final dados =
-      jsonDecode(File(caminho).readAsStringSync()) as Map<String, dynamic>;
-  for (final entrada in dados.values) {
-    final mapa = entrada as Map<String, dynamic>;
+      jsonDecode(File('assets/devocionais/$pasta/$antigo').readAsStringSync())
+          as Map<String, dynamic>;
+  return dados[chave] as Map<String, dynamic>;
+}
+
+Iterable<String> _textosDeDevocionais(String pasta, String antigo) sync* {
+  final indice = File('assets/devocionais/$pasta/indice.json');
+  final dias = indice.existsSync()
+      ? [
+          for (final cru
+              in (jsonDecode(indice.readAsStringSync())
+                      as Map<String, dynamic>)['dias']
+                  as List)
+            _diaDoDevocional(
+              pasta,
+              antigo,
+              (cru as Map<String, dynamic>)['data'] as String,
+            ),
+        ]
+      : [
+          for (final dia
+              in (jsonDecode(
+                        File(
+                          'assets/devocionais/$pasta/$antigo',
+                        ).readAsStringSync(),
+                      )
+                      as Map<String, dynamic>)
+                  .values)
+            dia as Map<String, dynamic>,
+        ];
+  for (final mapa in dias) {
     if (mapa['devocional'] case final String texto) {
       yield texto;
       continue;

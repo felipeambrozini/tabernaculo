@@ -119,31 +119,55 @@ class TextosOffline extends ChangeNotifier {
     await _aoMudarQuerTudo?.call(novo);
   }
 
-  /// Um de cada vez, relendo [_querTudo] a cada arquivo: quem pede os livros
-  /// com a Bíblia ainda baixando entra na mesma fila, e [parar] vale na hora.
+  /// Quantos arquivos baixam ao mesmo tempo. Com a Bíblia dividida por
+  /// capítulo são mais de 1.200 arquivos pequenos: um de cada vez, cada
+  /// um esperando a ida e volta da rede, o download de fundo levaria
+  /// minutos a mais sem baixar um byte a mais.
+  static const _aoMesmoTempo = 6;
+
+  /// Em lotes de [_aoMesmoTempo], relendo [_querTudo] a cada arquivo que
+  /// começa: quem pede os livros com a Bíblia ainda baixando entra na
+  /// mesma fila, e [parar] não começa arquivo novo (os que já começaram
+  /// terminam). A primeira falha também não começa arquivo novo.
   Future<void> _baixarOQueFalta() async {
     if (_rodando) return;
     _rodando = true;
     _falhou = false;
     notifyListeners();
-    try {
-      while (true) {
-        final endereco = _proximo();
-        if (endereco == null) break;
-        await _armazem.baixar(endereco);
-        _guardados.add(endereco);
-        notifyListeners();
+    Object? falha;
+    final emAndamento = <String>{};
+    Future<void> trabalhador() async {
+      while (falha == null) {
+        final endereco = _proximo(emAndamento);
+        if (endereco == null) return;
+        emAndamento.add(endereco);
+        try {
+          await _armazem.baixar(endereco);
+          _guardados.add(endereco);
+          notifyListeners();
+        } catch (erro) {
+          falha ??= erro;
+        } finally {
+          emAndamento.remove(endereco);
+        }
       }
-    } catch (erro) {
+    }
+
+    await Future.wait([for (var i = 0; i < _aoMesmoTempo; i++) trabalhador()]);
+    if (falha != null) {
       _falhou = true;
-      Registro.traco('TextosOffline', 'parou: $erro');
+      Registro.traco('TextosOffline', 'parou: $falha');
     }
     _rodando = false;
     notifyListeners();
   }
 
-  String? _proximo() => [
-    ..._deSempre.keys,
-    if (_querTudo) ..._aPedido.keys,
-  ].where((endereco) => !_guardados.contains(endereco)).firstOrNull;
+  String? _proximo(Set<String> emAndamento) =>
+      [..._deSempre.keys, if (_querTudo) ..._aPedido.keys]
+          .where(
+            (endereco) =>
+                !_guardados.contains(endereco) &&
+                !emAndamento.contains(endereco),
+          )
+          .firstOrNull;
 }

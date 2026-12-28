@@ -26,10 +26,10 @@ class ObraDaBiblioteca {
     this.deSermoes = false,
     this.secao,
     this.textoEmIngles = false,
-    this.textoDividido = false,
   });
 
-  /// Nome do arquivo na pasta da seção ([pastaDoAsset]) e trecho da URL.
+  /// Nome da pasta da obra na seção ([pastaDoAsset]), do JSON único da
+  /// transição e trecho da URL.
   final String slug;
   final String titulo;
   final String subtitulo;
@@ -38,7 +38,7 @@ class ObraDaBiblioteca {
   /// o arquivo ainda, a capa tipográfica ocupa o lugar.
   final String capa;
 
-  /// Número de capítulos no asset `<pastaDoAsset>/<slug>.json`. 0 quando não
+  /// Número de capítulos da obra. 0 quando não
   /// declarado; quem precisa do total carrega os capítulos por `Biblioteca`.
   final int totalDeCapitulos;
 
@@ -54,38 +54,48 @@ class ObraDaBiblioteca {
   final SecaoDaBiblioteca? secao;
 
   /// Obra ainda sem tradução, lida pelo original em inglês enquanto ela
-  /// não fecha: o texto mora em `<pastaDoAsset>/<slug>_en.json`, arquivo
-  /// local de trabalho que nunca vai para o git nem para o pacote
-  /// publicado (ver `.gitignore`), e só abre atrás da Biblioteca dividida.
-  /// Quando a tradução fechar, o `<slug>.json` final substitui o `_en` e
-  /// a obra passa para o catálogo como as outras.
+  /// não fecha: o texto mora no `_en` local, dividido na pasta da obra
+  /// (`indice_en.json` mais `1_en.json`...) ou, antes da divisão, no
+  /// `<pastaDoAsset>/<slug>_en.json` inteiro, arquivo de trabalho que
+  /// nunca vai para o git nem para o pacote publicado (ver `.gitignore`,
+  /// com a exceção dos divididos do *Tabernáculo Metropolitano*), e só
+  /// abre atrás da Biblioteca dividida. Quando a tradução fechar, o
+  /// texto final sem `_en` substitui o inglês e a obra passa para o
+  /// catálogo como as outras.
   final bool textoEmIngles;
 
-  /// Obra dividida em um JSON por capítulo, na pasta dela dentro da seção
-  /// (`<pastaDoAsset>/<slug>/`): `indice.json` com título, metadados,
-  /// `arquivo` e os primeiros parágrafos (`inicio`) de cada capítulo, e um
-  /// arquivo por capítulo (`0001.json`, `0002.json`..., na ordem), cada um
-  /// no formato de [CapituloDoLivro]. É o formato do *Púlpito do
-  /// Tabernáculo Metropolitano*, grande demais para um JSON só: traduzido,
-  /// cada sermão vai para o git sozinho, nenhum arquivo perto do limite do
-  /// GitHub. Em inglês os arquivos levam `_en` (`indice_en.json`,
-  /// `0001_en.json`...) e ficam fora do git, como o `_en` das outras obras.
-  /// O sumário lê só o índice; o capítulo inteiro vem de
+  /// O formato dividido vale para toda obra (decisão de 28/12/2026): um
+  /// JSON por capítulo na pasta dela dentro da seção
+  /// (`<pastaDoAsset>/<slug>/`), `indice.json` leve ao lado (título,
+  /// metadados, `arquivo` e o `inicio` de cada capítulo) e um arquivo por
+  /// capítulo sem zero à esquerda (`1.json`, `2.json`..., na ordem; na
+  /// revista, uma pasta por ano, `1865/1.json`...). O `inicio` traz os 4
+  /// primeiros parágrafos nos sermões, onde o filtro pelo livro da
+  /// Bíblia precisa deles (texto-base), e só o primeiro nos livros
+  /// comuns e na revista, para o
+  /// índice continuar leve. Em inglês os arquivos levam `_en`
+  /// (`indice_en.json`, `1_en.json`...) e ficam fora do git, como o `_en`
+  /// inteiro, com a exceção dos divididos do *Tabernáculo Metropolitano*.
+  /// Quem divide é `tools/biblioteca/dividir_biblioteca.py`, do menor
+  /// para o maior; obra ainda não dividida continua lida do JSON único
+  /// (`<slug>.json` ou `<slug>_en.json`), que é a queda da transição. O
+  /// sumário e os filtros leem só o índice; o capítulo inteiro vem de
   /// `Biblioteca.capitulo`, um por vez.
-  final bool textoDividido;
 
   /// Onde a obra aparece na Biblioteca dividida.
   SecaoDaBiblioteca get secaoEfetiva =>
       secao ??
       (deSermoes ? SecaoDaBiblioteca.sermoes : SecaoDaBiblioteca.livros);
 
-  /// A pasta do JSON da obra: `assets/biblioteca/<seção>`, pela seção
-  /// efetiva. O `<slug>.json` final e o `<slug>_en.json` local moram aqui.
+  /// A pasta da seção da obra: `assets/biblioteca/<seção>`, pela seção
+  /// efetiva. Nela moram a pasta da obra dividida (`<slug>/`) e, na
+  /// transição, o `<slug>.json` final e o `<slug>_en.json` local.
   String get pastaDoAsset => 'assets/biblioteca/${secaoEfetiva.pasta}';
 }
 
 /// Um capítulo de uma obra da Biblioteca. No JSON do livro
-/// (`assets/biblioteca/<seção>/<slug>.json`, lista `capitulos`), cada
+/// (o arquivo do capítulo na obra dividida, ou a lista `capitulos` do
+/// JSON único da transição), cada
 /// `titulo` e `paragrafos`. A revista *A Espada e a Colher de Pedreiro*
 /// traz também os metadados do texto, um por capítulo:
 ///
@@ -135,10 +145,12 @@ class CapituloDoLivro {
   /// Tema do texto, na revista e nos púlpitos. Nulo nos outros livros.
   final String? tema;
 
-  /// Na obra dividida ([ObraDaBiblioteca.textoDividido]), o nome do arquivo
-  /// deste capítulo dentro da pasta da obra (`0001.json` ou
-  /// `0001_en.json`). Vindo do índice, [paragrafos] traz só o início; o
-  /// capítulo inteiro é o arquivo. Nulo nas obras de um JSON só.
+  /// Na obra dividida, o nome do arquivo deste capítulo dentro da pasta
+  /// da obra, sem zero à esquerda (`1.json`, `1_en.json`; na revista,
+  /// `1865/1.json`, com a pasta do ano). Divisão antiga com zero
+  /// (`0001_en.json`) continua aceita na leitura. Vindo do índice,
+  /// [paragrafos] traz só o início; o capítulo inteiro é o arquivo. Nulo
+  /// na obra ainda de um JSON só.
   final String? arquivo;
 }
 

@@ -1,0 +1,25 @@
+{
+  "slug": "habacuque",
+  "nome": "Habacuque",
+  "abbrev": "Hc",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "",
+      "arquivo": "1.json",
+      "versiculos": 17
+    },
+    {
+      "numero": 2,
+      "titulo": "",
+      "arquivo": "2.json",
+      "versiculos": 20
+    },
+    {
+      "numero": 3,
+      "titulo": "",
+      "arquivo": "3.json",
+      "versiculos": 19
+    }
+  ]
+}

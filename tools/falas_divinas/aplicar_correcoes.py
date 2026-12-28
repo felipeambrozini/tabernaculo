@@ -7,7 +7,8 @@ correcao mora em tools/falas_divinas/correcoes/<slug>.json:
 
     {"<cap>": {"<vers>": ["trecho divino 1", "trecho divino 2"]}}
 
-Os trechos sao texto literal do versiculo de assets/biblia/<slug>.json, na ordem
+Os trechos sao texto literal do versiculo do livro dividido
+(assets/biblia/<slug>/NNNN.json; na transicao, o JSON unico), na ordem
 em que aparecem; o que nao esta em nenhum trecho fica em preto. Lista vazia tira
 o vermelho do versiculo inteiro. Cada trecho tem de aparecer uma so vez depois do
 anterior (se repetir, alongue com palavras vizinhas), para a correcao nao pintar
@@ -27,6 +28,20 @@ RAIZ = Path(__file__).resolve().parents[2]
 CORRECOES = Path(__file__).resolve().parent / 'correcoes'
 FALAS = RAIZ / 'assets/biblia/falas_divinas'
 BIBLIA = RAIZ / 'assets/biblia'
+
+
+def capitulos_do_livro(slug):
+    """Capitulos do livro como {cap: {versiculos}}, do formato dividido
+    (indice mais um JSON por capitulo) ou, na transicao, do JSON unico."""
+    indice = BIBLIA / slug / 'indice.json'
+    if not indice.exists():
+        return json.loads((BIBLIA / f'{slug}.json').read_text(encoding='utf-8'))['capitulos']
+    dados = json.loads(indice.read_text(encoding='utf-8'))
+    return {
+        str(entrada['numero']): json.loads(
+            (BIBLIA / slug / entrada['arquivo']).read_text(encoding='utf-8'))
+        for entrada in dados['capitulos']
+    }
 
 
 def utf16(texto, i):
@@ -71,7 +86,7 @@ def aplicar(slugs=None):
         if slugs and slug not in slugs:
             continue
         correcoes = json.loads(arquivo.read_text(encoding='utf-8'))
-        textos = json.loads((BIBLIA / f'{slug}.json').read_text(encoding='utf-8'))['capitulos']
+        textos = capitulos_do_livro(slug)
         falas = json.loads((FALAS / f'{slug}.json').read_text(encoding='utf-8'))
         for cap, versiculos in correcoes.items():
             for vers, trechos in versiculos.items():
