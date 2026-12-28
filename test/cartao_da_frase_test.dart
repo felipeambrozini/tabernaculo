@@ -148,21 +148,21 @@ void main() {
     semantica.dispose();
   });
 
-  testWidgets('frase de púlpito em inglês só vira link na dividida', (
+  testWidgets('frase de púlpito em inglês só vira link nos extras', (
     tester,
   ) async {
-    // A frase de Rute mora no sermão 2680, ainda em inglês atrás da
-    // Biblioteca dividida: sem ela o cartão é só texto, com ela abre o
+    // A frase de Rute mora no sermão 2680, ainda em inglês atrás dos
+    // recursos extras: sem eles o cartão é só texto, com eles abre o
     // capítulo do púlpito.
-    Recursos.bibliotecaDivididaForcado = false;
-    addTearDown(() => Recursos.bibliotecaDivididaForcado = null);
+    Recursos.recursosExtrasForcado = false;
+    addTearDown(() => Recursos.recursosExtrasForcado = null);
     var abertos = await _montar(tester, 'rute', Brightness.light);
     expect(find.text('Abrir na Biblioteca'), findsNothing);
     await tester.tap(find.textContaining('Charles H. Spurgeon,'));
     await tester.pumpAndSettle();
     expect(abertos, isEmpty);
 
-    Recursos.bibliotecaDivididaForcado = true;
+    Recursos.recursosExtrasForcado = true;
     abertos = await _montar(tester, 'rute', Brightness.light);
     expect(find.text('Abrir na Biblioteca'), findsOneWidget);
     await tester.tap(find.textContaining('Charles H. Spurgeon,'));

@@ -259,7 +259,7 @@ class _CartaoDaFrase extends StatelessWidget {
     final encontrada = obraParaAbrir(introducao.obraDaFrase ?? '');
     final obra =
         encontrada != null &&
-            (!encontrada.textoEmIngles || Recursos.bibliotecaDividida)
+            (!encontrada.textoEmIngles || Recursos.recursosExtras)
         ? encontrada
         : null;
     final capitulo = introducao.capituloDaFrase;

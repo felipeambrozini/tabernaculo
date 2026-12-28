@@ -478,8 +478,7 @@ final _router = GoRouter(
         // Obra ainda em inglês só abre atrás da Biblioteca dividida, como
         // na estante; fora dela a consulta cai na Biblioteca.
         final obra = obraParaAbrir(state.pathParameters['slug'] ?? '');
-        return obra == null ||
-                (obra.textoEmIngles && !Recursos.bibliotecaDividida)
+        return obra == null || (obra.textoEmIngles && !Recursos.recursosExtras)
             ? '/biblioteca'
             : null;
       },

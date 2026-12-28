@@ -37,7 +37,7 @@ class _TelaDoLivroState extends State<TelaDoLivro> {
     final encontrada = obraParaAbrir(widget.slug);
     final obra =
         encontrada != null &&
-            (!encontrada.textoEmIngles || Recursos.bibliotecaDividida)
+            (!encontrada.textoEmIngles || Recursos.recursosExtras)
         ? encontrada
         : null;
     final estado = EscopoDoEstado.de(context);

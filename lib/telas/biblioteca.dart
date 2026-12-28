@@ -20,9 +20,10 @@ import 'busca.dart';
 /// com a busca no texto e o filtro por tema na barra de cima, a busca no
 /// topo da lista e os planos de leitura próprios.
 ///
-/// Com a Biblioteca dividida visível para a conta (ver
-/// `Recursos.bibliotecaDividida`), a estante ganha as abas Livros, Revistas
-/// e Sermões antes de Meus planos; sem ela, é a Biblioteca de sempre.
+/// Com a Biblioteca dividida (ver `Recursos.bibliotecaDividida`, aberta a
+/// todos), a estante ganha as abas Livros e Sermões antes de Meus planos;
+/// a aba Revistas e os dois púlpitos só aparecem nos recursos extras, para
+/// a conta do dono. Sem a dividida, é a Biblioteca de sempre.
 class TelaBiblioteca extends StatefulWidget {
   const TelaBiblioteca({super.key});
 
@@ -66,8 +67,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   }
 
   /// A estante de uma [secao] da Biblioteca dividida, ou a de sempre com
-  /// [secao] nula. A revista e os púlpitos só entram na dividida: fora
-  /// dela a estante é a de sempre, sem as obras ainda sem texto.
+  /// [secao] nula. A revista e os púlpitos só entram nos recursos extras:
+  /// para o público a dividida é Livros e Sermões das obras já traduzidas.
   Widget _estante(BuildContext context, SecaoDaBiblioteca? secao) {
     final tema = _tema;
     final termo = _termo;
@@ -77,8 +78,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     final daSecao = [
       for (final obra in [
         ...obrasDaBiblioteca,
-        if (secao != null) obraDaRevista,
-        if (secao != null) ...obrasDosPulpitos,
+        if (secao != null && Recursos.recursosExtras) obraDaRevista,
+        if (secao != null && Recursos.recursosExtras) ...obrasDosPulpitos,
       ])
         if (secao == null || obra.secaoEfetiva == secao) obra,
     ];
@@ -210,11 +211,12 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
       listenable: ConfigAdmin.instancia,
       builder: (context, _) {
         final dividida = Recursos.bibliotecaDividida;
+        final extras = Recursos.recursosExtras;
         return DefaultTabController(
           // Trocar de desenho recomeça na primeira aba, sem índice herdado
           // de um número de abas diferente.
-          key: ValueKey(dividida),
-          length: dividida ? 4 : 2,
+          key: ValueKey((dividida, extras)),
+          length: dividida ? (extras ? 4 : 3) : 2,
           animationDuration: duracaoDoMovimento(context, 220),
           child: Scaffold(
             appBar: TabernaculoAppBar(
@@ -253,10 +255,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                   ? TabBar(
                       tabs: [
                         const Tab(text: 'Livros'),
-                        if (dividida) ...[
-                          const Tab(text: 'Revistas'),
-                          const Tab(text: 'Sermões'),
-                        ],
+                        if (dividida && extras) const Tab(text: 'Revistas'),
+                        if (dividida) const Tab(text: 'Sermões'),
                         const Tab(text: 'Meus planos'),
                       ],
                     )
@@ -275,10 +275,10 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                           context,
                           dividida ? SecaoDaBiblioteca.livros : null,
                         ),
-                        if (dividida) ...[
+                        if (dividida && extras)
                           _estante(context, SecaoDaBiblioteca.revistas),
+                        if (dividida)
                           _estante(context, SecaoDaBiblioteca.sermoes),
-                        ],
                         const TabernaculoAbaDosMeusPlanos(
                           origem: OrigemDoPlano.biblioteca,
                         ),

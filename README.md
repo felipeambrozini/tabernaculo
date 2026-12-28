@@ -1024,14 +1024,15 @@ motivo novo.
   `recursosExtrasAtivo` (`recursosExtras`, também desligado por padrão: a
   revista e os sermões, quando entrarem no app; só é ligado
   com os áudios publicados, e a conta do dono vê tudo antes disso) e
-  `bibliotecaDivididaAtivo` (`bibliotecaDividida`, desligado por padrão: a
-  Biblioteca em Livros, Revistas e Sermões; desligado, só a conta do dono vê
-  a dividida e os demais veem a Biblioteca de sempre). Os valores
+  `bibliotecaDivididaAtivo` (`bibliotecaDividida`, ligado por padrão desde
+  28/12/2026: a Biblioteca em Livros e Sermões para todos; a aba Revistas e
+  os dois púlpitos ficam nos recursos extras, só para a conta do dono).
+  Os valores
   moram no Firestore
   (`config/recursos`, ver `lib/dados/config_admin.dart`) e o painel `/admin`
   (só web e só a conta do dono, com entrada na folha de ajustes) os edita na
-  hora; sem o documento, cada campo vale o padrão ligado, exceto o Apple, os
-  recursos extras e a Biblioteca dividida.
+  hora; sem o documento, cada campo vale o padrão ligado, exceto o Apple e
+  os recursos extras.
   `conversas` (`Recursos.conversasNoAr` é o interruptor) é de toda conta
   logada: `Recursos.conversas` exige o interruptor ligado, a configuração
   carregada, o convite da conta conferido e `Nuvem.logado`, porque o chat

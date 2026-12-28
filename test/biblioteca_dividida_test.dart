@@ -11,9 +11,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// A Biblioteca dividida em Livros, Revistas e Sermões atrás do interruptor
-/// `bibliotecaDivididaAtivo`: desligado, só o dono vê a dividida; ligado,
-/// todos veem; sem ele e sem ser o dono, a Biblioteca é a de sempre.
+/// A Biblioteca dividida em Livros e Sermões, aberta a todos em 28/12/2026:
+/// o padrão de `bibliotecaDivididaAtivo` é ligado. A aba Revistas e os dois
+/// púlpitos continuam nos recursos extras, só para o dono; desligado no
+/// painel, quem não é o dono volta à Biblioteca de sempre.
 void main() {
   group('interruptor', () {
     tearDown(() {
@@ -21,10 +22,12 @@ void main() {
       ConfigAdmin.instancia.redefinirParaTeste();
     });
 
-    test('desligado por padrão, e quem não é o dono não vê a dividida', () {
+    test('ligado por padrão, e todos veem a dividida', () {
       ConfigAdmin.instancia.aplicarMapa({});
-      expect(ConfigAdmin.instancia.bibliotecaDivididaAtivo, isFalse);
-      expect(Recursos.bibliotecaDividida, isFalse);
+      expect(ConfigAdmin.instancia.bibliotecaDivididaAtivo, isTrue);
+      expect(Recursos.bibliotecaDividida, isTrue);
+      // Os extras continuam fechados: sem Revistas nem púlpitos.
+      expect(Recursos.recursosExtras, isFalse);
     });
 
     test('desligado, o dono vê a dividida', () {
@@ -74,6 +77,7 @@ void main() {
     tearDown(() {
       Recursos.bibliotecaForcado = null;
       Recursos.bibliotecaDivididaForcado = null;
+      Recursos.recursosExtrasForcado = null;
       Nuvem.instancia.emailForcado = null;
       ConfigAdmin.instancia.redefinirParaTeste();
     });
@@ -126,10 +130,32 @@ void main() {
       expect(find.widgetWithText(Tab, 'Sermões'), findsOneWidget);
     });
 
-    testWidgets('flag ligada, todos veem, e cada aba mostra a sua seção', (
+    testWidgets('público vê Livros e Sermões, sem Revistas nem púlpitos', (
       tester,
     ) async {
       ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
+      await montar(tester, Brightness.light);
+      expect(find.widgetWithText(Tab, 'Livros'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Sermões'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Revistas'), findsNothing);
+      expect(find.text(obraDaRevista.titulo), findsNothing);
+
+      await tester.tap(find.widgetWithText(Tab, 'Sermões'));
+      await tester.pumpAndSettle();
+      final sermoes = obrasDaBiblioteca
+          .where((o) => o.secaoEfetiva == SecaoDaBiblioteca.sermoes)
+          .toList();
+      expect(sermoes, isNotEmpty);
+      expect(find.text(sermoes.first.titulo), findsOneWidget);
+      for (final pulpito in obrasDosPulpitos) {
+        expect(find.text(pulpito.titulo), findsNothing);
+      }
+      expect(find.text(obraDaRevista.titulo), findsNothing);
+    });
+
+    testWidgets('o dono vê também Revistas e os púlpitos', (tester) async {
+      ConfigAdmin.instancia.definirParaTeste(bibliotecaDivididaAtivo: true);
+      Nuvem.instancia.emailForcado = Recursos.emailDoAdmin;
       await montar(tester, Brightness.light);
 
       await tester.tap(find.widgetWithText(Tab, 'Revistas'));
@@ -139,11 +165,6 @@ void main() {
 
       await tester.tap(find.widgetWithText(Tab, 'Sermões'));
       await tester.pumpAndSettle();
-      final sermoes = obrasDaBiblioteca
-          .where((o) => o.secaoEfetiva == SecaoDaBiblioteca.sermoes)
-          .toList();
-      expect(sermoes, isNotEmpty);
-      expect(find.text(sermoes.first.titulo), findsOneWidget);
       expect(find.text(obraDaRevista.titulo), findsNothing);
     });
 

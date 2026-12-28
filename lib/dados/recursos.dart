@@ -105,10 +105,10 @@ class Recursos {
   /// Override para teste, mesmo padrão de [conversasForcado].
   static bool? recursosExtrasForcado;
 
-  /// A Biblioteca dividida em Livros, Revistas e Sermões. Desligado por
-  /// padrão: a conta do dono vê a dividida mesmo com ele desligado, para
-  /// conferir antes de abrir a todos, como nos [recursosExtras]; os demais
-  /// veem a Biblioteca de sempre até o painel ligar.
+  /// A Biblioteca dividida em Livros e Sermões, aberta a todos em
+  /// 28/12/2026: o padrão é ligado e o painel só a desliga de volta para a
+  /// Biblioteca de sempre. A aba Revistas e os dois púlpitos continuam nos
+  /// [recursosExtras], só para a conta do dono até a tradução fechar.
   static bool get bibliotecaDividida =>
       bibliotecaDivididaForcado ??
       (ConfigAdmin.instancia.bibliotecaDivididaAtivo || ehAdmin);
