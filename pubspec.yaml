@@ -71,7 +71,7 @@ dependencies:
   # Onde gravar o arquivo de registro de erros (ver lib/dados/registro.dart).
   # Já era dependência transitiva do Firebase; só promovida a direta para o
   # código poder importar.
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   # Cálculo de horário por fuso para armar o alarme do lembrete na hora certa
   # do aparelho (lib/dados/lembretes.dart).
   timezone: ^0.11.2
