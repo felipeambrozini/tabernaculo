@@ -17,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// `Lembretes.instancia` é um campo estático mutável exatamente para isto —
 /// ver o comentário em `lib/dados/lembretes.dart`.
 class _LembretesFalsas implements Lembretes {
-  bool permissaoConcedida = true;
+  bool permissaoSimulada = true;
   String? chaveDeAberturaSimulada;
   void Function(String)? _callback;
 
@@ -45,7 +45,10 @@ class _LembretesFalsas implements Lembretes {
   Future<String?> chaveQueAbriuOApp() async => chaveDeAberturaSimulada;
 
   @override
-  Future<bool> pedirPermissao() async => permissaoConcedida;
+  Future<bool> pedirPermissao() async => permissaoSimulada;
+
+  @override
+  Future<bool> permissaoConcedida() async => permissaoSimulada;
 
   @override
   Future<void> agendar({
@@ -118,7 +121,7 @@ void main() {
     });
 
     test('ligar com permissão negada não liga nem agenda', () async {
-      falsas.permissaoConcedida = false;
+      falsas.permissaoSimulada = false;
       final concedida = await alternarLembretes(estado, true);
 
       expect(concedida, isFalse);
@@ -382,7 +385,7 @@ void main() {
       addTearDown(() => tester.view.resetPhysicalSize());
 
       await comoAndroid(tester, () async {
-        falsas.permissaoConcedida = false;
+        falsas.permissaoSimulada = false;
         await abrirAFolha(tester);
 
         // A seção Lembretes vem dentro de ExpansionTile colapsado por padrão.
@@ -583,7 +586,7 @@ void main() {
     });
 
     testWidgets('permissão negada avisa e o convite fica', (tester) async {
-      falsas.permissaoConcedida = false;
+      falsas.permissaoSimulada = false;
       final comLido = await comDiaLido();
       await tester.pumpWidget(hoje(comLido));
 

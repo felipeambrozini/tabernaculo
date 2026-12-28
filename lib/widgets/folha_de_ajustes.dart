@@ -380,6 +380,33 @@ class _SecaoDeLembretes {
           value: estado.lembretesAtivos,
           onChanged: (novo) => _alternar(context, novo),
         ),
+      // Interruptor ligado sem permissão (PWA reinstalado, dados do site
+      // limpos): o reagendamento da abertura não pede permissão, então sem
+      // este aviso o lembrete simplesmente não chegava e nada na tela
+      // dizia por quê. O botão refaz o caminho de ligar, que pede a
+      // permissão e reinscreve o aparelho no push.
+      if (estado.lembretesAtivos)
+        FutureBuilder<bool>(
+          future: Lembretes.instancia.permissaoConcedida(),
+          builder: (context, foto) {
+            if (foto.data != false) return const SizedBox.shrink();
+            return ListTile(
+              leading: FaIcon(
+                FontAwesomeIcons.bellSlash,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text('Notificações sem permissão neste aparelho'),
+              subtitle: const Text(
+                'Os lembretes estão ligados, mas o aparelho não deixou '
+                'avisar. Toque para ativar de novo.',
+              ),
+              trailing: TabernaculoBotaoTerciario(
+                onPressed: () => _alternar(context, true),
+                child: const Text('Ativar'),
+              ),
+            );
+          },
+        ),
       if (estado.lembretesAtivos) ...[
         _linhaDeHorario(
           context,

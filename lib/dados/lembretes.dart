@@ -417,6 +417,14 @@ abstract class Lembretes {
   /// [lembretesSuportados]).
   Future<bool> pedirPermissao();
 
+  /// Se a permissão de notificação está concedida agora, sem pedir nada.
+  /// Reinstalar o PWA (ou limpar os dados do site) apaga a permissão e a
+  /// inscrição no push, mas o interruptor continua ligado — sincronizado
+  /// pela conta — e o reagendamento da abertura não pede permissão, então
+  /// o lembrete parava de chegar em silêncio. É esta conferência que deixa
+  /// os ajustes mostrarem o aviso e o botão de reativar.
+  Future<bool> permissaoConcedida();
+
   /// Grava no Firestore os horários escolhidos e o FID deste aparelho — a
   /// Cloud Function agendada (`functions/src/index.ts`) decide quem avisar —
   /// e arma o lembrete local recorrente de reserva (horário + 5 min, todo
@@ -585,6 +593,19 @@ class LembretesReais implements Lembretes {
       // lançar em vez de simplesmente negar — sem isto, o interruptor da
       // folha de ajustes parava sem nenhum aviso.
       Registro.erro('Lembretes.pedirPermissao', erro, pilha);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> permissaoConcedida() async {
+    if (!lembretesSuportados) return false;
+    try {
+      final config = await _mensageria.getNotificationSettings();
+      return config.authorizationStatus == AuthorizationStatus.authorized ||
+          config.authorizationStatus == AuthorizationStatus.provisional;
+    } catch (erro, pilha) {
+      Registro.erro('Lembretes.permissaoConcedida', erro, pilha);
       return false;
     }
   }
