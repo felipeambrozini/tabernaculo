@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:devocional/dados/audio_offline.dart';
 import 'package:devocional/dados/canon.dart';
@@ -14,8 +13,30 @@ import 'package:devocional/dados/voz.dart';
 import 'package:devocional/telas/biblia.dart';
 import 'package:devocional/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
+
+/// Guarda o que foi compartilhado, sem falar com o canal de plataforma.
+class _CompartilharFalso extends SharePlatform {
+  final pedidos = <ShareParams>[];
+
+  @override
+  Future<ShareResult> share(ShareParams params) async {
+    pedidos.add(params);
+    return ShareResult.unavailable;
+  }
+}
+
+/// Sem diretório temporário, o cartão-imagem cai para o texto puro, que é o
+/// que o teste confere. Sem isto, o path_provider sem plugin trava a chamada.
+class _SemTemporario extends PathProviderPlatform {
+  @override
+  Future<String?> getTemporaryPath() async =>
+      throw Exception('sem temporário no teste');
+}
 
 /// Leitor sem plataforma para o teste de que a folha encerra o áudio ao fechar.
 /// A leitura fica pendente até [silenciar], como um MP3 tocando.
@@ -460,6 +481,88 @@ void main() {
           ),
           findsOneWidget,
         );
+      });
+
+      // Copiar e compartilhar um versículo com comentário oferecem as três
+      // partes. O comentário no texto também vale: a folha não o repete,
+      // mas a escolha aparece igual.
+      for (final (opcao, aviso, trecho) in [
+        ('Só o versículo', 'Versículo copiado', 'No princípio era o Verbo'),
+        ('Só o comentário', 'Comentário copiado', trechoDeJoao1v1),
+        (
+          'Versículo e comentário',
+          'Versículo e comentário copiados',
+          trechoDeJoao1v1,
+        ),
+      ]) {
+        testWidgets('copiar oferece e copia: $opcao', (tester) async {
+          String? copiado;
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (chamada) async {
+              if (chamada.method == 'Clipboard.setData') {
+                copiado = (chamada.arguments as Map)['text'] as String?;
+              }
+              return null;
+            },
+          );
+          await abrirLeitor(tester, flag: true);
+          await tocarVersiculo1(tester);
+          await tester.ensureVisible(find.text('Copiar'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Copiar'));
+          await tester.pumpAndSettle();
+          expect(find.text('Só o versículo'), findsOneWidget);
+          expect(find.text('Só o comentário'), findsOneWidget);
+          expect(find.text('Versículo e comentário'), findsOneWidget);
+          await tester.tap(find.text(opcao));
+          await tester.pumpAndSettle();
+          expect(copiado, contains(trecho));
+          expect(copiado, contains('João 1:1'));
+          expect(
+            copiado,
+            contains(
+              'https://www.felipeambrozini.com.br/tabernaculo/?ler=joao.1.1',
+            ),
+          );
+          if (opcao == 'Só o versículo') {
+            expect(copiado, isNot(contains(trechoDeJoao1v1)));
+          }
+          if (opcao == 'Versículo e comentário') {
+            expect(copiado, contains('No princípio era o Verbo'));
+          }
+          expect(find.text(aviso), findsOneWidget);
+          await tester.pump(const Duration(seconds: 3));
+          await tester.pumpAndSettle();
+        });
+      }
+
+      testWidgets('compartilhar oferece as três partes e manda a escolhida', (
+        tester,
+      ) async {
+        final falso = _CompartilharFalso();
+        SharePlatform.instance = falso;
+        PathProviderPlatform.instance = _SemTemporario();
+        await abrirLeitor(tester, flag: false);
+        await tocarVersiculo1(tester);
+        await tester.ensureVisible(find.text('Compartilhar'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Compartilhar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Só o versículo'), findsOneWidget);
+        expect(find.text('Só o comentário'), findsOneWidget);
+        expect(find.text('Versículo e comentário'), findsOneWidget);
+        await tester.tap(find.text('Versículo e comentário'));
+        // Gerar a imagem do cartão é assíncrono de verdade, fora do relógio
+        // falso do teste: espera no tempo real antes de conferir o pedido.
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 500)),
+        );
+        await tester.pumpAndSettle();
+        final pedido = falso.pedidos.last;
+        expect(pedido.text, contains('No princípio era o Verbo'));
+        expect(pedido.text, contains(trechoDeJoao1v1));
+        expect(pedido.text, contains('João 1:1'));
       });
     });
   });

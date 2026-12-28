@@ -534,3 +534,32 @@ String textoCitado({
   required String referencia,
   required String link,
 }) => '"$texto"\n$referencia\n$link';
+
+/// O que sai ao copiar ou compartilhar um versículo que tem comentário de
+/// Spurgeon: só o versículo, só o comentário, ou os dois.
+enum ParteDoVersiculo { versiculo, comentario, osDois }
+
+/// O texto de Copiar e Compartilhar de um versículo com comentário, na
+/// [parte] escolhida. O versículo sai como em [textoCitado]; o comentário
+/// leva o rótulo que diz de quem ele é e a referência que ele comenta; os
+/// dois juntam versículo e comentário, com o link que reabre o versículo
+/// uma vez só, no fim.
+String textoDoVersiculoComComentario({
+  required ParteDoVersiculo parte,
+  required String texto,
+  required String comentario,
+  required String referencia,
+  required String link,
+}) => switch (parte) {
+  ParteDoVersiculo.versiculo => textoCitado(
+    texto: texto,
+    referencia: referencia,
+    link: link,
+  ),
+  ParteDoVersiculo.comentario =>
+    'Comentário no estilo de Spurgeon sobre $referencia\n\n'
+        '$comentario\n\n$link',
+  ParteDoVersiculo.osDois =>
+    '"$texto"\n$referencia\n\n'
+        'Comentário no estilo de Spurgeon\n$comentario\n\n$link',
+};

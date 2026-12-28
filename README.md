@@ -192,7 +192,8 @@ Flutter (Android, iOS e web a partir do mesmo código).
   nenhum dos dois nem encerra a leitura ao fechar. Sem a opção, comentário e
   botão de ouvir moram na folha, e fechá-la encerra a leitura — a mesma regra
   de não deixar áudio tocando sem o botão à vista da troca de aba e de
-  capítulo.
+  capítulo. Copiar e Compartilhar um versículo com comentário perguntam a
+  parte: só o versículo, só o comentário, ou os dois, com referência e link.
 - **Conta Google ou Apple (Web, Android e iOS)**: ler é livre (Bíblia,
   devocionais, Biblioteca, busca), mas o que é pessoal
   exige a conta: os dias lidos do cronograma, os planos, o progresso dos livros,

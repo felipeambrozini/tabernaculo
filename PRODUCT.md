@@ -255,7 +255,9 @@ vitoriana dele, tratando o leitor por "tu".
   (Copiar, Compartilhar, Anotar, Favoritar) mostra o comentário daquele versículo,
   nos 66 livros. Quem ligar "Comentário junto do texto" nos ajustes (desligado
   por padrão) o vê também direto no leitor, abaixo de cada versículo; o
-  interruptor do painel admin tira a opção de todos.
+  interruptor do painel admin tira a opção de todos. Copiar e Compartilhar um
+  versículo com comentário perguntam a parte: só o versículo, só o comentário,
+  ou os dois, com referência e link.
 - Texto selecionável e copiável na Introdução; no Devocional e no capítulo da
   Biblioteca, só em celular e tablet, no app ou no navegador (no computador o
   clique que tira uma seleção abriria a folha de ações do parágrafo; *O

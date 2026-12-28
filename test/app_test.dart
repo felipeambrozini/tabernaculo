@@ -1593,6 +1593,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Copiar'));
       await tester.pumpAndSettle();
+      // Gênesis 1:1 tem comentário: Copiar pergunta a parte antes de copiar.
+      await tester.tap(find.text('Só o versículo'));
+      await tester.pumpAndSettle();
       expect(
         copiado,
         '"No princípio, Deus criou os céus e a terra."\nGênesis 1:1\n'

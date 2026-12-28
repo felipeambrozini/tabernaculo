@@ -247,6 +247,7 @@ class _LinhaDeVersiculoState extends State<TabernaculoLinhaDeVersiculo>
                 referencia: referencia,
                 numero: numero,
                 texto: texto,
+                comentarioConhecido: comentario,
               ),
         borderRadius: BorderRadius.circular(12),
         hoverColor: cor.primary.withValues(alpha: 0.04),
@@ -577,6 +578,89 @@ class _AcoesDoVersiculo {
     );
   }
 
+  /// O comentário pronto para sair: o que a folha já carregou, ou o que
+  /// estava junto do texto no capítulo. Com o comentário no texto e ele
+  /// ainda não carregado na linha, busca agora: copiar e compartilhar
+  /// precisam saber se há comentário para oferecer as três partes.
+  Future<String?> _comentarioParaSair() async {
+    final carregado = await comentario;
+    if (carregado != null && carregado.isNotEmpty) return carregado;
+    if (!comentarioNoTexto) return null;
+    final buscado = await Conteudo.instancia.comentario(
+      livro,
+      capituloNumero,
+      numero,
+    );
+    return buscado == null || buscado.isEmpty ? null : buscado;
+  }
+
+  /// Versículo com comentário pergunta o que sai: só o versículo, só o
+  /// comentário, ou os dois. Sem comentário, sai o versículo direto, como
+  /// sempre. Devolve a parte e o comentário, ou nulo se a pessoa desistiu
+  /// na folha de escolha e volta para a folha do versículo.
+  Future<(ParteDoVersiculo, String?)?> _escolherParte(
+    BuildContext folha,
+    String acao,
+  ) async {
+    final textoDoComentario = await _comentarioParaSair();
+    if (textoDoComentario == null) {
+      return (ParteDoVersiculo.versiculo, null);
+    }
+    if (!folha.mounted) return null;
+    final cor = Theme.of(folha).colorScheme;
+    final parte = await showModalBottomSheet<ParteDoVersiculo>(
+      context: folha,
+      sheetAnimationStyle: estiloDoMovimento(folha),
+      useSafeArea: true,
+      builder: (escolha) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TabernaculoEspacamento.sp20,
+                TabernaculoEspacamento.sp20,
+                TabernaculoEspacamento.sp20,
+                TabernaculoEspacamento.sp8,
+              ),
+              child: Text(
+                acao,
+                style: Theme.of(escolha).textTheme.headlineSmall,
+              ),
+            ),
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.bookBible, color: cor.primary),
+              title: const Text('Só o versículo'),
+              onTap: () => Navigator.pop(escolha, ParteDoVersiculo.versiculo),
+            ),
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.commentDots, color: cor.primary),
+              title: const Text('Só o comentário'),
+              onTap: () => Navigator.pop(escolha, ParteDoVersiculo.comentario),
+            ),
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.bookOpen, color: cor.primary),
+              title: const Text('Versículo e comentário'),
+              onTap: () => Navigator.pop(escolha, ParteDoVersiculo.osDois),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (parte == null) return null;
+    return (parte, textoDoComentario);
+  }
+
+  String _textoDaParte(ParteDoVersiculo parte, String? textoDoComentario) =>
+      textoDoVersiculoComComentario(
+        parte: parte,
+        texto: texto,
+        comentario: textoDoComentario ?? '',
+        referencia: '$referencia:$numero',
+        link: linkDoVersiculo(livro, capituloNumero, numero),
+      );
+
   ListTile _itemCopiar(BuildContext folha, ColorScheme cor) {
     return ListTile(
       leading: FaIcon(FontAwesomeIcons.copy, color: cor.primary),
@@ -584,9 +668,18 @@ class _AcoesDoVersiculo {
       onTap: () async {
         final mensageiro = ScaffoldMessenger.of(folha);
         final navegador = Navigator.of(folha);
-        await Clipboard.setData(ClipboardData(text: _textoDoVersiculo));
+        final escolha = await _escolherParte(folha, 'Copiar');
+        if (escolha == null) return;
+        final (parte, textoDoComentario) = escolha;
+        await Clipboard.setData(
+          ClipboardData(text: _textoDaParte(parte, textoDoComentario)),
+        );
         navegador.pop();
-        mostrarAvisoNo(mensageiro, 'Versículo copiado');
+        mostrarAvisoNo(mensageiro, switch (parte) {
+          ParteDoVersiculo.versiculo => 'Versículo copiado',
+          ParteDoVersiculo.comentario => 'Comentário copiado',
+          ParteDoVersiculo.osDois => 'Versículo e comentário copiados',
+        });
       },
     );
   }
@@ -598,15 +691,23 @@ class _AcoesDoVersiculo {
       onTap: () async {
         final navegador = Navigator.of(folha);
         final mensageiro = ScaffoldMessenger.of(folha);
+        final escolha = await _escolherParte(folha, 'Compartilhar');
+        if (escolha == null) return;
+        final (parte, textoDoComentario) = escolha;
         try {
           // Cartão-imagem com o texto junto: rende no WhatsApp e no
           // Instagram, onde texto puro morre sem rosto. O texto que acompanha
-          // é o mesmo de Copiar, com o link que reabre o versículo.
+          // é o mesmo de Copiar, na parte escolhida, com o link que reabre o
+          // versículo. Na imagem vai o versículo; só com o comentário, vai o
+          // rótulo dele, porque o comentário inteiro viraria um cartaz
+          // ilegível e ele já viaja no texto que acompanha.
           await compartilharCartao(
-            texto: '"$texto"',
+            texto: parte == ParteDoVersiculo.comentario
+                ? 'Comentário no estilo de Spurgeon'
+                : '"$texto"',
             referencia: '$referencia:$numero',
             link: linkDoVersiculo(livro, capituloNumero, numero),
-            textoParaAcompanhar: _textoDoVersiculo,
+            textoParaAcompanhar: _textoDaParte(parte, textoDoComentario),
           );
         } catch (_) {
           mostrarErroNo(mensageiro, 'Não foi possível compartilhar');
@@ -638,15 +739,6 @@ class _AcoesDoVersiculo {
       },
     );
   }
-
-  /// O mesmo texto para Copiar e Compartilhar. O link vale em qualquer
-  /// plataforma, não só na web: é assim que quem recebe chega direto ao
-  /// versículo, mesmo copiado ou compartilhado do celular numa live.
-  String get _textoDoVersiculo => textoCitado(
-    texto: texto,
-    referencia: '$referencia:$numero',
-    link: linkDoVersiculo(livro, capituloNumero, numero),
-  );
 }
 
 Future<void> _abrirAcoesDoVersiculo(
@@ -657,16 +749,18 @@ Future<void> _abrirAcoesDoVersiculo(
   required String referencia,
   required int numero,
   required String texto,
+  required String? comentarioConhecido,
 }) async {
   final marcacao = estado.marcacaoDe(livro, capituloNumero, numero);
   // A folha abre já e o comentário chega dentro dela: o primeiro toque num
   // livro baixa o arquivo de comentários inteiro (1 MB em Salmos), e esperar
   // por ele antes de abrir deixava o toque sem resposta na web.
   // Com o comentário junto do texto, ele e o player já estão no capítulo: a
-  // folha não precisa carregar nada.
+  // folha não repete nenhum dos dois, mas guarda o texto para Copiar e
+  // Compartilhar oferecerem versículo, comentário ou os dois.
   final noTexto = comentarioNoTextoAtivo(estado);
   final comentario = noTexto
-      ? Future<String?>.value()
+      ? Future<String?>.value(comentarioConhecido)
       : Conteudo.instancia.comentario(livro, capituloNumero, numero);
   final acoes = _AcoesDoVersiculo(
     estado: estado,

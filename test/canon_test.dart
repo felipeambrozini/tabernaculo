@@ -266,4 +266,38 @@ void main() {
       );
     });
   });
+
+  group('texto do versículo com comentário', () {
+    String montar(ParteDoVersiculo parte) => textoDoVersiculoComComentario(
+      parte: parte,
+      texto: 'No princípio era o Verbo.',
+      comentario: 'Três afirmações curtas.',
+      referencia: 'João 1:1',
+      link: 'https://exemplo/?ler=joao.1.1',
+    );
+
+    test('só o versículo sai como sempre', () {
+      expect(
+        montar(ParteDoVersiculo.versiculo),
+        '"No princípio era o Verbo."\nJoão 1:1\nhttps://exemplo/?ler=joao.1.1',
+      );
+    });
+
+    test('só o comentário leva rótulo, referência e link', () {
+      expect(
+        montar(ParteDoVersiculo.comentario),
+        'Comentário no estilo de Spurgeon sobre João 1:1\n\n'
+        'Três afirmações curtas.\n\nhttps://exemplo/?ler=joao.1.1',
+      );
+    });
+
+    test('os dois juntam versículo e comentário com um link só', () {
+      expect(
+        montar(ParteDoVersiculo.osDois),
+        '"No princípio era o Verbo."\nJoão 1:1\n\n'
+        'Comentário no estilo de Spurgeon\nTrês afirmações curtas.\n\n'
+        'https://exemplo/?ler=joao.1.1',
+      );
+    });
+  });
 }
