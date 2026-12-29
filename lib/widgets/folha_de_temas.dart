@@ -7,12 +7,12 @@ import '../estilo/espacamento.dart';
 import 'filete.dart';
 import 'movimento.dart';
 
-/// O filtro por tema da barra de cima da Biblioteca: abre uma folha com um
-/// chip por tema e devolve a escolha por [aoEscolher] (`null` é Todos).
+/// O filtro por tema ao lado da busca da seção Livros: abre uma folha com
+/// um chip por tema e devolve a escolha por [aoEscolher] (`null` é Todos).
 ///
 /// Com um tema escolhido, o ícone vai para o metal e o rótulo diz o tema;
 /// a linha no topo da estante repete isso por escrito, porque a cor sozinha
-/// não basta (o Ajustes ao lado já é desenhado no metal).
+/// não basta.
 class TabernaculoBotaoDeTema extends StatelessWidget {
   const TabernaculoBotaoDeTema({
     super.key,

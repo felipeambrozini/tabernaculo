@@ -134,15 +134,20 @@ void main() {
 
     final puritanos = obrasDoTema(TemaDaBiblioteca.puritanos);
 
-    testWidgets('na barra, a lupa vem antes do filtro, e ele antes de Notas', (
-      tester,
-    ) async {
+    testWidgets('o funil fica ao lado da busca de Livros, fora da barra '
+        'da Biblioteca', (tester) async {
       await montar(tester, Brightness.light);
-      final lupa = tester.getCenter(find.byType(TabernaculoBotaoDeBusca)).dx;
-      final filtro = tester.getCenter(find.byType(TabernaculoBotaoDeTema)).dx;
-      final notas = tester.getCenter(find.byType(TabernaculoBotaoDeNotas)).dx;
-      expect(lupa, lessThan(filtro));
-      expect(filtro, lessThan(notas));
+      final busca = tester.getCenter(find.byType(TabernaculoBusca));
+      final filtro = tester.getCenter(find.byType(TabernaculoBotaoDeTema));
+      expect(filtro.dx, greaterThan(busca.dx));
+      expect(filtro.dy, closeTo(busca.dy, 1));
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(TabernaculoBotaoDeTema),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('o funil só aparece na seção Livros, e o tema escolhido '

@@ -17,8 +17,8 @@ import '../widgets/widgets.dart';
 import 'busca.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com a busca no texto na barra de cima, o filtro por tema só na seção
-/// Livros, a busca no topo da lista e os planos de leitura próprios.
+/// com a busca no texto na barra de cima, a busca no topo da lista, o
+/// filtro por tema ao lado dela só na seção Livros e os planos próprios.
 ///
 /// Com a Biblioteca dividida (ver `Recursos.bibliotecaDividida`, aberta a
 /// todos), a estante ganha as abas Livros e Sermões antes de Meus planos;
@@ -75,11 +75,11 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   /// para o público a dividida é Livros e Sermões das obras já traduzidas.
   Widget _estante(BuildContext context, SecaoDaBiblioteca? secao) {
     // O filtro por tema é da seção Livros (ou da estante única, sem a
-    // dividida): nas outras seções ele não aparece na barra nem filtra a
+    // dividida) e fica ao lado da busca dela, não com os botões da barra
+    // da Biblioteca: nas outras seções ele não aparece nem filtra a
     // lista, mesmo com um tema escolhido em Livros.
-    final tema = secao == null || secao == SecaoDaBiblioteca.livros
-        ? _tema
-        : null;
+    final comFiltro = secao == null || secao == SecaoDaBiblioteca.livros;
+    final tema = comFiltro ? _tema : null;
     final termo = _termo;
     // A busca procura no título sem acento e sem caixa, como a dos livros da
     // Bíblia, e dentro do tema escolhido.
@@ -113,8 +113,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     return TabernaculoLarguraDeLeitura(
       child: Column(
         children: [
-          // A busca fica logo acima da estante, junto do tema da barra: a
-          // lista se refaz a cada letra digitada.
+          // A busca fica logo acima da estante e a lista se refaz a cada
+          // letra digitada. Em Livros, o funil do tema fica ao lado dela.
           Padding(
             padding: const EdgeInsets.fromLTRB(
               TabernaculoEspacamento.sp16,
@@ -122,14 +122,27 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
               TabernaculoEspacamento.sp16,
               TabernaculoEspacamento.sp4,
             ),
-            child: TabernaculoBusca(
-              controller: _busca,
-              hintText: nomeDaBusca,
-              onChanged: (_) => setState(() {}),
-              aoLimpar: () {
-                _busca.clear();
-                setState(() {});
-              },
+            child: Row(
+              children: [
+                Expanded(
+                  child: TabernaculoBusca(
+                    controller: _busca,
+                    hintText: nomeDaBusca,
+                    onChanged: (_) => setState(() {}),
+                    aoLimpar: () {
+                      _busca.clear();
+                      setState(() {});
+                    },
+                  ),
+                ),
+                if (comFiltro) ...[
+                  const SizedBox(width: TabernaculoEspacamento.sp4),
+                  TabernaculoBotaoDeTema(
+                    tema: tema,
+                    aoEscolher: (t) => setState(() => _tema = t),
+                  ),
+                ],
+              ],
             ),
           ),
           Expanded(
@@ -214,7 +227,6 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   @override
   Widget build(BuildContext context) {
     final estado = EscopoDoEstado.de(context);
-    final tema = _tema;
 
     return ListenableBuilder(
       listenable: ConfigAdmin.instancia,
@@ -230,7 +242,7 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
           child: Scaffold(
             appBar: TabernaculoAppBar(
               esconderAoRolar: true,
-              // Com conta são quatro ações, e num celular estreito o título
+              // Com conta são três ações, e num celular estreito o título
               // não cabe inteiro: encolhe, como o do Devocional.
               title: const FittedBox(
                 fit: BoxFit.scaleDown,
@@ -249,22 +261,6 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                             const TelaBusca(abaInicial: AbaDaBusca.biblioteca),
                       ),
                     ),
-                  ),
-                  // O funil é da seção Livros, a primeira aba, e não da
-                  // Biblioteca inteira: nas outras abas ele sai da barra.
-                  Builder(
-                    builder: (context) {
-                      final abas = DefaultTabController.of(context);
-                      return AnimatedBuilder(
-                        animation: abas,
-                        builder: (_, _) => abas.index == 0
-                            ? TabernaculoBotaoDeTema(
-                                tema: tema,
-                                aoEscolher: (t) => setState(() => _tema = t),
-                              )
-                            : const SizedBox.shrink(),
-                      );
-                    },
                   ),
                 ],
                 const TabernaculoBotaoDeNotas(
