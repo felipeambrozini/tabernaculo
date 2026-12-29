@@ -16,8 +16,8 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-from auditar_livro import BIBLIA, PASTA, palavras, quantidade_de_frases
-from checar_capitulo import MARCADOR, problemas
+from auditar_livro import PASTA, palavras, quantidade_de_frases
+from checar_capitulo import MARCADOR, capitulos_da_biblia, problemas
 
 COBERTURA_MINIMA = 0.75  # fracao das palavras da citacao que estao no versiculo
 INGLES = re.compile(r"\b(the|and|of|which|with|that|thou|thee|hath|unto|shall)\b")
@@ -30,14 +30,12 @@ PORTUGAL = re.compile(
 def versiculos_da_biblia() -> tuple[list[tuple[str, list[str]]], dict]:
     """Os versiculos (ref, palavras) e um indice de trigramas para achar candidatos."""
     versos, indice = [], defaultdict(set)
-    for arquivo in sorted(BIBLIA.glob("*.json")):
-        livro = json.loads(arquivo.read_text(encoding="utf-8"))
-        for cap, conteudo in livro["capitulos"].items():
-            for num, texto in conteudo["versiculos"].items():
-                ws = palavras(texto)
-                versos.append((f"{livro['slug']} {cap}:{num}", ws))
-                for i in range(len(ws) - 2):
-                    indice[tuple(ws[i : i + 3])].add(len(versos) - 1)
+    for slug, cap, do_capitulo in capitulos_da_biblia():
+        for num, texto in do_capitulo.items():
+            ws = palavras(texto)
+            versos.append((f"{slug} {cap}:{num}", ws))
+            for i in range(len(ws) - 2):
+                indice[tuple(ws[i : i + 3])].add(len(versos) - 1)
     return versos, indice
 
 

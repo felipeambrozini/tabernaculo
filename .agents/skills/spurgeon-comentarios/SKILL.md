@@ -56,7 +56,8 @@ versículo.
   na lista, o número que difere dos demais.
 - **Fatos conferidos no texto**: toda afirmação sobre número, ordem, quem falou
   ou fez, e onde algo acontece ("antes", "adiante", "no versículo seguinte")
-  precisa ser conferida no próprio `assets/biblia/<slug>.json`. Na dúvida, não
+  precisa ser conferida no próprio capítulo dividido
+  `assets/biblia/<slug>/<capítulo>.json`. Na dúvida, não
   afirme.
 - **Não conte o que não contou**: evite frases como "três verbos", "quatro
   títulos", "o evangelho em dez palavras", "cinco elogios". Se quiser contar,
@@ -116,9 +117,11 @@ versículo.
   pecado (45:22), logo é sombra, não o Messias; Davi, Salomão e os sacerdotes
   apontam para Cristo justamente onde ficam aquém dele.
 - **Bíblia**: use exclusivamente a Bíblia King James 1611 em português, já
-  extraída em `assets/biblia/<slug>.json` deste projeto. Para transcrever um
-  versículo com exatidão, leia o texto direto desse arquivo (chave
-  `capitulos.<capítulo>.versiculos.<versículo>`) em vez de citar de memória; o
+  extraída dividida por capítulo em `assets/biblia/<slug>/` deste projeto
+  (um JSON por capítulo, sem zero à esquerda, com o `indice.json` leve ao
+  lado). Para transcrever um versículo com exatidão, leia o texto direto do
+  arquivo do capítulo (chave `versiculos.<versículo>`) em vez de citar de
+  memória; o
   que aparece entre aspas no comentário precisa ser byte a byte o mesmo que o
   app mostra no leitor da Bíblia.
 - **Formatação de referência**: "Livro capítulo:versículo" (usando dois pontos
@@ -143,8 +146,9 @@ de fato ilumina o versículo em questão.
 
 Este projeto guarda os comentários em um arquivo por livro,
 `assets/biblia/comentarios/<slug>.json`, lido por `Conteudo.comentario` em
-`lib/dados/conteudo.dart`. A estrutura espelha a da Bíblia interna
-(`assets/biblia/<slug>.json`), trocando o texto do versículo pelo comentário:
+`lib/dados/conteudo.dart`. A estrutura espelha a da Bíblia interna dividida
+(`assets/biblia/<slug>/`, um JSON por capítulo), trocando o texto do
+versículo pelo comentário:
 
 ```json
 {

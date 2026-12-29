@@ -24,9 +24,33 @@ MARCADOR = re.compile(r"^\[\[(\w+ \d+):(\d+)(?:-(\d+))?\]\]$")
 PROIBIDOS = re.compile("[—–‘’“”]|--")
 
 
+def capitulos_da_biblia():
+    """(slug, capitulo, versiculos) de cada capitulo, do formato dividido:
+    pasta do livro com indice.json leve e um JSON por capitulo. O JSON
+    unico antigo continua aceito na transicao."""
+    for pasta in sorted(p for p in BIBLIA.iterdir() if p.is_dir()):
+        indice = pasta / "indice.json"
+        if not indice.exists():
+            continue
+        for entrada in json.loads(indice.read_text(encoding="utf-8"))["capitulos"]:
+            dados = json.loads((pasta / entrada["arquivo"]).read_text(encoding="utf-8"))
+            yield pasta.name, str(entrada["numero"]), dados["versiculos"]
+    for arquivo in sorted(BIBLIA.glob("*.json")):
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        for capitulo, conteudo in dados["capitulos"].items():
+            yield arquivo.stem, capitulo, conteudo["versiculos"]
+
+
 def versiculo_king_james(ref: str) -> str:
     livro, _, resto = ref.rpartition(" ")
     capitulo, versiculo = resto.split(":")
+    pasta = BIBLIA / livro
+    indice = pasta / "indice.json"
+    if indice.exists():
+        entradas = json.loads(indice.read_text(encoding="utf-8"))["capitulos"]
+        arquivo = next(e["arquivo"] for e in entradas if e["numero"] == int(capitulo))
+        dados = json.loads((pasta / arquivo).read_text(encoding="utf-8"))
+        return dados["versiculos"][versiculo]
     dados = json.loads((BIBLIA / f"{livro}.json").read_text(encoding="utf-8"))
     return dados["capitulos"][capitulo]["versiculos"][versiculo]
 

@@ -247,12 +247,13 @@ Flutter (Android, iOS e web a partir do mesmo código).
 - **Revista e púlpitos**: *A Espada e a Colher de Pedreiro*, *O Púlpito de
   New Park Street* (sermões 1 a 347) e *O Púlpito do Tabernáculo
   Metropolitano* (348 a 3563) ainda não têm tradução: ocupam as seções
-  Revistas e Sermões da Biblioteca dividida e abrem pelo original em
-  inglês, de `assets/biblioteca/<seção>/<slug>_en.json`, arquivo local de
-  trabalho
-  fora do git e do pacote publicado (o maior, o do *Tabernáculo
-  Metropolitano*, passa de 100 MB). Quando cada tradução fechar, o
-  `<slug>.json` final substitui o `_en` e a obra entra no catálogo. Um
+  Revistas e Sermões da Biblioteca dividida, só nos recursos extras, e
+  abrem pelo original em inglês dividido na pasta da obra
+  (`assets/biblioteca/<seção>/<slug>/`, `indice_en.json` e um
+  `N_en.json` por capítulo, sem zero à esquerda; na revista, uma pasta
+  por ano). O `_en` completo fica em `tools/biblioteca/`, só como fonte
+  da divisão. Quando cada tradução fechar, cada arquivo final substitui
+  o `_en` correspondente e a obra entra no catálogo público. Um
   capítulo por sermão ou texto; na revista, só os de Spurgeon, de 1865 a
   1892. O sumário da revista tem busca pelo título e filtros por tema e
   por ano, e o dos púlpitos, busca pelo nome ou pelo número do sermão e
@@ -621,10 +622,10 @@ Candidatos a revisão manual, se algum dia houver versão editorial.
   é a prova dela: o `checar_intro.py` confere o trecho no capítulo, e a
   frase com link dispensa `quoteOriginal` e `quoteUrl`. As 66 têm destino:
   Salmos (*O Tesouro de Davi*), Eclesiastes (*Manhã e Noite*) e as outras
-  64 nos dois Púlpitos, ainda em inglês atrás da Biblioteca dividida, com
-  `quoteOriginal` e `quoteUrl` mantidos até a tradução substituir o `_en`
-  pelo `.json`; fora da dividida, e no pacote publicado sem o `_en`, o
-  cartão dessas 64 é só texto. A reescrita das 66 está em
+  64 nos dois Púlpitos, ainda em inglês nos recursos extras, com
+  `quoteOriginal` e `quoteUrl` mantidos até a tradução substituir cada
+  `_en` pelo arquivo final; fora dos recursos extras o cartão dessas 64
+  é só texto. A reescrita das 66 está em
   `tools/introducoes/REESCRITA.md`.
 - Os **fatos** (autoria tradicional, capítulos, episódios bíblicos e da vida de
   Spurgeon) foram revisados contra `tools/introducoes/spurgeon_fontes.md`; a
@@ -657,8 +658,8 @@ para um livro volta para a estante.
 - **Catálogo**: `obrasDaBiblioteca` em `lib/dados/biblioteca.dart` (slug,
   título, subtítulo e caminho da capa). Um livro só entra aí depois de
   traduzido e auditado por inteiro; a estante não mostra livro pela metade. O
-  slug é em português, no padrão de `manha_e_noite.json`, e vale para o
-  arquivo, a URL e a capa.
+  slug é em português, no padrão de `manha_noite`, e vale para a pasta
+  da obra em `assets/biblioteca/<seção>/<slug>/`, a URL e a capa.
 - **Total de capítulos**: o cartão da estante usa `totalDeCapitulos` do
   catálogo e não carrega o texto. Carregar o livro só para contar baixava a
   estante inteira na web (`test/biblioteca_test.dart` confere os números).
@@ -745,12 +746,11 @@ para um livro volta para a estante.
   `<slug>.json` único (`{slug, capitulos: [{titulo, paragrafos: []}]}`),
   que é a queda da transição, e divisão antiga com zero (`0001.json`)
   continua aceita na leitura. Enquanto está em inglês, os arquivos levam
-  `_en` (`indice_en.json`, `1_en.json`...) e ficam fora do git, como o
-  `_en` inteiro, com a exceção dos divididos do *Púlpito do Tabernáculo
-  Metropolitano*, que sobem no git como recurso extra e são renomeados
-  sem zero pelo `tools/biblioteca/ajustar_metropolitano.py`; traduzido,
-  cada capítulo vai para o git sozinho, nenhum arquivo perto do limite
-  do GitHub. Carregado sob demanda: o sumário, a busca por título ou
+  `_en` (`indice_en.json`, `1_en.json`...): os divididos dos dois
+  Púlpitos e da revista sobem no git como recurso extra, e o `_en`
+  completo fica fora, em `tools/biblioteca/`, só como fonte da divisão;
+  traduzido, cada capítulo vai para o git sozinho, nenhum arquivo perto
+  do limite do GitHub. Carregado sob demanda: o sumário, a busca por título ou
   número e os filtros leem só o índice leve, sem baixar a obra toda; o
   leitor abre um capítulo por vez (`Biblioteca.capitulo`) e a busca no
   texto lê um capítulo por vez, sem guardar a estante em memória.
@@ -806,10 +806,12 @@ para um livro volta para a estante.
      menos
      palavras ou frases que o original se refaz por inteiro.
   6. `livro.py --montar <slug>` valida e grava
-     `tools/biblioteca/montados/<slug>.json`. O livro só passa para
-     `assets/biblioteca/<seção>/<slug>.json` depois da revisão, junto com a
-     entrada no
-     catálogo: asset fora do catálogo quebra o teste da Biblioteca.
+     `tools/biblioteca/montados/<slug>.json`, arquivo de trabalho que
+     nunca vai para `assets/`. O livro só passa para
+     `assets/biblioteca/<seção>/<slug>/`, já dividido (`indice.json`
+     leve e um JSON por capítulo sem zero), depois da revisão, junto
+     com a entrada no catálogo: asset fora do catálogo quebra o teste
+     da Biblioteca.
   Os JSON de trabalho (`<slug>_en.json` e `<slug>_pt/`) só existem enquanto o
   livro
   está sendo traduzido: depois do `--montar`, o que vale é o asset, e eles saem

@@ -8,7 +8,7 @@ correcao mora em tools/falas_divinas/correcoes/<slug>.json:
     {"<cap>": {"<vers>": ["trecho divino 1", "trecho divino 2"]}}
 
 Os trechos sao texto literal do versiculo do livro dividido
-(assets/biblia/<slug>/NNNN.json; na transicao, o JSON unico), na ordem
+(assets/biblia/<slug>/<capitulo>.json, sem zero; na transicao, o JSON unico), na ordem
 em que aparecem; o que nao esta em nenhum trecho fica em preto. Lista vazia tira
 o vermelho do versiculo inteiro. Cada trecho tem de aparecer uma so vez depois do
 anterior (se repetir, alongue com palavras vizinhas), para a correcao nao pintar

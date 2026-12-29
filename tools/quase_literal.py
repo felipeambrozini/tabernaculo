@@ -40,21 +40,36 @@ def palavras(texto):
     return re.findall(r"[\wÀ-ÿ']+", texto.lower())
 
 
+def capitulos_da_biblia():
+    """(slug, capitulo, versiculos) do formato dividido: pasta do livro com
+    indice.json leve e um JSON por capitulo. O JSON unico antigo continua
+    aceito na transicao."""
+    for pasta in sorted(p for p in DIR_BIBLIA.iterdir() if p.is_dir()):
+        indice = pasta / "indice.json"
+        if not indice.exists():
+            continue
+        for entrada in json.loads(indice.read_text(encoding="utf-8"))["capitulos"]:
+            dados = json.loads((pasta / entrada["arquivo"]).read_text(encoding="utf-8"))
+            yield pasta.name, str(entrada["numero"]), dados["versiculos"]
+    for arquivo in sorted(DIR_BIBLIA.glob("*.json")):
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        for capitulo, conteudo in dados["capitulos"].items():
+            yield arquivo.stem, capitulo, conteudo["versiculos"]
+
+
 class Biblia:
     """Palavras de cada versículo e um índice de 4-gramas para achar os parecidos."""
 
     def __init__(self):
         self.versiculos = {}
         self.indice = collections.defaultdict(set)
-        for caminho in sorted(DIR_BIBLIA.glob("*.json")):
-            dados = json.loads(caminho.read_text(encoding="utf-8"))
-            for capitulo, conteudo in dados["capitulos"].items():
-                for versiculo, texto in conteudo["versiculos"].items():
-                    chave = (caminho.stem, capitulo, versiculo)
-                    ps = palavras(texto)
-                    self.versiculos[chave] = ps
-                    for i in range(len(ps) - ENTRADAS_DO_INDICE + 1):
-                        self.indice[tuple(ps[i : i + ENTRADAS_DO_INDICE])].add(chave)
+        for slug, capitulo, do_capitulo in capitulos_da_biblia():
+            for versiculo, texto in do_capitulo.items():
+                chave = (slug, capitulo, versiculo)
+                ps = palavras(texto)
+                self.versiculos[chave] = ps
+                for i in range(len(ps) - ENTRADAS_DO_INDICE + 1):
+                    self.indice[tuple(ps[i : i + ENTRADAS_DO_INDICE])].add(chave)
 
     def parecidos(self, ps):
         """Os versículos que mais dividem 4-gramas com a lista de palavras."""

@@ -69,9 +69,11 @@ Oficial desse livro.
   Cruz." Toda introdução mostra como aquele livro aponta para a obra consumada
   de Jesus.
 - **Bíblia**: use exclusivamente a Bíblia King James 1611 em português, já
-  extraída em `assets/biblia/<slug>.json` deste projeto. Para transcrever um
-  versículo com exatidão, leia o texto direto desse arquivo (chave
-  `capitulos.<capítulo>.versiculos.<versículo>`) em vez de citar de memória; o
+  extraída dividida por capítulo em `assets/biblia/<slug>/` deste projeto
+  (um JSON por capítulo, sem zero à esquerda, com o `indice.json` leve ao
+  lado). Para transcrever um versículo com exatidão, leia o texto direto do
+  arquivo do capítulo (chave `versiculos.<versículo>`) em vez de citar de
+  memória; o
   texto citado precisa ser byte a byte o mesmo que o app mostra no leitor da
   Bíblia.
 - **Formatação de versículo**: "Texto do versículo." (Referência usando dois

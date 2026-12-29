@@ -16,8 +16,20 @@ biblias = {}
 def versiculos(nome, cap, ini, fim):
     s = slug_por_nome.get(nome)
     if not s: return None
-    if s not in biblias: biblias[s] = json.load(open(RAIZ / 'assets' / 'biblia' / f'{s}.json', encoding='utf-8'))
-    vs = biblias[s]['capitulos'].get(cap, {}).get('versiculos', {})
+    chave = (s, cap)
+    if chave not in biblias:
+        # Biblia dividida: pasta do livro, indice leve e um JSON por
+        # capitulo. O JSON unico antigo continua aceito na transicao.
+        pasta = RAIZ / 'assets' / 'biblia' / s
+        indice = pasta / 'indice.json'
+        if indice.exists():
+            entradas = json.load(open(indice, encoding='utf-8'))['capitulos']
+            arquivo = next((e['arquivo'] for e in entradas if e['numero'] == int(cap)), None)
+            biblias[chave] = json.load(open(pasta / arquivo, encoding='utf-8'))['versiculos'] if arquivo else {}
+        else:
+            livro = json.load(open(RAIZ / 'assets' / 'biblia' / f'{s}.json', encoding='utf-8'))
+            biblias[chave] = livro['capitulos'].get(cap, {}).get('versiculos', {})
+    vs = biblias[chave]
     return ' '.join(vs.get(str(v), '') for v in range(int(ini), int(fim or ini) + 1))
 
 erros = []
@@ -43,28 +55,45 @@ fonte = intro.get('quoteSource', '').strip()
 if intro.get('quoteAttributed'):
     if not fonte: erros.append('[FRASE] quoteAttributed sem quoteSource')
     # Frase com destino no app é conferida no capítulo ou na leitura que o
-    # cartão abre, byte a byte. Destino ainda em inglês (os púlpitos, cujo
-    # _en é local e fora do git): a prova é o quoteOriginal dentro do
-    # capítulo do _en, com pontuação e aspas normalizadas, e o
-    # quoteOriginal/quoteUrl ficam até a tradução substituir o _en pelo
-    # .json, quando a frase em português passa a ser conferida nele. Sem
-    # destino, a prova é o original e a URL.
+    # cartão abre, byte a byte. Destino ainda em inglês (os púlpitos, nos
+    # arquivos _en divididos dos recursos extras): a prova é o
+    # quoteOriginal dentro do capítulo do _en, com pontuação e aspas
+    # normalizadas, e o quoteOriginal/quoteUrl ficam até a tradução
+    # substituir cada _en pelo arquivo final, quando a frase em
+    # português passa a ser conferida nele. Sem destino, a prova é o
+    # original e a URL.
     frase = intro.get('quote', '').strip()
     if intro.get('quoteWork') and intro.get('quoteChapter'):
-        # A obra mora na pasta da seção dela (livros, sermões ou revista).
+        # A obra mora dividida na pasta da seção dela (livros, sermões ou
+        # revista): indice.json e um JSON por capítulo, ou indice_en.json
+        # e um N_en.json por capítulo enquanto está em inglês. O JSON
+        # único antigo continua aceito na transição.
         biblioteca = RAIZ / 'assets' / 'biblioteca'
-        achados = sorted(biblioteca.glob(f"*/{intro['quoteWork']}.json"))
-        achados_en = sorted(biblioteca.glob(f"*/{intro['quoteWork']}_en.json"))
-        caminho = achados[0] if achados else biblioteca / f"{intro['quoteWork']}.json"
-        ingles = achados_en[0] if achados_en else biblioteca / f"{intro['quoteWork']}_en.json"
-        if not caminho.exists() and not ingles.exists():
-            erros.append(f"[FRASE] quoteWork {intro['quoteWork']} não está em assets/biblioteca nem como _en local")
+        pastas = sorted(biblioteca.glob(f"*/{intro['quoteWork']}"))
+        pasta = next((p for p in pastas if p.is_dir()), None)
+        unico = sorted(biblioteca.glob(f"*/{intro['quoteWork']}.json"))
+        unico_en = sorted(biblioteca.glob(f"*/{intro['quoteWork']}_en.json"))
+        n = intro['quoteChapter']
+        capitulos, em_portugues = None, False
+        if pasta and (pasta / 'indice.json').exists():
+            entradas = json.load(open(pasta / 'indice.json', encoding='utf-8'))['capitulos']
+            capitulos = [json.load(open(pasta / e['arquivo'], encoding='utf-8'))
+                         if i == n - 1 else {} for i, e in enumerate(entradas)]
+            em_portugues = True
+        elif pasta and (pasta / 'indice_en.json').exists():
+            entradas = json.load(open(pasta / 'indice_en.json', encoding='utf-8'))['capitulos']
+            capitulos = [json.load(open(pasta / e['arquivo'], encoding='utf-8'))
+                         if i == n - 1 else {} for i, e in enumerate(entradas)]
+        elif unico or unico_en:
+            caminho = unico[0] if unico else unico_en[0]
+            capitulos = json.load(open(caminho, encoding='utf-8'))['capitulos']
+            em_portugues = bool(unico)
+        if capitulos is None:
+            erros.append(f"[FRASE] quoteWork {intro['quoteWork']} não está em assets/biblioteca nem como _en dividido")
         else:
-            capitulos = json.load(open(caminho if caminho.exists() else ingles, encoding='utf-8'))['capitulos']
-            n = intro['quoteChapter']
             if not 1 <= n <= len(capitulos):
                 erros.append(f'[FRASE] quoteChapter {n} fora de 1..{len(capitulos)}')
-            elif caminho.exists():
+            elif em_portugues:
                 if frase not in ' '.join(capitulos[n - 1].get('paragrafos', [])):
                     erros.append('[FRASE] a frase não é byte a byte o capítulo do destino')
             else:
@@ -79,13 +108,18 @@ if intro.get('quoteAttributed'):
         pastas = {'manha': ('manha_noite', 'manha_e_noite.json'),
                   'noite': ('manha_noite', 'manha_e_noite.json'),
                   'promessas': ('promessas', 'promessas_de_deus.json')}
+        # quoteDay vem DD-MM com zero; o arquivo do dia e sem zero.
         destino = pastas.get(intro['quoteReading'])
         if not destino:
             erros.append(f"[FRASE] quoteReading {intro['quoteReading']} desconhecida")
         else:
             pasta, antigo = destino
             base = RAIZ / 'assets' / 'devocionais' / pasta
-            dividido = base / f"{intro['quoteDay']}.json"
+            dia_mes = intro['quoteDay'].split('-')
+            sem_zero = f"{int(dia_mes[0])}-{int(dia_mes[1])}.json"
+            dividido = base / sem_zero
+            if not dividido.exists():
+                dividido = base / f"{intro['quoteDay']}.json"
             if dividido.exists():
                 # Um arquivo por dia, manhã e noite juntas; em Promessas
                 # o dia é a própria leitura.

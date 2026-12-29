@@ -18,7 +18,7 @@ import json
 import re
 import unicodedata
 
-from checar_capitulo import BIBLIA, PASTA, problemas
+from checar_capitulo import PASTA, capitulos_da_biblia, problemas
 
 LUSITANISMOS = re.compile(
     r"\b\w+-(?:te|lhe|lhes|se|o|a)\b|\ba certeza\b|\bfaze\b|\bvocês?\b|\b(?:está|estamos|estou) a \w+"
@@ -32,11 +32,11 @@ def palavras(texto: str) -> list[str]:
 
 
 def indice_da_biblia() -> str:
-    versiculos = []
-    for arquivo in BIBLIA.glob("*.json"):
-        livro = json.loads(arquivo.read_text(encoding="utf-8"))
-        for capitulo in livro["capitulos"].values():
-            versiculos += [" ".join(palavras(v)) for v in capitulo["versiculos"].values()]
+    versiculos = [
+        " ".join(palavras(v))
+        for _, _, do_capitulo in capitulos_da_biblia()
+        for v in do_capitulo.values()
+    ]
     return "| " + " | ".join(versiculos) + " |"  # espaço nas pontas: trecho que abre ou fecha o versículo também casa
 
 

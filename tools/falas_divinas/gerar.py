@@ -19,7 +19,7 @@ na pontuacao mais perto de onde termina no original.
 
 Saida por livro: {"<cap>": {"<vers>": [[inicio, fim], ...]}} em indices de
 caractere (UTF-16, como String no Dart) do texto do livro dividido
-(assets/biblia/<slug>/NNNN.json; na transicao, o JSON unico).
+(assets/biblia/<slug>/<capitulo>.json, sem zero; na transicao, o JSON unico).
 """
 
 import csv
