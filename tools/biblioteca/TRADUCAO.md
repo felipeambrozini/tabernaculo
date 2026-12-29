@@ -26,6 +26,13 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   ao lado. Introduções, comentários e falas divinas ficam em
   `assets/biblia/introducoes/`, `assets/biblia/comentarios/` e
   `assets/biblia/falas_divinas/`.
+- A Bíblia dividida por capítulo é também a fonte dos versículos
+  citados na tradução: versículo bíblico não se traduz, nem do inglês
+  do original nem de outra versão. Ele é pego pronto do asset da
+  Bíblia, em `assets/biblia/<livro>/<capítulo>.json`, no campo
+  `versiculos.<versículo>`, e copiado literalmente para o texto
+  traduzido (ver "Escritura" abaixo). É o texto que o app exibe, e a
+  tradução não pode divergir dele.
 
 ## Fonte e estante
 
@@ -592,7 +599,9 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
 
 ## Escritura
 
-- Não traduza versículo bíblico. Copie o texto literal de
+- Não traduza versículo bíblico. Os versículos não são traduzidos:
+  são pegos dos assets da Bíblia, que também é dividida por capítulo,
+  uma pasta por livro. Copie o texto literal de
   `assets/biblia/<livro>/<capítulo>.json` (campo
   `versiculos.<versículo>`),
   com a referência no nome português do livro (`João 3:16`, `Salmo 119:18`). O
