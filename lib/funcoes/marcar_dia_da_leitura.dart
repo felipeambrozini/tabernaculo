@@ -92,7 +92,14 @@ Future<void> marcarDiaDaLeituraAoTerminar(
         return;
       }
       if (estado.foiLido(chave)) return;
-      await estado.alternarLido(chave);
+      try {
+        await estado.alternarLido(chave);
+      } catch (_) {
+        if (context.mounted) {
+          mostrarErro(context, 'Não foi possível salvar. Tente de novo');
+        }
+        return;
+      }
       if (!context.mounted) return;
       mostrarAviso(
         context,

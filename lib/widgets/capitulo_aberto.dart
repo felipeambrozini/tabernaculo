@@ -250,7 +250,14 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     if (!Nuvem.instancia.logado) return;
     final leitura = widget.estado.leituraDeLivros;
     if (leitura.foiLido(_slug, widget.indice)) return;
-    await leitura.alternarLido(_slug, widget.indice);
+    try {
+      await leitura.alternarLido(_slug, widget.indice);
+    } catch (_) {
+      if (mounted) {
+        mostrarErro(context, 'Não foi possível salvar. Tente de novo');
+      }
+      return;
+    }
     if (!mounted) return;
     await marcarDiasDaBibliotecaConcluidos(
       context,
@@ -274,7 +281,14 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     if (widget.consulta || !Nuvem.instancia.logado) return;
     final leitura = widget.estado.leituraDeLivros;
     final marcar = !leitura.foiLido(_slug, widget.indice);
-    await leitura.alternarLido(_slug, widget.indice);
+    try {
+      await leitura.alternarLido(_slug, widget.indice);
+    } catch (_) {
+      if (mounted) {
+        mostrarErro(context, 'Não foi possível salvar. Tente de novo');
+      }
+      return;
+    }
     if (!marcar || !mounted) return;
     await marcarDiasDaBibliotecaConcluidos(
       context,
@@ -400,11 +414,18 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                     destaque == null ? 'Favoritar' : 'Remover dos favoritos',
                   ),
                   onTap: () async {
-                    await leitura.alternarDestaque(
-                      _slug,
-                      widget.indice,
-                      paragrafo,
-                    );
+                    try {
+                      await leitura.alternarDestaque(
+                        _slug,
+                        widget.indice,
+                        paragrafo,
+                      );
+                    } catch (_) {
+                      mostrarErroNo(
+                        mensageiro,
+                        'Não foi possível salvar. Tente de novo',
+                      );
+                    }
                     if (folha.mounted) Navigator.pop(folha);
                   },
                 ),

@@ -56,7 +56,7 @@ void main() {
       for (var i = 0; i < 400; i++) {
         await tester.pump(const Duration(milliseconds: 50));
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        if (find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+        if (find.byType(TabernaculoEsqueletoDaBiblioteca).evaluate().isEmpty &&
             i > 20) {
           break;
         }

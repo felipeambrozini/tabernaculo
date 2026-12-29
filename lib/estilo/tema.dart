@@ -103,6 +103,20 @@ ThemeData construirTema({
 
   final traco = esquema.outline;
 
+  // Regra do 0,1 segundo: o estado pressionado acende no toque, em botão,
+  // ícone, chip, aba e linha, sem esperar a tela seguinte. O metal a 12%
+  // aparece nos dois temas sem virar fundo de área grande.
+  WidgetStateProperty<Color?> toqueImediato({double pressionado = 0.12}) =>
+      WidgetStateProperty.resolveWith(
+        (estados) => estados.contains(WidgetState.pressed)
+            ? esquema.primary.withValues(alpha: pressionado)
+            : estados.contains(WidgetState.hovered)
+            ? esquema.primary.withValues(alpha: 0.05)
+            : estados.contains(WidgetState.focused)
+            ? esquema.primary.withValues(alpha: 0.08)
+            : null,
+      );
+
   // O movimento dos padrões do Material na curva e no teto da casa
   // (DESIGN.md): rota, expansão e barra de rolagem iguais na web, no PWA e
   // no app, e parados quando a pessoa reduziu as animações. Folha, diálogo e
@@ -148,6 +162,10 @@ ThemeData construirTema({
     scaffoldBackgroundColor: esquema.surface,
     canvasColor: esquema.surface,
     dividerColor: esquema.outlineVariant,
+    splashColor: esquema.primary.withValues(alpha: 0.16),
+    highlightColor: esquema.primary.withValues(alpha: 0.10),
+    hoverColor: esquema.primary.withValues(alpha: 0.05),
+    focusColor: esquema.primary.withValues(alpha: 0.08),
     textTheme: TextTheme(
       displayLarge: titulo(34, FontWeight.w700),
       displayMedium: titulo(28, FontWeight.w700),
@@ -193,7 +211,7 @@ ThemeData construirTema({
         animationDuration: semAnimacoes
             ? Duration.zero
             : const Duration(milliseconds: 140),
-      ),
+      ).copyWith(overlayColor: toqueImediato(pressionado: 0.16)),
     ),
     cardTheme: CardThemeData(
       color: esquema.surfaceContainer,
@@ -209,6 +227,7 @@ ThemeData construirTema({
       // O padrão M3 é 3; sem sombra visível, mas a Regra do Chapado pede 0.
       elevation: 0,
       indicatorColor: traco.withValues(alpha: 0.45),
+      overlayColor: toqueImediato(),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (estados) => corpo(
           11,
@@ -246,6 +265,7 @@ ThemeData construirTema({
       labelColor: esquema.secondary,
       unselectedLabelColor: esquema.onSurfaceVariant,
       indicatorColor: esquema.primary,
+      overlayColor: toqueImediato(),
       labelStyle: corpo(14, peso: FontWeight.w600),
       unselectedLabelStyle: corpo(14, peso: FontWeight.w600),
     ),
@@ -260,7 +280,7 @@ ThemeData construirTema({
         shadowColor: Colors.transparent,
         shape: _cantosDeBotao,
         textStyle: corpo(14, peso: FontWeight.w600),
-      ),
+      ).copyWith(overlayColor: toqueImediato(pressionado: 0.18)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style:
@@ -269,6 +289,7 @@ ThemeData construirTema({
             shape: _cantosDeBotao,
             textStyle: corpo(14, peso: FontWeight.w600),
           ).copyWith(
+            overlayColor: toqueImediato(),
             // Desabilitado, o fio apaga junto com a letra: senão o botão parecia
             // ativo e só a letra a 38% dizia o contrário.
             side: WidgetStateProperty.resolveWith(
@@ -288,7 +309,7 @@ ThemeData construirTema({
         foregroundColor: esquema.secondary,
         shape: _cantosDeBotao,
         textStyle: corpo(14, peso: FontWeight.w600),
-      ),
+      ).copyWith(overlayColor: toqueImediato()),
     ),
     // Superfícies flutuantes sem sombra se separam da página pelo tom mais alto
     // e pelo fio do metal cheio (presença, na Regra do Fio): com o fundo do
@@ -321,6 +342,7 @@ ThemeData construirTema({
     listTileTheme: ListTileThemeData(
       textColor: esquema.onSurface,
       iconColor: esquema.primary,
+      selectedTileColor: esquema.primary.withValues(alpha: 0.10),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

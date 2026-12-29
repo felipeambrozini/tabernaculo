@@ -396,11 +396,9 @@ class _TelaDevocionalState extends State<TelaDevocional> {
               );
             }
             if (snap.connectionState != ConnectionState.done) {
-              // Bloco principal de leitura: a candeia, não o anel.
-              return const Padding(
-                padding: EdgeInsets.all(TabernaculoEspacamento.sp32),
-                child: Center(child: TabernaculoCandeia()),
-              );
+              // Bloco principal de leitura: esqueleto no formato do texto,
+              // com a candeia, não o anel.
+              return const TabernaculoEsqueletoDeLeitura();
             }
             final dev = snap.data;
             if (dev == null) {
@@ -487,11 +485,9 @@ class _TelaDevocionalState extends State<TelaDevocional> {
           carregar: () => Conteudo.instancia.interprete(data, leitura.periodo!),
           construir: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              // Bloco principal de leitura: a candeia, não o anel.
-              return const Padding(
-                padding: EdgeInsets.all(TabernaculoEspacamento.sp32),
-                child: Center(child: TabernaculoCandeia()),
-              );
+              // Bloco principal de leitura: esqueleto no formato do texto,
+              // com a candeia, não o anel.
+              return const TabernaculoEsqueletoDeLeitura();
             }
             final texto = snap.data;
             if (texto == null) {

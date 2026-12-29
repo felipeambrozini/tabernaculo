@@ -89,6 +89,9 @@ class _TabernaculoAbaDaBibliotecaState
         ),
       );
     }
+    if (achados.isEmpty && widget.buscando) {
+      return ('carregando', const TabernaculoEsqueletoDaBiblioteca());
+    }
     if (achados.isEmpty && !widget.buscando) {
       return (
         'nada',

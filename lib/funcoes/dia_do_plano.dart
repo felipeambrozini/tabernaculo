@@ -32,7 +32,12 @@ Future<bool> gravarDiaDoPlano(
   if (!Nuvem.instancia.logado) return false;
   if (!plano.compartilhado) {
     if (estado.foiLidoNoPlano(plano.id, numero) == lido) return false;
-    await estado.alternarLidoNoPlano(plano.id, numero);
+    try {
+      await estado.alternarLidoNoPlano(plano.id, numero);
+    } catch (_) {
+      mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
+      return false;
+    }
     return true;
   }
   final atual =
@@ -48,7 +53,12 @@ Future<bool> gravarDiaDoPlano(
   } else {
     novo.remove(numero);
   }
-  await estado.substituirLidosDoPlano(plano.id, novo);
+  try {
+    await estado.substituirLidosDoPlano(plano.id, novo);
+  } catch (_) {
+    mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
+    return false;
+  }
   try {
     await PlanosNaNuvem.instancia.gravarDias(plano.id, numero, lido);
     return true;

@@ -5,7 +5,7 @@ import '../estilo/espacamento.dart';
 import 'movimento.dart';
 
 /// A linha acima dos resultados da busca: quantos são e, enquanto a busca
-/// corre, a roda ao lado.
+/// corre, uma barra de esqueleto ao lado, sem indicador circular.
 class TabernaculoContagemDeAchados extends StatelessWidget {
   const TabernaculoContagemDeAchados({
     super.key,
@@ -47,19 +47,23 @@ class TabernaculoContagemDeAchados extends StatelessWidget {
           ),
         ),
         const SizedBox(width: TabernaculoEspacamento.sp10),
-        // O lugar da roda fica reservado: ela entra e sai com fade sem a
+        // O lugar da barra fica reservado: ela entra e sai com fade sem a
         // contagem andar para o lado.
         SizedBox(
-          width: 13,
+          width: 36,
           height: 13,
           child: TabernaculoTroca(
             milissegundos: 150,
             deslocamento: Offset.zero,
             child: buscando
-                ? const CircularProgressIndicator(
+                ? Semantics(
                     key: ValueKey('buscando'),
-                    strokeWidth: 2,
-                    semanticsLabel: 'Carregando',
+                    label: 'Carregando',
+                    child: TabernaculoEsqueleto(
+                      linhas: 1,
+                      alturaDaLinha: 8,
+                      espaco: 0,
+                    ),
                   )
                 : const SizedBox.shrink(key: ValueKey('parado')),
           ),

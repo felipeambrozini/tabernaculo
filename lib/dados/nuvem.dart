@@ -68,6 +68,7 @@ class Sincronia {
     this.serializar,
     this.fundir,
     this.aoMudarSituacao,
+    this.aoFalharEnvio,
     this.atraso = const Duration(seconds: 2),
   });
 
@@ -96,6 +97,10 @@ class Sincronia {
   final Future<void> Function(String remota)? fundir;
 
   final void Function()? aoMudarSituacao;
+
+  /// Avisa uma falha de envio em segundo plano. O dado local fica e a marca
+  /// pendente tenta de novo; quem ouve mostra só o aviso discreto.
+  final void Function()? aoFalharEnvio;
 
   /// Junta uma rajada num envio só: marcar cinco dias do cronograma seguidos
   /// é uma escrita, não cinco.
@@ -253,21 +258,22 @@ class Sincronia {
   /// falhar (o pendente se perde, mas a próxima mudança o recalcula). Depois
   /// de uma retomada tardia a cópia é refeita: a fusão pode ter trazido o que
   /// a conta tinha.
-  Future<void> _transmitir(String copia) async {
+  Future<bool> _transmitir(String copia) async {
     final aEnviar = _puxou ? copia : await _copiaDepoisDePuxar();
-    if (_parada) return;
+    if (_parada) return true;
     if (aEnviar == null) {
       // Não deu para puxar, então nada subiu: segue pendente.
       await _marcarPendente(true);
-      return;
+      return false;
     }
     if (aEnviar == _ultimaCopia) {
       // A conta já tem exatamente isto: nada a reenviar.
       await _marcarPendente(false);
-      return;
+      return true;
     }
     await empurrar(aEnviar);
     _confirmar(aEnviar);
+    return true;
   }
 
   Future<String?> _copiaDepoisDePuxar() async =>
@@ -371,14 +377,17 @@ class Sincronia {
 
   Future<void> _enviar(String copia) async {
     try {
-      await _transmitir(copia);
+      if (!await _transmitir(copia) && !_parada) aoFalharEnvio?.call();
     } catch (erro, pilha) {
       // Sem rede, ou regra recusou. O dado continua no aparelho e a próxima
       // mudança tenta de novo; falhar aqui não pode derrubar nada.
       Registro.erro('Nuvem.enviar', erro, pilha);
       // Parada (Sair, troca de conta): a marca seria de uma conta que já não
       // é a deste aparelho.
-      if (!_parada) await _marcarPendente(true);
+      if (!_parada) {
+        await _marcarPendente(true);
+        aoFalharEnvio?.call();
+      }
     }
     aoMudarSituacao?.call();
   }
@@ -529,6 +538,7 @@ List<Sincronia> sincroniasDaConta({
   lerDocumento,
   required Future<void> Function(String campo, String copia) empurrarCampo,
   void Function()? aoMudarSituacao,
+  void Function()? aoFalharEnvio,
 }) {
   Future<Map<String, dynamic>?>? documento;
   Future<String?> Function() puxarDe(String campo) {
@@ -559,6 +569,7 @@ List<Sincronia> sincroniasDaConta({
     puxarDoServidor: doServidor(campo),
     empurrar: (copia) => empurrarCampo(campo, copia),
     aoMudarSituacao: aoMudarSituacao,
+    aoFalharEnvio: aoFalharEnvio,
   );
 
   return [
@@ -826,6 +837,12 @@ class Nuvem extends ChangeNotifier {
   /// O Estado passado a [iniciar], para religar as sincronias quando o
   /// apagar da conta é desfeito.
   Estado? _estado;
+
+  /// Quantas falhas de sincronização em segundo plano já aconteceram neste
+  /// processo. A tela compara com o valor anterior e mostra um aviso discreto
+  /// por falha nova; o dado local continua e tenta de novo pela marca
+  /// pendente, sem voltar atrás e apagar o que a pessoa fez offline.
+  int falhasDeSincronia = 0;
 
   /// O uid cujo registro de consentimento já foi conferido neste processo
   /// (gravado agora ou já existente no documento): conferir de novo a cada
@@ -1229,6 +1246,7 @@ class Nuvem extends ChangeNotifier {
           _lerDocumento(uid, soServidor: soServidor),
       empurrarCampo: (campo, copia) => _empurrarCampo(uid, campo, copia),
       aoMudarSituacao: notifyListeners,
+      aoFalharEnvio: () => falhasDeSincronia++,
     );
     _sincronia = sincronias[0];
     _sincroniaDeConversas = sincronias[1];

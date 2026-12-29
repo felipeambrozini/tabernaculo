@@ -624,7 +624,17 @@ enquanto baixa e o resto que a lista mandar para o caso.
   curta, um depois do outro, só na primeira aparição da tela. Voltar para a
   tela, rolar, filtrar e buscar não repetem a cascata.
 - **Esqueleto com shimmer:** enquanto o conteúdo baixa, o esqueleto da tela
-  mostra o brilho correndo. Conteúdo já em cache nasce pronto, sem esqueleto.
+  mostra o brilho correndo, no formato aproximado do conteúdo que vai entrar
+  e nas cores do tema claro ou escuro: leitura na Bíblia e no Devocional,
+  estante na Biblioteca, sumário no livro. Sem indicador circular nessas
+  aberturas. Conteúdo já em cache nasce pronto, sem esqueleto.
+- **Toque imediato:** todo botão, aba, linha e cartão clicável acende no
+  toque, em até 0,1 segundo, mesmo que a tela seguinte demore para abrir.
+- **Interface otimista:** favoritar, marcar dia do plano e salvar progresso
+  mostram o resultado na hora e sincronizam depois, em segundo plano. Se a
+  gravação local ou o documento compartilhado falhar, o estado volta ao
+  anterior com aviso discreto. Falha de rede na sincronização mantém o dado
+  neste aparelho, avisa sem alarde e tenta de novo pela marca pendente.
 - **Celebração:** concluir dia, semana, livro ou plano ganha celebração
   curta do metal, uma vez só, sem bloquear o próximo toque.
 - **Digitando e typewriter no chat:** os pontinhos mostram que a resposta
@@ -634,7 +644,7 @@ enquanto baixa e o resto que a lista mandar para o caso.
   capa inclina de leve no hover do computador. Nada se mexe durante a
   leitura do capítulo.
 - **Espera (`TabernaculoCandeia`):** a candeia do ícone, com a chama
-  tremulando, no lugar do anel nas esperas de página inteira e do bloco
+  tremulando, por cima do esqueleto nas esperas de página inteira e do bloco
   principal de leitura, como o do Devocional. Em botão, campo ou linha de
   texto continua o anel: em 20 px o desenho não se lê.
 

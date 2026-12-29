@@ -370,7 +370,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
       return TabernaculoAvisoDeErro(aoTentarDeNovo: _tentarDeNovo);
     }
     if (snap.connectionState != ConnectionState.done) {
-      return const Center(child: TabernaculoCandeia());
+      return const TabernaculoEsqueletoDeLeitura();
     }
     final capitulo = snap.data!;
     // Os 66 livros estão completos e a navegação só pede capítulos do canon:

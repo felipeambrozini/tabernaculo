@@ -509,14 +509,11 @@ class _AcoesDoVersiculo {
     // capítulo; a folha não tem o que mostrar aqui.
     if (comentarioNoTexto) return const SizedBox.shrink();
     if (snap.connectionState != ConnectionState.done) {
-      return const Padding(
-        padding: EdgeInsets.only(top: TabernaculoEspacamento.sp16),
-        child: SizedBox.square(
-          dimension: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            semanticsLabel: 'Carregando',
-          ),
+      return Padding(
+        padding: const EdgeInsets.only(top: TabernaculoEspacamento.sp16),
+        child: Semantics(
+          label: 'Carregando',
+          child: TabernaculoEsqueleto(linhas: 3),
         ),
       );
     }
@@ -560,18 +557,26 @@ class _AcoesDoVersiculo {
       title: Text(marcacao != null ? 'Remover dos favoritos' : 'Favoritar'),
       onTap: () {
         final eraFavorito = marcacao != null;
-        estado.alternarFavorito(livro, capituloNumero, numero);
+        final mensageiro = ScaffoldMessenger.of(folha);
+        estado.alternarFavorito(livro, capituloNumero, numero).catchError((_) {
+          mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
+        });
         Navigator.pop(folha);
         // Remover é a única ação da folha sem volta, e o mesmo toque que
         // remove oferece o "Desfazer" (o padrão do deslize de capítulo).
         if (eraFavorito && !estado.ehFavorito(livro, capituloNumero, numero)) {
-          final mensageiro = ScaffoldMessenger.of(folha);
           mostrarAvisoNo(
             mensageiro,
             'Removido dos favoritos',
             rotuloDeAcao: 'Desfazer',
-            aoAgir: () =>
-                estado.alternarFavorito(livro, capituloNumero, numero),
+            aoAgir: () => estado
+                .alternarFavorito(livro, capituloNumero, numero)
+                .catchError((_) {
+                  mostrarErroNo(
+                    mensageiro,
+                    'Não foi possível salvar. Tente de novo',
+                  );
+                }),
           );
         }
       },

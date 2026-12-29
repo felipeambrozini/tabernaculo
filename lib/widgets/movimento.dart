@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../estilo/espacamento.dart';
+import 'candeia.dart';
 
 /// A gramática comum do movimento do Tabernáculo (ver DESIGN.md, Movimento):
 /// curto, `easeOutCubic`, sem quique, e tudo parado com animações reduzidas.
@@ -285,6 +286,176 @@ class _TabernaculoEsqueletoState extends State<TabernaculoEsqueleto>
           );
         },
       ),
+    );
+  }
+}
+
+/// Esqueleto de uma tela de leitura (Bíblia e Devocional): título, referência
+/// e parágrafos no formato aproximado do texto que vai entrar, com a candeia
+/// da espera por cima. As cores saem do tema, claro ou escuro; com animações
+/// reduzidas o shimmer fica parado, como no [TabernaculoEsqueleto].
+class TabernaculoEsqueletoDeLeitura extends StatelessWidget {
+  const TabernaculoEsqueletoDeLeitura({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Carregando',
+      child: ExcludeSemantics(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const _EsqueletoCortado(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  TabernaculoEspacamento.sp32,
+                  TabernaculoEspacamento.sp24,
+                  TabernaculoEspacamento.sp32,
+                  TabernaculoEspacamento.sp32,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FractionallySizedBox(
+                      widthFactor: 0.62,
+                      alignment: Alignment.centerLeft,
+                      child: TabernaculoEsqueleto(
+                        linhas: 1,
+                        alturaDaLinha: 24,
+                        espaco: 0,
+                      ),
+                    ),
+                    SizedBox(height: TabernaculoEspacamento.sp12),
+                    FractionallySizedBox(
+                      widthFactor: 0.38,
+                      alignment: Alignment.centerLeft,
+                      child: TabernaculoEsqueleto(
+                        linhas: 1,
+                        alturaDaLinha: 14,
+                        espaco: 0,
+                      ),
+                    ),
+                    SizedBox(height: TabernaculoEspacamento.sp24),
+                    TabernaculoEsqueleto(linhas: 5, alturaDaLinha: 15),
+                    SizedBox(height: TabernaculoEspacamento.sp24),
+                    TabernaculoEsqueleto(linhas: 4, alturaDaLinha: 15),
+                    SizedBox(height: TabernaculoEspacamento.sp24),
+                    TabernaculoEsqueleto(linhas: 5, alturaDaLinha: 15),
+                  ],
+                ),
+              ),
+            ),
+            const TabernaculoCandeia(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Esqueleto da estante da Biblioteca: busca e cartões com capa e linhas,
+/// no formato aproximado dos cartões de obra.
+class TabernaculoEsqueletoDaBiblioteca extends StatelessWidget {
+  const TabernaculoEsqueletoDaBiblioteca({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme;
+    return Semantics(
+      label: 'Carregando',
+      child: ExcludeSemantics(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            _EsqueletoCortado(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  TabernaculoEspacamento.sp16,
+                  TabernaculoEspacamento.sp12,
+                  TabernaculoEspacamento.sp16,
+                  TabernaculoEspacamento.sp32,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var indice = 0; indice < 4; indice++) ...[
+                      if (indice > 0)
+                        const SizedBox(height: TabernaculoEspacamento.sp12),
+                      Builder(
+                        builder: (context) {
+                          if (indice == 0) {
+                            return const TabernaculoEsqueleto(
+                              linhas: 1,
+                              alturaDaLinha: 48,
+                              espaco: 0,
+                            );
+                          }
+                          return Container(
+                            padding: const EdgeInsets.all(
+                              TabernaculoEspacamento.sp16,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cor.surfaceContainer,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: cor.outline.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: const Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: 56,
+                                  child: TabernaculoEsqueleto(
+                                    linhas: 1,
+                                    alturaDaLinha: 84,
+                                    espaco: 0,
+                                  ),
+                                ),
+                                SizedBox(width: TabernaculoEspacamento.sp14),
+                                Expanded(
+                                  child: TabernaculoEsqueleto(linhas: 3),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Corta o esqueleto na altura disponível sem estourar em telas baixas; em
+/// altura livre (rolagem) ele nasce no tamanho natural.
+class _EsqueletoCortado extends StatelessWidget {
+  const _EsqueletoCortado({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, limites) {
+        if (!limites.hasBoundedHeight) return child;
+        return SizedBox(
+          height: limites.maxHeight,
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -577,8 +748,10 @@ class _TabernaculoTypewriterState extends State<TabernaculoTypewriter>
   }
 }
 
-/// Hover sóbrio do computador: fio do metal e leve clareada por cima do
-/// filho, sem sombra, elevação ou zoom. No toque não aparece.
+/// Hover sóbrio do computador e resposta imediata ao toque: fio do metal e
+/// leve clareada por cima do filho, sem sombra, elevação ou zoom. O toque
+/// acende no mesmo quadro em que o dedo encosta (regra do 0,1 segundo), sem
+/// esperar a tela seguinte abrir.
 class TabernaculoHoverMetal extends StatefulWidget {
   const TabernaculoHoverMetal({super.key, required this.child, this.raio = 14});
 
@@ -591,6 +764,7 @@ class TabernaculoHoverMetal extends StatefulWidget {
 
 class _TabernaculoHoverMetalState extends State<TabernaculoHoverMetal> {
   bool _sobre = false;
+  bool _pressionado = false;
 
   @override
   Widget build(BuildContext context) {
@@ -598,25 +772,35 @@ class _TabernaculoHoverMetalState extends State<TabernaculoHoverMetal> {
     return MouseRegion(
       onEnter: (_) => setState(() => _sobre = true),
       onExit: (_) => setState(() => _sobre = false),
-      child: Stack(
-        children: [
-          widget.child,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedContainer(
-                duration: duracaoDoMovimento(context, 140),
-                curve: Curves.easeOutCubic,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.raio),
-                  color: cor.primary.withValues(alpha: _sobre ? 0.05 : 0),
-                  border: Border.all(
-                    color: cor.primary.withValues(alpha: _sobre ? 0.65 : 0),
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => setState(() => _pressionado = true),
+        onPointerUp: (_) => setState(() => _pressionado = false),
+        onPointerCancel: (_) => setState(() => _pressionado = false),
+        child: Stack(
+          children: [
+            widget.child,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedContainer(
+                  duration: duracaoDoMovimento(context, 140),
+                  curve: Curves.easeOutCubic,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(widget.raio),
+                    color: cor.primary.withValues(
+                      alpha: _pressionado ? 0.12 : (_sobre ? 0.05 : 0),
+                    ),
+                    border: Border.all(
+                      color: cor.primary.withValues(
+                        alpha: _pressionado ? 0.9 : (_sobre ? 0.65 : 0),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

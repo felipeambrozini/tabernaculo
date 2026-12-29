@@ -690,6 +690,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
     with WidgetsBindingObserver {
   late double _escala = widget.estado.escalaDeLeitura;
   late ModoDoTema _modo = widget.estado.modoDoTema;
+  int _falhasDeSincroniaVistas = Nuvem.instancia.falhasDeSincronia;
 
   /// Título da aba do navegador, trocado a cada rota (ver [tituloDaRota]).
   String _titulo = tituloDoApp;
@@ -705,6 +706,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
     _router.routeInformationProvider.addListener(_conferirTitulo);
     _conferirTitulo();
     Nuvem.instancia.addListener(_conferirBoasVindas);
+    Nuvem.instancia.addListener(_conferirFalhaDeSincronia);
     // Sessão já em cache: o Nuvem pode ter avisado antes de esta tela existir.
     WidgetsBinding.instance.addPostFrameCallback((_) => _conferirBoasVindas());
     // Para [didChangePlatformBrightness]: no modo Automático, o sistema pode
@@ -771,6 +773,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
     widget.estado.removeListener(_conferirTema);
     _router.routeInformationProvider.removeListener(_conferirTitulo);
     Nuvem.instancia.removeListener(_conferirBoasVindas);
+    Nuvem.instancia.removeListener(_conferirFalhaDeSincronia);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -822,6 +825,21 @@ class _AppDevocionalState extends State<AppTabernaculo>
       _router.go('/plano');
       _router.push('/plano/$idDoPlanoDeJesus');
     });
+  }
+
+  void _conferirFalhaDeSincronia() {
+    final falhas = Nuvem.instancia.falhasDeSincronia;
+    if (falhas == _falhasDeSincroniaVistas) return;
+    _falhasDeSincroniaVistas = falhas;
+    final contexto = navigatorKey.currentContext;
+    if (contexto == null) return;
+    final mensageiro = ScaffoldMessenger.maybeOf(contexto);
+    if (mensageiro == null) return;
+    mostrarAvisoNo(
+      mensageiro,
+      'Não foi possível sincronizar agora. '
+      'Suas alterações continuam neste aparelho',
+    );
   }
 
   bool _pedindoConsentimento = false;

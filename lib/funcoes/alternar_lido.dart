@@ -15,7 +15,10 @@ void alternarLidoComDesfazer(
   String chave,
 ) {
   final estavaLido = estado.foiLido(chave);
-  estado.alternarLido(chave);
+  final mensageiro = ScaffoldMessenger.of(context);
+  estado.alternarLido(chave).catchError((_) {
+    mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
+  });
   // Confirmação de um toque só, não um erro: aparece e some sozinho, sem
   // depender do "Desfazer" para fechar.
   mostrarAviso(
@@ -25,6 +28,8 @@ void alternarLidoComDesfazer(
     // Os 8 s dos avisos automáticos: com 3 s, quem usa leitor de tela não
     // chega ao "Desfazer" a tempo (WCAG 2.2.1).
     duracao: duracaoDeAvisoAutomatico,
-    aoAgir: () => estado.alternarLido(chave),
+    aoAgir: () => estado.alternarLido(chave).catchError((_) {
+      mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
+    }),
   );
 }

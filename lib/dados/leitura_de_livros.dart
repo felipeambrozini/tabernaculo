@@ -175,6 +175,7 @@ class LeituraDeLivros {
     final deixouDeSerOUltimo = ultimoLivro != slug;
     final andou =
         (fracao - (_fracaoAvisada[slug] ?? 0)).abs() >= _passoParaAvisar;
+    final anterior = _posicoes[slug];
     _posicoes[slug] = PosicaoNoLivro(
       capitulo: capitulo,
       fracao: fracao.clamp(0.0, 1.0),
@@ -184,7 +185,17 @@ class LeituraDeLivros {
       _fracaoAvisada[slug] = fracao;
       _aoMudar();
     }
-    await _gravarPosicoes();
+    try {
+      await _gravarPosicoes();
+    } catch (_) {
+      if (anterior == null) {
+        _posicoes.remove(slug);
+      } else {
+        _posicoes[slug] = anterior;
+      }
+      _aoMudar();
+      rethrow;
+    }
   }
 
   // --- capítulos lidos e leituras concluídas -------------------------------- //
@@ -198,10 +209,21 @@ class LeituraDeLivros {
   int vezesConcluido(String slug) => _concluidas[slug] ?? 0;
 
   Future<void> alternarLido(String slug, int capitulo) async {
+    final anteriores = _lidos[slug] == null ? null : {..._lidos[slug]!};
     final lidos = _lidos[slug] ??= {};
     if (!lidos.remove(capitulo)) lidos.add(capitulo);
     _aoMudar();
-    await _gravarLidos();
+    try {
+      await _gravarLidos();
+    } catch (_) {
+      if (anteriores == null) {
+        _lidos.remove(slug);
+      } else {
+        _lidos[slug] = anteriores;
+      }
+      _aoMudar();
+      rethrow;
+    }
   }
 
   /// Termina a leitura do livro e a recomeça: o livro sai de "em leitura", a
@@ -219,17 +241,25 @@ class LeituraDeLivros {
     await _gravarConcluidas();
   }
 
-  Future<void> _gravarPosicoes() => _prefs.setString(
-    _kPosicoes,
-    json.encode({for (final e in _posicoes.entries) e.key: e.value.paraJson()}),
-  );
+  Future<void> _gravarPosicoes() async {
+    final gravou = await _prefs.setString(
+      _kPosicoes,
+      json.encode({
+        for (final e in _posicoes.entries) e.key: e.value.paraJson(),
+      }),
+    );
+    if (!gravou) throw StateError('Não foi possível salvar o progresso');
+  }
 
-  Future<void> _gravarLidos() => _prefs.setString(
-    _kLidos,
-    json.encode({
-      for (final e in _lidos.entries) e.key: e.value.toList()..sort(),
-    }),
-  );
+  Future<void> _gravarLidos() async {
+    final gravou = await _prefs.setString(
+      _kLidos,
+      json.encode({
+        for (final e in _lidos.entries) e.key: e.value.toList()..sort(),
+      }),
+    );
+    if (!gravou) throw StateError('Não foi possível salvar o progresso');
+  }
 
   Future<void> _gravarConcluidas() =>
       _prefs.setString(_kConcluidas, json.encode(_concluidas));
@@ -277,7 +307,17 @@ class LeituraDeLivros {
     } else {
       return;
     }
-    await _gravarDestaques();
+    try {
+      await _gravarDestaques();
+    } catch (_) {
+      if (existente == null) {
+        _destaques.remove(novo.chave);
+      } else {
+        _destaques[novo.chave] = existente;
+      }
+      _aoMudar();
+      rethrow;
+    }
   }
 
   /// Define a nota do parágrafo, grifando-o se ainda não estava. Nota vazia
@@ -312,10 +352,11 @@ class LeituraDeLivros {
 
   Future<void> _gravarDestaques() async {
     _aoMudar();
-    await _prefs.setString(
+    final gravou = await _prefs.setString(
       _kDestaques,
       json.encode([for (final d in _destaques.values) d.paraJson()]),
     );
+    if (!gravou) throw StateError('Não foi possível salvar o favorito');
   }
 
   // --- sincronia com a conta ------------------------------------------------ //

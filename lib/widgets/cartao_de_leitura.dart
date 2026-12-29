@@ -274,11 +274,18 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
                     destaque == null ? 'Favoritar' : 'Remover dos favoritos',
                   ),
                   onTap: () async {
-                    await leitura.alternarDestaque(
-                      slugDeNota,
-                      diaDeNota,
-                      paragrafoDoDevocional,
-                    );
+                    try {
+                      await leitura.alternarDestaque(
+                        slugDeNota,
+                        diaDeNota,
+                        paragrafoDoDevocional,
+                      );
+                    } catch (_) {
+                      mostrarErroNo(
+                        mensageiro,
+                        'Não foi possível salvar. Tente de novo',
+                      );
+                    }
                     if (folha.mounted) Navigator.pop(folha);
                   },
                 ),

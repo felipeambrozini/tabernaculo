@@ -721,9 +721,26 @@ class Estado extends ChangeNotifier {
   bool foiLido(String chave) => _lidos.contains(chave);
 
   Future<void> alternarLido(String chave) async {
+    final estavaLido = _lidos.contains(chave);
     if (!_lidos.remove(chave)) _lidos.add(chave);
     notifyListeners();
-    await _prefs.setStringList(_kLidos, _lidos.toList()..sort());
+    try {
+      final gravou = await _prefs.setStringList(
+        _kLidos,
+        _lidos.toList()..sort(),
+      );
+      if (!gravou) throw StateError('Não foi possível salvar o dia lido');
+    } catch (_) {
+      // Interface otimista: a tela já mostrou o resultado; se a gravação
+      // local falha, volta ao anterior para não prometer o que não ficou.
+      if (estavaLido) {
+        _lidos.add(chave);
+      } else {
+        _lidos.remove(chave);
+      }
+      notifyListeners();
+      rethrow;
+    }
   }
 
   /// Fração do cronograma de [ano] concluída, para a barra de progresso.
@@ -740,13 +757,25 @@ class Estado extends ChangeNotifier {
   (String, int)? get ultimaLeitura => _ultimaLeitura;
 
   Future<void> registrarLeitura(String livro, int capitulo) async {
+    final anterior = _ultimaLeitura;
+    final anteriorEm = _ultimaLeituraEm;
     _ultimaLeitura = (livro, capitulo);
     _ultimaLeituraEm = _agoraCarimbo();
     // Avisa a sincronia da cópia: a aba Bíblia de outro aparelho abre neste
     // capítulo na próxima vez que entrar em frente (ver `BibliaControlador`).
     notifyListeners();
-    await _prefs.setString(_kUltima, '$livro/$capitulo');
-    await _prefs.setInt(_kUltimaEm, _ultimaLeituraEm);
+    try {
+      final gravou = await _prefs.setString(_kUltima, '$livro/$capitulo');
+      final gravouEm = await _prefs.setInt(_kUltimaEm, _ultimaLeituraEm);
+      if (!gravou || !gravouEm) {
+        throw StateError('Não foi possível salvar o progresso');
+      }
+    } catch (_) {
+      _ultimaLeitura = anterior;
+      _ultimaLeituraEm = anteriorEm;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   // --- favoritos e notas --------------------------------------------------- //
@@ -801,7 +830,18 @@ class Estado extends ChangeNotifier {
     }
     _sujarMarcacoes();
     notifyListeners();
-    await _gravarMarcacoes();
+    try {
+      await _gravarMarcacoes();
+    } catch (_) {
+      if (existente == null) {
+        _marcacoes.remove(marcacao.chave);
+      } else {
+        _marcacoes[marcacao.chave] = existente;
+      }
+      _sujarMarcacoes();
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> definirNota(
@@ -839,7 +879,8 @@ class Estado extends ChangeNotifier {
 
   Future<void> _gravarMarcacoes() async {
     final lista = [for (final m in _marcacoes.values) m.paraJson()];
-    await _prefs.setString(_kMarcacoes, json.encode(lista));
+    final gravou = await _prefs.setString(_kMarcacoes, json.encode(lista));
+    if (!gravou) throw StateError('Não foi possível salvar o favorito');
   }
 
   // --- planos de leitura do usuário ---------------------------------------- //
@@ -1150,23 +1191,57 @@ class Estado extends ChangeNotifier {
   }
 
   Future<void> alternarLidoNoPlano(String planoId, int dia) async {
+    final anteriores = {...?_planosLidos[planoId]};
+    final concluidosAntes = {..._planosConcluidos};
     final lidos = _planosLidos.putIfAbsent(planoId, () => <int>{});
     if (!lidos.remove(dia)) lidos.add(dia);
     final conclusoesMudaram = _ajustarConclusoes();
     notifyListeners();
-    await _gravarPlanosLidos();
-    if (conclusoesMudaram) await _gravarConclusoes();
+    try {
+      if (!await _gravarPlanosLidos()) {
+        throw StateError('Não foi possível salvar o dia do plano');
+      }
+      if (conclusoesMudaram && !await _gravarConclusoes()) {
+        throw StateError('Não foi possível salvar o dia do plano');
+      }
+    } catch (_) {
+      _planosLidos[planoId] = anteriores;
+      _planosConcluidos
+        ..clear()
+        ..addAll(concluidosAntes);
+      notifyListeners();
+      rethrow;
+    }
   }
 
   /// Substitui os dias lidos de um plano inteiros. Usado pelos planos
   /// compartilhados, onde o documento é a verdade: alternar a partir de um
   /// espelho velho apagaria dias marcados noutro aparelho.
   Future<void> substituirLidosDoPlano(String planoId, Set<int> lidos) async {
+    final anteriores = _planosLidos[planoId];
+    final concluidosAntes = {..._planosConcluidos};
     _planosLidos[planoId] = {...lidos};
     final conclusoesMudaram = _ajustarConclusoes();
     notifyListeners();
-    await _gravarPlanosLidos();
-    if (conclusoesMudaram) await _gravarConclusoes();
+    try {
+      if (!await _gravarPlanosLidos()) {
+        throw StateError('Não foi possível salvar o dia do plano');
+      }
+      if (conclusoesMudaram && !await _gravarConclusoes()) {
+        throw StateError('Não foi possível salvar o dia do plano');
+      }
+    } catch (_) {
+      if (anteriores == null) {
+        _planosLidos.remove(planoId);
+      } else {
+        _planosLidos[planoId] = anteriores;
+      }
+      _planosConcluidos
+        ..clear()
+        ..addAll(concluidosAntes);
+      notifyListeners();
+      rethrow;
+    }
   }
 
   /// Guarda (ou substitui) um plano que veio da nuvem, com os dias que o
@@ -1237,8 +1312,8 @@ class Estado extends ChangeNotifier {
     );
   }
 
-  Future<void> _gravarPlanosLidos() async {
-    await _prefs.setString(
+  Future<bool> _gravarPlanosLidos() async {
+    return _prefs.setString(
       _kPlanosLidos,
       json.encode({
         for (final MapEntry(key: id, value: dias) in _planosLidos.entries)
@@ -1252,12 +1327,16 @@ class Estado extends ChangeNotifier {
   }
 
   /// Grava a data de conclusão e a marca de recomeço dos planos.
-  Future<void> _gravarConclusoes() async {
-    await _prefs.setString(_kPlanosConcluidos, json.encode(_planosConcluidos));
-    await _prefs.setString(
+  Future<bool> _gravarConclusoes() async {
+    final concluidos = await _prefs.setString(
+      _kPlanosConcluidos,
+      json.encode(_planosConcluidos),
+    );
+    final recomecados = await _prefs.setString(
       _kPlanosRecomecados,
       json.encode(_planosRecomecados),
     );
+    return concluidos && recomecados;
   }
 
   // --- conversas do chat --------------------------------------------------- //
