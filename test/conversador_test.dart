@@ -35,7 +35,12 @@ void main() {
         persona: personaSpurgeon,
         estado: estado,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               return 'Amém, meu filho.';
             },
       );
@@ -78,7 +83,12 @@ void main() {
         estado: estado,
         conversaId: id,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               vista = pergunta;
               // A pergunta nova já foi gravada como mensagem pendente antes de
               // chegar aqui (`enviar`), mas o histórico passado a `chamar` não a
@@ -119,7 +129,12 @@ void main() {
         estado: estado,
         conversaId: id,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               return 'E o que mais te aflige?';
             },
       );
@@ -150,14 +165,20 @@ void main() {
       conversador = Conversador(
         persona: personaSpurgeon,
         estado: estado,
-        chamar: ({required persona, required historico, required pergunta}) {
-          expect(
-            conversador.respondendo,
-            isTrue,
-            reason: 'a tela precisa do indicador durante a espera',
-          );
-          return portao.future;
-        },
+        chamar:
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) {
+              expect(
+                conversador.respondendo,
+                isTrue,
+                reason: 'a tela precisa do indicador durante a espera',
+              );
+              return portao.future;
+            },
       );
 
       final enviando = conversador.enviar('Oi');
@@ -178,10 +199,18 @@ void main() {
         final conversador = Conversador(
           persona: personaSpurgeon,
           estado: estado,
-          chamar: ({required persona, required historico, required pergunta}) {
-            chamadas++;
-            return chamadas == 1 ? portao.future : Future.value('Agora sim.');
-          },
+          chamar:
+              ({
+                required persona,
+                required historico,
+                required pergunta,
+                aoReceber,
+              }) {
+                chamadas++;
+                return chamadas == 1
+                    ? portao.future
+                    : Future.value('Agora sim.');
+              },
         );
 
         conversador.interromper();
@@ -228,7 +257,12 @@ void main() {
         persona: personaSpurgeon,
         estado: estado,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               tentativas++;
               if (tentativas == 1) {
                 throw const IaExcecao(
@@ -274,10 +308,16 @@ void main() {
       final conversador = Conversador(
         persona: personaSpurgeon,
         estado: estado,
-        chamar: ({required persona, required historico, required pergunta}) {
-          chamadas++;
-          return portao.future;
-        },
+        chamar:
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) {
+              chamadas++;
+              return portao.future;
+            },
       );
 
       final enviando = conversador.enviar('Oi');
@@ -314,6 +354,7 @@ void main() {
                 required persona,
                 required historico,
                 required pergunta,
+                aoReceber,
               }) async {
                 return 'Não estás só.';
               },
@@ -333,9 +374,15 @@ void main() {
         persona: personaSpurgeon,
         estado: estado,
         duracaoDoErro: const Duration(milliseconds: 20),
-        chamar: ({required persona, required historico, required pergunta}) {
-          throw const IaExcecao('Sem resposta.');
-        },
+        chamar:
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) {
+              throw const IaExcecao('Sem resposta.');
+            },
       );
 
       await conversador.enviar('Oi');
@@ -370,6 +417,7 @@ void main() {
                 required persona,
                 required historico,
                 required pergunta,
+                aoReceber,
               }) async {
                 feitas.add(pergunta);
                 return 'respondi';
@@ -405,7 +453,12 @@ void main() {
         estado: estado,
         conversaId: id,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               return 'Aqui estou.';
             },
       );
@@ -431,7 +484,12 @@ void main() {
         estado: estado,
         conversaId: id,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               return 'ok';
             },
       );
@@ -448,7 +506,12 @@ void main() {
         persona: personaSpurgeon,
         estado: estado,
         chamar:
-            ({required persona, required historico, required pergunta}) async {
+            ({
+              required persona,
+              required historico,
+              required pergunta,
+              aoReceber,
+            }) async {
               return 'ok';
             },
       );
@@ -458,5 +521,37 @@ void main() {
       expect(conversador.erro, isNull);
       expect(conversador.ultimaPergunta, isEmpty);
     });
+    test(
+      'o parcial do streaming aparece e some quando a resposta entra',
+      () async {
+        final estado = await Estado.abrir();
+        final trava = Completer<String>();
+        final conversador = Conversador(
+          persona: personaSpurgeon,
+          estado: estado,
+          chamar:
+              ({
+                required persona,
+                required historico,
+                required pergunta,
+                aoReceber,
+              }) {
+                aoReceber?.call('Amém, ');
+                return trava.future;
+              },
+        );
+        final envio = conversador.enviar('Oi');
+        await Future<void>.delayed(Duration.zero);
+        expect(conversador.respostaParcial, 'Amém, ');
+        trava.complete('Amém, meu filho.');
+        await envio;
+        expect(conversador.respostaParcial, isEmpty);
+        expect(
+          estado.mensagensDe('spurgeon', conversador.id!).last.texto,
+          'Amém, meu filho.',
+        );
+        conversador.dispose();
+      },
+    );
   });
 }

@@ -76,6 +76,10 @@ class _TelaChatState extends State<TelaChat> {
   final _idsNovas = <String>{};
   bool _historicoSemeado = false;
 
+  /// A resposta em curso já apareceu em streaming: quando ela entrar no
+  /// histórico, nasce pronta, sem o typewriter repetir o que já se leu.
+  bool _viuFluxo = false;
+
   void _classificar(List<Mensagem> mensagens) {
     if (!_historicoSemeado) {
       _historicoSemeado = true;
@@ -88,7 +92,9 @@ class _TelaChatState extends State<TelaChat> {
       for (final m in mensagens)
         if (!_idsDoHistorico.contains(m.id) && !_idsNovas.contains(m.id)) m,
     ];
-    if (chegadas.length == 1 && mensagens.last.id == chegadas.single.id) {
+    if (chegadas.length == 1 &&
+        mensagens.last.id == chegadas.single.id &&
+        !(_viuFluxo && !chegadas.single.doUsuario)) {
       // Uma fala de cada vez, no fim da lista, é chegada: a pergunta
       // enviada ou a resposta que veio. Ela entra animando.
       _idsNovas.add(chegadas.single.id);
@@ -96,6 +102,7 @@ class _TelaChatState extends State<TelaChat> {
       // Várias de uma vez é sincronização ou histórico que apareceu junto:
       // nasce pronto, sem cascata nem typewriter em lote.
       _idsDoHistorico.addAll(chegadas.map((m) => m.id));
+      if (chegadas.any((m) => !m.doUsuario)) _viuFluxo = false;
     }
   }
 
@@ -129,6 +136,8 @@ class _TelaChatState extends State<TelaChat> {
       builder: (context, _) {
         final conversador = _controller.conversador;
         final respondendo = conversador?.respondendo ?? false;
+        final parcial = conversador?.respostaParcial ?? '';
+        if (parcial.isNotEmpty) _viuFluxo = true;
         final comLimite = !Recursos.conversasSemLimite;
         final esgotada =
             comLimite && estado.usoDasConversas.gratisUsada(widget.persona.id);
@@ -228,7 +237,11 @@ class _TelaChatState extends State<TelaChat> {
                           TabernaculoEspacamento.sp16,
                           TabernaculoEspacamento.sp8,
                         ),
-                        itemCount: mensagens.length + 1 + (cortada ? 1 : 0),
+                        itemCount:
+                            mensagens.length +
+                            1 +
+                            (cortada ? 1 : 0) +
+                            (parcial.isEmpty ? 0 : 1),
                         itemBuilder: (context, i) {
                           if (i == 0) {
                             // A conversa abre como página: o TabernaculoFilete que abre cada
@@ -247,6 +260,40 @@ class _TelaChatState extends State<TelaChat> {
                             // saíram do histórico: a nota quieta explica por que a
                             // conversa não começa na primeira pergunta.
                             return const TabernaculoAvisoDeCorte();
+                          }
+                          if (parcial.isNotEmpty &&
+                              i == mensagens.length + 1 + (cortada ? 1 : 0)) {
+                            // A resposta nascendo, na mesma fala da persona:
+                            // texto puro, sem link nem seleção, como a
+                            // revelação do balão. O marcador de citação
+                            // cortado no meio não aparece cru.
+                            var visivel = parcial;
+                            final abre = visivel.lastIndexOf('[[');
+                            if (abre >= 0 &&
+                                !visivel.substring(abre).contains(']]')) {
+                              visivel = visivel.substring(0, abre);
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: TabernaculoEspacamento.sp10,
+                              ),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TabernaculoFalaDaPersona(
+                                  persona: widget.persona,
+                                  larguraMaxima: 460,
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                      visivel,
+                                      style: tema.bodyMedium?.copyWith(
+                                        color: cor.onSurface,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
                           }
                           final indice = i - 1 - (cortada ? 1 : 0);
                           final mensagem = mensagens[indice];
@@ -292,7 +339,7 @@ class _TelaChatState extends State<TelaChat> {
                       : null,
                   liveRegion: respondendo,
                   child: TabernaculoAltura(
-                    child: respondendo
+                    child: respondendo && parcial.isEmpty
                         ? Padding(
                             key: const ValueKey('pensando'),
                             padding: const EdgeInsets.fromLTRB(

@@ -330,7 +330,11 @@ class AudioOffline extends ChangeNotifier {
         continue;
       }
       try {
-        final resp = await httpClient.get(Uri.parse(url));
+        // Prazo por arquivo: sem ele, uma conexão que abre e não entrega
+        // trava o lote inteiro no mesmo MP3, sem erro e sem progresso.
+        final resp = await httpClient
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 120));
         if (resp.statusCode == 200) {
           await _armazem.gravar(relativo, url, resp.bodyBytes);
           // Incremental, não uma nova varredura do disco: os arquivos já

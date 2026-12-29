@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -62,7 +63,9 @@ class IaExcecao implements Exception {
 /// [cliente] existe só para os testes injetarem um HTTP falso; quem chama de
 /// verdade usa o cliente global do pacote `http`. [carregarLeituras], pelo
 /// mesmo motivo, troca as leituras do dia (que vêm dos assets) por um texto
-/// fixo no teste.
+/// fixo no teste. [aoReceber] recebe o texto acumulado a cada pedaço do
+/// streaming, para a tela mostrar a resposta conforme ela é gerada; o retorno
+/// continua sendo a resposta inteira, já resolvida.
 Future<String> perguntar({
   required Persona persona,
   required List<Mensagem> historico,
@@ -70,6 +73,7 @@ Future<String> perguntar({
   http.Client? cliente,
   Future<String?> Function(String pergunta, DateTime agora) carregarLeituras =
       leiturasDaConversa,
+  void Function(String parcial)? aoReceber,
 }) async {
   final agora = DateTime.now();
   final leituras = await carregarLeituras(pergunta, agora);
@@ -110,38 +114,39 @@ Future<String> perguntar({
     });
   }
 
-  final http.Response resposta;
+  final requisicao = http.Request(
+    'POST',
+    Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/'
+      '$_modelo:streamGenerateContent?alt=sse',
+    ),
+  );
+  // A chave vai no cabeçalho, não na query string: uma URL com `?key=` pode
+  // ser registrada (log do servidor, `Registro.erro` abaixo com a URI do
+  // erro, histórico do proxy) e vazar a chave junto.
+  requisicao.headers.addAll({
+    ...await cabecalhosGoogle(),
+    'x-goog-api-key': chaveGemini,
+    'content-type': 'application/json',
+  });
+  requisicao.body = json.encode({
+    'systemInstruction': {
+      'parts': [
+        {'text': instrucaoDoSistema(persona, agora, leituras: leituras)},
+      ],
+    },
+    'contents': conteudos,
+    'generationConfig': {'maxOutputTokens': persona.maxTokensDeResposta},
+  });
+
+  final http.StreamedResponse resposta;
   try {
+    // Folga para a resposta longa do Felipe (sermão, pacote de cortes): com
+    // teto de 16 mil tokens, 90 s cortava a geração no meio. O prazo vale
+    // para abrir a conexão e, depois, para cada pedaço: um fluxo que para
+    // de entregar por 180 s é conexão caída, não geração lenta.
     resposta = await (cliente ?? _clientePadrao)
-        .post(
-          Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/'
-            '$_modelo:generateContent',
-          ),
-          // A chave vai no cabeçalho, não na query string: uma URL com `?key=`
-          // pode ser registrada (log do servidor, `Registro.erro` abaixo com a
-          // URI do erro, histórico do proxy) e vazar a chave junto.
-          headers: {...await cabecalhosGoogle(), 'x-goog-api-key': chaveGemini},
-          body: json.encode({
-            'systemInstruction': {
-              'parts': [
-                {
-                  'text': instrucaoDoSistema(
-                    persona,
-                    agora,
-                    leituras: leituras,
-                  ),
-                },
-              ],
-            },
-            'contents': conteudos,
-            'generationConfig': {
-              'maxOutputTokens': persona.maxTokensDeResposta,
-            },
-          }),
-        )
-        // Folga para a resposta longa do Felipe (sermão, pacote de cortes):
-        // com teto de 16 mil tokens, 90 s cortava a geração no meio.
+        .send(requisicao)
         .timeout(const Duration(seconds: 180));
   } catch (erro, pilha) {
     Registro.erro('Ia.responder', erro, pilha);
@@ -151,26 +156,102 @@ Future<String> perguntar({
   }
 
   if (resposta.statusCode != 200) {
-    Registro.erro(
-      'Ia.responder',
-      'HTTP ${resposta.statusCode}: ${utf8.decode(resposta.bodyBytes)}',
-    );
-    throw IaExcecao(_mensagemDeErro(resposta));
+    final corpo = await resposta.stream.bytesToString();
+    Registro.erro('Ia.responder', 'HTTP ${resposta.statusCode}: $corpo');
+    throw IaExcecao(_mensagemDeErro(resposta.statusCode));
   }
 
-  final Map corpo;
+  final texto = await _lerFluxo(resposta.stream, aoReceber);
+  return _respostaDaPersona(persona, texto, pergunta);
+}
+
+/// Lê o fluxo SSE da Gemini (`data: {json}` por pedaço, texto incremental)
+/// e devolve a resposta inteira. Cada pedaço acumulado vai para [aoReceber].
+///
+/// Um corpo sem `data:` (proxy que juntou a resposta, teste com JSON único)
+/// é lido como a resposta de sempre, num pedaço só. Se a conexão cair no
+/// meio, o que já chegou fica na tela por [aoReceber] e o erro é o de
+/// conexão de sempre, para a tela oferecer tentar de novo.
+Future<String> _lerFluxo(
+  Stream<List<int>> fluxo,
+  void Function(String parcial)? aoReceber,
+) async {
+  final acumulado = StringBuffer();
+  String? motivoDoFim;
+  var viuPeco = false;
   try {
-    corpo = json.decode(utf8.decode(resposta.bodyBytes)) as Map;
+    await for (final linha
+        in fluxo
+            .timeout(const Duration(seconds: 180))
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())) {
+      final limpa = linha.trim();
+      if (limpa.isEmpty) continue;
+      final dados = limpa.startsWith('data:')
+          ? limpa.substring(5).trim()
+          : limpa;
+      if (dados == '[DONE]') continue;
+      final Map corpo;
+      try {
+        corpo = json.decode(dados) as Map;
+      } catch (erro, pilha) {
+        // 200 com corpo ilegível (HTML de proxy, resposta truncada): a mesma
+        // mensagem do serviço fora do ar, não uma exceção sem tratamento.
+        Registro.erro('Ia.responder', erro, pilha);
+        throw const IaExcecao(
+          'A inteligência artificial não respondeu agora. Tente de novo em '
+          'instantes.',
+        );
+      }
+      viuPeco = true;
+      final (pedaco, motivo) = _pedacoDaResposta(corpo);
+      if (motivo != null) motivoDoFim = motivo;
+      if (pedaco.isNotEmpty) {
+        acumulado.write(pedaco);
+        aoReceber?.call(acumulado.toString());
+      }
+    }
+  } on IaExcecao {
+    rethrow;
   } catch (erro, pilha) {
-    // 200 com corpo ilegível (HTML de proxy, resposta truncada): a mesma
-    // mensagem do serviço fora do ar, não uma exceção sem tratamento.
     Registro.erro('Ia.responder', erro, pilha);
     throw const IaExcecao(
-      'A inteligência artificial não respondeu agora. Tente de novo em '
-      'instantes.',
+      'Não foi possível falar agora. Verifique se há conexão e tente de novo.',
     );
   }
-  return _respostaDaPersona(persona, _textoDaResposta(corpo), pergunta);
+  if (!viuPeco || acumulado.toString().trim().isEmpty) {
+    throw motivoDoFim != null && _motivosDeBloqueio.contains(motivoDoFim)
+        ? const IaExcecao(_mensagemDePerguntaBloqueada)
+        : const IaExcecao('A resposta veio vazia. Tente de novo.');
+  }
+  final texto = acumulado.toString().trim();
+  return motivoDoFim == 'MAX_TOKENS' ? '$texto$_avisoDeRespostaCortada' : texto;
+}
+
+/// O pedaço de texto e o motivo do fim de um evento do fluxo. Bloqueio de
+/// segurança vira mensagem própria: reenviar a mesma pergunta não adianta, é
+/// preciso reformulá-la.
+(String, String?) _pedacoDaResposta(Map corpo) {
+  final bloqueio = (corpo['promptFeedback'] as Map?)?['blockReason'];
+  if (bloqueio != null) throw const IaExcecao(_mensagemDePerguntaBloqueada);
+  final candidatos = corpo['candidates'];
+  final primeiro = candidatos is List && candidatos.isNotEmpty
+      ? candidatos.first
+      : null;
+  final motivo = primeiro is Map ? primeiro['finishReason'] : null;
+  final conteudo = primeiro is Map ? primeiro['content'] : null;
+  final partes = conteudo is Map ? conteudo['parts'] : null;
+  final texto = StringBuffer();
+  if (partes is List) {
+    for (final parte in partes) {
+      // Parte de pensamento (`thought: true`) não é a resposta.
+      if (parte is Map && parte['thought'] != true) {
+        final pedaco = parte['text'];
+        if (pedaco is String) texto.write(pedaco);
+      }
+    }
+  }
+  return (texto.toString(), motivo is String ? motivo : null);
 }
 
 /// O texto da resposta pronto para o histórico: o marcador do modelo é
@@ -190,33 +271,6 @@ List<Mensagem> _recentes(List<Mensagem> historico) =>
     ? historico
     : historico.sublist(historico.length - _maxFalasDeHistorico);
 
-/// Extrai o texto, avisando quando a resposta foi cortada pelo teto de tokens
-/// e traduzindo bloqueio de segurança em mensagem própria: reenviar a mesma
-/// pergunta não adianta, é preciso reformulá-la.
-String _textoDaResposta(Map corpo) {
-  final bloqueio = (corpo['promptFeedback'] as Map?)?['blockReason'];
-  if (bloqueio != null) throw const IaExcecao(_mensagemDePerguntaBloqueada);
-
-  final candidatos = corpo['candidates'];
-  final primeiro = candidatos is List && candidatos.isNotEmpty
-      ? candidatos.first
-      : null;
-  final motivoDoFim = primeiro is Map ? primeiro['finishReason'] : null;
-  final conteudo = primeiro is Map ? primeiro['content'] : null;
-  final partes = conteudo is Map ? conteudo['parts'] : null;
-  final primeira = partes is List && partes.isNotEmpty ? partes.first : null;
-  final texto = primeira is Map ? primeira['text'] : null;
-  final temTexto = texto is String && texto.trim().isNotEmpty;
-  if (!temTexto) {
-    throw motivoDoFim is String && _motivosDeBloqueio.contains(motivoDoFim)
-        ? const IaExcecao(_mensagemDePerguntaBloqueada)
-        : const IaExcecao('A resposta veio vazia. Tente de novo.');
-  }
-  return motivoDoFim == 'MAX_TOKENS'
-      ? '${texto.trim()}$_avisoDeRespostaCortada'
-      : texto.trim();
-}
-
 const _motivosDeBloqueio = {
   'SAFETY',
   'PROHIBITED_CONTENT',
@@ -231,12 +285,12 @@ const _motivosDeBloqueio = {
 /// isso o usuário achava que era o mesmo limite e ficava esperando à toa). Os
 /// outros códigos são serviço fora do ar. Não se envia o corpo da API ao
 /// usuário: é inglês técnico que não ajuda ninguém; fica no registro.
-String _mensagemDeErro(http.Response resposta) {
-  if (resposta.statusCode == 429) {
+String _mensagemDeErro(int statusCode) {
+  if (statusCode == 429) {
     return 'O limite de uso da inteligência artificial foi atingido. '
         'Espere um pouco e tente de novo.';
   }
-  if (resposta.statusCode == 403) {
+  if (statusCode == 403) {
     return 'A inteligência artificial recusou o pedido (chave sem permissão '
         'para este modelo). Isto não se resolve sozinho: avise quem mantém '
         'o app.';

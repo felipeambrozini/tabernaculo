@@ -37,6 +37,7 @@ class Conversador extends ChangeNotifier {
     required Persona persona,
     required List<Mensagem> historico,
     required String pergunta,
+    void Function(String parcial)? aoReceber,
   })
   chamar;
 
@@ -98,6 +99,19 @@ class Conversador extends ChangeNotifier {
   bool _descartado = false;
 
   bool get respondendo => _respondendo;
+
+  /// O texto da resposta conforme ele é gerado (streaming), para a tela
+  /// mostrar a fala nascendo em vez de só os pontinhos. Vive só aqui: quem
+  /// entra no histórico é a resposta inteira, quando o fluxo termina. Se a
+  /// conexão cair no meio, o parcial fica à vista junto do erro e do
+  /// "Tentar de novo", em vez de sumir como se nada tivesse chegado.
+  String get respostaParcial => _respostaParcial;
+  String _respostaParcial = '';
+
+  /// Último aviso do parcial: o fluxo pode entregar dezenas de pedaços por
+  /// segundo, e redesenhar (e rolar) a cada um trava a tela. Um aviso a
+  /// cada 100 ms mostra o texto nascendo sem esse custo.
+  DateTime? _ultimoAvisoDoParcial;
 
   /// Alguma pergunta desta conversa deu sinal de crise: a tela mostra o
   /// contato do CVV e o mantém até fechar.
@@ -172,6 +186,7 @@ class Conversador extends ChangeNotifier {
     if (!_respondendo) return;
     _geracao++;
     _respondendo = false;
+    _respostaParcial = '';
     _mostrarErro('Resposta interrompida.');
   }
 
@@ -207,6 +222,8 @@ class Conversador extends ChangeNotifier {
     if (id == null) return;
     final geracao = ++_geracao;
     _respondendo = true;
+    _respostaParcial = '';
+    _ultimoAvisoDoParcial = null;
     _erro = null;
     _temporizadorDoErro?.cancel();
     _ultimaPergunta = pergunta;
@@ -236,10 +253,22 @@ class Conversador extends ChangeNotifier {
         persona: persona,
         historico: historicoSemPendente,
         pergunta: pergunta,
+        aoReceber: (parcial) {
+          if (geracao != _geracao || _descartado) return;
+          _respostaParcial = parcial;
+          final agora = DateTime.now();
+          final ultimo = _ultimoAvisoDoParcial;
+          if (ultimo == null ||
+              agora.difference(ultimo) >= const Duration(milliseconds: 100)) {
+            _ultimoAvisoDoParcial = agora;
+            notifyListeners();
+          }
+        },
       );
       // Parou no meio do caminho (ou um turno novo assumiu): a resposta
       // tardia não entra no histórico.
       if (geracao != _geracao) return;
+      _respostaParcial = '';
       await estado.registrarMensagem(
         persona.id,
         id,

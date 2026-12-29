@@ -638,8 +638,9 @@ enquanto baixa e o resto que a lista mandar para o caso.
 - **Celebração:** concluir dia, semana, livro ou plano ganha celebração
   curta do metal, uma vez só, sem bloquear o próximo toque.
 - **Digitando e typewriter no chat:** os pontinhos mostram que a resposta
-  vem, e a resposta nova se revela como typewriter. Tocar completa o texto
-  na hora, e histórico nasce pronto.
+  vem, e ela aparece em streaming, conforme é gerada, na mesma fala da
+  persona. Resposta que chegou sem streaming se revela como typewriter;
+  tocar completa o texto na hora, e histórico nasce pronto.
 - **Parallax:** capa e cabeçalho se movem um pouco menos que a rolagem, e a
   capa inclina de leve no hover do computador. Nada se mexe durante a
   leitura do capítulo.

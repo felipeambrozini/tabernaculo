@@ -1287,10 +1287,12 @@ motivo novo.
   trocar nem apagar esse campo, que só some no Apagar conta. O sim local
   (`Estado.consentimentoDaNuvem`) fica só para o diálogo não voltar.
 - **O chat manda só as últimas 20 falas** à Gemini (`lib/dados/ia.dart`), com a
-  primeira sempre do usuário. Resposta que bate o teto de 2.048 tokens sai com
-  um aviso de corte no fim; bloqueio de segurança dá uma mensagem própria
-  pedindo
-  para reformular, sem "tente de novo". A política de privacidade diz que o app
+  primeira sempre do usuário. A resposta vem em streaming
+  (`streamGenerateContent?alt=sse`) e aparece conforme é gerada; se a conexão
+  cair no meio, o parcial fica à vista com o erro e o tentar de novo.
+  Resposta que bate o teto de 2.048 tokens sai com um aviso de corte no
+  fim; bloqueio de segurança dá uma mensagem própria pedindo para
+  reformular, sem "tente de novo". A política de privacidade diz que o app
   usa o plano pago da API Gemini, no qual o Google não usa o conteúdo para
   treinar nem melhorar os produtos e só o registra por tempo limitado para
   detectar abuso; se o faturamento for desligado, revisar esse trecho. A seção

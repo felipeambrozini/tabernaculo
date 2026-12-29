@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:tabernaculo/dados/ia.dart';
@@ -429,6 +430,77 @@ void main() {
         ),
         throwsA(isA<IaExcecao>()),
       );
+    });
+
+    test('streaming entrega o parcial acumulado e devolve o inteiro', () async {
+      String evento(String texto, [String? fim]) =>
+          'data: ${json.encode({
+            'candidates': [
+              {
+                'finishReason': ?fim,
+                'content': {
+                  'parts': [
+                    {'text': texto},
+                  ],
+                },
+              },
+            ],
+          })}\n\n';
+      final cliente = MockClient.streaming((requisicao, corpo) async {
+        expect(requisicao.url.path, contains(':streamGenerateContent'));
+        expect(requisicao.url.queryParameters['alt'], 'sse');
+        return http.StreamedResponse(
+          Stream.fromIterable([
+            utf8.encode(evento('Amém, ')),
+            utf8.encode(evento('meu filho.', 'STOP')),
+          ]),
+          200,
+        );
+      });
+      final parciais = <String>[];
+      final resposta = await perguntar(
+        persona: personaSpurgeon,
+        cliente: cliente,
+        carregarLeituras: semLeituras,
+        pergunta: 'Oi',
+        historico: const [],
+        aoReceber: parciais.add,
+      );
+      expect(parciais, ['Amém, ', 'Amém, meu filho.']);
+      expect(resposta, 'Amém, meu filho.');
+    });
+
+    test('conexão que cai no meio do fluxo vira erro de conexão', () async {
+      final cliente = MockClient.streaming((requisicao, corpo) async {
+        Stream<List<int>> fluxo() async* {
+          yield utf8.encode(
+            'data: {"candidates":[{"content":{"parts":[{"text":"Amém"}]}}]}\n\n',
+          );
+          throw http.ClientException('caiu');
+        }
+
+        return http.StreamedResponse(fluxo(), 200);
+      });
+      final parciais = <String>[];
+      await expectLater(
+        perguntar(
+          persona: personaSpurgeon,
+          cliente: cliente,
+          carregarLeituras: semLeituras,
+          pergunta: 'Oi',
+          historico: const [],
+          aoReceber: parciais.add,
+        ),
+        throwsA(
+          isA<IaExcecao>().having(
+            (e) => e.mensagem,
+            'mensagem',
+            contains('Não foi possível falar agora'),
+          ),
+        ),
+      );
+      // O que já tinha chegado foi entregue à tela antes da queda.
+      expect(parciais, ['Amém']);
     });
   });
 }

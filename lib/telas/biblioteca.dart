@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +40,22 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   /// junto do tema escolhido.
   final _busca = TextEditingController();
 
-  String get _termo => _busca.text.trim();
+  /// O termo já aplicado à estante. Digitar agenda a aplicação para um
+  /// instante depois da última tecla (debounce): refiltrar e redesenhar a
+  /// lista a cada letra disputa o quadro com o teclado, e o termo do meio
+  /// não interessa a ninguém. O campo mostra o texto na hora; só o filtro
+  /// espera.
+  String _termoAplicado = '';
+  Timer? _debounceDaBusca;
+
+  String get _termo => _termoAplicado;
+
+  void _aoDigitarNaEstante() {
+    _debounceDaBusca?.cancel();
+    _debounceDaBusca = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) setState(() => _termoAplicado = _busca.text.trim());
+    });
+  }
 
   /// Se a aba estava à frente no `didChangeDependencies` anterior: o shell
   /// mantém a aba viva (Offstage + TickerMode), e a volta para a Biblioteca
@@ -57,6 +74,8 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
 
   void _limparFiltros() {
     _tema = null;
+    _debounceDaBusca?.cancel();
+    _termoAplicado = '';
     _busca.clear();
   }
 
@@ -66,6 +85,7 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
 
   @override
   void dispose() {
+    _debounceDaBusca?.cancel();
     _busca.dispose();
     super.dispose();
   }
@@ -113,8 +133,9 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     return TabernaculoLarguraDeLeitura(
       child: Column(
         children: [
-          // A busca fica logo acima da estante e a lista se refaz a cada
-          // letra digitada. Em Livros, o funil do tema fica ao lado dela.
+          // A busca fica logo acima da estante; o filtro entra um instante
+          // depois da última tecla (ver [_aoDigitarNaEstante]). Em Livros, o
+          // funil do tema fica ao lado dela.
           Padding(
             padding: const EdgeInsets.fromLTRB(
               TabernaculoEspacamento.sp16,
@@ -128,10 +149,11 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                   child: TabernaculoBusca(
                     controller: _busca,
                     hintText: nomeDaBusca,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => _aoDigitarNaEstante(),
                     aoLimpar: () {
+                      _debounceDaBusca?.cancel();
                       _busca.clear();
-                      setState(() {});
+                      setState(() => _termoAplicado = '');
                     },
                   ),
                 ),

@@ -136,8 +136,13 @@ void main() {
       intervaloMinimo: Duration.zero,
       semLimite: semLimite ?? () => false,
       conferirUso: conferirUso ?? () async {},
-      chamar: ({required persona, required historico, required pergunta}) =>
-          responder(),
+      chamar:
+          ({
+            required persona,
+            required historico,
+            required pergunta,
+            aoReceber,
+          }) => responder(),
     );
 
     test('a resposta gasta a mensagem, e a segunda não sai', () async {
