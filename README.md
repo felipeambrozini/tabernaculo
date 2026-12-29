@@ -72,27 +72,6 @@ Flutter (Android, iOS e web a partir do mesmo código).
   plano marcado, pelo toque ou ao fim da leitura, passa por
   `lib/funcoes/dia_do_plano.dart` (`gravarDiaDoPlano`, que grava na nuvem o
   plano compartilhado e desfaz o espelho se falhar) e avisa com "Desfazer".
-- **A Semana que Mudou o Mundo**: a série de sermões da Semana Santa, com os
-  oito dias escritos à mão (título, descrição e os trechos de cada dia, em
-  `lib/dados/plano_da_semana_dias.dart`). Conteúdo fixo de oito dias, não pode
-  ser editado nem excluído; participantes podem sair sem afetar os demais.
-  Diferente do plano de Jesus, não é de todo mundo: nasce uma vez na conta do
-  dono do app (`Estado.garantirPlanoDaSemana`) e é compartilhado pelo link. Os
-  dias escritos à mão vivem no espelho local e no documento compartilhado
-  (`diasProprios`), e cada dia aparece com o seu
-  título e a sua descrição. Um plano da Semana já entregue com os sete dias
-  antigos é corrigido ao carregar, mantendo id e progresso: o dia 7 antigo
-  (Sábado e Domingo juntos) passa a valer também como dia 8.
-- **Carisma**: a Bíblia de Gênesis a Apocalipse em 266 dias, 38 semanas de 7
-  dias (os trechos de cada dia em `lib/dados/plano_carisma_dias.dart`, gerados
-  do JSON do plano). Segue as regras da Semana: nasce uma vez na conta do dono
-  (`Estado.garantirPlanoCarisma`, chamado por `garantirPlanosDoDono`), não
-  pode ser editado nem excluído, participantes podem sair e compartilha pelo
-  link. É identificado pelo título com os dias escritos à mão
-  (`ehPlanoCarisma`): um plano comum que alguém chame de Carisma continua
-  editável. A tela do plano agrupa os dias por semana
-  (`TabernaculoCabecalhoDaSemana`), e o check da semana se marca sozinho
-  quando os sete dias estão lidos: sai dos dias marcados, não é gravado.
 - **Planos personalizados**: escolher um ou mais livros e em quantos dias, com
   nome opcional e prévia antes de confirmar. O seletor tem atalhos para marcar
   o Antigo ou o Novo Testamento inteiros de uma vez, e com 2+ livros dá para
