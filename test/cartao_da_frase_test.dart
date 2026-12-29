@@ -57,6 +57,13 @@ Future<List<String>> _montar(
         },
       ),
       GoRoute(
+        path: '/biblioteca/:slug',
+        builder: (_, state) {
+          abertos.add(state.uri.toString());
+          return const Scaffold(body: Text('capítulo aberto'));
+        },
+      ),
+      GoRoute(
         path: '/devocional/:leitura',
         builder: (_, state) {
           abertos.add(state.uri.toString());
@@ -93,7 +100,8 @@ void main() {
     tester,
   ) async {
     final abertos = await _montar(tester, 'salmos', Brightness.light);
-    expect(find.text('Abrir na Biblioteca'), findsOneWidget);
+    // Sem linha de link visível: o cartão inteiro é o alvo de toque.
+    expect(find.text('Abrir na Biblioteca'), findsNothing);
 
     await tester.tap(find.textContaining('Como se fosse dois homens'));
     await tester.pumpAndSettle();
@@ -106,7 +114,9 @@ void main() {
     final semantica = tester.ensureSemantics();
     await _montar(tester, 'salmos', Brightness.light);
     expect(
-      tester.getSemantics(find.text('Abrir na Biblioteca')).hint,
+      tester
+          .getSemantics(find.bySemanticsLabel(RegExp('Abrir na Biblioteca')))
+          .hint,
       'Abre Tesouro de Davi, capítulo 42, na Biblioteca',
     );
     semantica.dispose();
@@ -118,24 +128,27 @@ void main() {
     final semantica = tester.ensureSemantics();
     await _montar(tester, 'eclesiastes', Brightness.light);
     expect(
-      tester.getSemantics(find.text('Abrir no Devocional')).hint,
+      tester
+          .getSemantics(find.bySemanticsLabel(RegExp('Abrir no Devocional')))
+          .hint,
       'Abre a leitura de 2 de dezembro (Noite), no Devocional',
     );
     semantica.dispose();
   });
 
-  testWidgets('com fonte do sistema bem grande, a linha do link não estoura', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await _montar(tester, 'salmos', Brightness.light);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'com fonte do sistema bem grande, o cartão da frase não estoura',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _montar(tester, 'salmos', Brightness.light);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('o leitor de tela abre o capítulo pela ação de toque', (
     tester,
@@ -151,20 +164,24 @@ void main() {
   testWidgets('frase de púlpito em inglês só vira link nos extras', (
     tester,
   ) async {
+    final semantica = tester.ensureSemantics();
     // A frase de Rute mora no sermão 2680, ainda em inglês atrás dos
     // recursos extras: sem eles o cartão é só texto, com eles abre o
     // capítulo do púlpito.
     Recursos.recursosExtrasForcado = false;
     addTearDown(() => Recursos.recursosExtrasForcado = null);
     var abertos = await _montar(tester, 'rute', Brightness.light);
-    expect(find.text('Abrir na Biblioteca'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Abrir na Biblioteca')), findsNothing);
     await tester.tap(find.textContaining('Charles H. Spurgeon,'));
     await tester.pumpAndSettle();
     expect(abertos, isEmpty);
 
     Recursos.recursosExtrasForcado = true;
     abertos = await _montar(tester, 'rute', Brightness.light);
-    expect(find.text('Abrir na Biblioteca'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Abrir na Biblioteca')),
+      findsOneWidget,
+    );
     await tester.tap(find.textContaining('Charles H. Spurgeon,'));
     await tester.pumpAndSettle();
     expect(abertos, hasLength(1));
@@ -172,6 +189,53 @@ void main() {
       abertos.single,
       startsWith('/consultar/o_pulpito_do_tabernaculo_metropolitano/'),
     );
+    semantica.dispose();
+  });
+
+  testWidgets('sermão citado no texto abre o capítulo do púlpito', (
+    tester,
+  ) async {
+    Recursos.recursosExtrasForcado = true;
+    addTearDown(() => Recursos.recursosExtrasForcado = null);
+    final abertos = await _montar(tester, 'rute', Brightness.light);
+    await tester.ensureVisible(find.text('Sermão 522'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sermão 522'));
+    await tester.pumpAndSettle();
+    expect(abertos, ['/consultar/o_pulpito_do_tabernaculo_metropolitano/174']);
+  });
+
+  testWidgets('sermão de New Park Street citado abre o capítulo dele', (
+    tester,
+  ) async {
+    Recursos.recursosExtrasForcado = true;
+    addTearDown(() => Recursos.recursosExtrasForcado = null);
+    final abertos = await _montar(tester, 'joao', Brightness.light);
+    await tester.ensureVisible(find.text('Sermão 52'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sermão 52'));
+    await tester.pumpAndSettle();
+    expect(abertos, ['/consultar/o_pulpito_de_new_park_street/49']);
+  });
+
+  testWidgets('fora dos extras, sermão citado em inglês é só texto', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
+    Recursos.recursosExtrasForcado = false;
+    addTearDown(() => Recursos.recursosExtrasForcado = null);
+    await _montar(tester, 'rute', Brightness.light);
+    expect(find.bySemanticsLabel(RegExp('Abrir o Sermão 522')), findsNothing);
+    semantica.dispose();
+  });
+
+  testWidgets('obra citada pelo título abre o sumário dela', (tester) async {
+    final abertos = await _montar(tester, 'mateus', Brightness.light);
+    await tester.ensureVisible(find.text('o Evangelho do Reino'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('o Evangelho do Reino'));
+    await tester.pumpAndSettle();
+    expect(abertos, ['/biblioteca/o_evangelho_do_reino']);
   });
 
   for (final MapEntry(key: nomeDoTema, value: brilho) in _temas.entries) {

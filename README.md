@@ -604,7 +604,12 @@ Candidatos a revisão manual, se algum dia houver versão editorial.
   64 nos dois Púlpitos, ainda em inglês nos recursos extras, com
   `quoteOriginal` e `quoteUrl` mantidos até a tradução substituir cada
   `_en` pelo arquivo final; fora dos recursos extras o cartão dessas 64
-  é só texto. A reescrita das 66 está em
+  é só texto. O cartão não tem linha de link: o cartão inteiro abre o
+  destino. No texto das seções, obra ou sermão citado também é link: o
+  "Sermão N" sublinhado, no estilo da referência de versículo dos cards da
+  Hoje, abre o capítulo do púlpito em modo consulta, e o título inteiro de
+  uma obra da estante abre o sumário dela; sermão de púlpito ainda em
+  inglês só vira link nos recursos extras. A reescrita das 66 está em
   `tools/introducoes/REESCRITA.md`.
 - Os **fatos** (autoria tradicional, capítulos, episódios bíblicos e da vida de
   Spurgeon) foram revisados contra `tools/introducoes/spurgeon_fontes.md`; a

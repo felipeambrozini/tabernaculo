@@ -17,6 +17,7 @@ import 'caixa_de_citacao.dart';
 import 'botao_de_voz.dart';
 import 'carrega_uma_vez.dart';
 import 'filete.dart';
+import 'link_no_texto.dart';
 import 'movimento.dart';
 
 /// Abertura de um livro: a introdução de Spurgeon, recolhida por padrão.
@@ -211,7 +212,16 @@ class _IntroducaoAberta extends StatelessWidget {
             Text(titulo, style: tema.headlineSmall),
             const SizedBox(height: TabernaculoEspacamento.sp8),
             for (final paragrafo in corpo.split('\n\n')) ...[
-              Text(paragrafo, style: tema.bodyMedium?.copyWith(height: 1.7)),
+              Text.rich(
+                TextSpan(
+                  children: _spansDoParagrafo(
+                    context,
+                    paragrafo,
+                    tema.bodyMedium?.copyWith(height: 1.7),
+                  ),
+                ),
+                style: tema.bodyMedium?.copyWith(height: 1.7),
+              ),
               const SizedBox(height: TabernaculoEspacamento.sp10),
             ],
             const SizedBox(height: TabernaculoEspacamento.sp12),
@@ -228,6 +238,164 @@ class _IntroducaoAberta extends StatelessWidget {
       child: conteudo,
     );
   }
+}
+
+/// Uma citação resolvida dentro do texto da introdução: o trecho à vista,
+/// para onde o toque leva e o que o leitor de tela anuncia.
+class _CitacaoNoTexto {
+  const _CitacaoNoTexto(this.inicio, this.fim, this.caminho, this.rotulo);
+
+  final int inicio;
+  final int fim;
+  final String caminho;
+  final String rotulo;
+}
+
+/// Capítulos de New Park Street que juntam mais de um número de sermão:
+/// o capítulo é um só para a faixa inteira.
+const _capitulosJuntosDeNewParkStreet = [
+  (7, 8),
+  (39, 40),
+  (41, 42),
+  (61, 62),
+  (66, 67),
+  (81, 82),
+  (141, 142),
+  (154, 155),
+  (268, 270),
+  (297, 298),
+  (331, 332),
+];
+
+/// Números do Metropolitano que são dois sermões cada (1451A e 1451B), um
+/// por capítulo: a citação pelo número abre o primeiro dos dois.
+const _sermoesDivididosDoMetropolitano = [
+  1451,
+  1452,
+  1454,
+  1457,
+  1459,
+  1461,
+  1463,
+  1465,
+  1467,
+  1634,
+];
+
+/// O capítulo de um sermão citado pelo número, na obra do púlpito dele:
+/// 1 a 347 em New Park Street, 348 a 3563 no Metropolitano. O número do
+/// sermão não é o do capítulo, porque há capítulo que junta números e
+/// número que se divide em dois capítulos; a conta confere com o destino
+/// já registrado no cartão da frase das 66 introduções.
+(String, int)? _capituloDoSermaoCitado(int numero) {
+  if (numero >= 1 && numero <= 347) {
+    var capitulo = numero;
+    for (final (de, ate) in _capitulosJuntosDeNewParkStreet) {
+      if (numero > de) capitulo -= (numero < ate ? numero : ate) - de;
+    }
+    return ('o_pulpito_de_new_park_street', capitulo);
+  }
+  if (numero >= 348 && numero <= 3563) {
+    var capitulo = numero - 347;
+    // 389 e 390 moram num capítulo só.
+    if (numero >= 390) capitulo--;
+    capitulo += _sermoesDivididosDoMetropolitano
+        .where((dividido) => numero > dividido)
+        .length;
+    return ('o_pulpito_do_tabernaculo_metropolitano', capitulo);
+  }
+  return null;
+}
+
+/// As citações que o texto da introdução faz a obra ou sermão da Biblioteca,
+/// já resolvidas: "Sermão N" leva ao capítulo do púlpito, em modo consulta,
+/// e o título inteiro de uma obra da estante leva ao sumário dela. Sermão de
+/// púlpito ainda em inglês só vira link nos recursos extras, como o cartão
+/// da frase: fora deles o texto fica como está, sem prometer toque que não
+/// leva a lugar nenhum. O título de *O Tabernáculo Metropolitano* fica de
+/// fora da busca por título, porque nas introduções ele nomeia o prédio, e
+/// não o livro de história.
+List<_CitacaoNoTexto> _citacoesDoParagrafo(String paragrafo) {
+  final citacoes = <_CitacaoNoTexto>[];
+  for (final achado in RegExp(
+    r'Sermão (\d+)(?:-(\d+))?',
+  ).allMatches(paragrafo)) {
+    final destino = _capituloDoSermaoCitado(int.parse(achado.group(1)!));
+    if (destino == null) continue;
+    final obra = obraParaAbrir(destino.$1);
+    if (obra == null || (obra.textoEmIngles && !Recursos.recursosExtras)) {
+      continue;
+    }
+    citacoes.add(
+      _CitacaoNoTexto(
+        achado.start,
+        achado.end,
+        '/consultar/${destino.$1}/${destino.$2}',
+        'Abrir o ${achado.group(0)} na Biblioteca',
+      ),
+    );
+  }
+  final obras = [
+    for (final obra in obrasDaBiblioteca)
+      if (obra.slug != 'o_tabernaculo_metropolitano_sua_historia_e_obra') obra,
+  ]..sort((a, b) => b.titulo.length.compareTo(a.titulo.length));
+  for (final obra in obras) {
+    for (final achado in RegExp(
+      RegExp.escape(obra.titulo),
+      caseSensitive: false,
+    ).allMatches(paragrafo)) {
+      final sobrepoe = citacoes.any(
+        (c) => achado.start < c.fim && achado.end > c.inicio,
+      );
+      if (sobrepoe) continue;
+      citacoes.add(
+        _CitacaoNoTexto(
+          achado.start,
+          achado.end,
+          '/biblioteca/${obra.slug}',
+          'Abrir ${obra.titulo} na Biblioteca',
+        ),
+      );
+    }
+  }
+  citacoes.sort((a, b) => a.inicio.compareTo(b.inicio));
+  return citacoes;
+}
+
+/// O parágrafo da introdução com as citações sublinhadas e clicáveis, no
+/// mesmo estilo da referência de versículo dos cards da Hoje
+/// ([TabernaculoLinkNoTexto]): sublinhado na cor do texto, alvo de 48 dp e
+/// rótulo próprio para o leitor de tela. O resto do texto continua
+/// selecionável para copiar.
+List<InlineSpan> _spansDoParagrafo(
+  BuildContext context,
+  String paragrafo,
+  TextStyle? estilo,
+) {
+  final spans = <InlineSpan>[];
+  var cursor = 0;
+  for (final citacao in _citacoesDoParagrafo(paragrafo)) {
+    if (citacao.inicio > cursor) {
+      spans.add(TextSpan(text: paragrafo.substring(cursor, citacao.inicio)));
+    }
+    spans.add(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: TabernaculoLinkNoTexto(
+          texto: paragrafo.substring(citacao.inicio, citacao.fim),
+          rotulo: citacao.rotulo,
+          estilo: estilo,
+          aoAbrir: () => context.push(citacao.caminho),
+        ),
+      ),
+    );
+    cursor = citacao.fim;
+  }
+  if (cursor < paragrafo.length) {
+    spans.add(TextSpan(text: paragrafo.substring(cursor)));
+  }
+  return spans;
 }
 
 /// Para onde o toque no cartão da frase leva, já resolvido.
@@ -321,29 +489,6 @@ class _CartaoDaFrase extends StatelessWidget {
           ),
           const SizedBox(height: TabernaculoEspacamento.sp8),
           Text(introducao.atribuicao, style: tema.labelMedium),
-          if (destino != null) ...[
-            const SizedBox(height: TabernaculoEspacamento.sp8),
-            // Wrap, e não Row: com a fonte do sistema bem grande o rótulo não
-            // cabe ao lado da seta e precisa quebrar em vez de estourar.
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: TabernaculoEspacamento.sp8,
-              children: [
-                Text(
-                  destino.rotulo,
-                  style: tema.labelMedium?.copyWith(
-                    color: cor.secondary,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-                FaIcon(
-                  FontAwesomeIcons.arrowRight,
-                  size: 12,
-                  color: cor.secondary,
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );
@@ -360,6 +505,10 @@ class _CartaoDaFrase extends StatelessWidget {
               child: Semantics(
                 container: true,
                 button: true,
+                // Sem linha de link visível: o cartão inteiro já abre o
+                // destino. O rótulo fica só para o leitor de tela anunciar
+                // a ação, junto do aviso de para onde ela leva.
+                label: destino.rotulo,
                 hint: destino.aviso,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),
