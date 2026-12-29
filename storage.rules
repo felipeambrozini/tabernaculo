@@ -13,7 +13,8 @@ service firebase.storage {
     // lib/dados/voz.dart (Voz._urlParaChave). Leitura pública, escrita só
     // via deploy / Admin SDK; nunca pelo app.
     match /audio/{allPaths=**} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow write: if false;
     }
   }

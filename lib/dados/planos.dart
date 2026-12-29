@@ -502,16 +502,19 @@ int contarOutrosParticipantes(Object? participantes, {String? criadoPor}) {
 final _aleatorioSeguro = Random.secure();
 
 /// Um id novo de plano: instante em base 36 mais contador + aleatório.
-/// O contador garante unicidade mesmo em laços apertados; os 32 bits
-/// aleatórios (8 dígitos hex) são o que torna o id de um link
-/// compartilhado difícil de adivinhar — 16 bits era pouco para o único
-/// controle de acesso ao plano.
+/// O contador garante unicidade mesmo em laços apertados; os 128 bits
+/// aleatórios (32 dígitos hex) são o que torna o id de um link
+/// compartilhado inviável de adivinhar por varredura — é o único
+/// controle de acesso ao plano. Ids antigos, mais curtos, seguem válidos.
 String novoIdDePlano() {
   _contadorIdPlano++;
-  final aleatorio = _aleatorioSeguro
-      .nextInt(0x100000000)
-      .toRadixString(16)
-      .padLeft(8, '0');
+  final aleatorio = List.generate(
+    4,
+    (_) => _aleatorioSeguro
+        .nextInt(0x100000000)
+        .toRadixString(16)
+        .padLeft(8, '0'),
+  ).join();
   return '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_contadorIdPlano.toRadixString(36).padLeft(2, '0')}$aleatorio';
 }
 

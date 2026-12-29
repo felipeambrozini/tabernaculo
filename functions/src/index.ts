@@ -329,13 +329,19 @@ export const enviarLembretes = onSchedule(
   // functions não se define runtime por aqui. Cron unix, não "every X
   // minutes": esse atalho não tem forma de dizer "1" (singular quebra o
   // parser do Scheduler).
-  {schedule: "* * * * *", timeZone: "Etc/UTC", timeoutSeconds: 120},
+  {schedule: "* * * * *", timeZone: "Etc/UTC", timeoutSeconds: 120,
+    maxInstances: 1},
   async () => {
     const agora = new Date();
     const ligado = await lerInterruptores();
 
+    // Teto por execução, do mais vencido para o menos: cadastro em massa
+    // (a coleção aceita escrita sem login) não pode estourar o timeout
+    // antes de gravarResultados e travar o push de todo mundo; o restante
+    // entra no minuto seguinte, já com os primeiros reagendados.
     const vencidos = await getFirestore().collection(COLECAO)
-      .where("proximoEnvio", "<=", Timestamp.fromDate(agora)).get();
+      .where("proximoEnvio", "<=", Timestamp.fromDate(agora))
+      .orderBy("proximoEnvio").limit(500).get();
     console.log(`${vencidos.size} lembrete(s) vencido(s).`);
 
     const avaliacoes = vencidos.docs.map((doc) =>
@@ -379,9 +385,12 @@ const SAL_DO_CLIENTE = randomBytes(16).toString("hex");
 const LIMITE_DE_ERROS = new LimitadorDeTaxa();
 
 function ipDoPedido(cabecalho: string | undefined, ip: string | undefined): string {
-  // `x-forwarded-for` traz a cadeia inteira; o primeiro é o cliente.
-  const primeiro = cabecalho?.split(",")[0]?.trim();
-  return primeiro || ip || "desconhecido";
+  // `x-forwarded-for` traz a cadeia inteira e o chamador pode prepend um
+  // endereço falso; o último item é o que a infraestrutura do Google
+  // acrescentou, esse não é forjável pelo cliente.
+  const partes = cabecalho?.split(",").map((parte) => parte.trim())
+    .filter((parte) => parte.length > 0);
+  return partes?.[partes.length - 1] || ip || "desconhecido";
 }
 
 export const registrarErro = onRequest(
@@ -399,8 +408,9 @@ export const registrarErro = onRequest(
       resposta.status(405).json({ok: false});
       return;
     }
-    // Content-Length ausente (chunked) passa e é barrado no formato abaixo.
-    const tamanho = Number(pedido.get("content-length") ?? "0");
+    // Content-Length pode faltar (chunked) ou mentir: vale o corpo bruto.
+    const tamanho = pedido.rawBody?.length ??
+      Number(pedido.get("content-length") ?? "0");
     if (Number.isFinite(tamanho) && tamanho > TAMANHO_MAXIMO_DO_RELATORIO) {
       resposta.status(413).json({ok: false});
       return;

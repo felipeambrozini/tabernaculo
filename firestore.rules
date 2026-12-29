@@ -46,6 +46,7 @@ service cloud.firestore {
     function admin() {
       return request.auth != null &&
           request.auth.token.email == 'felipe.anegrini@gmail.com' &&
+          request.auth.token.email_verified == true &&
           request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
@@ -90,6 +91,8 @@ service cloud.firestore {
     //   recursosExtrasAtivo      bool — a revista e os sermões
     //                            (ausente vale DESLIGADO: só liga quando os
     //                            áudios existirem)
+    //   bibliotecaDivididaAtivo  bool — Biblioteca em Livros e Sermões
+    //                            (ausente vale ligado)
     //   atualizadoEm             timestamp do servidor, gravado em toda escrita
     //
     // Leitura pública: o gating precisa funcionar sem login (quem não
@@ -107,7 +110,8 @@ service cloud.firestore {
           'cronogramaAtivo', 'manhaAtivo', 'noiteAtivo', 'promessasAtivo',
           'ouvirTextosAtivo', 'bibliotecaAtiva',
           'comentarioNoCapituloAtivo', 'loginAppleAtivo',
-          'interpreteAtivo', 'recursosExtrasAtivo', 'atualizadoEm'
+          'interpreteAtivo', 'recursosExtrasAtivo',
+          'bibliotecaDivididaAtivo', 'atualizadoEm'
         ]);
         let boolOk = (!('conversasAtivas' in dados) || dados.conversasAtivas is bool) &&
             (!('planoPersonalizadoAtivo' in dados) || dados.planoPersonalizadoAtivo is bool) &&
@@ -121,7 +125,9 @@ service cloud.firestore {
                 dados.comentarioNoCapituloAtivo is bool) &&
             (!('loginAppleAtivo' in dados) || dados.loginAppleAtivo is bool) &&
             (!('interpreteAtivo' in dados) || dados.interpreteAtivo is bool) &&
-            (!('recursosExtrasAtivo' in dados) || dados.recursosExtrasAtivo is bool);
+            (!('recursosExtrasAtivo' in dados) || dados.recursosExtrasAtivo is bool) &&
+            (!('bibliotecaDivididaAtivo' in dados) ||
+                dados.bibliotecaDivididaAtivo is bool);
         let emailsOk = (!('emailsComConversas' in dados) ||
             (dados.emailsComConversas is list && dados.emailsComConversas.size() < 5000)) &&
             (!('emailsComPlanos' in dados) ||
@@ -151,6 +157,7 @@ service cloud.firestore {
     match /convidados/{email} {
       function meuConvite() {
         return provedorConfiavel() &&
+            request.auth.token.email_verified == true &&
             request.auth.token.email.lower() == email;
       }
 
@@ -639,7 +646,9 @@ service cloud.firestore {
                 (dados.minutosInterpreteNoite is int &&
                     dados.minutosInterpreteNoite >= 0 &&
                     dados.minutosInterpreteNoite < 1440)) &&
-            dados.fuso is string && dados.fuso.size() < 100;
+            dados.fuso is string && dados.fuso.size() < 100 &&
+            dados.fuso.matches('^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$') &&
+            id.size() >= 10 && id.size() < 512;
       }
 
       // App Check OPCIONAL nesta coleção, de propósito: aparelhos sem

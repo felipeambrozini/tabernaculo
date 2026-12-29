@@ -31,3 +31,22 @@ updates:
     commit-message:
       prefix: "chore(ci)"
       include: "scope"
+
+  # Cloud Functions e testes de regras (npm): sem isto, correção de
+  # segurança de firebase-admin/functions não vira PR.
+  - package-ecosystem: "npm"
+    directories:
+      - "/functions"
+      - "/test_regras"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "functions"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"

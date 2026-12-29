@@ -16,7 +16,7 @@ import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp,
   collection, query, where, getDocs, arrayUnion, arrayRemove,
 } from 'firebase/firestore';
-import {ref, uploadBytes, deleteObject} from 'firebase/storage';
+import {ref, uploadBytes, deleteObject, listAll} from 'firebase/storage';
 
 const daRaiz = (arquivo) =>
   readFileSync(new URL(`../${arquivo}`, import.meta.url), 'utf8');
@@ -37,13 +37,13 @@ const semGoogle = env.authenticatedContext('carol',
 const anonimo = env.unauthenticatedContext();
 const carolDoGoogle = env.authenticatedContext('carol-google', google);
 const dono = env.authenticatedContext('dono', {
-  email: 'felipe.anegrini@gmail.com', ...google,
+  email: 'felipe.anegrini@gmail.com', email_verified: true, ...google,
 });
 const donoPorApple = env.authenticatedContext('dono-apple', {
   email: 'felipe.anegrini@gmail.com', ...apple,
 });
 const outroEmail = env.authenticatedContext('intruso', {
-  email: 'outro@example.com', ...google,
+  email: 'outro@example.com', email_verified: true, ...google,
 });
 
 let falhas = 0;
@@ -73,6 +73,8 @@ await caso('outro usuário não apaga a foto alheia',
   assertFails(deleteObject(fotoDaAlice(bob))));
 await caso('anônimo não apaga foto',
   assertFails(deleteObject(fotoDaAlice(anonimo))));
+await caso('anônimo não lista os áudios (get público, list negado)',
+  assertFails(listAll(ref(anonimo.storage(), 'audio'))));
 await caso('ninguém sobe arquivo com o nome de outro uid',
   assertFails(uploadBytes(ref(bob.storage(), 'fotos_de_perfil/alice.jpg'), jpeg,
     {contentType: 'image/jpeg'})));
@@ -392,6 +394,12 @@ await caso('dono grava interpreteAtivo em config/recursos',
 await caso('recusa interpreteAtivo que não é bool',
   assertFails(setDoc(recursos(dono),
     {interpreteAtivo: 'sim', atualizadoEm: serverTimestamp()})));
+await caso('dono grava bibliotecaDivididaAtivo em config/recursos',
+  assertSucceeds(setDoc(recursos(dono),
+    {bibliotecaDivididaAtivo: false, atualizadoEm: serverTimestamp()}, {merge: true})));
+await caso('recusa bibliotecaDivididaAtivo que não é bool',
+  assertFails(setDoc(recursos(dono),
+    {bibliotecaDivididaAtivo: 'sim', atualizadoEm: serverTimestamp()})));
 await caso('recusa campo desconhecido em config/recursos, mesmo vindo do dono',
   assertFails(setDoc(recursos(dono), {campoInventado: 1, atualizadoEm: serverTimestamp()})));
 await caso('outro e-mail não grava config/recursos',
@@ -426,7 +434,7 @@ await caso('recusa convite com e-mail em maiúsculas',
 await caso('convidado lê o próprio convite',
   assertSucceeds(getDoc(convite(outroEmail, 'outro@example.com'))));
 const comEmail = (uid, email, provedor = 'google.com') =>
-  env.authenticatedContext(uid, {email, firebase: {sign_in_provider: provedor}});
+  env.authenticatedContext(uid, {email, email_verified: true, firebase: {sign_in_provider: provedor}});
 
 await caso('conta sem e-mail no token não lê o convite alheio',
   assertFails(getDoc(convite(alice, 'outro@example.com'))));
@@ -648,6 +656,9 @@ await caso('cliente não grava ultimoEnvioInterpreteManha (só a Function)',
     {...lembreteComInterprete, ultimoEnvioInterpreteManha: '2026-12-26'})));
 await caso('cliente não grava proximoEnvio (só a Function, via Admin SDK)',
   assertFails(setDoc(lembreteAnonimo(fid), {...lembretePorFid, proximoEnvio: 'x'})));
+await caso('lembrete com fuso fora do formato IANA é recusado',
+  assertFails(setDoc(lembreteAnonimo(fid),
+    {...lembretePorFid, fuso: 'America/Sao Paulo'})));
 await caso('lista de lembretes é negada',
   assertFails(getDocs(collection(anonimo.firestore(), 'lembretes'))));
 
