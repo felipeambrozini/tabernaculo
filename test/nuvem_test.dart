@@ -64,6 +64,77 @@ void main() {
       },
     );
 
+    test(
+      'desligar e religar lembretes dentro do debounce não envia o desligado',
+      () async {
+        final estado = await Estado.abrir();
+        await estado.definirLembretesAtivos(true);
+        final enviados = <String>[];
+        final sincronia = Sincronia(
+          estado: estado,
+          nome: 'lembretes',
+          serializar: estado.serializarLembretes,
+          fundir: (remota) => fundirLembretesDaConta(estado, remota),
+          puxar: () async => estado.serializarLembretes(),
+          empurrar: (copia) async => enviados.add(copia),
+          atraso: const Duration(milliseconds: 20),
+        );
+        await sincronia.comecar();
+
+        // O gesto de reativar: desliga e religa antes de o debounce disparar.
+        await estado.definirLembretesAtivos(false);
+        await estado.definirLembretesAtivos(true);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+
+        expect(
+          enviados,
+          isEmpty,
+          reason:
+              'o desligado do meio não pode subir sozinho: a conta ficaria '
+              'desligada e a próxima abertura desligaria o interruptor aqui',
+        );
+        expect(estado.lembretesAtivos, isTrue);
+        sincronia.parar();
+      },
+    );
+
+    test(
+      'religar enquanto o desligado ainda voa agenda o religado depois',
+      () async {
+        final estado = await Estado.abrir();
+        await estado.definirLembretesAtivos(true);
+        final enviados = <String>[];
+        final voo = Completer<void>();
+        final sincronia = Sincronia(
+          estado: estado,
+          nome: 'lembretes',
+          serializar: estado.serializarLembretes,
+          fundir: (remota) => fundirLembretesDaConta(estado, remota),
+          puxar: () async => estado.serializarLembretes(),
+          empurrar: (copia) async {
+            enviados.add(copia);
+            if (enviados.length == 1) await voo.future;
+          },
+          atraso: Duration.zero,
+        );
+        await sincronia.comecar();
+
+        await estado.definirLembretesAtivos(false);
+        await assentar();
+        expect(enviados, hasLength(1), reason: 'o desligado já saiu');
+
+        await estado.definirLembretesAtivos(true);
+        voo.complete();
+        await assentar();
+        await assentar();
+
+        expect(enviados, hasLength(2));
+        expect(json.decode(enviados.last)['ativo'], isTrue);
+        expect(estado.lembretesAtivos, isTrue);
+        sincronia.parar();
+      },
+    );
+
     test('mudar a última leitura envia e a leitura remota desce', () async {
       final estado = await Estado.abrir();
       var envios = 0;

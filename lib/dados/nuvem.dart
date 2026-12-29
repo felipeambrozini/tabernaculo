@@ -241,7 +241,16 @@ class Sincronia {
   void _aoMudar() {
     if (_parada) return;
     final copia = _serializar();
-    if (copia == _ultimaCopia) return;
+    if (copia == _ultimaCopia) {
+      // Voltou ao que a conta já tem (desligar e religar os lembretes dentro
+      // do debounce): o envio agendado da ida precisa cair, senão ele sobe
+      // sozinho, a conta fica com o estado do meio e a próxima abertura
+      // funde esse estado por cima do local.
+      _pendente?.cancel();
+      _pendente = null;
+      _pendenteCopia = null;
+      return;
+    }
     _pendente?.cancel();
     _pendenteCopia = copia;
     _pendente = Timer(atraso, _enviarPendente);
@@ -293,6 +302,11 @@ class Sincronia {
       _pendente?.cancel();
       _pendente = null;
       _pendenteCopia = null;
+    } else if (_pendente == null && !_parada && _serializar() != copia) {
+      // Mudou (e voltou) enquanto o envio voava: na volta, `_aoMudar`
+      // comparou com a base antiga e não agendou nada, então sem isto o
+      // estado atual nunca subiria e a conta ficaria com o do meio.
+      _aoMudar();
     }
   }
 
