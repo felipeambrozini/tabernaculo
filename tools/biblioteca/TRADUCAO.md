@@ -3,6 +3,30 @@
 Regras para traduzir um livro de Spurgeon do inglês para o português do Brasil no
 pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
 
+## Estrutura atual dos livros
+
+- Mudança geral de 28/12/2026: não existe mais uma obra por JSON na
+  Biblioteca. Todo livro, comum, de sermões ou revista, é uma pasta em
+  `assets/biblioteca/<seção>/<slug>/`, com `seção` sendo `livros`,
+  `sermoes` ou `revista`, um `indice.json` leve e um JSON por capítulo,
+  sem zero à esquerda (`1.json`, `2.json`...). Na revista, os capítulos
+  ficam numa pasta por ano dentro da pasta da obra
+  (`a_espada_e_a_colher_de_pedreiro/1865/1.json`...).
+- Tradução, revisão e livro novo são entregues nesse formato dividido.
+  Um JSON único montado em `tools/biblioteca/montados/` é só arquivo de
+  trabalho e conferência, nunca o asset final. O `_en` completo também
+  é só fonte em `tools/biblioteca/`; o trabalho é capítulo a capítulo.
+- Ao corrigir um capítulo já publicado, corrija o arquivo dele na pasta
+  da obra e atualize a entrada correspondente no `indice.json` se
+  título, metadados ou o começo do texto (`inicio`) mudarem.
+- A mesma divisão vale fora da Biblioteca: a Bíblia é uma pasta por
+  livro, com um JSON por capítulo (`assets/biblia/joao/3.json`), e cada
+  devocional é uma pasta com um JSON por dia, sem zero
+  (`assets/devocionais/manha_noite/1-1.json`), sempre com `indice.json`
+  ao lado. Introduções, comentários e falas divinas ficam em
+  `assets/biblia/introducoes/`, `assets/biblia/comentarios/` e
+  `assets/biblia/falas_divinas/`.
+
 ## Fonte e estante
 
 - O original inglês vem de texto em HTML (Grace Gems, CCEL, spurgeon.org,
@@ -123,7 +147,9 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   aviso da editora (índice de textos, venda de volumes): sai na tradução.
 - Tamanho: o asset de cada uma dessas obras, no formato de sempre, passa muito
   do maior de hoje (*Tesouro de Davi*, 3,7 MB). O *New Park Street* deve ficar
-  em uns 14 MB, um JSON só em `assets/biblioteca/sermoes/`. O *Tabernáculo
+  em uns 14 MB, dividido como as outras obras, na pasta
+  `assets/biblioteca/sermoes/o_pulpito_de_new_park_street/`, com
+  `indice.json` e um JSON por sermão. O *Tabernáculo
   Metropolitano* passa de 100 MB inteiro, então ele é dividido, um JSON por
   sermão, e é assim que ele fica traduzido (desenho do usuário, 28/12/2026):
   na pasta `assets/biblioteca/sermoes/o_pulpito_do_tabernaculo_metropolitano/`,
@@ -190,14 +216,16 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   que já foi rodado. Só o *Metropolitano* é renomeado, pelo
   `ajustar_metropolitano.py`.
 - Tradução de obra dividida (decisão do usuário em 28/12/2026): a tradução
-  é feita nesses JSON divididos, um arquivo por sermão ou texto, e não no
-  `_en` completo. Vale para o *Tabernáculo Metropolitano*, já dividido, e
-  para qualquer obra que dividir depois, como o *New Park Street* e a
-  revista. Cada arquivo em inglês é a tarefa e a fonte da conferência
-  (`1_en.json` vira `1.json` traduzido, com `tema` classificado, e a
-  entrada dele no `indice.json` acompanha); não se traduz, revisa nem monta
-  a obra a partir do `_en` completo, que fica em `tools/biblioteca/` só
-  como fonte da divisão. Sermão ou texto traduzido entra no git sozinho.
+  é feita nesses JSON divididos, um arquivo por capítulo, sermão ou
+  texto, e não no `_en` completo. Vale para toda a Biblioteca, livros
+  comuns inclusive (*Os Saleiros* e *Tesouro de Davi* também são pasta
+  com capítulos), e não só para os púlpitos e a revista. Cada arquivo em
+  inglês é a tarefa e a fonte da conferência (`1_en.json` vira `1.json`
+  traduzido, com `tema` classificado quando a obra usa tema, e a entrada
+  dele no `indice.json` acompanha); não se traduz, revisa nem monta a
+  obra a partir do `_en` completo, que fica em `tools/biblioteca/` só
+  como fonte da divisão. Capítulo, sermão ou texto traduzido entra no
+  git sozinho, com a entrada do índice junto.
 - *Farm Sermons* já está na estante como *Conversas com Lavradores*.
 - *The Interpreter; or, Scripture for Family Worship* não vai para a
   Biblioteca: as 732 leituras (366 dias, manhã e noite) vão para a aba
@@ -219,8 +247,9 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   introduções dos livros do trecho: em 1º de janeiro, *O Intérprete* traz antes
   do texto as introduções de Gênesis e de João (`TabernaculoAberturaDeLivro`,
   uma por livro). A data e o período são os mesmos nos dois blocos. O asset é
-  `assets/devocionais/interprete/o_interprete.json`, com a chave de *Manhã e Noite*
-  (`"17-01": {"manha": {...}, "noite": {...}}`). Cada leitura traz título,
+  a pasta `assets/devocionais/interprete/`, com `indice.json` e um JSON
+  por dia sem zero (`17-1.json`, com `manha` e `noite` dentro; a chave
+  `data` do índice continua `DD-MM`). Cada leitura traz título,
   referência da leitura, introdução, a lista de blocos (versículo, do texto do
   app, ou comentário de Spurgeon, em itálico) e o comentário final. O link leva
   o livro (`/devocional/manha?livro=interprete`), e o livro entra desligado, por
@@ -239,8 +268,9 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   criar outro para as obras. A divisão da Biblioteca em abas tem interruptor
   próprio, `bibliotecaDivididaAtivo` (ver "Sermões e revista na Biblioteca"
   abaixo). A tradução por
-  capítulo e o conversor foram apagados em 25/12/2026: corrija o texto direto em
-  `assets/devocionais/interprete/o_interprete.json` (se mudar uma referência, atualize
+  capítulo e o conversor foram apagados em 25/12/2026: corrija o texto
+  direto no arquivo do dia em `assets/devocionais/interprete/` (se mudar
+  uma referência, atualize
   também `im` e `in` em `functions/src/assets/conteudo-lembretes.json`; o
   `test/interprete_test.dart` acusa a diferença). O áudio é um MP3 por
   leitura, com versículos e comentários, gerado por
@@ -261,7 +291,10 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   Pedreiro*;
   4. *O Púlpito do Tabernáculo Metropolitano*. A revista entra completa, de
   1865 a 1892, numa atualização só: nada de lançar por partes ou por ano. Cada
-  obra entra no app já com texto e áudio: nada de texto primeiro e mp3 depois.
+  obra entra no app já com texto e áudio: nada de texto primeiro e mp3
+  depois, exceto os sermões, que são liberados quando estiverem
+  traduzidos, sem esperar gerar o áudio (decisão do usuário em
+  28/12/2026).
   Na geração (duas contas do Kaggle, 30h por semana cada), o *New Park Street*
   leva cerca de 67h e o *Tabernáculo Metropolitano* cerca de 674h. Por isso os
   dois púlpitos entram separados: o *New Park Street* completo primeiro, e o
@@ -273,12 +306,15 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   pausou em 1868 e volta em 1869.
 - Revisão dos livros do app: o Opus compara cada capítulo com o inglês do
   livro (domínio público; os originais já não estão no repositório) e corrige
-  direto em `assets/biblioteca/<seção>/<slug>.json`.
+  direto no arquivo do capítulo, em
+  `assets/biblioteca/<seção>/<slug>/<capítulo>.json`, atualizando a
+  entrada dele no `indice.json` da pasta se título ou `inicio` mudarem.
   - os erros que se repetem estão na lista de `a_espada_e_a_trolha_brief.md`,
     seção "Revisão (Opus)";
   - não junte nem divida parágrafos: favoritos e notas do leitor são guardados
     pelo número do parágrafo;
-  - copie o JSON corrigido para `audio_gen/assets/livros` e liste em
+  - copie os capítulos corrigidos para a pasta da obra em
+    `audio_gen/assets/biblioteca/<seção>/<slug>/` e liste em
     `audio_gen/textos_alterados.md` só os capítulos que mudaram, para regerar
     o MP3;
   - *Lições aos Meus Alunos*: os capítulos 4 e 12 já foram revisados em 22/12.
@@ -305,37 +341,28 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
     `licoes_aos_meus_alunos`, `esbocos_de_sermoes`, `autobiografia`,
     `tesouro_de_davi`.
 - Como os sermões e a revista entram no app (decisão do usuário em
-  22/12/2026; ainda não há código). Um livro comum é um JSON só, lido inteiro
-  ao abrir; nessas obras isso travaria a tela, sobretudo na web. Então:
+  22/12/2026, atualizada em 28/12/2026). Desde 28/12/2026 o formato
+  dividido vale para toda a Biblioteca, livros comuns inclusive (ver
+  "Estrutura atual dos livros" e "Divisão por tamanho" acima):
   - um JSON por texto, como já sai em `<slug>_pt/`, e um índice leve à parte.
     Só o texto aberto é carregado;
-  - *New Park Street* e *A Espada e a Colher de Pedreiro* ficam nos assets do
-    app. *O Púlpito do Tabernáculo Metropolitano* (cerca de 140 MB) fica no
-    Storage, como os mp3, só com o índice no app;
+  - os textos de todas as obras, inclusive o *Tabernáculo
+    Metropolitano*, ficam dentro do app, nos assets, e não no Storage
+    (decisão do usuário em 28/12/2026; revisar só se um dia ele decidir
+    subir nas lojas). Só os áudios ficam na nuvem, por serem 12 GB;
   - nos assets, cada obra é uma pasta `assets/biblioteca/<seção>/<slug>/`,
     declarada no `pubspec.yaml` pelo script de divisão, com o índice e os
-    textos. Desde 28/12/2026 o formato dividido vale também para os
-    livros comuns (ver "Divisão por tamanho" acima), não só para os
-    sermões e a revista;
-  - os textos do *Tabernáculo Metropolitano* ficam em
-    `tools/biblioteca/o_pulpito_do_tabernaculo_metropolitano_pt/`, que está
-    no `.git/info/exclude`, e nunca em `assets/`. Só o índice vai para
-    `assets/livros/` e para o git. O usuário sobe os textos com
-    `gcloud storage cp`, como os mp3, para `textos/<slug>/` no bucket;
-  - a cópia de segurança desses textos é o próprio Storage: o usuário sobe a
-    pasta a cada leva revisada. Não a apague no fechamento do livro;
-  - antes de publicar o app com esse índice, confira se todos os textos
-    subiram e libere a leitura de `textos/` no `storage.rules` (hoje só
-    `audio/` é pública);
+    textos;
   - nome do arquivo: a posição do capítulo na obra, sem zero à esquerda
     (`1.json`, `2.json`...), e o `arquivo` do índice aponta para ele. Na
     revista, a pasta é a do ano e o número segue a ordem dos textos
     dentro do ano (`1865/1.json`). O índice se chama `indice.json`
     (`indice_en.json` em inglês);
   - para o áudio, copie a pasta (os três, inclusive o *Tabernáculo
-    Metropolitano*) para `audio_gen/assets/livros/<slug>/`. O
-    `gerar_livros.py` lê a pasta, e a variável `FAIXA` ("348-1900") divide
-    a obra entre as contas do Kaggle;
+    Metropolitano*) para `audio_gen/assets/biblioteca/<seção>/<slug>/`.
+    Os geradores por seção (`gerar_livros.py`, `gerar_sermoes.py` e
+    `gerar_revista.py`) leem a pasta, e a variável `FAIXA` ("348-1900")
+    divide a obra entre as contas do Kaggle;
   - índice dos sermões: número, título, referência bíblica e data. O número
     não é a posição na lista (o índice 19 é o sermão 21). Tudo sai do que já
     se traduz: número e título do `titulo`, data do primeiro parágrafo
@@ -350,11 +377,11 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
 - Sermões e revista na Biblioteca (desenho de 28/12/2026, já implementado,
   que troca o simplificado de 25/12/2026):
   - a Biblioteca é dividida em abas Livros | Revistas | Sermões | Meus
-    planos, atrás do recurso extra `bibliotecaDivididaAtivo` em
-    `config/recursos`, desligado por padrão: só a conta do dono vê a
-    dividida, e ele libera para todos no painel quando estiver concluído,
-    igual a *O Intérprete*. Sem a flag, os demais veem a Biblioteca de
-    sempre;
+    planos. Desde 28/12/2026 ela está liberada para o público em Livros
+    e Sermões, com Meus planos; a aba Revistas, a revista e os dois
+    púlpitos continuam só nos recursos extras, até concluírem. O
+    interruptor `bibliotecaDivididaAtivo` em `config/recursos` continua
+    existindo e o painel pode desligar de volta;
   - obras cujos capítulos são sermões ficam na seção Sermões, inclusive as
     que já estão na estante (*Esboços de Sermões*, *Cristo no Antigo
     Testamento* e as outras declaradas `deSermoes`), além dos dois púlpitos
@@ -363,8 +390,10 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   - o filtro pelos 66 livros da Bíblia no sumário dos livros de sermões já
     está implementado de forma dinâmica: declarar a obra `deSermoes` basta
     para ela nascer com o filtro, que lê o texto-base de cada capítulo;
-  - a divisão é só da tela: Storage e áudios continuam em `livros/<slug>`,
-    sem excluir nem subir de novo;
+  - o áudio no Storage segue a mesma estrutura:
+    `audio/biblioteca/livros/<slug>/`, `audio/biblioteca/sermoes/<slug>/`
+    e `audio/biblioteca/revista/<slug>/`, com introduções e comentários
+    dentro de `audio/biblia/` (migração de 28/12/2026);
   - ao tocar na capa de um púlpito ou da revista, quando a obra existir, a
     tela dela abre com a busca e os filtros no lugar da lista simples de
     capítulos;
@@ -454,7 +483,8 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   Sermões* e depois *Os Saleiros* completo. Vale no lugar da regra do próximo
   livro abaixo.
 - O próximo livro é o que tem capa em `assets/imagens/capa_<slug>.webp` e ainda
-  não tem `assets/biblioteca/<seção>/<slug>.json`, na ordem da estante.
+  não tem a pasta `assets/biblioteca/<seção>/<slug>/` com `indice.json`,
+  na ordem da estante.
 
 ## Processo
 
@@ -493,20 +523,23 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
   4. `<slug>_en.json` e `<slug>_revisao.txt` ficam para a revisão do Opus,
      que compara o `_en.json` com `montados/<slug>.json` e com o
      relatório, corrige o livro montado direto e só então apaga os dois;
-  5. só com a revisão do Opus aprovada o livro vai de `montados/` para
-     `assets/biblioteca/<seção>/<slug>.json`, junto com a entrada em `obrasDaBiblioteca`.
-     Livro em `assets/biblioteca/` fora do catálogo quebra o teste da Biblioteca
-     e barra o push.
+  5. só com a revisão do Opus aprovada o livro sai de `montados/` para
+     `assets/biblioteca/<seção>/<slug>/`, já dividido: `indice.json` leve
+     mais um JSON por capítulo sem zero (`1.json`, `2.json`...), junto com
+     a entrada em `obrasDaBiblioteca` e a entrada da pasta no
+     `pubspec.yaml`. O JSON único de `montados/` nunca vai para
+     `assets/` como está. Livro em `assets/biblioteca/` fora do catálogo
+     quebra o teste da Biblioteca e barra o push.
 - No fim da leva, um commit só: assets dos livros, capas, entradas em
   `obrasDaBiblioteca`, teste, docs e o que ficar em `tools/`, com o bump de
   versão (livro novo é funcionalidade nova: minor +1, patch 0, `+N` +1). A
   mensagem segue o formato de notas de versão ("Versão X.Y.Z: ...", corpo para
   quem lê ou testa), porque o `distribute-android.yml` usa o último commit como
   release notes. Commit e push só com o OK do usuário.
-- Depois que o livro estiver em `assets/biblioteca/<seção>/`, copie o
-  `<slug>.json` para `../audio_gen/assets/livros/` (fora deste
-  repositório), onde o
-  `gerar_livros.py` gera os mp3 (`LIVROS=<slug>`).
+- Depois que o livro estiver em `assets/biblioteca/<seção>/<slug>/`,
+  copie a pasta dele para
+  `../audio_gen/assets/biblioteca/<seção>/<slug>/` (fora deste
+  repositório), onde o gerador da seção gera os mp3.
 
 ## Fidelidade
 
@@ -560,7 +593,8 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
 ## Escritura
 
 - Não traduza versículo bíblico. Copie o texto literal de
-  `assets/biblia/<livro>.json` (campo `capitulos.<capítulo>.versiculos.<versículo>`),
+  `assets/biblia/<livro>/<capítulo>.json` (campo
+  `versiculos.<versículo>`),
   com a referência no nome português do livro (`João 3:16`, `Salmo 119:18`). O
   texto do asset é a versão que o app exibe; a tradução não pode divergir dele.
 - Citações bíblicas entre aspas retas. Quando o original citar a King James de
@@ -632,8 +666,9 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
   filtro (`tema` e `ano` na revista; número, `tema`, `ano` e livro da Bíblia
   do texto-base nos púlpitos), como registrado em "Sermões e revista na
   Biblioteca".
-- O arquivo final do capítulo, `<slug>_pt/NN.json` (NN = índice + 1, com dois
-  dígitos), junta as partes e acrescenta `"citacoes"`: uma lista de
+- O arquivo de trabalho do capítulo, `<slug>_pt/NN.json` (NN = índice + 1,
+  com dois dígitos; o asset final na pasta da obra é sem zero, `1.json`),
+  junta as partes e acrescenta `"citacoes"`: uma lista de
   `{"ref": "joao 3:16", "trecho": "..."}`, uma por citação bíblica entre
   aspas, com `ref` no nome do arquivo de `assets/biblia` e `trecho` copiado
   literalmente do versículo do asset e do texto traduzido. Sem citação, a
