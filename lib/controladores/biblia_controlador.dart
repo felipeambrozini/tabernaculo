@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/audio_offline.dart';
 import '../dados/canon.dart';
 import '../dados/estado.dart';
 import '../dados/recursos.dart';
+import '../dados/sons.dart';
 import '../dados/voz.dart';
 import '../funcoes/aviso.dart';
 import '../telas/busca.dart';
@@ -195,6 +198,14 @@ class BibliaControlador extends ChangeNotifier {
     final proximaChave = chaveDeCapitulo(proximo.$1, proximo.$2);
     if (!await _temAudioPara(proximaChave)) return;
     if (!context.mounted) return;
+    // O sinal marca a virada antes da narração nova: toca e espera a
+    // batida assentar, para não falar por cima dela. Com animações
+    // reduzidas ele não toca, e a espera não atrasa a troca.
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      unawaited(Sons.trocaDeCapitulo());
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      if (!context.mounted) return;
+    }
     passarCapitulo(context, 1);
     if (!context.mounted) return;
     try {

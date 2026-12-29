@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/estado.dart';
 import '../dados/nuvem.dart';
 import '../dados/planos.dart';
 import '../dados/planos_nuvem.dart';
+import '../dados/sons.dart';
 import 'aviso.dart';
 import 'conclusao_do_plano.dart';
 
@@ -38,6 +41,7 @@ Future<bool> gravarDiaDoPlano(
       mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
       return false;
     }
+    if (lido) unawaited(Sons.conclusao());
     return true;
   }
   final atual =
@@ -61,6 +65,7 @@ Future<bool> gravarDiaDoPlano(
   }
   try {
     await PlanosNaNuvem.instancia.gravarDias(plano.id, numero, lido);
+    if (lido) unawaited(Sons.conclusao());
     return true;
   } on PlanosNaNuvemExcecao catch (erro) {
     await estado.substituirLidosDoPlano(plano.id, atual);

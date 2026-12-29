@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/conteudo.dart';
@@ -6,6 +8,7 @@ import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
 import '../dados/planos.dart';
+import '../dados/sons.dart';
 import 'aviso.dart';
 import 'dia_do_plano.dart';
 import 'convite_para_marcar.dart';
@@ -100,6 +103,7 @@ Future<void> marcarDiaDaLeituraAoTerminar(
         }
         return;
       }
+      unawaited(Sons.conclusao());
       if (!context.mounted) return;
       mostrarAviso(
         context,

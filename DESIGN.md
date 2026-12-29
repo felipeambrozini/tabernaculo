@@ -636,7 +636,12 @@ enquanto baixa e o resto que a lista mandar para o caso.
   anterior com aviso discreto. Falha de rede na sincronização mantém o dado
   neste aparelho, avisa sem alarde e tenta de novo pela marca pendente.
 - **Celebração:** concluir dia, semana, livro ou plano ganha celebração
-  curta do metal, uma vez só, sem bloquear o próximo toque.
+  curta do metal, uma vez só, sem bloquear o próximo toque. Fechar a
+  leitura de um dia do plano toca também um sino curto sintetizado no
+  app (`lib/dados/sons.dart`), e a troca de capítulo na reprodução
+  contínua do áudio, um sinal discreto antes da narração nova; os dois
+  em volume baixo, parados com animações reduzidas e sem arquivo de som
+  para baixar.
 - **Digitando e typewriter no chat:** os pontinhos mostram que a resposta
   vem, e ela aparece em streaming, conforme é gerada, na mesma fala da
   persona. Resposta que chegou sem streaming se revela como typewriter;

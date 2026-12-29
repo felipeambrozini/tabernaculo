@@ -2,6 +2,7 @@ import 'package:tabernaculo/dados/dia_da_leitura.dart';
 import 'package:tabernaculo/dados/estado.dart';
 import 'package:tabernaculo/dados/nuvem.dart';
 import 'package:tabernaculo/dados/planos.dart';
+import 'package:tabernaculo/dados/sons.dart';
 import 'package:tabernaculo/funcoes/marcar_dia_da_leitura.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,14 +19,22 @@ DiaDePlano _diaDoPlano(String planoId, [int numero = 1]) =>
 void main() {
   late Estado estado;
   late BuildContext contexto;
+  final sonsTocados = <String>[];
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     // O ramo do cronograma só marca com conta.
     Nuvem.instancia.logadoForcado = true;
     estado = Estado(await SharedPreferences.getInstance());
+    Sons.aoTocarParaTestes = sonsTocados.add;
+    Sons.semAnimacoesParaTestes = false;
   });
-  tearDown(() => Nuvem.instancia.logadoForcado = null);
+  tearDown(() {
+    Nuvem.instancia.logadoForcado = null;
+    Sons.aoTocarParaTestes = null;
+    Sons.semAnimacoesParaTestes = null;
+    sonsTocados.clear();
+  });
 
   /// Uma tela com um Scaffold, para o aviso ter onde aparecer.
   Future<void> montar(WidgetTester tester) async {
@@ -71,6 +80,7 @@ void main() {
       await registrarCapituloLidoDoDia(contexto, estado, duas, 'salmos', 1);
       await tester.pump();
       expect(estado.foiLido(_chave), isTrue);
+      expect(sonsTocados, ['conclusao']);
       expect(
         find.textContaining('Leitura do dia marcada como lida'),
         findsOneWidget,

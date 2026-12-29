@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/estado.dart';
+import '../dados/sons.dart';
 import 'aviso.dart';
 
 /// Marca ou desmarca o dia como lido e oferece voltar no mesmo gesto.
@@ -16,9 +19,14 @@ void alternarLidoComDesfazer(
 ) {
   final estavaLido = estado.foiLido(chave);
   final mensageiro = ScaffoldMessenger.of(context);
-  estado.alternarLido(chave).catchError((_) {
-    mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
-  });
+  estado
+      .alternarLido(chave)
+      .then((_) {
+        if (!estavaLido) unawaited(Sons.conclusao());
+      })
+      .catchError((_) {
+        mostrarErroNo(mensageiro, 'Não foi possível salvar. Tente de novo');
+      });
   // Confirmação de um toque só, não um erro: aparece e some sozinho, sem
   // depender do "Desfazer" para fechar.
   mostrarAviso(

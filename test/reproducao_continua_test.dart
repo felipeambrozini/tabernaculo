@@ -6,6 +6,7 @@ import 'package:tabernaculo/dados/audio_offline.dart';
 import 'package:tabernaculo/dados/conteudo.dart';
 import 'package:tabernaculo/dados/estado.dart';
 import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/dados/sons.dart';
 import 'package:tabernaculo/dados/voz.dart';
 import 'package:tabernaculo/funcoes/aviso.dart';
 import 'package:tabernaculo/telas/biblia.dart';
@@ -69,6 +70,7 @@ class LeitorFalsoDaSequencia implements LeitorDeAudio {
 
 void main() {
   late LeitorFalsoDaSequencia leitor;
+  final sonsTocados = <String>[];
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -80,6 +82,8 @@ void main() {
     // teste de widget, a checagem de disponibilidade nunca resolveria.
     AudioOffline.temOfflineParaTeste = (_) => false;
     Recursos.ouvirTextosForcado = true;
+    Sons.aoTocarParaTestes = sonsTocados.add;
+    Sons.semAnimacoesParaTestes = false;
   });
 
   tearDown(() async {
@@ -89,6 +93,9 @@ void main() {
     Voz.disponibilidadeRemotaParaTeste = null;
     AudioOffline.temOfflineParaTeste = null;
     Recursos.ouvirTextosForcado = null;
+    Sons.aoTocarParaTestes = null;
+    Sons.semAnimacoesParaTestes = null;
+    sonsTocados.clear();
   });
 
   group('proximoCapitulo', () {
@@ -190,6 +197,7 @@ void main() {
       await tocarAteOFim(tester, 'capitulo:genesis.1');
 
       expect(tituloNaBarra('Gênesis 2'), findsOneWidget);
+      expect(sonsTocados, ['troca-de-capitulo']);
       expect(Voz.instancia.tocandoChave, 'capitulo:genesis.2');
       expect(estado.ultimaLeitura, ('genesis', 2));
     });

@@ -1839,6 +1839,10 @@ que está funcionando.
   computador. A gramática é a do DESIGN.md (Movimento): curto, `easeOutCubic`,
   e tudo parado com animações reduzidas, inclusive rota, folha, diálogo,
   aviso, tema e indicador de aba na web.
+  Fechar a leitura de um dia do plano toca um sino curto e a troca de
+  capítulo na reprodução contínua do áudio, um sinal discreto, os dois
+  sintetizados no app (`lib/dados/sons.dart`), sem arquivo para baixar,
+  em volume baixo e parados com animações reduzidas.
 - **Tela de abertura e ícone do lançador são coisas diferentes, e só uma delas
   acompanha o tema em todo lugar.** A **splash** troca por tema nas duas
   plataformas (`image`/`image_dark` do `flutter_native_splash`, configurado no
