@@ -295,7 +295,8 @@ vitoriana dele, tratando o leitor por "tu".
   da Bíblia e da Biblioteca); a Hoje mostra o último livro iniciado; o
   painel admin a liga e desliga. A lupa na barra
   de cima abre a busca já na aba dos livros. O ícone de filtro (antes de
-  Notas) filtra a estante por tema: Sermões, Pregação e ministério, Vida
+  Notas) é da seção Livros e só aparece nela; filtra essa estante por tema:
+  Sermões, Pregação e ministério, Vida
   cristã, Salvação, Biografia e história, Estudo bíblico e Puritanos, um tema
   por livro (`lib/dados/temas_da_biblioteca.dart`; um teste falha se um livro
   da estante ficar sem tema). O filtro por tema é limpo ao voltar para a

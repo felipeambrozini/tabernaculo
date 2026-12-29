@@ -17,8 +17,8 @@ import '../widgets/widgets.dart';
 import 'busca.dart';
 
 /// A aba Biblioteca: a estante com os livros de Spurgeon que o app traz,
-/// com a busca no texto e o filtro por tema na barra de cima, a busca no
-/// topo da lista e os planos de leitura próprios.
+/// com a busca no texto na barra de cima, o filtro por tema só na seção
+/// Livros, a busca no topo da lista e os planos de leitura próprios.
 ///
 /// Com a Biblioteca dividida (ver `Recursos.bibliotecaDividida`, aberta a
 /// todos), a estante ganha as abas Livros e Sermões antes de Meus planos;
@@ -74,7 +74,12 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   /// [secao] nula. A revista e os púlpitos só entram nos recursos extras:
   /// para o público a dividida é Livros e Sermões das obras já traduzidas.
   Widget _estante(BuildContext context, SecaoDaBiblioteca? secao) {
-    final tema = _tema;
+    // O filtro por tema é da seção Livros (ou da estante única, sem a
+    // dividida): nas outras seções ele não aparece na barra nem filtra a
+    // lista, mesmo com um tema escolhido em Livros.
+    final tema = secao == null || secao == SecaoDaBiblioteca.livros
+        ? _tema
+        : null;
     final termo = _termo;
     // A busca procura no título sem acento e sem caixa, como a dos livros da
     // Bíblia, e dentro do tema escolhido.
@@ -245,9 +250,21 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                       ),
                     ),
                   ),
-                  TabernaculoBotaoDeTema(
-                    tema: tema,
-                    aoEscolher: (t) => setState(() => _tema = t),
+                  // O funil é da seção Livros, a primeira aba, e não da
+                  // Biblioteca inteira: nas outras abas ele sai da barra.
+                  Builder(
+                    builder: (context) {
+                      final abas = DefaultTabController.of(context);
+                      return AnimatedBuilder(
+                        animation: abas,
+                        builder: (_, _) => abas.index == 0
+                            ? TabernaculoBotaoDeTema(
+                                tema: tema,
+                                aoEscolher: (t) => setState(() => _tema = t),
+                              )
+                            : const SizedBox.shrink(),
+                      );
+                    },
                   ),
                 ],
                 const TabernaculoBotaoDeNotas(

@@ -1,5 +1,6 @@
 import 'package:tabernaculo/dados/biblioteca.dart';
 import 'package:tabernaculo/dados/estado.dart';
+import 'package:tabernaculo/dados/modelos.dart';
 import 'package:tabernaculo/dados/recursos.dart';
 import 'package:tabernaculo/dados/temas_da_biblioteca.dart';
 import 'package:tabernaculo/estilo/tema.dart';
@@ -66,6 +67,29 @@ void main() {
         expect(obrasDoTema(tema), isNotEmpty, reason: tema.nome);
       }
     });
+
+    test('com a dividida, o tema Sermões sai da folha de Livros', () {
+      // Todas as obras do tema Sermões moram na seção Sermões: na folha
+      // do funil, que é da seção Livros, o tema abriria uma estante vazia.
+      expect(
+        temasDaFolha(dividida: true),
+        isNot(contains(TemaDaBiblioteca.sermoes)),
+      );
+      expect(temasComObras, temasDaFolha(dividida: true));
+      for (final tema in temasDaFolha(dividida: true)) {
+        expect(
+          obrasDaBiblioteca.any(
+            (o) =>
+                temaDaObra[o.slug] == tema &&
+                o.secaoEfetiva == SecaoDaBiblioteca.livros,
+          ),
+          isTrue,
+          reason: tema.nome,
+        );
+      }
+      // Sem a dividida a estante é uma só, e o tema volta para a folha.
+      expect(temasDaFolha(dividida: false), contains(TemaDaBiblioteca.sermoes));
+    });
   });
 
   group('filtro por tema na estante', () {
@@ -114,12 +138,34 @@ void main() {
       tester,
     ) async {
       await montar(tester, Brightness.light);
-      final acoes = tester.widget<TabernaculoAppBar>(
-        find.byType(TabernaculoAppBar),
-      );
-      expect(acoes.actions!.first, isA<TabernaculoBotaoDeBusca>());
-      expect(acoes.actions![1], isA<TabernaculoBotaoDeTema>());
-      expect(acoes.actions![2], isA<TabernaculoBotaoDeNotas>());
+      final lupa = tester.getCenter(find.byType(TabernaculoBotaoDeBusca)).dx;
+      final filtro = tester.getCenter(find.byType(TabernaculoBotaoDeTema)).dx;
+      final notas = tester.getCenter(find.byType(TabernaculoBotaoDeNotas)).dx;
+      expect(lupa, lessThan(filtro));
+      expect(filtro, lessThan(notas));
+    });
+
+    testWidgets('o funil só aparece na seção Livros, e o tema escolhido '
+        'não filtra as outras seções', (tester) async {
+      await montar(tester, Brightness.light);
+      expect(find.byType(TabernaculoBotaoDeTema), findsOneWidget);
+
+      await escolher(tester, 'Puritanos');
+      await tester.tap(find.text('Sermões'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TabernaculoBotaoDeTema), findsNothing);
+      // Sem o filtro de Livros, a estante de Sermões abre inteira.
+      expect(find.text('Tipos e Emblemas'), findsOneWidget);
+      expect(find.text('Puritanos, ${puritanos.length} livros'), findsNothing);
+
+      await tester.tap(find.text('Meus planos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TabernaculoBotaoDeTema), findsNothing);
+
+      await tester.tap(find.text('Livros'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TabernaculoBotaoDeTema), findsOneWidget);
+      expect(find.byTooltip('Tema: Puritanos'), findsOneWidget);
     });
 
     testWidgets('escolher um tema mostra só os livros dele, e Ver todos '
