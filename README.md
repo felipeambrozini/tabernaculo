@@ -875,7 +875,10 @@ motivo novo.
   `lib/estilo/tema.dart` põe `FontVariation('wght', N)` em todo estilo. Guardado
   por
   dois testes (`test/tema_test.dart` e `test/fontes_test.dart`, que mede o
-  texto de verdade).
+  texto de verdade). Os arquivos de `assets/fontes/` devem ser enxugados
+  para o latim que o app escreve por `tools/enxugar_fontes.py` (cerca de
+  870 KB para 275 KB, eixo `wght` inteiro): trocou o arquivo da fonte,
+  roda o script de novo antes de commitar.
 - **Há dois temas, e nenhuma tela lê a paleta direto**: `TabernaculoCores`
   (`lib/estilo/cores.dart`) tem as duas paletas e só `tema.dart` a importa;
   as telas leem tudo de `Theme.of(context).colorScheme`. Se aparecer um
@@ -1729,9 +1732,11 @@ que está funcionando.
   `precache_manifest.json`, e o `install` do worker pré-cacheia o shell (HTML,
   bootstrap, `main.dart.<hash>.js`, fontes, CanvasKit da variante do motor,
   ícones, capas) com `cache: 'reload'`, para não guardar a cópia velha de um
-  nome sem hash. O conteúdo entra no mesmo cache de dois jeitos: conforme é
-  lido e por `TextosOffline` (ver o item abaixo); navegação é rede-primeiro com
-  teto de 2 s e cai no `index.html` em cache. O `flutter_bootstrap.js`, que
+  nome sem hash; arquivo com hash que já está no cache não baixa de novo a
+  cada deploy, porque o nome já diz que é o mesmo arquivo. O conteúdo entra
+  no mesmo cache de dois jeitos: conforme é lido e por `TextosOffline` (ver
+  o item abaixo); navegação é rede-primeiro com teto de 2 s e cai no
+  `index.html` em cache. O `flutter_bootstrap.js`, que
   não tem hash e aponta o `main.dart.<hash>.js`, também é rede-primeiro (sem o
   cache HTTP): servido do cache, a primeira abertura depois de um deploy
   rodava o build antigo. `activate` apaga do cache o que

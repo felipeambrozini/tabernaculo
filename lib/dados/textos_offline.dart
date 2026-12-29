@@ -136,6 +136,11 @@ class TextosOffline extends ChangeNotifier {
     notifyListeners();
     Object? falha;
     final emAndamento = <String>{};
+    // São mais de 2.400 arquivos pequenos: avisar a cada um reconstrói quem
+    // escuta (a folha de ajustes, com o progresso) milhares de vezes durante
+    // o download de fundo. O progresso anda igual avisando duas vezes por
+    // segundo; o fim avisa sempre, abaixo.
+    var ultimoAviso = DateTime.now();
     Future<void> trabalhador() async {
       while (falha == null) {
         final endereco = _proximo(emAndamento);
@@ -144,7 +149,12 @@ class TextosOffline extends ChangeNotifier {
         try {
           await _armazem.baixar(endereco);
           _guardados.add(endereco);
-          notifyListeners();
+          final agora = DateTime.now();
+          if (agora.difference(ultimoAviso) >=
+              const Duration(milliseconds: 500)) {
+            ultimoAviso = agora;
+            notifyListeners();
+          }
         } catch (erro) {
           falha ??= erro;
         } finally {

@@ -42,6 +42,7 @@ class TabernaculoCapaDeObra extends StatelessWidget {
           capa,
           height: altura,
           width: largura,
+          cacheWidth: larguraDeDecodificacao(context, largura),
           fit: BoxFit.cover,
           // Fade só quando a capa baixou agora; em cache nasce pronta.
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>

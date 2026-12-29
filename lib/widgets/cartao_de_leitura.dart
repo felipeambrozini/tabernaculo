@@ -117,6 +117,10 @@ class TabernaculoCartaoDeLeitura extends StatelessWidget {
                       child: Image.asset(
                         capa!,
                         height: alturaCapa(context, 130),
+                        cacheWidth: larguraDeDecodificacao(
+                          context,
+                          alturaCapa(context, 130) * 0.75,
+                        ),
                         fit: BoxFit.cover,
                         excludeFromSemantics: true,
                       ),

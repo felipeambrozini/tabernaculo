@@ -74,6 +74,10 @@ class _AberturaDeLivroState extends State<TabernaculoAberturaDeLivro> {
                             child: Image.asset(
                               capaBibliaSpurgeon(context),
                               height: alturaCapa(context, 104),
+                              cacheWidth: larguraDeDecodificacao(
+                                context,
+                                alturaCapa(context, 104) * 0.75,
+                              ),
                               fit: BoxFit.cover,
                               // Decorativa: o título ao lado já nomeia a obra.
                               excludeFromSemantics: true,

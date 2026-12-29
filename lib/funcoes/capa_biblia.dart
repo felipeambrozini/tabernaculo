@@ -17,3 +17,10 @@ double alturaCapa(BuildContext context, double base) {
   final largura = MediaQuery.sizeOf(context).width;
   return largura >= larguraDeTelaLarga ? base * 1.4 : base;
 }
+
+/// Largura para decodificar a capa (`cacheWidth` do `Image.asset`): a capa
+/// tem 450 px e aparece com cerca de 80, então decodificar inteira gasta
+/// memória e tempo de rolagem na estante sem mudar um pixel na tela. Na
+/// densidade do aparelho, o desenho continua o mesmo.
+int larguraDeDecodificacao(BuildContext context, double larguraLogica) =>
+    (larguraLogica * MediaQuery.devicePixelRatioOf(context)).ceil();

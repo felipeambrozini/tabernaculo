@@ -14,7 +14,12 @@ const nomeDoCacheDoApp = 'devocional-offline';
 ArmazemDeTextos criarArmazemDeTextos() => _ArmazemNoNavegador();
 
 class _ArmazemNoNavegador implements ArmazemDeTextos {
-  Future<web.Cache> _cache() => web.window.caches.open(nomeDoCacheDoApp).toDart;
+  // Aberto uma vez: o download de fundo chama baixar() milhares de vezes, e
+  // reabrir o cache a cada arquivo é uma ida a mais ao navegador por arquivo.
+  Future<web.Cache>? _cacheAberto;
+
+  Future<web.Cache> _cache() =>
+      _cacheAberto ??= web.window.caches.open(nomeDoCacheDoApp).toDart;
 
   /// O endereço completo, como o Flutter o pede: é a chave no cache.
   String _url(String endereco) =>

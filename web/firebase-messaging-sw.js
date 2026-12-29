@@ -248,11 +248,20 @@ self.addEventListener('install', (evento) => {
         // `cache: 'reload'` fura o cache HTTP: nomes sem hash (index.html,
         // canvaskit.wasm, ícones) mudam de conteúdo sem mudar de URL, e sem
         // isto o install guardaria a cópia velha que o navegador ainda tem.
+        // Nome com hash é imutável: se já está no cache, é o mesmo arquivo, e
+        // baixar de novo a cada deploy (capas, fontes, o que não mudou)
+        // disputava a rede com o uso do app sem trazer um byte novo.
         // Um arquivo que falhou (rede instável, deploy no meio) não pode
         // derrubar a instalação inteira: o que entrou fica, o resto entra no
         // cache de runtime quando for pedido.
         await Promise.allSettled(
           nucleo.map(async (url) => {
+            if (
+              ARQUIVO_COM_HASH.test(new URL(url).pathname) &&
+              (await cache.match(url))
+            ) {
+              return;
+            }
             const resposta = await fetch(url, {cache: 'reload'});
             if (!resposta.ok) {
               throw new Error(`${url}: ${resposta.status}`);
