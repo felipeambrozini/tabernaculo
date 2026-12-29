@@ -651,15 +651,17 @@ void main() {
       await abrir(tester, '/biblioteca');
       await tester.tap(find.byTooltip('Filtrar por tema'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Sermões'));
+      // Puritanos, porque o funil é da seção Livros e o tema Sermões saiu
+      // da folha quando as obras dele passaram todas para a seção Sermões.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Puritanos'));
       await tester.pumpAndSettle();
       expect(find.byType(TabernaculoTemaEscolhido), findsOneWidget);
 
-      // *Somente pela Graça* é de Salvação, não de Sermões.
+      // *Somente pela Graça* é de Salvação, não de Puritanos.
       await tester.enterText(find.byType(TextField), 'somente');
       await tester.pumpAndSettle();
       expect(
-        find.text('Nenhum livro com "somente" em Sermões'),
+        find.text('Nenhum livro com "somente" em Puritanos'),
         findsOneWidget,
       );
     });

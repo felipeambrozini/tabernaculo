@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:tabernaculo/dados/audio_offline.dart';
+import 'package:tabernaculo/dados/biblioteca.dart';
 import 'package:tabernaculo/dados/canon.dart';
 import 'package:tabernaculo/dados/modelos.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,7 +168,7 @@ void main() {
       final daObra = LivroParaBaixar.daBiblioteca(obra, 3);
       expect(daObra.titulo, 'Livro X');
       expect(daObra.pasta, 'biblioteca/livros/slug_x');
-      expect(daObra.pastaLegada, 'livros/slug_x');
+      expect(daObra.pastasLegadas, ['livros/slug_x']);
       expect(daObra.chaves, [
         'livro:slug_x.1',
         'livro:slug_x.2',
@@ -477,18 +478,18 @@ void main() {
 
     // Storage na estrutura dos assets (audioDaBibliotecaPorSecao virada
     // em 28/12/2026): a pasta de hoje é biblioteca/<seção>/<slug> com a
-    // antiga em pastaLegada, e contar/apagar somam as duas pastas.
+    // antiga em pastasLegadas, e contar/apagar somam as pastas.
     test('pasta legada conta e apaga junto com a pasta nova', () async {
       final off = AudioOffline.instancia;
       expect(daBiblioteca('livro_x', 1).pasta, 'biblioteca/livros/livro_x');
-      expect(daBiblioteca('livro_x', 1).pastaLegada, 'livros/livro_x');
+      expect(daBiblioteca('livro_x', 1).pastasLegadas, ['livros/livro_x']);
       await gravar('biblioteca/livros/livro_x/1.mp3');
       await gravar('livros/livro_x/2.mp3');
       await gravar('livros/livro_y/1.mp3');
       const livro = LivroParaBaixar(
         titulo: 'Livro X',
         pasta: 'biblioteca/livros/livro_x',
-        pastaLegada: 'livros/livro_x',
+        pastasLegadas: ['livros/livro_x'],
         chaves: ['livro:livro_x.1', 'livro:livro_x.2'],
       );
 
@@ -516,5 +517,38 @@ void main() {
       );
       expect(off.contagemPorCategoria['biblia'], 0);
     });
+
+    test(
+      'obra que mudou de seção conta e apaga o cache da seção anterior',
+      () async {
+        final off = AudioOffline.instancia;
+        // Sermões em Velas saiu de Livros para Sermões em 28/12/2026: o
+        // cache baixado em biblioteca/livros/ continua valendo.
+        final velas = LivroParaBaixar.daBiblioteca(
+          obraPorSlug('sermoes_em_velas')!,
+          2,
+        );
+        expect(velas.pasta, 'biblioteca/sermoes/sermoes_em_velas');
+        expect(velas.pastasLegadas, [
+          'biblioteca/livros/sermoes_em_velas',
+          'livros/sermoes_em_velas',
+        ]);
+        await gravar('biblioteca/livros/sermoes_em_velas/1.mp3');
+        await gravar('livros/sermoes_em_velas/2.mp3');
+
+        await off.atualizarContagens();
+        expect(off.contagemDoLivro(velas), 2);
+
+        await off.contarLivro(velas);
+        expect(off.contagemDoLivro(velas), 2);
+
+        await off.apagarLivro(velas);
+        expect(
+          await existe('biblioteca/livros/sermoes_em_velas/1.mp3'),
+          isFalse,
+        );
+        expect(await existe('livros/sermoes_em_velas/2.mp3'), isFalse);
+      },
+    );
   });
 }

@@ -85,9 +85,21 @@ List<ObraDaBiblioteca> obrasDoTema(TemaDaBiblioteca? tema) => [
     if (tema == null || temaDaObra[obra.slug] == tema) obra,
 ];
 
-/// Os temas com pelo menos um livro na estante: um tema cujos livros ainda
-/// estão todos em tradução não abre uma estante vazia.
-List<TemaDaBiblioteca> get temasComObras => [
+/// Os temas que a folha do funil oferece. O funil é da seção Livros, então
+/// com a Biblioteca [dividida] só entra tema com obra nessa seção: o tema
+/// Sermões, cujas obras moram todas na seção Sermões desde 28/12/2026,
+/// sai da folha em vez de abrir uma estante vazia. Sem a dividida, a
+/// estante é uma só e vale qualquer obra do catálogo. Um tema cujos livros
+/// ainda estão todos em tradução também não abre uma estante vazia.
+List<TemaDaBiblioteca> temasDaFolha({required bool dividida}) => [
   for (final tema in TemaDaBiblioteca.values)
-    if (obrasDaBiblioteca.any((o) => temaDaObra[o.slug] == tema)) tema,
+    if (obrasDaBiblioteca.any(
+      (o) =>
+          temaDaObra[o.slug] == tema &&
+          (!dividida || o.secaoEfetiva == SecaoDaBiblioteca.livros),
+    ))
+      tema,
 ];
+
+/// Os temas da folha com a Biblioteca dividida, o desenho de hoje.
+List<TemaDaBiblioteca> get temasComObras => temasDaFolha(dividida: true);

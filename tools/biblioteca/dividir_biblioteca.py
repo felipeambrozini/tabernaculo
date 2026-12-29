@@ -21,7 +21,7 @@
 # tools/biblioteca/ajustar_metropolitano.py, e esta rodada só o confere.
 #
 # A ordem da rodada é crescente de tamanho, da menor obra para a maior
-# (decisão do usuário em 28/12/2026), contando livros (40), sermões (8
+# (decisão do usuário em 28/12/2026), contando livros (38), sermões (10
 # mais os dois púlpitos) e revista juntos. O `inicio` do índice traz os 4
 # primeiros parágrafos nos sermões, onde o filtro pelo livro da Bíblia
 # precisa deles (texto-base), e só o primeiro nos livros comuns e na

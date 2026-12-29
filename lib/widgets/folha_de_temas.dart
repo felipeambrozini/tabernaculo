@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../dados/recursos.dart';
 import '../dados/temas_da_biblioteca.dart';
 import '../estilo/espacamento.dart';
 import 'filete.dart';
@@ -86,7 +87,9 @@ Future<(TemaDaBiblioteca?,)?> _escolherTema(
                         selected: atual == null,
                         onSelected: (_) => Navigator.pop(folha, (null,)),
                       ),
-                      for (final tema in temasComObras)
+                      for (final tema in temasDaFolha(
+                        dividida: Recursos.bibliotecaDividida,
+                      ))
                         ChoiceChip(
                           label: Text(tema.nome, softWrap: true, maxLines: 2),
                           selected: tema == atual,

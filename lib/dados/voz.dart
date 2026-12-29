@@ -74,7 +74,7 @@ String chaveDeDevocional(String leitura, int dia, int mes) =>
 ///
 /// Virada em 28/12/2026, com a cópia dos prefixos no Storage: o app pede
 /// os caminhos novos. O cache offline de quem já baixou não se perde:
-/// [caminhosRelativosParaChave] e [LivroParaBaixar.pastaLegada]
+/// [caminhosRelativosParaChave] e [LivroParaBaixar.pastasLegadas]
 /// reconhecem a pasta antiga no disco e na web.
 const audioDaBibliotecaPorSecao = true;
 
@@ -171,8 +171,22 @@ String? caminhoLegadoParaChave(String chave) {
   return 'livros/${partes[0]}/${partes[1]}.mp3';
 }
 
+/// Onde o mp3 de [chave] morava quando a obra mudou de seção
+/// (`biblioteca/livros/<slug>/<n>.mp3` para quem saiu de Livros para
+/// Sermões), ou `null` para obra que nunca mudou. É cache offline de quem
+/// baixou antes da mudança, como o legado de [caminhoLegadoParaChave].
+String? caminhoDaSecaoAnteriorParaChave(String chave) {
+  if (!chave.startsWith('livro:')) return null;
+  final partes = chave.substring('livro:'.length).split('.');
+  if (partes.length != 2) return null;
+  final anterior = obraParaAbrir(partes[0])?.secaoAnterior;
+  if (anterior == null) return null;
+  return 'biblioteca/${anterior.pasta}/${partes[0]}/${partes[1]}.mp3';
+}
+
 /// Todos os caminhos relativos onde o mp3 de [chave] pode estar guardado
-/// offline: o de hoje ([caminhoRelativoParaChave]) e o legado
+/// offline: o de hoje ([caminhoRelativoParaChave]), o da seção anterior
+/// ([caminhoDaSecaoAnteriorParaChave]) e o legado
 /// ([caminhoLegadoParaChave]), sem repetir quando são o mesmo. Vazio se a
 /// chave não tem áudio. Download novo grava sempre no primeiro.
 List<String> caminhosRelativosParaChave(
@@ -184,8 +198,13 @@ List<String> caminhosRelativosParaChave(
     bibliotecaPorSecao: bibliotecaPorSecao,
   );
   if (atual == null) return const [];
+  final anterior = caminhoDaSecaoAnteriorParaChave(chave);
   final legado = caminhoLegadoParaChave(chave);
-  return [atual, if (legado != null && legado != atual) legado];
+  return [
+    atual,
+    if (anterior != null && anterior != atual) anterior,
+    if (legado != null && legado != atual && legado != anterior) legado,
+  ];
 }
 
 /// Mensagem da falha ao tocar (codec, player, rede no meio do caminho): não

@@ -20,32 +20,39 @@ class LivroParaBaixar {
     required this.titulo,
     required this.pasta,
     required this.chaves,
-    this.pastaLegada,
+    this.pastasLegadas = const [],
   });
 
   /// Um livro da Bíblia: pasta "biblia/joao", chaves "capitulo:joao.N".
   LivroParaBaixar.daBiblia(Livro livro)
     : titulo = livro.nome,
       pasta = 'biblia/${livro.slug}',
-      pastaLegada = null,
+      pastasLegadas = const [],
       chaves = [
         for (var c = 1; c <= livro.capitulos; c++)
           chaveDeCapitulo(livro.slug, c),
       ];
 
   /// Um livro da Biblioteca com [capitulos] capítulos (o tamanho da lista do
-  /// JSON em `assets/biblioteca/<seção>/`): pasta `livros/<slug>` no
-  /// Storage, ou `biblioteca/<seção>/<slug>` quando
-  /// [audioDaBibliotecaPorSecao] virar, com a pasta antiga em [pastaLegada]
-  /// para o cache de quem já baixou continuar contando e apagando junto.
-  /// Chaves `livro:<slug>.N`, numeradas a partir de 1 como
+  /// JSON em `assets/biblioteca/<seção>/`): pasta
+  /// `biblioteca/<seção>/<slug>` no Storage, com as pastas antigas em
+  /// [pastasLegadas] para o cache de quem já baixou continuar contando e
+  /// apagando junto: a da seção anterior, quando a obra mudou de seção, e
+  /// a de antes de [audioDaBibliotecaPorSecao] (`livros/<slug>`). Chaves
+  /// `livro:<slug>.N`, numeradas a partir de 1 como
   /// [chaveDoCapituloDoLivro] — a chave não muda na virada, só a pasta.
   LivroParaBaixar.daBiblioteca(ObraDaBiblioteca obra, int capitulos)
     : titulo = obra.titulo,
       pasta = audioDaBibliotecaPorSecao
           ? 'biblioteca/${obra.secaoEfetiva.pasta}/${obra.slug}'
           : 'livros/${obra.slug}',
-      pastaLegada = audioDaBibliotecaPorSecao ? 'livros/${obra.slug}' : null,
+      pastasLegadas = audioDaBibliotecaPorSecao
+          ? [
+              if (obra.secaoAnterior != null)
+                'biblioteca/${obra.secaoAnterior!.pasta}/${obra.slug}',
+              'livros/${obra.slug}',
+            ]
+          : const [],
       chaves = [
         for (var n = 1; n <= capitulos; n++)
           chaveDoCapituloDoLivro(obra.slug, n),
@@ -58,11 +65,12 @@ class LivroParaBaixar {
   /// [caminhoRelativoParaChave]: o livro se apaga e se conta por ela.
   final String pasta;
 
-  /// Onde o áudio deste livro morava antes de [audioDaBibliotecaPorSecao]
-  /// (`livros/<slug>`), ou `null` quando [pasta] já é esse lugar. Contar e
-  /// apagar olham as duas: download novo grava só em [pasta], mas o que a
-  /// pessoa baixou antes da virada continua valendo e sai junto no apagar.
-  final String? pastaLegada;
+  /// Onde o áudio deste livro morava antes: a pasta da seção anterior,
+  /// quando a obra mudou de seção, e a de antes de
+  /// [audioDaBibliotecaPorSecao] (`livros/<slug>`). Contar e apagar olham
+  /// todas: download novo grava só em [pasta], mas o que a pessoa baixou
+  /// antes continua valendo e sai junto no apagar.
+  final List<String> pastasLegadas;
 
   /// As chaves da voz dos capítulos, na ordem. A primeira responde pelo livro
   /// todo na checagem do Storage: os livros ganham áudio inteiros.
@@ -420,8 +428,10 @@ class AudioOffline extends ChangeNotifier {
       slug = partes[1];
       secao = obraParaAbrir(slug)?.secaoEfetiva.pasta ?? 'livros';
     } else if (partes[0] == 'biblioteca' && partes.length >= 4) {
-      secao = partes[1];
       slug = partes[2];
+      // A seção do catálogo vence a do caminho: obra que mudou de seção
+      // conta para a pasta de hoje mesmo com o cache na pasta antiga.
+      secao = obraParaAbrir(slug)?.secaoEfetiva.pasta ?? partes[1];
     } else {
       return null;
     }
@@ -491,9 +501,10 @@ class AudioOffline extends ChangeNotifier {
     // Só pasta de livro: um caminho torto aqui apagaria outra coisa.
     if (!_ehPastaDeLivro(livro.pasta)) return;
     await _armazem.apagar('${livro.pasta}/');
-    final legada = livro.pastaLegada;
-    if (legada != null && legada != livro.pasta && _ehPastaDeLivro(legada)) {
-      await _armazem.apagar('$legada/');
+    for (final legada in livro.pastasLegadas) {
+      if (legada != livro.pasta && _ehPastaDeLivro(legada)) {
+        await _armazem.apagar('$legada/');
+      }
     }
     await atualizarContagens();
   }
@@ -510,9 +521,10 @@ class AudioOffline extends ChangeNotifier {
     if (_suportado && temOfflineParaTeste == null) {
       try {
         total = await _armazem.contarNaPasta(pasta);
-        final legada = livro.pastaLegada;
-        if (legada != null && legada != pasta) {
-          total += await _armazem.contarNaPasta(legada);
+        for (final legada in livro.pastasLegadas) {
+          if (legada != pasta) {
+            total += await _armazem.contarNaPasta(legada);
+          }
         }
       } catch (erro, pilha) {
         Registro.erro('AudioOffline: contar $pasta', erro, pilha);

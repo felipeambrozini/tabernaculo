@@ -50,12 +50,38 @@ void main() {
         for (final obra in obrasDaBiblioteca) {
           expect(
             obra.secaoEfetiva,
-            obra.deSermoes
-                ? SecaoDaBiblioteca.sermoes
-                : SecaoDaBiblioteca.livros,
+            obra.secao ??
+                (obra.deSermoes
+                    ? SecaoDaBiblioteca.sermoes
+                    : SecaoDaBiblioteca.livros),
             reason: obra.slug,
           );
         }
+        // Sermões em Velas e Apenas uma Reunião de Oração são sermão ao
+        // povo sem texto-base único: seção Sermões declarada, sem o filtro
+        // por livro da Bíblia de deSermoes. Livros fica com 38 obras e
+        // Sermões com 10.
+        for (final slug in [
+          'sermoes_em_velas',
+          'apenas_uma_reuniao_de_oracao',
+        ]) {
+          final obra = obraPorSlug(slug)!;
+          expect(obra.secaoEfetiva, SecaoDaBiblioteca.sermoes, reason: slug);
+          expect(obra.deSermoes, isFalse, reason: slug);
+          expect(obra.secaoAnterior, SecaoDaBiblioteca.livros, reason: slug);
+        }
+        expect(
+          obrasDaBiblioteca
+              .where((o) => o.secaoEfetiva == SecaoDaBiblioteca.livros)
+              .length,
+          38,
+        );
+        expect(
+          obrasDaBiblioteca
+              .where((o) => o.secaoEfetiva == SecaoDaBiblioteca.sermoes)
+              .length,
+          10,
+        );
         expect(obraDaRevista.secaoEfetiva, SecaoDaBiblioteca.revistas);
         // A revista ainda não tem texto: fora da estante de sempre, sem
         // capítulos inventados.

@@ -224,6 +224,10 @@ const obrasDaBiblioteca = [
     subtitulo: 'Duas conferências sobre as lições de uma vela comum',
     capa: 'assets/imagens/capa_sermoes_em_velas.webp',
     totalDeCapitulos: 2,
+    // Sermão ao povo, sem texto-base único por capítulo: mora na seção
+    // Sermões sem o filtro por livro da Bíblia de [deSermoes].
+    secao: SecaoDaBiblioteca.sermoes,
+    secaoAnterior: SecaoDaBiblioteca.livros,
   ),
   ObraDaBiblioteca(
     slug: 'memorias_de_stambourne',
@@ -349,6 +353,10 @@ const obrasDaBiblioteca = [
     subtitulo: 'Quarenta discursos nas reuniões de oração do Tabernáculo',
     capa: 'assets/imagens/capa_apenas_uma_reuniao_de_oracao.webp',
     totalDeCapitulos: 41,
+    // Discursos pregados ao povo, sem texto-base único por capítulo: mora
+    // na seção Sermões sem o filtro por livro da Bíblia de [deSermoes].
+    secao: SecaoDaBiblioteca.sermoes,
+    secaoAnterior: SecaoDaBiblioteca.livros,
   ),
   ObraDaBiblioteca(
     slug: 'quadros_do_peregrino',

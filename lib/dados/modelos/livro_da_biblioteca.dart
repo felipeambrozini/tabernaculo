@@ -25,6 +25,7 @@ class ObraDaBiblioteca {
     this.totalDeCapitulos = 0,
     this.deSermoes = false,
     this.secao,
+    this.secaoAnterior,
     this.textoEmIngles = false,
   });
 
@@ -52,6 +53,13 @@ class ObraDaBiblioteca {
   /// [secaoEfetiva]: sermões para [deSermoes], livros para o resto. A
   /// revista declara [SecaoDaBiblioteca.revistas] aqui.
   final SecaoDaBiblioteca? secao;
+
+  /// A seção onde a obra morava antes de mudar de seção, quando mudou
+  /// (*Sermões em Velas* e *Apenas uma Reunião de Oração* saíram de Livros
+  /// para Sermões em 28/12/2026). Só o cache offline do áudio a usa: quem
+  /// baixou os mp3 na pasta antiga continua contando, tocando e apagando
+  /// junto, sem baixar de novo.
+  final SecaoDaBiblioteca? secaoAnterior;
 
   /// Obra ainda sem tradução, lida pelo original em inglês enquanto ela
   /// não fecha: o texto mora no `_en` local, dividido na pasta da obra

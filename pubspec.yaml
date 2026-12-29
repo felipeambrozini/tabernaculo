@@ -257,7 +257,7 @@ flutter:
     - assets/biblioteca/livros/ao_redor_do_portao_estreito/
     - assets/biblioteca/livros/o_maior_combate_do_mundo/
     - assets/biblioteca/livros/memorias_de_stambourne/
-    - assets/biblioteca/livros/sermoes_em_velas/
+    - assets/biblioteca/sermoes/sermoes_em_velas/
     - assets/biblioteca/livros/segundo_a_promessa/
     - assets/biblioteca/livros/somente_pela_graca/
     - assets/biblioteca/livros/retratos_de_joao_lavrador/
@@ -285,7 +285,7 @@ flutter:
     - assets/biblioteca/sermoes/ate_que_ele_venha/
     - assets/biblioteca/livros/o_ganhador_de_almas/
     - assets/biblioteca/livros/penas_para_flechas/
-    - assets/biblioteca/livros/apenas_uma_reuniao_de_oracao/
+    - assets/biblioteca/sermoes/apenas_uma_reuniao_de_oracao/
     - assets/biblioteca/sermoes/conversas_com_lavradores/
     - assets/biblioteca/livros/os_saleiros/
     - assets/biblioteca/livros/comentando_e_comentarios/

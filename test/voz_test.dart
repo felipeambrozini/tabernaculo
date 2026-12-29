@@ -78,6 +78,22 @@ void main() {
           'livros/tipos_e_emblemas/1.mp3',
         ],
       );
+      // Sermões em Velas e Apenas uma Reunião de Oração mudaram de Livros
+      // para Sermões em 28/12/2026: o caminho publicado é o da seção nova
+      // e o cache da seção anterior continua reconhecido.
+      expect(
+        novo('livro:sermoes_em_velas.1'),
+        'biblioteca/sermoes/sermoes_em_velas/1.mp3',
+      );
+      expect(
+        novo('livro:apenas_uma_reuniao_de_oracao.41'),
+        'biblioteca/sermoes/apenas_uma_reuniao_de_oracao/41.mp3',
+      );
+      expect(caminhosRelativosParaChave('livro:sermoes_em_velas.1'), [
+        'biblioteca/sermoes/sermoes_em_velas/1.mp3',
+        'biblioteca/livros/sermoes_em_velas/1.mp3',
+        'livros/sermoes_em_velas/1.mp3',
+      ]);
     });
   });
 
