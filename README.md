@@ -613,7 +613,8 @@ Candidatos a revisão manual, se algum dia houver versão editorial.
   destino. No texto das seções, obra ou sermão citado também é link: o
   "Sermão N" sublinhado, no estilo da referência de versículo dos cards da
   Hoje, abre o capítulo do púlpito em modo consulta, e o título inteiro de
-  uma obra da estante abre o sumário dela; sermão de púlpito ainda em
+  uma obra da estante abre o sumário dela; em "Spurgeon em", esses links
+  usam a cor primária do tema. Sermão de púlpito ainda em
   inglês só vira link nos recursos extras. A reescrita das 66 está em
   `tools/introducoes/REESCRITA.md`.
 - Os **fatos** (autoria tradicional, capítulos, episódios bíblicos e da vida de

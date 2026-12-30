@@ -218,6 +218,7 @@ class _IntroducaoAberta extends StatelessWidget {
                     context,
                     paragrafo,
                     tema.bodyMedium?.copyWith(height: 1.7),
+                    destacarCitacoes: titulo.startsWith('Spurgeon em'),
                   ),
                 ),
                 style: tema.bodyMedium?.copyWith(height: 1.7),
@@ -364,14 +365,16 @@ List<_CitacaoNoTexto> _citacoesDoParagrafo(String paragrafo) {
 
 /// O parágrafo da introdução com as citações sublinhadas e clicáveis, no
 /// mesmo estilo da referência de versículo dos cards da Hoje
-/// ([TabernaculoLinkNoTexto]): sublinhado na cor do texto, alvo de 48 dp e
-/// rótulo próprio para o leitor de tela. O resto do texto continua
+/// ([TabernaculoLinkNoTexto]): sublinhado, alvo de 48 dp e rótulo próprio
+/// para o leitor de tela. Em "Spurgeon em", a citação usa a cor primária do
+/// tema; nas outras seções, mantém a cor do texto. O resto do texto continua
 /// selecionável para copiar.
 List<InlineSpan> _spansDoParagrafo(
   BuildContext context,
   String paragrafo,
-  TextStyle? estilo,
-) {
+  TextStyle? estilo, {
+  required bool destacarCitacoes,
+}) {
   final spans = <InlineSpan>[];
   var cursor = 0;
   for (final citacao in _citacoesDoParagrafo(paragrafo)) {
@@ -385,7 +388,12 @@ List<InlineSpan> _spansDoParagrafo(
         child: TabernaculoLinkNoTexto(
           texto: paragrafo.substring(citacao.inicio, citacao.fim),
           rotulo: citacao.rotulo,
-          estilo: estilo,
+          estilo: destacarCitacoes
+              ? (estilo ?? const TextStyle()).copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  decorationColor: Theme.of(context).colorScheme.primary,
+                )
+              : estilo,
           aoAbrir: () => context.push(citacao.caminho),
         ),
       ),

@@ -233,6 +233,12 @@ void main() {
     final abertos = await _montar(tester, 'mateus', Brightness.light);
     await tester.ensureVisible(find.text('o Evangelho do Reino'));
     await tester.pumpAndSettle();
+    final citacao = tester.widget<Text>(find.text('o Evangelho do Reino'));
+    expect(
+      citacao.style?.color,
+      construirTema(brilho: Brightness.light).colorScheme.primary,
+    );
+    expect(citacao.style?.decoration, TextDecoration.underline);
     await tester.tap(find.text('o Evangelho do Reino'));
     await tester.pumpAndSettle();
     expect(abertos, ['/biblioteca/o_evangelho_do_reino']);
