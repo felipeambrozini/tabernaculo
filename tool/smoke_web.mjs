@@ -261,7 +261,13 @@ await caso('service worker do Flutter tem push e cache offline', async () => {
   );
 });
 
-await caso('rota interna cai no index.html do app', async () => {
+// Rota interna sem HTML próprio cai no shell do SvelteKit (o 200.html do
+// adapter-static, pelo rewrite /tabernaculo/** do firebase.json). O título
+// da Hoje só nasce no cliente, quando a página monta: o shell cru não tem
+// <title> da rota, e cobrar isso aqui reprova um deploy são. O que o smoke
+// prova é que quem responde é o shell do SvelteKit, com a abertura e o
+// manifesto dele, e não o Flutter nem um 404 do Hosting.
+await caso('rota interna cai no shell do app', async () => {
   const resposta = await pedir(`${APP}/hoje`);
   conferir(resposta.status === 200, `status ${resposta.status}`);
   conferir(
@@ -270,8 +276,12 @@ await caso('rota interna cai no index.html do app', async () => {
   );
   const html = await resposta.text();
   conferir(
-    html.includes('<title>Hoje | Tabernáculo</title>'),
-    'não é a Hoje do SvelteKit',
+    html.includes('id="carregando"') && html.includes('manifest.webmanifest'),
+    'não é o shell do SvelteKit',
+  );
+  conferir(
+    !html.includes('flutter_bootstrap.js'),
+    'a rota interna ainda abre o Flutter',
   );
 });
 
