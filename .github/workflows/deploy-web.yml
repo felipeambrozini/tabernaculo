@@ -196,6 +196,9 @@ jobs:
           VITE_FIREBASE_APP_ID=${{ secrets.FIREBASE_APP_ID_WEB }} \
           VITE_FIREBASE_VAPID_KEY=${{ secrets.FCM_VAPID_KEY }} \
           VITE_AUDIO_BASE_URL=${{ secrets.AUDIO_BASE_URL }} \
+          VITE_RECAPTCHA_V3_SITE_KEY=${{ secrets.RECAPTCHA_V3_SITE_KEY }} \
+          VITE_WHATSAPP_NUMERO=${{ secrets.WHATSAPP_NUMERO }} \
+          VITE_EMAIL_DE_CONTATO=${{ secrets.EMAIL_DE_CONTATO }} \
           npm run build
           cd ../..
           mkdir -p public/tabernaculo-v2
