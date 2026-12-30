@@ -57,9 +57,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      # A v2 mora na pasta sveltekit/ da propria main e entra no mesmo
-      # deploy: um deploy do Hosting substitui o site inteiro, entao
-      # publicar so o Flutter apagaria o /tabernaculo-v2/.
+      # Transição feita: o SvelteKit mora em /tabernaculo/ e o Flutter em
+      # /tabernaculo-flutter/, os dois da pasta da própria main, no mesmo
+      # deploy: um deploy do Hosting substitui o site inteiro, então
+      # publicar só um apagaria o outro. O /tabernaculo-v2/ de teste acabou
+      # e só responde a página de despedida de legado/tabernaculo-v2/.
       # Mesmo canal do .fvmrc, que já fixa o SDK local. Se uma release nova
       # do canal stable quebrar o deploy, o workflow falha aqui e avisa no
       # GitHub Actions — não é um risco silencioso.
@@ -113,7 +115,7 @@ jobs:
       # gstatic. O gstatic é rápido, mas fica fora do nosso controle: um cache
       # offline que depende dele quebra sem rede e some do nosso teste.
       - run: |
-          flutter build web --release --no-tree-shake-icons --base-href /tabernaculo/ \
+          flutter build web --release --no-tree-shake-icons --base-href /tabernaculo-flutter/ \
             --web-content-hash --no-web-resources-cdn \
             --dart-define=FIREBASE_API_KEY_WEB=${{ secrets.FIREBASE_API_KEY_WEB }} \
             --dart-define=FIREBASE_API_KEY_ANDROID=${{ secrets.FIREBASE_API_KEY_ANDROID }} \
@@ -136,29 +138,36 @@ jobs:
       # sobre.html, faq.html, privacidade.html e termos.html: o index.html do
       # build com título, canonical e texto de cada página, para rastreador e
       # ferramenta de IA, que não leem o canvas (ver o comentário do script).
-      # O firebase.json reescreve /tabernaculo/<rota> para eles.
+      # O firebase.json reescreve /tabernaculo-flutter/<rota> para eles; o
+      # canonical de cada página continua apontando para /tabernaculo/<rota>.
       - run: node tool/paginas_estaticas.mjs build/web
-      # O Firebase Hosting serve da raiz do domínio; o app mora em /tabernaculo/,
-      # então o build vai para public/tabernaculo (o base-href acima combina). O
+      # O Firebase Hosting serve da raiz do domínio; o Flutter mora em
+      # /tabernaculo-flutter/, então o build vai para
+      # public/tabernaculo-flutter (o base-href acima combina) e o SvelteKit,
+      # abaixo, para public/tabernaculo. O
       # 404.html também sobe à raiz do public: é lá que o Hosting procura a
-      # página de erro para rotas fora do rewrite (public/tabernaculo/404.html,
+      # página de erro para rotas fora do rewrite (public/tabernaculo-flutter/404.html,
       # que este copy também produz, fica inalcançável — o rewrite cobre tudo).
       # robots.txt, llms.txt e sitemap.xml sobem pelo mesmo motivo: rastreador
       # e ferramenta de IA olham a raiz do domínio, não um subcaminho, e o
       # domínio é hoje dedicado só a este app.
-      # O endereço antigo (/devocional/, até a versão 1.27) sobe à parte, de
-      # legado/devocional: uma página que leva ao mesmo caminho em
-      # /tabernaculo/ e um service worker que desliga o antigo (ver os
-      # comentários de cada arquivo).
+      # Os endereços antigos sobem à parte, de legado/: /devocional/ (até a
+      # versão 1.27) e /tabernaculo-v2/ (o teste do SvelteKit) levam ao mesmo
+      # caminho em /tabernaculo/, com service worker de despedida desligando
+      # o antigo. Em public/tabernaculo entra ainda o
+      # firebase-messaging-sw.js de despedida do Flutter: quem tinha o PWA
+      # dele em /tabernaculo/ atualiza para esse worker, que se desregistra e
+      # recarrega já no SvelteKit (ver os comentários de cada arquivo).
       - run: |
-          mkdir -p public/tabernaculo public/devocional
-          cp -r build/web/* public/tabernaculo/
+          mkdir -p public/tabernaculo-flutter public/devocional public/tabernaculo-v2
+          cp -r build/web/* public/tabernaculo-flutter/
           cp legado/devocional/* public/devocional/
+          cp legado/tabernaculo-v2/* public/tabernaculo-v2/
           # O Flutter ainda emite o service worker padrão mesmo com o bootstrap
           # próprio. Ele se auto-desregistra (o index.html também desregistra um
           # que já esteja instalado), mas não deve nem subir: um arquivo a menos
           # no Hosting e nenhuma chance de o navegador registrar os dois.
-          rm -f public/tabernaculo/flutter_service_worker.js
+          rm -f public/tabernaculo-flutter/flutter_service_worker.js
           cp build/web/404.html public/404.html
           # Raiz do domínio: o redirecionamento 301 do firebase.json cobre o
           # www, mas em alguns domínios personalizados (como o apex, ligado
@@ -169,7 +178,7 @@ jobs:
           cp build/web/llms.txt public/llms.txt
           cp build/web/sitemap.xml public/sitemap.xml
           # App Links do Android: o assetlinks.json mora na raiz do domínio
-          # (/.well-known/), fora do /tabernaculo/ do build, por isso vem de
+          # (/.well-known/), fora do /tabernaculo-flutter/ do build, por isso vem de
           # hospedagem/ e não de web/. O firebase.json desliga o arquivo que
           # o Hosting geraria sozinho (appAssociation NONE) e não ignora mais
           # pastas com ponto, ou este .well-known nem subiria.
@@ -179,11 +188,12 @@ jobs:
           # em arquivo próprio ao lado do index.html.
           mkdir -p public/links
           cp hospedagem/links/* public/links/
-          # Build da v2 com o prefixo /tabernaculo-v2, reusando os mesmos
-          # secrets do Flutter, e copia para o mesmo site.
+          # Build do SvelteKit com o prefixo /tabernaculo, reusando os mesmos
+          # secrets do Flutter, e copia para o mesmo site. Depois dele entra
+          # o worker de despedida do Flutter no mesmo endereço.
           cd sveltekit
           npm ci
-          BASE_PATH=/tabernaculo-v2 VITE_BASE_PATH=/tabernaculo-v2 \
+          BASE_PATH=/tabernaculo VITE_BASE_PATH=/tabernaculo \
           VITE_FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY_WEB }} \
           VITE_FIREBASE_AUTH_DOMAIN=${{ secrets.FIREBASE_AUTH_DOMAIN }} \
           VITE_FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }} \
@@ -197,18 +207,9 @@ jobs:
           VITE_EMAIL_DE_CONTATO=${{ secrets.EMAIL_DE_CONTATO }} \
           npm run build
           cd ..
-          mkdir -p public/tabernaculo-v2
-          cp -r sveltekit/build/* public/tabernaculo-v2/
-          python3 - <<'PYEOF'
-          import json
-          with open('firebase.json') as arquivo:
-              config = json.load(arquivo)
-          rewrites = config['hosting']['rewrites']
-          if not any(r['source'] == '/tabernaculo-v2/**' for r in rewrites):
-              rewrites.insert(0, {'source': '/tabernaculo-v2/**', 'destination': '/tabernaculo-v2/200.html'})
-          with open('firebase.json', 'w') as arquivo:
-              json.dump(config, arquivo, ensure_ascii=False, indent=2)
-          PYEOF
+          mkdir -p public/tabernaculo
+          cp -r sveltekit/build/* public/tabernaculo/
+          cp legado/tabernaculo/firebase-messaging-sw.js public/tabernaculo/
       # firestore:rules e storage junto com hosting: sem isto, uma
       # mudança em firestore.rules ou storage.rules no repositório não
       # publicava nada — as regras ficavam divergentes do repo até alguém
