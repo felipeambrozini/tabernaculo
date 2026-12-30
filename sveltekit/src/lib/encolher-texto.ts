@@ -4,13 +4,32 @@
  * no tamanho mínimo coube. Vale para a data do Devocional, o nome do
  * livro da Bíblia e o título da obra da Biblioteca.
  */
+/**
+ * A Cinzel pode chegar depois da primeira medida e mudar a largura do
+ * texto sem mudar a caixa (largura já fixada pela centralização): o
+ * ResizeObserver não dispara e o título ficava cortado com reticências
+ * tendo espaço sobrando (BIBLIOTECA e a data do Devocional). O
+ * fonts.ready resolve cedo demais quando a fonte ainda nem foi pedida;
+ * quem avisa a troca de verdade é o loadingdone.
+ */
+function aoCarregarFontes(ajustar: () => void) {
+	document.fonts?.ready.then(ajustar).catch(() => {});
+	document.fonts?.addEventListener?.('loadingdone', ajustar);
+	return () => document.fonts?.removeEventListener?.('loadingdone', ajustar);
+}
+
 export function encolherParaCaber(no: HTMLElement) {
 	const base = parseFloat(getComputedStyle(no).fontSize) || 20;
 	const ajustar = () => {
 		no.style.fontSize = `${base}px`;
-		if (no.clientWidth > 0 && no.scrollWidth > no.clientWidth) {
+		// Repetir até caber: o letter-spacing e o arredondamento fazem
+		// uma passada só ainda sobrar um fio e cair nas reticências.
+		for (let vez = 0; vez < 3; vez++) {
+			if (no.clientWidth <= 0 || no.scrollWidth <= no.clientWidth) break;
+			const atual = parseFloat(no.style.fontSize) || base;
+			if (atual <= 11) break;
 			const escala = no.clientWidth / no.scrollWidth;
-			no.style.fontSize = `${Math.max(11, Math.floor(base * escala * 10) / 10)}px`;
+			no.style.fontSize = `${Math.max(11, Math.floor(atual * escala * 10) / 10)}px`;
 		}
 	};
 	ajustar();
@@ -19,9 +38,11 @@ export function encolherParaCaber(no: HTMLElement) {
 	// A largura do título muda sem a barra mudar (ícone que entra,
 	// centralização que encosta): observar a si mesmo também.
 	observador.observe(no);
-	// A Cinzel pode chegar depois da primeira medida e mudar a largura.
-	document.fonts?.ready.then(ajustar).catch(() => {});
-	return () => observador.disconnect();
+	const pararFontes = aoCarregarFontes(ajustar);
+	return () => {
+		observador.disconnect();
+		pararFontes();
+	};
 }
 
 /**
@@ -56,7 +77,10 @@ export function centrarTituloNaBarra(cabecalho: HTMLElement) {
 		const fonte = parseFloat(getComputedStyle(texto).fontSize) || 20;
 		const textoNatural = (texto.scrollWidth * 20) / fonte;
 		const moldura = titulo.offsetWidth - texto.clientWidth;
-		const natural = textoNatural + Math.max(moldura, 0);
+		// Folga de 2: scrollWidth é inteiro e a largura real do texto é
+		// fracionária; sem ela a caixa nasce um fio menor que o título
+		// e as reticências comem a última letra tendo espaço sobrando.
+		const natural = Math.ceil(textoNatural + Math.max(moldura, 0)) + 2;
 		const larguraTitulo = Math.min(natural, disponivel);
 		const inicioColuna = parseFloat(estilo.paddingLeft) + esquerda;
 		const centrado = (largura - larguraTitulo) / 2;
@@ -81,9 +105,10 @@ export function centrarTituloNaBarra(cabecalho: HTMLElement) {
 	// sem mudar a barra: a mutação avisa.
 	const mutacoes = new MutationObserver(ajustar);
 	mutacoes.observe(cabecalho, { childList: true, subtree: true });
-	document.fonts?.ready.then(ajustar).catch(() => {});
+	const pararFontes = aoCarregarFontes(ajustar);
 	return () => {
 		observador.disconnect();
 		mutacoes.disconnect();
+		pararFontes();
 	};
 }

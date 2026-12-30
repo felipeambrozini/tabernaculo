@@ -12,7 +12,12 @@ test('título da barra encolhe para caber, reticências só no limite', async ()
 	// o nome do livro da Bíblia, no seletor do capítulo.
 	assert.match(barra, /\{@attach encolherParaCaber\}/);
 	assert.match(biblia, /class="titulo-texto" \{@attach encolherParaCaber\}/);
-	assert.match(encolher, /Math\.max\(12,/);
+	assert.match(encolher, /Math\.max\(11,/);
+	// A Cinzel chegando depois da primeira medida não muda a caixa, só
+	// o texto: sem remediar no loadingdone, BIBLIOTECA e a data do
+	// Devocional cortavam a última letra tendo espaço sobrando.
+	assert.match(encolher, /addEventListener\?\.\('loadingdone', ajustar\)/);
+	assert.match(encolher, /Math\.ceil\(textoNatural/);
 });
 
 test('título da obra em blocos não corta em duas linhas', async () => {
