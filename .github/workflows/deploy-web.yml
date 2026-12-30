@@ -58,7 +58,7 @@ jobs:
       # o Flutter apagaria o /tabernaculo-v2/.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: migracao-sveltekit
+          ref: sveltekit
           path: v2
       # Mesmo canal do .fvmrc, que já fixa o SDK local. Se uma release nova
       # do canal stable quebrar o deploy, o workflow falha aqui e avisa no
