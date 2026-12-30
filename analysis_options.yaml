@@ -10,6 +10,10 @@
 analyzer:
   exclude:
     - build/**
+    # O deploy baixa a branch sveltekit dentro de v2/; analisar essa
+    # copia contra o pacote da raiz mistura as duas branches e quebra o CI
+    # quando um arquivo sai de uma antes da outra.
+    - v2/**
     - android/**
     - ios/**
     - web/**
