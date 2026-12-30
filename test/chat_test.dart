@@ -247,29 +247,35 @@ void main() {
       expect(sistema, contains('Bom dia'));
     });
 
-    test('pede à Gemini o teto de resposta da própria persona', () async {
-      final tetos = <Object?>[];
-      final cliente = MockClient((requisicao) async {
-        final corpo = json.decode(requisicao.body) as Map<String, dynamic>;
-        tetos.add((corpo['generationConfig'] as Map)['maxOutputTokens']);
-        return respostaDaGemini('ok');
-      });
+    test(
+      'vai ao proxy com a persona e sem teto nem chave no cliente',
+      () async {
+        final personas = <Object?>[];
+        final cliente = MockClient((requisicao) async {
+          // A chave da Gemini mora no servidor: nada dela no pedido, e o
+          // destino é a Function, nunca a API do Google direto.
+          expect(requisicao.url.host, contains('cloudfunctions.net'));
+          expect(requisicao.headers, isNot(contains('x-goog-api-key')));
+          final corpo = json.decode(requisicao.body) as Map<String, dynamic>;
+          // O teto de tokens é do servidor, por persona: o cliente não pede.
+          expect(corpo, isNot(contains('generationConfig')));
+          personas.add(corpo['persona']);
+          return respostaDaGemini('ok');
+        });
 
-      for (final persona in [personaSpurgeon, personaFelipe]) {
-        await perguntar(
-          persona: persona,
-          cliente: cliente,
-          carregarLeituras: semLeituras,
-          pergunta: 'Oi',
-          historico: const [],
-        );
-      }
+        for (final persona in [personaSpurgeon, personaFelipe]) {
+          await perguntar(
+            persona: persona,
+            cliente: cliente,
+            carregarLeituras: semLeituras,
+            pergunta: 'Oi',
+            historico: const [],
+          );
+        }
 
-      expect(tetos, [
-        personaSpurgeon.maxTokensDeResposta,
-        personaFelipe.maxTokensDeResposta,
-      ]);
-    });
+        expect(personas, [personaSpurgeon.id, personaFelipe.id]);
+      },
+    );
 
     test('anexa ao sistema as leituras que o app traz', () async {
       late Map<String, dynamic> corpo;
@@ -447,8 +453,7 @@ void main() {
             ],
           })}\n\n';
       final cliente = MockClient.streaming((requisicao, corpo) async {
-        expect(requisicao.url.path, contains(':streamGenerateContent'));
-        expect(requisicao.url.queryParameters['alt'], 'sse');
+        expect(requisicao.url.path, contains('/conversarComPersona'));
         return http.StreamedResponse(
           Stream.fromIterable([
             utf8.encode(evento('Amém, ')),

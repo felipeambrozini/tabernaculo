@@ -2,28 +2,34 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 
 import 'citacoes_da_biblioteca.dart';
-import 'google.dart';
 import 'leituras_da_conversa.dart';
 import 'modelos.dart';
 import 'personas.dart';
 import 'registro.dart';
 
-/// Cliente da Gemini API, no plano pago por uso.
+/// Cliente das Conversas, pelo proxy em Cloud Function
+/// (`functions/src/proxy_conversas.ts`).
 ///
-/// A chave mora em `lib/dados/google.dart`, junto do cabeçalho de identidade do
-/// apk. A leitura em voz alta não usa mais essa chave nem TTS: os áudios são
-/// MP3 pré-gerados (ver `lib/dados/voz.dart`).
+/// A chave da Gemini, paga por uso, mora só no servidor, como segredo: ela
+/// já foi embutida no build por plataforma, e quem a extraísse chamava a API
+/// direto, sem conta, sem App Check e sem a cota da mensagem grátis. Aqui
+/// vão o token da conta e o do App Check; o servidor confere os dois, o
+/// interruptor, quem conversa sem limite e a cota, fixa modelo e teto de
+/// tokens da persona, chama a Gemini e devolve o streaming como veio. A
+/// leitura em voz alta não usa chave nem TTS: os áudios são MP3 pré-gerados
+/// (ver `lib/dados/voz.dart`).
 ///
-/// Nome fixo, não o alias `gemini-flash-latest`: o alias pode passar a
-/// apontar para um modelo mais caro ou sem permissão na chave sem aviso, e a
-/// falha vira um 403 disfarçado de limite de cota. Flash-Lite é o mais barato
-/// da linha, e o faturamento é por uso. 2.5 foi
-/// descontinuado para novos usuários em favor do 3.5 (aviso 404 da própria
-/// API), então o nome fixo também precisa de olho na aposentadoria do Google.
-const _modelo = 'gemini-3.5-flash-lite';
+/// A URL é a da Function direto, não um rewrite do Hosting, para o
+/// streaming chegar pedaço a pedaço sem buffer no meio.
+const _endpointDoProxy =
+    'https://us-central1-devocional-15815.cloudfunctions.net/'
+    'conversarComPersona';
 
 /// Cliente compartilhado do app. Um cliente por chamada deixaria uma conexão
 /// aberta a cada mensagem do chat; os testes injetam o próprio cliente falso.
@@ -114,29 +120,21 @@ Future<String> perguntar({
     });
   }
 
-  final requisicao = http.Request(
-    'POST',
-    Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/'
-      '$_modelo:streamGenerateContent?alt=sse',
-    ),
-  );
-  // A chave vai no cabeçalho, não na query string: uma URL com `?key=` pode
-  // ser registrada (log do servidor, `Registro.erro` abaixo com a URI do
-  // erro, histórico do proxy) e vazar a chave junto.
+  final requisicao = http.Request('POST', Uri.parse(_endpointDoProxy));
+  // Conta e App Check provam quem pede; sem os dois o proxy recusa. A
+  // chave da Gemini não sai do servidor.
   requisicao.headers.addAll({
-    ...await cabecalhosGoogle(),
-    'x-goog-api-key': chaveGemini,
+    ...await _cabecalhosDeAcesso(),
     'content-type': 'application/json',
   });
   requisicao.body = json.encode({
+    'persona': persona.id,
     'systemInstruction': {
       'parts': [
         {'text': instrucaoDoSistema(persona, agora, leituras: leituras)},
       ],
     },
     'contents': conteudos,
-    'generationConfig': {'maxOutputTokens': persona.maxTokensDeResposta},
   });
 
   final http.StreamedResponse resposta;
@@ -165,7 +163,38 @@ Future<String> perguntar({
   return _respostaDaPersona(persona, texto, pergunta);
 }
 
-/// Lê o fluxo SSE da Gemini (`data: {json}` por pedaço, texto incremental)
+/// Os cabeçalhos que o proxy exige: token da conta logada e token do App
+/// Check. Sem Firebase (teste com HTTP falso) não há o que mandar. Sem
+/// conta, a conversa nem deveria ter aberto: o erro é o de conexão de
+/// sempre, para a tela oferecer tentar de novo depois de entrar. App Check
+/// que falha não derruba aqui: o pedido segue e o proxy recusa, com a mesma
+/// mensagem genérica.
+Future<Map<String, String>> _cabecalhosDeAcesso() async {
+  if (Firebase.apps.isEmpty) return const {};
+  final usuario = FirebaseAuth.instance.currentUser;
+  final tokenDaConta = await usuario?.getIdToken();
+  if (tokenDaConta == null || tokenDaConta.isEmpty) {
+    throw const IaExcecao(
+      'Não foi possível falar agora. Verifique se há conexão e tente de novo.',
+    );
+  }
+  String? tokenAppCheck;
+  try {
+    tokenAppCheck = await FirebaseAppCheck.instance.getToken().timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => null,
+    );
+  } catch (erro, pilha) {
+    Registro.esperado('Ia.appCheck', erro, pilha);
+  }
+  return {
+    'authorization': 'Bearer $tokenDaConta',
+    if (tokenAppCheck != null && tokenAppCheck.isNotEmpty)
+      'x-firebase-appcheck': tokenAppCheck,
+  };
+}
+
+/// Lê o fluxo SSE que o proxy repassa da Gemini (`data: {json}` por pedaço, texto incremental)
 /// e devolve a resposta inteira. Cada pedaço acumulado vai para [aoReceber].
 ///
 /// Um corpo sem `data:` (proxy que juntou a resposta, teste com JSON único)

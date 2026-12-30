@@ -1,0 +1,189 @@
+// Contrato do proxy das Conversas (ver `conversarComPersona` em index.ts).
+//
+// O cliente manda a persona, a instrução de sistema e as falas; o servidor
+// fixa o modelo, o teto de tokens de cada persona e os tamanhos aceitos.
+// Sem isto, uma conta logada chamaria a Function como uma Gemini livre, com
+// o teto de saída que quisesse, e a cota por conta não seguraria o custo.
+
+export interface PersonaDoProxy {
+  maxTokensDeResposta: number;
+  maxCaracteresDaPergunta: number;
+}
+
+// Os mesmos tetos de `lib/dados/personas.dart`: Spurgeon responde um
+// conselho, o Felipe entrega sermão e pacote de cortes.
+export const PERSONAS_DO_PROXY: Record<string, PersonaDoProxy> = {
+  spurgeon: {maxTokensDeResposta: 2048, maxCaracteresDaPergunta: 2000},
+  felipe: {maxTokensDeResposta: 16384, maxCaracteresDaPergunta: 20000},
+};
+
+export interface FalaDoPedido {
+  role: "user" | "model";
+  parts: [{text: string}];
+}
+
+export interface PedidoDeConversa {
+  persona: string;
+  sistema: string;
+  conteudos: FalaDoPedido[];
+  maxTokensDeResposta: number;
+}
+
+// A instrução do Felipe com os livros e as leituras do dia passa de 40 mil
+// caracteres; o teto folga sem virar um segundo canal de entrada livre.
+const MAX_CARACTERES_DO_SISTEMA = 120000;
+// Últimas 20 falas do histórico mais a pergunta, como o cliente monta.
+const MAX_FALAS = 21;
+// Uma resposta do Felipe no teto de 16 mil tokens passa de 60 mil
+// caracteres; a fala guardada volta no histórico seguinte.
+const MAX_CARACTERES_DA_FALA = 70000;
+const MAX_CARACTERES_DO_PEDIDO = 600000;
+
+function textoDe(valor: unknown): string | null {
+  return typeof valor === "string" && valor.length > 0 ? valor : null;
+}
+
+/** O pedido validado, ou null fora do contrato. */
+export function validarPedidoDeConversa(
+    corpo: unknown,
+): PedidoDeConversa | null {
+  if (typeof corpo !== "object" || corpo === null) return null;
+  const dados = corpo as Record<string, unknown>;
+  const persona = textoDe(dados.persona);
+  const limites = persona ? PERSONAS_DO_PROXY[persona] : undefined;
+  if (!persona || !limites) return null;
+
+  const instrucao = dados.systemInstruction as
+    {parts?: unknown} | undefined;
+  const partesDoSistema = instrucao?.parts;
+  if (!Array.isArray(partesDoSistema) || partesDoSistema.length !== 1) {
+    return null;
+  }
+  const sistema = textoDe(
+      (partesDoSistema[0] as {text?: unknown})?.text);
+  if (!sistema || sistema.length > MAX_CARACTERES_DO_SISTEMA) return null;
+
+  if (!Array.isArray(dados.contents) ||
+      dados.contents.length === 0 ||
+      dados.contents.length > MAX_FALAS) {
+    return null;
+  }
+  const conteudos: FalaDoPedido[] = [];
+  let total = sistema.length;
+  let papelAnterior = "";
+  for (const item of dados.contents) {
+    const fala = item as {role?: unknown; parts?: unknown};
+    if (fala.role !== "user" && fala.role !== "model") return null;
+    // A Gemini exige conversa começando no usuário, papéis alternados e
+    // terminando no usuário; o cliente já monta assim.
+    if (conteudos.length === 0 && fala.role !== "user") return null;
+    if (fala.role === papelAnterior) return null;
+    if (!Array.isArray(fala.parts) || fala.parts.length !== 1) return null;
+    const texto = textoDe((fala.parts[0] as {text?: unknown})?.text);
+    if (!texto || texto.length > MAX_CARACTERES_DA_FALA) return null;
+    // Pergunta nova fundida com a anterior que falhou dobra o teto do
+    // campo; além disso é entrada fora do app.
+    if (fala.role === "user" &&
+        texto.length > limites.maxCaracteresDaPergunta * 2 + 2) {
+      return null;
+    }
+    total += texto.length;
+    if (total > MAX_CARACTERES_DO_PEDIDO) return null;
+    conteudos.push({role: fala.role, parts: [{text: texto}]});
+    papelAnterior = fala.role;
+  }
+  if (papelAnterior !== "user") return null;
+
+  return {
+    persona,
+    sistema,
+    conteudos,
+    maxTokensDeResposta: limites.maxTokensDeResposta,
+  };
+}
+
+/**
+ * Quem conversa sem limite, a mesma regra de `Recursos.conversasSemLimite`
+ * conferida no servidor: o dono, pela conta Google verificada, e quem tem
+ * convite em `convidados/{email}` com o e-mail verificado. Sem verificação,
+ * a conta cai na mensagem grátis, nunca no sem limite.
+ */
+export function conversaSemLimite(dados: {
+  email?: string;
+  emailVerificado: boolean;
+  provedor: string;
+  convidado: boolean;
+  emailDoDono: string;
+}): boolean {
+  if (!dados.emailVerificado || !dados.email) return false;
+  const email = dados.email.trim().toLowerCase();
+  if (email === dados.emailDoDono && dados.provedor === "google.com") {
+    return true;
+  }
+  return dados.convidado;
+}
+
+export type DecisaoDaCota = "livre" | "usada" | "ocupada";
+
+/**
+ * A mensagem grátis da persona: usada não volta; reserva recente de outro
+ * pedido em andamento segura a segunda chamada simultânea sem gastar a
+ * mensagem se a primeira falhar.
+ */
+export function decisaoDaCota(
+    usadas: readonly string[],
+    persona: string,
+    reservaEm: number | undefined,
+    agora: number,
+    validadeDaReservaMs: number,
+): DecisaoDaCota {
+  if (usadas.includes(persona)) return "usada";
+  if (reservaEm !== undefined && agora - reservaEm < validadeDaReservaMs) {
+    return "ocupada";
+  }
+  return "livre";
+}
+
+/**
+ * Se um evento do fluxo da Gemini traz texto de resposta, e se traz
+ * bloqueio. A cota só confirma com texto e sem bloqueio: bloqueio, resposta
+ * vazia e queda no meio não gastam a mensagem grátis, como no cliente.
+ */
+export function eventoDaGemini(corpo: unknown): {
+  texto: boolean;
+  bloqueio: boolean;
+} {
+  const dados = corpo as {
+    promptFeedback?: {blockReason?: unknown};
+    candidates?: unknown;
+  } | null;
+  if (!dados || typeof dados !== "object") {
+    return {texto: false, bloqueio: false};
+  }
+  if (dados.promptFeedback?.blockReason) {
+    return {texto: false, bloqueio: true};
+  }
+  const candidatos = dados.candidates;
+  const primeiro = Array.isArray(candidatos) ? candidatos[0] : undefined;
+  const motivo = (primeiro as {finishReason?: unknown})?.finishReason;
+  const partes = (primeiro as {content?: {parts?: unknown}})
+    ?.content?.parts;
+  let texto = false;
+  if (Array.isArray(partes)) {
+    for (const parte of partes) {
+      const p = parte as {text?: unknown; thought?: unknown};
+      if (p.thought !== true && typeof p.text === "string" &&
+          p.text.length > 0) {
+        texto = true;
+      }
+    }
+  }
+  const bloqueios = [
+    "SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION",
+    "IMAGE_SAFETY",
+  ];
+  return {
+    texto,
+    bloqueio: typeof motivo === "string" && bloqueios.includes(motivo),
+  };
+}

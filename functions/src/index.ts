@@ -71,6 +71,10 @@ import {
 
 initializeApp();
 
+// Proxy das Conversas: a chave da Gemini como segredo do servidor, com
+// conta, App Check e cota conferidos antes da chamada (proxy_conversas.ts).
+export {conversarComPersona} from "./proxy_conversas";
+
 const COLECAO = "lembretes";
 
 // Mesma região do Firestore: o gatilho precisa estar nela.

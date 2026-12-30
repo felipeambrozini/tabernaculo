@@ -179,12 +179,17 @@ web, em arquivo no aparelho.
 
 Quando o chat está ligado (`conversasAtivas` em `config/recursos`) e a conta
 está logada e com o convite conferido (ver
-`lib/dados/recursos.dart`), cada mensagem vai do próprio aparelho direto à API
-Gemini do Google (`generativelanguage.googleapis.com`, em `lib/dados/ia.dart`),
-com a chave Gemini da plataforma no cabeçalho `x-goog-api-key`. Junto com a
-mensagem nova seguem as falas mais recentes daquela conversa e a instrução de
-sistema da persona. Não há servidor próprio no meio: o processamento da resposta
-é do Google, nos termos da Gemini API (plano pago por uso). Fora o Firebase da
+`lib/dados/recursos.dart`), cada mensagem vai do aparelho ao proxy das
+Conversas em Cloud Function (`functions/src/proxy_conversas.ts`, chamado de
+`lib/dados/ia.dart`), com o token da conta e o do App Check. A chave da
+Gemini mora só no servidor, como segredo do Secret Manager, e nenhuma chave
+dela vai no pacote do app. O proxy confere conta, App Check, interruptor,
+quem conversa sem limite e a mensagem grátis da persona, fixa modelo e teto
+de tokens, e só então chama a API Gemini do Google. Junto com a mensagem
+nova seguem as falas mais recentes daquela conversa e a instrução de
+sistema da persona; o proxy não guarda pergunta nem resposta. O
+processamento da resposta é do Google, nos termos da Gemini API (plano pago
+por uso). Fora o Firebase da
 própria conta (2.3), esse é o único serviço que recebe texto escrito pelo
 leitor; quem não usa o chat não envia nada a ele.
 
@@ -195,9 +200,13 @@ o histórico e é relido do servidor antes de cada pergunta, para um segundo
 aparelho não render outra mensagem grátis. Quem esgota a mensagem grátis vê o
 link "Falar no WhatsApp" para o número do Felipe (`WHATSAPP_NUMERO`); o número
 vem de `--dart-define`, nunca do repositório, e sem ele o link não aparece. O
-limite é aplicado pelo próprio app: quem chama a API da Gemini direto com a
-chave web pública não passa por ele, e o teto de cota no console (ver
-LAUNCH.md) é o limite real contra esse uso.
+limite é aplicado no servidor, pelo proxy: a mensagem grátis é reservada
+antes da chamada e confirmada só quando a resposta chega com texto e sem
+bloqueio, então falha e queda no meio não a gastam, e duas chamadas
+simultâneas não passam as duas. A reserva vive em
+`reservasDasConversas/{uid}`, coleção sem regra de cliente, só do Admin
+SDK. O teto de cota e o alerta de faturamento no console (ver LAUNCH.md)
+seguem como limite de fundo contra abuso de conta convidada.
 
 O chat é restrito a maiores de 18 anos: `TelaChat` não monta histórico nem
 campo de mensagem sem `Estado.maiorDeIdade == true`, declarado uma vez por
@@ -222,10 +231,10 @@ altera a conversa.
 
 ### 3.1 Injeção de Variáveis em Tempo de Compilação
 
-No código Dart, as chaves e parâmetros dos serviços integrados (Firebase, IA
-Gemini) não ficam escritos no código-fonte: chegam em tempo de compilação por
+No código Dart, as chaves e parâmetros dos serviços integrados (Firebase)
+não ficam escritos no código-fonte: chegam em tempo de compilação por
 `--dart-define` (GitHub Secrets no CI) e são lidos por `String.fromEnvironment`
-em `lib/dados/google.dart`, `lib/firebase_options.dart`, `lib/dados/nuvem.dart`
+em `lib/firebase_options.dart`, `lib/dados/nuvem.dart`
 e nos poucos outros pontos que os usam diretamente. Nenhum trafega como *asset*
 do aplicativo — o arquivo local `.env.json` serve apenas ao
 `--dart-define-from-file` durante o desenvolvimento e nunca é empacotado no
@@ -252,7 +261,6 @@ Variáveis lidas pelo Dart:
 - `FIREBASE_IOS_CLIENT_ID`, `FIREBASE_IOS_BUNDLE_ID`
 - `GOOGLE_SERVER_CLIENT_ID` (client ID Web do projeto, para o login Google
   nativo no Android e no iOS, em `lib/dados/nuvem.dart`; não é segredo)
-- `GEMINI_API_KEY_WEB`, `GEMINI_API_KEY_ANDROID`, `GEMINI_API_KEY_IOS`
 - `FCM_VAPID_KEY` (chave pública do Web Push, para o lembrete diário na web)
 - `AUDIO_BASE_URL` (origem dos MP3 pré-gerados da leitura em voz alta)
 - `RECAPTCHA_V3_SITE_KEY` (App Check na web, ver 3.3)
@@ -262,7 +270,11 @@ Variáveis lidas pelo Dart:
   "Falar no WhatsApp" em Conversas, depois de a mensagem grátis acabar; vazio
   esconde os dois itens)
 
-Não há mais chave de Text-to-Speech: o áudio virou MP3 pré-gerado (ver
+Não há mais chave da Gemini no cliente: ela mora como segredo da Cloud
+Function do proxy das Conversas (`GEMINI_API_KEY` no Secret Manager, ver
+2.5), e as antigas `GEMINI_API_KEY_WEB`/`ANDROID`/`IOS` devem ser apagadas
+no Google Cloud Console e nos Secrets do GitHub depois do deploy do proxy.
+Também não há mais chave de Text-to-Speech: o áudio virou MP3 pré-gerado (ver
 `lib/dados/voz.dart`), e as antigas `TTS_API_KEY_*` devem ser revogadas no
 Google Cloud Console, já que nenhum `String.fromEnvironment` no código as lê
 mais. Também não há mais `EMAILS_COM_CONVERSAS`: os convidados do chat sem
@@ -285,15 +297,14 @@ por:
 1. **Restrição de Origem no Google Cloud Console:** As chaves de API da Web são
    restritas por referenciador HTTP ao site de produção
    (`https://www.felipeambrozini.com.br/*`) e a `localhost`, para o
-   desenvolvimento (ver o comentário em `lib/dados/google.dart`); as chaves de
-   Firebase e Gemini de Android e iOS, ao pacote mais SHA-1 da assinatura e ao
-   Bundle ID do app, respectivamente. Essa configuração mora no Google Cloud
-   Console e não é verificável pelo repositório. Como o cabeçalho de
-   referenciador é forjável por um cliente fora do navegador, a API Gemini conta
-   ainda com cota diária e alerta de faturamento no projeto, que é o limite
-   efetivo de abuso.
-2. **Restrição de Escopo de APIs:** A chave da API Gemini possui escopo limitado
-   estritamente à API de inteligência artificial necessária para o chat.
+   desenvolvimento; as de Firebase de Android e iOS, ao pacote mais SHA-1 da
+   assinatura e ao Bundle ID do app, respectivamente. Essa configuração mora
+   no Google Cloud Console e não é verificável pelo repositório.
+2. **Chave da Gemini só no servidor:** a chave paga do chat é segredo da
+   Cloud Function do proxy (2.5), restrita à Generative Language API, e o
+   proxy exige conta logada, App Check válido e a cota da conta antes de
+   usá-la. Cota diária e alerta de faturamento no projeto seguem como
+   limite de fundo.
 3. **Regras do Banco de Dados:** O acesso aos dados no Firestore independe da
    chave de API, sendo controlado integralmente pelas regras de segurança do
    Firebase (`firestore.rules` e `storage.rules`, ver 2.3).

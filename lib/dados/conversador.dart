@@ -85,11 +85,11 @@ class Conversador extends ChangeNotifier {
   /// usuário precise redigitar.
   String _ultimaPergunta = '';
 
-  /// Menor tempo entre dois [enviar]: a chave da Gemini é uma só para todo
-  /// mundo que usa o app (embutida no build, sem servidor por trás), e mandar
+  /// Menor tempo entre dois [enviar]: a conta da Gemini é uma só para todo
+  /// mundo que usa o app (a chave mora no proxy, ver `ia.dart`), e mandar
   /// mensagens em sequência gasta a cota do projeto para todos os usuários, não
-  /// só para quem está mandando. Não protege contra alguém que fale direto
-  /// com a API por fora do app — só contra o próprio app sendo usado assim.
+  /// só para quem está mandando. O servidor confere conta, App Check e cota;
+  /// isto aqui só evita o próprio app virar spam.
   final Duration intervaloMinimo;
 
   DateTime? _ultimoEnvio;

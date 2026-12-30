@@ -430,11 +430,16 @@ leitura do lembrete.
   como o `IndexedStack` antigo fazia).
 - `firebase_core` + `firebase_auth` + `cloud_firestore` para a conta na
   nuvem (sempre disponível, sem gating por plataforma).
-- `http` fala direto com a Gemini API (`gemini-3.5-flash-lite`, plano pago por
-  uso; nome fixo, não o alias `gemini-flash-latest`, que pode migrar para um
-  modelo mais caro sem aviso) para o chat das duas personas
-  (`lib/dados/ia.dart`). Chave
-  em `lib/dados/google.dart`, vinda do `.env.json`.
+- `http` fala com o proxy das Conversas em Cloud Function
+  (`functions/src/proxy_conversas.ts`, chamado de `lib/dados/ia.dart`): a
+  chave da Gemini (`gemini-3.5-flash-lite`, plano pago por uso; nome fixo,
+  não o alias `gemini-flash-latest`, que pode migrar para um modelo mais
+  caro sem aviso) mora só no servidor, como segredo
+  (`firebase functions:secrets:set GEMINI_API_KEY`, chave nova restrita à
+  Generative Language API). O cliente manda o token da conta e o do App
+  Check; o servidor confere os dois, o interruptor, quem conversa sem
+  limite e a mensagem grátis da persona antes de chamar a Gemini, e
+  devolve o streaming como veio. Nenhuma chave da Gemini vai no build.
 - `just_audio` toca os MP3 pré-gerados da leitura em voz alta
   (`lib/dados/voz.dart`), servidos a partir de `AUDIO_BASE_URL`
   (`lib/dados/audio_config.dart`); `AudioOffline`
@@ -1270,7 +1275,7 @@ motivo novo.
   quem já tinha consentido antes de o registro existir; as regras não deixam
   trocar nem apagar esse campo, que só some no Apagar conta. O sim local
   (`Estado.consentimentoDaNuvem`) fica só para o diálogo não voltar.
-- **O chat manda só as últimas 20 falas** à Gemini (`lib/dados/ia.dart`), com a
+- **O chat manda só as últimas 20 falas** ao proxy (`lib/dados/ia.dart`), com a
   primeira sempre do usuário. A resposta vem em streaming
   (`streamGenerateContent?alt=sse`) e aparece conforme é gerada; se a conexão
   cair no meio, o parcial fica à vista com o erro e o tentar de novo.
@@ -1597,10 +1602,7 @@ que está funcionando.
   `google-services.json`/`GoogleService-Info.plist`, outro
   `FIREBASE_APP_ID_ANDROID`/`FIREBASE_APP_ID_IOS`). As SHA-1 de debug e de
   release precisam estar no
-  app novo do Firebase (login com Google) e na restrição da chave
-  `GEMINI_API_KEY_ANDROID` no Google Cloud (o chat manda o pacote no
-  `X-Android-Package`, ver `lib/dados/google.dart`). No iOS, o Bundle ID
-  entra na restrição de app iOS da `GEMINI_API_KEY_IOS`, e a distribuição
+  app novo do Firebase (login com Google). No iOS, a distribuição
   precisa de App ID e perfil de provisionamento com ele no Apple Developer.
 - **Android em Kotlin embutido do AGP 9** (05/11/2026):
   `android.builtInKotlin=true`
@@ -1608,10 +1610,8 @@ que está funcionando.
   `android/app/build.gradle.kts`; `android.newDsl` segue `false` porque o
   Flutter Gradle Plugin ainda usa a DSL antiga. Por isso o `google_api_headers`
   saiu: toda versão publicada aplica o Kotlin Gradle Plugin sem condição e
-  quebra o build com a flag ligada. A prova de identidade da chave da Gemini
-  (`X-Android-Package`/`X-Android-Cert`) agora é montada em `cabecalhosGoogle()`
-  (`lib/dados/google.dart`), com o SHA-1 da assinatura vindo de um canal no
-  `MainActivity.kt`. Não adicionar plugin que aplique KGP sem condição. Os
+  quebra o build com a flag ligada. Não adicionar plugin que aplique KGP
+  sem condição. Os
   plugins Firebase continuam listados no aviso de KGP do build — o Flutter os
   detecta por regex no texto do `build.gradle` —, mas com a flag ligada não
   aplicam o KGP.
@@ -1920,7 +1920,7 @@ flutter build web --dart-define-from-file=.env.json
 
 (O `.env.json` deve conter todas as chaves — ver `.env.example.json` na raiz
 para a lista completa e `SECURITY.md §3.1` para o motivo de cada uma:
-`FIREBASE_API_KEY_*`, `GEMINI_API_KEY_*`, `AUDIO_BASE_URL`, `FCM_VAPID_KEY`,
+`FIREBASE_API_KEY_*`, `AUDIO_BASE_URL`, `FCM_VAPID_KEY`,
 `RECAPTCHA_V3_SITE_KEY`, `EMAIL_DE_CONTATO`, `WHATSAPP_NUMERO`,
 etc.)
 
@@ -2050,7 +2050,7 @@ um nível abaixo da raiz do domínio; o build vai para `public/tabernaculo` e o
 rewrite em `firebase.json` cuida do SPA). O build usa `--base-href
 /tabernaculo/` e as chaves de API vêm dos Secrets do repositório (21
 `--dart-define`, ver `.env.example.json` e `SECURITY.md §3.1` — entre elas
-`FIREBASE_API_KEY_WEB`, `GEMINI_API_KEY_WEB`, `AUDIO_BASE_URL`). O deploy usa
+`FIREBASE_API_KEY_WEB`, `AUDIO_BASE_URL`). O deploy usa
 `FIREBASE_SERVICE_ACCOUNT` (JSON da conta de serviço do Firebase) e publica
 `functions,hosting,firestore:rules,storage` juntos. As actions estão fixadas
 em commit SHA completo, não em tag mutável.

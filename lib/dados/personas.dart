@@ -67,7 +67,9 @@ class Persona {
 
   /// Teto de tokens da resposta. Um conselho de Spurgeon cabe no padrão, e um
   /// teto baixo segura a latência e o custo; o Felipe entrega sermões e
-  /// pacotes de cortes, que pedem bem mais.
+  /// pacotes de cortes, que pedem bem mais. Quem aplica é o proxy, pelo id
+  /// da persona (`functions/src/conversas.ts` espelha estes valores): o
+  /// cliente não pede teto nenhum.
   final int maxTokensDeResposta;
 
   /// Teto de caracteres de uma pergunta, aplicado no campo do chat: cada envio
