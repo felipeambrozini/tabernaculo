@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'aparelho.dart';
 import 'canon.dart';
 import 'carimbo.dart';
+import 'conteudo.dart';
 import 'conversas.dart';
 import 'leitura_de_livros.dart';
 import 'modelos.dart';
@@ -35,6 +36,7 @@ class Estado extends ChangeNotifier {
   }
 
   static const _kLidos = 'dias_lidos';
+  static const _kPlanoAnual = 'plano_anual_por_ano';
   static const _kMarcacoes = 'marcacoes';
   static const _kUltima = 'ultima_leitura';
 
@@ -76,6 +78,8 @@ class Estado extends ChangeNotifier {
   static const _kPlanosApagados = 'planos_apagados';
   static const _kSemanaEntregue = 'semana_entregue';
   static const _kCarismaEntregue = 'carisma_entregue';
+  static const _kCronologicoEntregue = 'cronologico_entregue';
+  static const _kGenesisApocalipseEntregue = 'genesis_apocalipse_entregue';
 
   /// 6h e 18h, os horários padrão do lembrete. Minutos desde meia-noite, não
   /// `TimeOfDay`: `estado.dart` não importa `material.dart`, e um `int` grava
@@ -89,8 +93,16 @@ class Estado extends ChangeNotifier {
 
   final SharedPreferences _prefs;
 
-  /// Datas 'AAAA-MM-DD' do cronograma já marcadas como lidas.
+  /// Datas 'AAAA-MM-DD' do cronograma já marcadas como lidas. Nos planos
+  /// anuais novos a chave leva o prefixo do plano ('cronologico:AAAA-MM-DD'):
+  /// o mesmo dia em planos diferentes é outra leitura, e trocar de plano no
+  /// meio do ano não marca a leitura nova como lida.
   Set<String> _lidos = {};
+
+  /// O plano anual escolhido em cada ano, e quando foi escolhido. O carimbo
+  /// decide a fusão entre aparelhos: a escolha mais recente vence.
+  Map<int, PlanoAnual> _planoAnualPorAno = {};
+  Map<int, int> _planoAnualEscolhidoEm = {};
 
   /// Favoritos e notas, indexados por [Marcacao.chave].
   Map<String, Marcacao> _marcacoes = {};
@@ -247,6 +259,7 @@ class Estado extends ChangeNotifier {
     _lidos = (_prefs.getStringList(_kLidos) ?? const [])
         .map(migrarChaveDeLeitura)
         .toSet();
+    _lerPlanoAnual(_prefs.getString(_kPlanoAnual));
 
     final marcacoesCruas = _prefs.getString(_kMarcacoes);
     if (marcacoesCruas != null && marcacoesCruas.isNotEmpty) {
@@ -681,9 +694,70 @@ class Estado extends ChangeNotifier {
   static final _chaveAntiga = RegExp(r'^(\d{2})-(\d{2})$');
 
   /// Chave 'AAAA-MM-DD' de um dia do cronograma, a partir do ano exibido e do
-  /// [DiaDoPlano.data] ('DD-MM').
-  static String chaveDeLeitura(int ano, String data) =>
-      '$ano-${data.substring(3, 5)}-${data.substring(0, 2)}';
+  /// [DiaDoPlano.data] ('DD-MM'). O cronograma de sempre não leva prefixo, para
+  /// as chaves já gravadas continuarem valendo; os planos novos levam o
+  /// próprio, e o progresso de cada um fica separado.
+  static String chaveDeLeitura(
+    int ano,
+    String data, {
+    PlanoAnual plano = PlanoAnual.tabernaculo,
+  }) {
+    final dia = '$ano-${data.substring(3, 5)}-${data.substring(0, 2)}';
+    return plano == PlanoAnual.tabernaculo ? dia : '${plano.chave}:$dia';
+  }
+
+  /// O plano anual que vale em [ano]: o escolhido, ou o cronograma de sempre
+  /// enquanto a pessoa não escolheu (sem conta, ou antes da escolha do ano).
+  PlanoAnual planoAnualDoAno(int ano) =>
+      _planoAnualPorAno[ano] ?? PlanoAnual.tabernaculo;
+
+  /// Se a escolha de [ano] já foi feita. É o que faz o app pedir a escolha no
+  /// primeiro login e de novo a cada 1º de janeiro: sem escolha para o ano
+  /// corrente, ele pergunta.
+  bool temEscolhaDoPlanoAnual(int ano) => _planoAnualPorAno.containsKey(ano);
+
+  /// Grava a escolha do plano anual de [ano], feita no primeiro login e de
+  /// novo em 1º de janeiro. Vale até 31 de dezembro daquele ano, sem troca
+  /// no meio.
+  Future<void> definirPlanoAnual(int ano, PlanoAnual plano) async {
+    if (_planoAnualPorAno[ano] == plano && temEscolhaDoPlanoAnual(ano)) return;
+    _planoAnualPorAno[ano] = plano;
+    _planoAnualEscolhidoEm[ano] = _agoraCarimbo();
+    notifyListeners();
+    await _gravarPlanoAnual();
+  }
+
+  Future<void> _gravarPlanoAnual() => _prefs.setString(
+    _kPlanoAnual,
+    json.encode({
+      for (final MapEntry(key: ano, value: plano) in _planoAnualPorAno.entries)
+        '$ano': {'plano': plano.chave, 'em': _planoAnualEscolhidoEm[ano] ?? 0},
+    }),
+  );
+
+  /// Lê as escolhas gravadas. Entrada quebrada é descartada: sem escolha, o
+  /// app pergunta de novo, em vez de não abrir.
+  void _lerPlanoAnual(String? cru) {
+    _planoAnualPorAno = {};
+    _planoAnualEscolhidoEm = {};
+    if (cru == null || cru.isEmpty) return;
+    try {
+      final mapa = json.decode(cru) as Map<String, dynamic>;
+      for (final MapEntry(key: anoTexto, value: entrada) in mapa.entries) {
+        final ano = int.tryParse(anoTexto);
+        if (ano == null || entrada is! Map<String, dynamic>) continue;
+        final plano = PlanoAnual.pelaChave(entrada['plano'] as String?);
+        if (plano == null) continue;
+        _planoAnualPorAno[ano] = plano;
+        final em = entrada['em'];
+        _planoAnualEscolhidoEm[ano] = em is int ? em : 0;
+      }
+    } catch (erro, pilha) {
+      Registro.erro('Estado.lerPlanoAnual', erro, pilha);
+      _planoAnualPorAno = {};
+      _planoAnualEscolhidoEm = {};
+    }
+  }
 
   /// Converte uma chave antiga 'DD-MM' em 'AAAA-MM-DD'; qualquer outra passa
   /// intacta, então migrar de novo não muda nada. De 28/07 em diante a chave
@@ -704,15 +778,24 @@ class Estado extends ChangeNotifier {
   /// Dias lidos em todos os anos, para saber se há o que exportar ou apagar.
   int get diasLidosEmTodosOsAnos => _lidos.length;
 
-  int diasLidosNoAno(int ano) =>
-      _lidos.where((chave) => chave.startsWith('$ano-')).length;
+  /// Dias lidos em [ano] no plano escolhido para ele. Quem trocou de plano no
+  /// meio do ano tem marcas nos dois; o progresso é do plano que está valendo.
+  int diasLidosNoAno(int ano) {
+    final plano = planoAnualDoAno(ano);
+    final prefixo = plano == PlanoAnual.tabernaculo
+        ? '$ano-'
+        : '${plano.chave}:$ano-';
+    return _lidos.where((chave) => chave.startsWith(prefixo)).length;
+  }
 
   /// Anos anteriores a [anoAtual] com ao menos um dia lido, do mais recente ao
   /// mais antigo. O perfil lista esses anos como registros só de consulta.
   List<int> anosAnterioresComLeitura({required int anoAtual}) {
     final anos = <int>{};
     for (final chave in _lidos) {
-      final ano = int.tryParse(chave.split('-').first);
+      // A chave pode levar o prefixo do plano ('cronologico:2027-01-01').
+      final data = chave.contains(':') ? chave.split(':').last : chave;
+      final ano = int.tryParse(data.split('-').first);
       if (ano != null && ano < anoAtual) anos.add(ano);
     }
     return anos.toList()..sort((a, b) => b.compareTo(a));
@@ -994,12 +1077,15 @@ class Estado extends ChangeNotifier {
     return plano;
   }
 
-  /// Entrega os planos fixos do dono ("A Semana que Mudou o Mundo" e o
-  /// "Carisma") à conta dele, uma vez por aparelho cada (chamado de
-  /// `main.dart` quando a conta é a do dono, ver `Recursos.ehAdmin`).
+  /// Entrega os planos fixos do dono ("A Semana que Mudou o Mundo", o
+  /// "Carisma" e os dois planos anuais novos em Meus Planos) à conta dele,
+  /// uma vez por aparelho cada (chamado de `main.dart` quando a conta é a
+  /// do dono, ver `Recursos.ehAdmin`).
   Future<void> garantirPlanosDoDono() async {
     await garantirPlanoDaSemana();
     await garantirPlanoCarisma();
+    await garantirPlanoCronologico();
+    await garantirPlanoGenesisApocalipse();
   }
 
   /// Entrega "A Semana que Mudou o Mundo" à conta do dono, uma vez por
@@ -1011,7 +1097,7 @@ class Estado extends ChangeNotifier {
   Future<void> garantirPlanoDaSemana() => _garantirPlanoDoDono(
     chave: _kSemanaEntregue,
     eh: ehPlanoDaSemana,
-    novo: novoPlanoDaSemana,
+    novo: () async => novoPlanoDaSemana(),
   );
 
   /// Entrega o "Carisma" (a Bíblia em 38 semanas, [novoPlanoCarisma]) à
@@ -1019,13 +1105,36 @@ class Estado extends ChangeNotifier {
   Future<void> garantirPlanoCarisma() => _garantirPlanoDoDono(
     chave: _kCarismaEntregue,
     eh: ehPlanoCarisma,
-    novo: novoPlanoCarisma,
+    novo: () async => novoPlanoCarisma(),
+  );
+
+  /// Entrega a "Bíblia Em Ordem Cronológica" em Meus Planos, só na conta do
+  /// dono: para os demais ela é exclusiva do plano anual. Os dias são os da
+  /// versão de 365 dias do anual, em sequência.
+  Future<void> garantirPlanoCronologico() => _garantirPlanoDoDono(
+    chave: _kCronologicoEntregue,
+    eh: ehPlanoCronologico,
+    novo: () async => novoPlanoAnualDoDono(
+      PlanoAnual.cronologico,
+      await Conteudo.instancia.plano(planoAnual: PlanoAnual.cronologico),
+    ),
+  );
+
+  /// Entrega "Gênesis a Apocalipse em Um Ano" em Meus Planos, só na conta do
+  /// dono, com as mesmas regras do cronológico.
+  Future<void> garantirPlanoGenesisApocalipse() => _garantirPlanoDoDono(
+    chave: _kGenesisApocalipseEntregue,
+    eh: ehPlanoGenesisApocalipse,
+    novo: () async => novoPlanoAnualDoDono(
+      PlanoAnual.genesisApocalipse,
+      await Conteudo.instancia.plano(planoAnual: PlanoAnual.genesisApocalipse),
+    ),
   );
 
   Future<void> _garantirPlanoDoDono({
     required String chave,
     required bool Function(PlanoDoUsuario) eh,
-    required PlanoDoUsuario Function() novo,
+    required Future<PlanoDoUsuario> Function() novo,
   }) async {
     final jaRecebido = _prefs.getBool(chave) ?? false;
     if (_deduplicarPlanosFixos()) {
@@ -1040,7 +1149,13 @@ class Estado extends ChangeNotifier {
       await _prefs.setBool(chave, true);
       return;
     }
-    _planos.insert(0, novo());
+    final plano = await novo();
+    // Outra chamada pode ter entregue enquanto o plano era montado.
+    if (_planos.any(eh)) {
+      await _prefs.setBool(chave, true);
+      return;
+    }
+    _planos.insert(0, plano);
     notifyListeners();
     await _gravarPlanos();
     await _prefs.setBool(chave, true);
@@ -1071,10 +1186,15 @@ class Estado extends ChangeNotifier {
     final novoTitulo = titulo?.trim().isNotEmpty == true
         ? titulo!.trim()
         : atual.titulo;
+    const titulosReservados = {
+      tituloDoPlanoDaSemana,
+      tituloDoPlanoCronologico,
+      tituloDoPlanoGenesisApocalipse,
+    };
     if (atual.origem == OrigemDoPlano.biblia &&
-        novoTitulo == tituloDoPlanoDaSemana &&
-        atual.titulo != tituloDoPlanoDaSemana) {
-      throw ArgumentError('Título reservado para $tituloDoPlanoDaSemana');
+        titulosReservados.contains(novoTitulo) &&
+        atual.titulo != novoTitulo) {
+      throw ArgumentError('Título reservado para $novoTitulo');
     }
     final novosLivros = livros ?? atual.livros;
     final novosDias = dias ?? atual.dias;
@@ -1130,13 +1250,15 @@ class Estado extends ChangeNotifier {
     return true;
   }
 
-  /// Há só uma "A Semana que Mudou o Mundo" e um "Carisma", mesmo que
-  /// caches antigos ou sincronizações tenham trazido ids diferentes. Devolve
-  /// se removeu alguma cópia.
+  /// Há só uma cópia de cada plano fixo do dono, mesmo que caches antigos ou
+  /// sincronizações tenham trazido ids diferentes. Devolve se removeu
+  /// alguma cópia.
   bool _deduplicarPlanosFixos({String? preferirId}) {
     final semana = _deduplicarPlanoFixo(ehPlanoDaSemana, preferirId);
     final carisma = _deduplicarPlanoFixo(ehPlanoCarisma, preferirId);
-    return semana || carisma;
+    final cronologico = _deduplicarPlanoFixo(ehPlanoCronologico, preferirId);
+    final genesis = _deduplicarPlanoFixo(ehPlanoGenesisApocalipse, preferirId);
+    return semana || carisma || cronologico || genesis;
   }
 
   /// Deixa uma cópia só dos planos em que [eh] vale. Prefere [preferirId], e
@@ -1702,6 +1824,8 @@ class Estado extends ChangeNotifier {
   /// e limpar (ver `limparAoSair` em `nuvem.dart`).
   Future<void> limparDadosPessoais() async {
     _lidos = {};
+    _planoAnualPorAno = {};
+    _planoAnualEscolhidoEm = {};
     _marcacoes = {};
     _sujarMarcacoes();
     _ultimaLeitura = null;
@@ -1737,6 +1861,7 @@ class Estado extends ChangeNotifier {
   Future<void> _removerChavesPessoais() async {
     for (final chave in const [
       _kLidos,
+      _kPlanoAnual,
       _kMarcacoes,
       _kUltima,
       _kUltimaEm,
@@ -1745,6 +1870,10 @@ class Estado extends ChangeNotifier {
       _kPlanosConcluidos,
       _kPlanosRecomecados,
       _kPlanosApagados,
+      _kSemanaEntregue,
+      _kCarismaEntregue,
+      _kCronologicoEntregue,
+      _kGenesisApocalipseEntregue,
       _kLembretesAtivos,
       _kMinutosLembreteManha,
       _kMinutosLembretePromessas,
@@ -1779,6 +1908,15 @@ class Estado extends ChangeNotifier {
       'versao': versaoDaCopia,
       'marcacoes': [for (final m in _marcacoes.values) m.paraJson()],
       'dias_lidos': _lidos.toList()..sort(),
+      if (_planoAnualPorAno.isNotEmpty)
+        'plano_anual': {
+          for (final MapEntry(key: ano, value: plano)
+              in _planoAnualPorAno.entries)
+            '$ano': {
+              'plano': plano.chave,
+              'em': _planoAnualEscolhidoEm[ano] ?? 0,
+            },
+        },
       if (ultima != null)
         'ultima_leitura': {
           'livro': ultima.$1,
@@ -1848,6 +1986,36 @@ class Estado extends ChangeNotifier {
       if (dia is String && _lidos.add(migrarChaveDeLeitura(dia))) novosDias++;
     }
 
+    // A escolha do plano anual de cada ano: vence o carimbo mais recente,
+    // como a última leitura. Cópia antiga, sem o campo, não muda nada aqui.
+    var mudouPlanoAnual = false;
+    final planoAnualRemoto = cru['plano_anual'];
+    if (planoAnualRemoto is Map<String, dynamic>) {
+      for (final MapEntry(key: anoTexto, value: entrada)
+          in planoAnualRemoto.entries) {
+        final ano = int.tryParse(anoTexto);
+        if (ano == null || entrada is! Map<String, dynamic>) continue;
+        final plano = PlanoAnual.pelaChave(entrada['plano'] as String?);
+        final em = entrada['em'];
+        if (plano == null || em is! int) continue;
+        final chegandoEm = em < 0 ? 0 : limitarCarimboNoFuturo(em);
+        final localEm = _planoAnualEscolhidoEm[ano] ?? -1;
+        // No empate, a ordem alfabética da chave escolhe o mesmo vencedor nos
+        // dois aparelhos, como na última leitura.
+        final vence =
+            chegandoEm > localEm ||
+            (chegandoEm == localEm &&
+                plano.chave.compareTo(planoAnualDoAno(ano).chave) > 0);
+        if (!vence) continue;
+        _planoAnualPorAno[ano] = plano;
+        _planoAnualEscolhidoEm[ano] = chegandoEm;
+        _ultimoCarimbo = _ultimoCarimbo > chegandoEm
+            ? _ultimoCarimbo
+            : chegandoEm;
+        mudouPlanoAnual = true;
+      }
+    }
+
     var mudouUltima = false;
     final ultimaRemota = cru['ultima_leitura'];
     if (ultimaRemota is Map<String, dynamic>) {
@@ -1885,6 +2053,7 @@ class Estado extends ChangeNotifier {
     notifyListeners();
     await _gravarMarcacoes();
     await _prefs.setStringList(_kLidos, _lidos.toList()..sort());
+    if (mudouPlanoAnual) await _gravarPlanoAnual();
     if (mudouUltima) {
       await _prefs.setString(
         _kUltima,

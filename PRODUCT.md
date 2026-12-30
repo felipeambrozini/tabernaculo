@@ -40,8 +40,28 @@ vitoriana dele, tratando o leitor por "tu".
 - Ritmo diário: leitura de Manhã (0h–17h59) e Noite (18h–23h59), virada pelo
   horário fixo do aparelho, não pelo sol do lugar. Calendário permite ver o
   devocional de qualquer data.
-- Cronograma anual: 365 dias (366 em bissexto), 455 faixas, os 1.189
-  capítulos, agrupado por mês, com marcação de lido e progresso do ano. O
+- Cronograma anual: três planos de ler a Bíblia inteira em um ano, 365 dias
+  (366 em bissexto, com versão própria de cada um), os 1.189 capítulos,
+  agrupado por mês, com marcação de lido e progresso do ano. A lista abre
+  com os meses recolhidos, só o mês corrente aberto, e cada dia recolhido
+  no resumo: os capítulos aparecem ao abrir o dia, e o dia de hoje já nasce
+  aberto. Em Meus Planos, um plano longo segue o mesmo desenho em blocos do
+  tamanho de um mês, com o bloco do próximo dia aberto. Quem faz login
+  ganha os dois planos novos, "Bíblia Em Ordem Cronológica" (Jó entre os
+  patriarcas, salmos na vida de Davi e Salomão, profetas junto aos reis,
+  evangelhos em harmonia, cartas dentro de Atos) e "Gênesis a Apocalipse em
+  Um Ano" (na ordem dos livros), cada capítulo com faixa e botão próprios,
+  como A Vida de Jesus e A Semana que Mudou o Mundo. A escolha é só no
+  primeiro login, ao criar a conta, e de novo na primeira vez que a pessoa
+  entra no app em 1º de janeiro: quem escolheu fica com o plano até 31 de
+  dezembro, sem troca no meio do ano. O escolhido aparece na Hoje e na aba
+  Plano, e o lembrete de leitura anuncia a leitura dele. Os dois planos
+  novos são exclusivos do anual e não aparecem em Meus Planos, com uma
+  exceção: na conta do dono eles nascem também em Meus Planos, como planos
+  fixos de 365 dias em sequência, sem edição nem exclusão, como A Semana
+  que Mudou o Mundo e o Carisma. Sem conta vale o cronograma de sempre, o
+  do Tabernáculo. A escolha de cada ano
+  fica na conta, e o perfil mostra o plano de cada ano passado. O
   progresso é do ano (os dias lidos guardam o ano) e recomeça em 1º de janeiro;
   o histórico dos anos anteriores fica guardado. O calendário e a leitura de
   hoje aparecem sem conta, sem nenhum dia lido nem progresso do ano, mas

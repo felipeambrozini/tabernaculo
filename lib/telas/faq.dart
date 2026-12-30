@@ -129,6 +129,17 @@ List<(String, String)> _perguntas(bool chat) => [
               'exigem uma conta, que guarda tudo isso na nuvem.',
   ),
   (
+    'Quais são os planos de leitura de um ano?',
+    'São três, para ler a Bíblia inteira em um ano: o Cronograma do '
+        'Tabernáculo, a Bíblia Em Ordem Cronológica, na ordem dos '
+        'acontecimentos, e Gênesis a Apocalipse em Um Ano, na ordem dos '
+        'livros. A escolha é feita no primeiro login, ao criar a conta, e de '
+        'novo na primeira vez que você entra no app em 1º de janeiro. O '
+        'plano escolhido aparece na Hoje e na aba Plano e fica valendo até '
+        '31 de dezembro. Em ano bissexto cada plano tem a versão de 366 '
+        'dias.',
+  ),
+  (
     'O aplicativo tem anúncio ou rastreia meu uso?',
     'Não. Não há anúncio, não há ferramenta de análise de uso e nenhum '
         'dado é vendido ou compartilhado com terceiros para fins de '

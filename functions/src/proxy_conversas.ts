@@ -28,6 +28,7 @@ import {
   conversaSemLimite,
   decisaoDaCota,
   eventoDaGemini,
+  limparChaveGemini,
   validarPedidoDeConversa,
 } from "./conversas";
 
@@ -242,7 +243,10 @@ export const conversarComPersona = onRequest(
       console.error(`Pedido de conversa recusado: ${motivo}`);
     });
     if (conversa === null) {
-      resposta.status(400).json({ok: false});
+      // O motivo vai no corpo para o console do cliente separar validação
+      // de recusa da Gemini sem abrir o log da função; o motivo fino fica
+      // só no log, sem pergunta nem histórico.
+      resposta.status(400).json({ok: false, motivo: "validacao"});
       return;
     }
 
@@ -302,10 +306,10 @@ export const conversarComPersona = onRequest(
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              // Aparada: o segredo foi colado à mão no terminal, e espaço
-              // ou quebra de linha em volta invalida a chave na Gemini
-              // (400 API_KEY_INVALID) mesmo com a chave certa.
-              "x-goog-api-key": chaveGemini.value().trim(),
+              // Limpa: o segredo foi colado à mão no terminal, e espaço,
+              // quebra de linha ou aspas copiadas junto invalidam a chave
+              // na Gemini (400 API_KEY_INVALID) mesmo com a chave certa.
+              "x-goog-api-key": limparChaveGemini(chaveGemini.value()),
               // A chave em uso é a antiga da web, restrita ao site: no
               // navegador o Origin provava a origem, e a chamada do
               // servidor, sem Referer, era recusada pela restrição. O
@@ -336,7 +340,8 @@ export const conversarComPersona = onRequest(
         console.error(
             `Gemini recusou a conversa (${daGemini.status}): ${corpo}`);
         if (!clienteSaiu) {
-          resposta.status(daGemini.status).json({ok: false});
+          resposta.status(daGemini.status)
+              .json({ok: false, motivo: "gemini"});
         }
         return;
       }

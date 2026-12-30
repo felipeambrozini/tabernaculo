@@ -64,6 +64,36 @@ void main() {
       },
     );
 
+    test('puxouDaConta só vira verdade depois do primeiro puxar', () async {
+      final estado = await Estado.abrir();
+      var avisos = 0;
+      final sincronia = Sincronia(
+        estado: estado,
+        puxar: () async => null,
+        empurrar: (copia) async {},
+        aoMudarSituacao: () => avisos++,
+        atraso: Duration.zero,
+      );
+      expect(sincronia.puxouDaConta, isFalse);
+      await sincronia.comecar();
+      expect(sincronia.puxouDaConta, isTrue);
+      expect(avisos, greaterThan(0));
+      sincronia.parar();
+    });
+
+    test('puxar que falha não marca puxouDaConta', () async {
+      final estado = await Estado.abrir();
+      final sincronia = Sincronia(
+        estado: estado,
+        puxar: () async => throw StateError('sem rede'),
+        empurrar: (copia) async {},
+        atraso: Duration.zero,
+      );
+      await sincronia.comecar();
+      expect(sincronia.puxouDaConta, isFalse);
+      sincronia.parar();
+    });
+
     test(
       'desligar e religar lembretes dentro do debounce não envia o desligado',
       () async {

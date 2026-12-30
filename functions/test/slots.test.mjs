@@ -49,3 +49,33 @@ test("chaves e campos de envio não se repetem", () => {
   assert.equal(new Set(SLOTS.map((s) => s.chave)).size, SLOTS.length);
   assert.equal(new Set(SLOTS.map((s) => s.campoUltimoEnvio)).size, SLOTS.length);
 });
+
+test("a leitura anunciada é a do plano anual escolhido", () => {
+  const leitura = slot("leitura");
+  const dia1 = conteudo["01-01"];
+  assert.equal(leitura.corpo(dia1, 2027, {}), "Marcos 1 a 3");
+  assert.equal(
+      leitura.corpo(dia1, 2027, {planoAnual: "tabernaculo"}), "Marcos 1 a 3");
+  assert.equal(
+      leitura.corpo(dia1, 2027, {planoAnual: "cronologico"}), "Gênesis 1 a 3");
+  assert.equal(
+      leitura.corpo(dia1, 2027, {planoAnual: "genesis_apocalipse"}),
+      "Gênesis 1 a 3");
+  // 29/02 só existe na versão bissexta de cada plano.
+  const bissexto = conteudo["29-02"];
+  assert.equal(
+      leitura.corpo(bissexto, 2028, {planoAnual: "cronologico"}),
+      "Números 14 e 15");
+  assert.equal(
+      leitura.corpo(bissexto, 2028, {planoAnual: "genesis_apocalipse"}),
+      "Deuteronômio 3 e 4");
+  // Todo dia tem leitura nos três planos, nos dois anos.
+  for (const [dia, c] of Object.entries(conteudo)) {
+    for (const planoAnual of ["tabernaculo", "cronologico", "genesis_apocalipse"]) {
+      assert.ok(leitura.corpo(c, 2028, {planoAnual}), `${dia} ${planoAnual}`);
+      if (dia !== "29-02") {
+        assert.ok(leitura.corpo(c, 2027, {planoAnual}), `${dia} ${planoAnual}`);
+      }
+    }
+  }
+});

@@ -149,16 +149,23 @@ String avisoDaLeituraDoDia(String? amanha) => amanha == null
     ? 'Leitura do dia marcada como lida'
     : 'Leitura do dia marcada como lida. Amanhã: $amanha';
 
-/// O rótulo da leitura do dia seguinte a [chave] ('AAAA-MM-DD'), quando o
-/// cronograma já está carregado (quem abriu a leitura pela Hoje ou pelo
-/// cronograma já o carregou). Sem ele, `null`, e o aviso sai sem o amanhã.
+/// O rótulo da leitura do dia seguinte a [chave] ('AAAA-MM-DD', com o prefixo
+/// do plano anual quando ele não é o cronograma de sempre), quando o plano já
+/// está carregado (quem abriu a leitura pela Hoje ou pelo cronograma já o
+/// carregou). Sem ele, `null`, e o aviso sai sem o amanhã.
 String? proximaLeituraDoCronograma(String chave) {
-  final data = DateTime.tryParse(chave);
+  final partes = chave.split(':');
+  final plano = partes.length > 1
+      ? PlanoAnual.pelaChave(partes.first) ?? PlanoAnual.tabernaculo
+      : PlanoAnual.tabernaculo;
+  final data = DateTime.tryParse(partes.last);
   if (data == null) return null;
   // Dia + 1 pelo calendário, não por 24 horas: atravessa a virada do ano
   // e não tropeça em horário de verão.
   final amanha = DateTime(data.year, data.month, data.day + 1);
-  return Conteudo.instancia.diaDoPlanoEmCache(amanha)?.rotulo;
+  return Conteudo.instancia
+      .diaDoPlanoEmCache(amanha, planoAnual: plano)
+      ?.rotulo;
 }
 
 /// Marca os dias da Biblioteca cujos capítulos acabaram de ficar todos lidos.

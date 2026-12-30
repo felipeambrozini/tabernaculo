@@ -309,6 +309,56 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
       ],
     ];
 
+    // Plano longo (os anuais de 365 dias na conta do dono, o Carisma de
+    // 266): os dias vão em blocos recolhidos do tamanho de um mês, só o
+    // bloco do próximo dia aberto, e cada dia recolhido no resumo.
+    // Montar todos os cartões com todos os capítulos pesava a navegação.
+    final agrupado = dias.length > 62;
+    final blocos = <({String titulo, int inicio, int fim})>[];
+    if (agrupado) {
+      if (porSemanas) {
+        for (var inicio = 0; inicio < dias.length; inicio += 28) {
+          final fim = (inicio + 28).clamp(0, dias.length);
+          blocos.add((
+            titulo:
+                'Semanas ${semanaDoDia(dias[inicio].numero)} a '
+                '${semanaDoDia(dias[fim - 1].numero)}',
+            inicio: inicio,
+            fim: fim,
+          ));
+        }
+      } else {
+        const diasPorMes = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        var inicio = 0;
+        for (final tamanho in diasPorMes) {
+          if (inicio >= dias.length) break;
+          final fim = (inicio + tamanho).clamp(0, dias.length);
+          blocos.add((
+            titulo: 'Dias ${dias[inicio].numero} a ${dias[fim - 1].numero}',
+            inicio: inicio,
+            fim: fim,
+          ));
+          inicio = fim;
+        }
+        if (inicio < dias.length) {
+          final ultimo = blocos.removeLast();
+          blocos.add((
+            titulo:
+                'Dias ${dias[ultimo.inicio].numero} a '
+                '${dias.last.numero}',
+            inicio: ultimo.inicio,
+            fim: dias.length,
+          ));
+        }
+      }
+    }
+    int blocoDoProximoDia() {
+      if (proximoIndice == -1) return blocos.length - 1;
+      return blocos.indexWhere(
+        (b) => proximoIndice >= b.inicio && proximoIndice < b.fim,
+      );
+    }
+
     return TabernaculoVoltarAoTopo(
       child: TabernaculoLarguraDeLeitura(
         child: ListView.separated(
@@ -328,8 +378,10 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
           // construídos a mais, subestimar quebra a rolagem em silêncio. Se planos
           // crescerem para milhares de dias, o caminho é scrollable_positioned_list
           // (mesmo próximo passo já anotado no cronograma).
-          scrollCacheExtent: ScrollCacheExtent.pixels(dias.length * 240.0),
-          itemCount: linhas.length + 1,
+          scrollCacheExtent: ScrollCacheExtent.pixels(
+            agrupado ? 8000.0 : dias.length * 240.0,
+          ),
+          itemCount: (agrupado ? blocos.length : linhas.length) + 1,
           separatorBuilder: (_, _) =>
               const SizedBox(height: TabernaculoEspacamento.sp10),
           itemBuilder: (context, i) {
@@ -389,6 +441,52 @@ class _TelaDeUmPlanoState extends State<TelaDeUmPlano> {
                     ],
                   ],
                 ),
+              );
+            }
+            if (agrupado) {
+              final bloco = blocos[i - 1];
+              final diasDoBloco = dias.sublist(bloco.inicio, bloco.fim);
+              final lidosNoBloco = diasDoBloco
+                  .where((dia) => meusLidos.contains(dia.numero))
+                  .length;
+              return TabernaculoSecaoRecolhidaDoPlano(
+                key: ValueKey('bloco-${bloco.inicio}'),
+                titulo: bloco.titulo,
+                subtitulo:
+                    '$lidosNoBloco de ${diasDoBloco.length} dias concluídos',
+                abertaPorPadrao: i - 1 == blocoDoProximoDia(),
+                children: [
+                  for (var j = bloco.inicio; j < bloco.fim; j++) ...[
+                    if (porSemanas && j % diasPorSemana == 0)
+                      TabernaculoCabecalhoDaSemana(
+                        semana: semanaDoDia(dias[j].numero),
+                        diasLidos: dias
+                            .skip(j)
+                            .take(diasPorSemana)
+                            .where((dia) => meusLidos.contains(dia.numero))
+                            .length,
+                        diasNaSemana: dias.skip(j).take(diasPorSemana).length,
+                      ),
+                    TabernaculoCartaoDeDia(
+                      key: j == proximoIndice ? _chaveDoProximoDia : null,
+                      numero: dias[j].numero,
+                      rotulo: dias[j].rotulo,
+                      titulo: dias[j].titulo,
+                      descricao: dias[j].descricao,
+                      itens: dias[j].itens,
+                      dia: DiaDaLeitura.doPlano(
+                        widget.planoId,
+                        dias[j].numero,
+                        dias[j].itens,
+                      ),
+                      lido: meusLidos.contains(dias[j].numero),
+                      expansivel: true,
+                      abertoPorPadrao: j == proximoIndice,
+                      aoAlternar: () =>
+                          _controller.alternarDia(context, dias[j].numero),
+                    ),
+                  ],
+                ],
               );
             }
             final linha = linhas[i - 1];

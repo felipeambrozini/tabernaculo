@@ -376,8 +376,9 @@ class PlanoDoUsuario {
   /// Plano embutido no app (ver [planoDeJesus]): imutável para o usuário.
   bool get fixo => id == idDoPlanoDeJesus;
 
-  /// Conteúdo imutável: planos fixos e os planos fixos do dono (a Semana e
-  /// o Carisma, ver [ehPlanoFixoDoDono]) não podem ser editados.
+  /// Conteúdo imutável: planos fixos e os planos fixos do dono (a Semana,
+  /// o Carisma e os dois planos anuais, ver [ehPlanoFixoDoDono]) não podem
+  /// ser editados.
   bool get podeEditar => !fixo && !ehPlanoFixoDoDono(this);
 
   /// Os planos fixos do dono permanecem disponíveis; só não podem ser
@@ -510,10 +511,8 @@ String novoIdDePlano() {
   _contadorIdPlano++;
   final aleatorio = List.generate(
     4,
-    (_) => _aleatorioSeguro
-        .nextInt(0x100000000)
-        .toRadixString(16)
-        .padLeft(8, '0'),
+    (_) =>
+        _aleatorioSeguro.nextInt(0x100000000).toRadixString(16).padLeft(8, '0'),
   ).join();
   return '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_contadorIdPlano.toRadixString(36).padLeft(2, '0')}$aleatorio';
 }
@@ -822,11 +821,56 @@ bool ehPlanoCarisma(PlanoDoUsuario plano) =>
     plano.titulo == tituloDoPlanoCarisma &&
     plano.diasProprios != null;
 
+/// Os títulos dos dois planos anuais novos. Para todo mundo eles vivem só
+/// no plano anual escolhido; na conta do dono aparecem também em Meus
+/// Planos, como planos fixos de 365 dias (ver [novoPlanoAnualDoDono]).
+const tituloDoPlanoCronologico = 'Bíblia Em Ordem Cronológica';
+const tituloDoPlanoGenesisApocalipse = 'Gênesis a Apocalipse em Um Ano';
+
+/// Se [plano] é a cópia de Meus Planos de um dos planos anuais novos: o
+/// título junto com os dias escritos à mão, como o Carisma. Um plano comum
+/// com o mesmo título continua editável.
+bool ehPlanoCronologico(PlanoDoUsuario plano) =>
+    plano.origem == OrigemDoPlano.biblia &&
+    plano.titulo == tituloDoPlanoCronologico &&
+    plano.diasProprios != null;
+
+bool ehPlanoGenesisApocalipse(PlanoDoUsuario plano) =>
+    plano.origem == OrigemDoPlano.biblia &&
+    plano.titulo == tituloDoPlanoGenesisApocalipse &&
+    plano.diasProprios != null;
+
 /// Os planos de conteúdo fixo que nascem na conta do dono e são
 /// compartilhados pelo link: não podem ser editados nem excluídos, e há só
 /// um de cada na conta (ver `Estado._deduplicarPlanosFixos`).
 bool ehPlanoFixoDoDono(PlanoDoUsuario plano) =>
-    ehPlanoDaSemana(plano) || ehPlanoCarisma(plano);
+    ehPlanoDaSemana(plano) ||
+    ehPlanoCarisma(plano) ||
+    ehPlanoCronologico(plano) ||
+    ehPlanoGenesisApocalipse(plano);
+
+/// Um plano novo de Meus Planos com os dias de um plano anual, na versão de
+/// 365 dias: sequência de Dia 1 a Dia 365, cada capítulo na sua faixa e no
+/// seu botão, como no anual. Só nasce na conta do dono; para os demais o
+/// plano anual é exclusivo da escolha de 1º de janeiro.
+PlanoDoUsuario novoPlanoAnualDoDono(
+  PlanoAnual planoAnual,
+  List<DiaDoPlano> diasDoAno, {
+  DateTime? criadoEm,
+}) => PlanoDoUsuario(
+  id: novoIdDePlano(),
+  titulo: planoAnual.titulo,
+  livros: [for (final livro in canon) livro.slug],
+  dias: diasDoAno.length,
+  criadoEm: criadoEm ?? DateTime.now(),
+  diasProprios: [
+    for (final (indice, dia) in diasDoAno.indexed)
+      DiaDePlanoDoUsuario(
+        numero: indice + 1,
+        itens: [for (final faixa in dia.faixas) ItemDeCapitulo(faixa)],
+      ),
+  ],
+);
 
 /// Um plano novo "Carisma": a Bíblia inteira em 266 dias, 38 semanas de 7
 /// dias (ver [_diasDoPlanoCarisma]).

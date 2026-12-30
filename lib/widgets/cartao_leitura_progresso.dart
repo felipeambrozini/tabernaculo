@@ -44,7 +44,11 @@ class TabernaculoCartaoLeituraProgresso extends StatelessWidget {
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
-    final chave = Estado.chaveDeLeitura(ano, dia.data);
+    final chave = Estado.chaveDeLeitura(
+      ano,
+      dia.data,
+      plano: estado.planoAnualDoAno(ano),
+    );
     final lido = logado && estado.foiLido(chave);
     final total = Conteudo.diasDoAno(ano);
     // O progresso vem da conta: sem ela confirmada ele não aparece, e o

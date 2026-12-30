@@ -23,7 +23,16 @@ Future<void> _agendarLembretes(Estado estado) => Lembretes.instancia.agendar(
   noite: horaDeMinutos(estado.minutosLembreteNoite),
   interpreteManha: horaDeMinutos(estado.minutosLembreteInterpreteManha),
   interpreteNoite: horaDeMinutos(estado.minutosLembreteInterpreteNoite),
+  planoAnual: estado.planoAnualDoAno(DateTime.now().year).chave,
 );
+
+/// Reagenda os lembretes com o que está no [Estado], se estiverem ligados.
+/// Para quando algo que o cadastro guarda muda sem ser horário: a escolha do
+/// plano anual, que decide a leitura anunciada.
+Future<void> reagendarLembretes(Estado estado) async {
+  if (!estado.lembretesAtivos) return;
+  await _agendarLembretes(estado);
+}
 
 /// A rota da notificação tocada: Plano para "leitura" (que já abre no dia de
 /// hoje sozinho) e Devocional, na leitura certa, para "manha", "promessas" e

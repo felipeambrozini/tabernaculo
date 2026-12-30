@@ -112,6 +112,7 @@ class _TelaPerfilState extends State<TelaPerfil> {
                   '$ano · ${estado.diasLidosNoAno(ano)} de '
                   '${Conteudo.diasDoAno(ano)} dias',
                 ),
+                subtitle: Text(estado.planoAnualDoAno(ano).titulo),
                 trailing: seta,
                 onTap: () => context.push('/perfil/cronograma/$ano'),
               ),

@@ -1,5 +1,65 @@
 import '../canon.dart';
 
+/// Os três planos de ler a Bíblia inteira em um ano. Quem tem conta escolhe
+/// um ao entrar e de novo a cada 1º de janeiro; o escolhido é a leitura de
+/// hoje e o cronograma da aba Plano naquele ano. Sem conta, vale o
+/// [tabernaculo], que é o cronograma de sempre.
+///
+/// Cada plano tem a versão de 365 dias e a de ano bissexto, com 366: o dia
+/// extra é distribuído pelo ano, não dobrado em 29 de fevereiro.
+enum PlanoAnual {
+  tabernaculo(
+    chave: 'tabernaculo',
+    titulo: 'Cronograma do Tabernáculo',
+    descricao:
+        'Começa por Marcos e João, passa pelo Antigo Testamento e '
+        'termina em Apocalipse',
+    arquivo: 'cronograma.json',
+    arquivoBissexto: 'cronograma_bissexto.json',
+  ),
+  cronologico(
+    chave: 'cronologico',
+    titulo: 'Bíblia Em Ordem Cronológica',
+    descricao:
+        'Na ordem dos acontecimentos: Jó entre os patriarcas, os salmos '
+        'na vida de Davi e Salomão, os profetas junto aos reis',
+    arquivo: 'cronologico.json',
+    arquivoBissexto: 'cronologico_bissexto.json',
+  ),
+  genesisApocalipse(
+    chave: 'genesis_apocalipse',
+    titulo: 'Gênesis a Apocalipse em Um Ano',
+    descricao: 'Na ordem dos livros, de Gênesis a Apocalipse',
+    arquivo: 'genesis_apocalipse.json',
+    arquivoBissexto: 'genesis_apocalipse_bissexto.json',
+  );
+
+  const PlanoAnual({
+    required this.chave,
+    required this.titulo,
+    required this.descricao,
+    required this.arquivo,
+    required this.arquivoBissexto,
+  });
+
+  /// O nome gravado na conta e no prefixo da chave do dia lido.
+  final String chave;
+  final String titulo;
+  final String descricao;
+  final String arquivo;
+  final String arquivoBissexto;
+
+  String arquivoDoAno({required bool bissexto}) =>
+      bissexto ? arquivoBissexto : arquivo;
+
+  static PlanoAnual? pelaChave(String? chave) {
+    for (final plano in values) {
+      if (plano.chave == chave) return plano;
+    }
+    return null;
+  }
+}
+
 /// Uma faixa do cronograma: capítulos, ou versículos dentro de um capítulo quando o
 /// dia pede algo como "Salmos 119:1 a 56".
 class Faixa {

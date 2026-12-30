@@ -703,6 +703,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
     // reporte de rota, no app e nos testes. Ver o comentário de [_router].
     GoRouter.optionURLReflectsImperativeAPIs = true;
     widget.estado.addListener(_conferirTema);
+    widget.estado.addListener(_conferirEscolhaDoPlanoAnual);
     _router.routeInformationProvider.addListener(_conferirTitulo);
     _conferirTitulo();
     Nuvem.instancia.addListener(_conferirBoasVindas);
@@ -758,6 +759,9 @@ class _AppDevocionalState extends State<AppTabernaculo>
     switch (estado) {
       // Sem forçar: o SDK só renova o token do App Check se ele expirou.
       case AppLifecycleState.resumed:
+        // Voltar ao app no ano novo pede a escolha do plano do ano, mesmo sem
+        // fechar e abrir: é a condição de 1º de janeiro.
+        _conferirBoasVindas();
         unawaited(Nuvem.instancia.revalidarAppCheck(forcar: false));
         // O que não subiu numa tentativa anterior sobe agora.
         unawaited(Nuvem.instancia.reenviarPendentes());
@@ -771,6 +775,7 @@ class _AppDevocionalState extends State<AppTabernaculo>
   @override
   void dispose() {
     widget.estado.removeListener(_conferirTema);
+    widget.estado.removeListener(_conferirEscolhaDoPlanoAnual);
     _router.routeInformationProvider.removeListener(_conferirTitulo);
     Nuvem.instancia.removeListener(_conferirBoasVindas);
     Nuvem.instancia.removeListener(_conferirFalhaDeSincronia);
@@ -808,7 +813,8 @@ class _AppDevocionalState extends State<AppTabernaculo>
     // planos comuns para poder compartilhá-los (ver
     // Estado.garantirPlanosDoDono).
     if (Recursos.ehAdmin) unawaited(estado.garantirPlanosDoDono());
-    if (estado.boasVindasVistas) return;
+    if (estado.boasVindasVistas) return _conferirEscolhaDoPlanoAnual();
+    _mostrandoBoasVindas = true;
     unawaited(estado.marcarBoasVindasVistas());
     // Quem entrou na tela de um plano recebido por link veio para ele: as
     // boas-vindas não o levam para A Vida de Jesus.
@@ -821,9 +827,53 @@ class _AppDevocionalState extends State<AppTabernaculo>
       builder: (_) =>
           TabernaculoBoasVindasDialogo(noPlanoDoLink: noPlanoDoLink),
     ).then((verPlano) {
-      if (verPlano != true) return;
-      _router.go('/plano');
-      _router.push('/plano/$idDoPlanoDeJesus');
+      _mostrandoBoasVindas = false;
+      if (verPlano == true) {
+        _router.go('/plano');
+        _router.push('/plano/$idDoPlanoDeJesus');
+        return;
+      }
+      // Depois das boas-vindas, a escolha do plano do ano: quem acabou de
+      // entrar ganhou os três planos e escolhe o seu.
+      _conferirEscolhaDoPlanoAnual();
+    });
+  }
+
+  bool _mostrandoBoasVindas = false;
+  bool _pedindoEscolhaDoPlanoAnual = false;
+
+  /// A escolha do plano anual é só no primeiro login, ao criar a conta, e de
+  /// novo na primeira vez que a pessoa entra no app em 1º de janeiro. Quem já
+  /// escolheu fica com o plano até 31 de dezembro: com escolha para o ano
+  /// corrente, o app não pergunta mais naquele ano.
+  void _conferirEscolhaDoPlanoAnual() {
+    final estado = widget.estado;
+    final contexto = navigatorKey.currentContext;
+    if (!Nuvem.instancia.logado || contexto == null) return;
+    if (!estado.consentimentoDaNuvem || !estado.boasVindasVistas) return;
+    // A escolha pode já estar na conta, feita em outro aparelho: só pergunta
+    // depois que a cópia baixou e foi fundida. Sem isto, abrir no Chrome
+    // depois de escolher no PWA pedia a escolha de novo, porque o diálogo
+    // abria antes de a sincronia trazer a resposta. Quando a cópia baixa, a
+    // Nuvem avisa e esta conferência roda outra vez.
+    if (!Nuvem.instancia.copiaDaContaBaixada) return;
+    if (_mostrandoBoasVindas || _pedindoEscolhaDoPlanoAnual) return;
+    if (estado.temEscolhaDoPlanoAnual(DateTime.now().year)) return;
+    _pedindoEscolhaDoPlanoAnual = true;
+    // Fora do build/notify que chamou: diálogo não abre no meio de um aviso
+    // do Estado.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        if (!mounted || !Nuvem.instancia.logado) return;
+        if (estado.temEscolhaDoPlanoAnual(DateTime.now().year)) return;
+        await mostrarEscolhaDoPlanoAnual(
+          contexto,
+          estado,
+          ano: DateTime.now().year,
+        );
+      } finally {
+        _pedindoEscolhaDoPlanoAnual = false;
+      }
     });
   }
 

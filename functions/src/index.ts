@@ -176,7 +176,7 @@ function planejarEnvios(
     }
     const conteudo = conteudoPorDia[referencia.diaChave];
     const ano = Number(referencia.diaISO.slice(0, 4));
-    const corpo = conteudo && slot.corpo(conteudo, ano);
+    const corpo = conteudo && slot.corpo(conteudo, ano, d);
     if (!corpo) return [];
     return [{
       slot,

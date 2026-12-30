@@ -13,6 +13,12 @@ export type DiaConteudo = {
   p?: PromessaDia;
   l?: string;
   lb?: string;
+  /** A leitura do plano cronológico, comum e bissexta. */
+  lc?: string;
+  lcb?: string;
+  /** A leitura do plano de Gênesis a Apocalipse, comum e bissexta. */
+  lg?: string;
+  lgb?: string;
   /** O Intérprete: as passagens da manhã e da noite. */
   im?: string;
   in?: string;
@@ -35,6 +41,12 @@ export interface DadosDoLembrete {
    */
   minutosInterpreteManha?: number;
   minutosInterpreteNoite?: number;
+  /**
+   * O plano anual escolhido para o ano corrente ("tabernaculo",
+   * "cronologico" ou "genesis_apocalipse"). Ausente em cadastros antigos:
+   * vale o cronograma de sempre.
+   */
+  planoAnual?: string;
   fuso: string;
   ultimoEnvioManha?: string;
   ultimoEnvioPromessas?: string;
@@ -61,7 +73,11 @@ export interface DefinicaoDoSlot {
   /** Vazio quando o cadastro não tem o horário do slot. */
   minutos: (d: DadosDoLembrete) => number | undefined;
   /** Texto do push, ou vazio quando o dia não tem conteúdo do slot. */
-  corpo: (conteudo: DiaConteudo, ano: number) => string | undefined;
+  corpo: (
+    conteudo: DiaConteudo,
+    ano: number,
+    dados?: DadosDoLembrete,
+  ) => string | undefined;
 }
 
 export const SLOTS: DefinicaoDoSlot[] = [
@@ -88,7 +104,19 @@ export const SLOTS: DefinicaoDoSlot[] = [
     interruptores: ["cronogramaAtivo"],
     titulo: "Leitura do Dia",
     minutos: (d) => d.minutosLeitura ?? d.minutosManha,
-    corpo: (c, ano) => ehBissexto(ano) ? (c.lb ?? c.l) : c.l,
+    corpo: (c, ano, dados) => {
+      const bissexto = ehBissexto(ano);
+      // A leitura anunciada é a do plano escolhido para o ano; cadastro sem
+      // escolha (versão antiga do app) anuncia o cronograma de sempre.
+      switch (dados?.planoAnual) {
+      case "cronologico":
+        return bissexto ? (c.lcb ?? c.lc) : c.lc;
+      case "genesis_apocalipse":
+        return bissexto ? (c.lgb ?? c.lg) : c.lg;
+      default:
+        return bissexto ? (c.lb ?? c.l) : c.l;
+      }
+    },
   },
   {
     chave: "noite",

@@ -72,8 +72,9 @@ class Conteudo {
 
   /// Devocionais no formato antigo, por pasta: só a queda da transição.
   final Map<String, Map<String, Map<String, dynamic>>> _corporaAntigos = {};
-  List<DiaDoPlano>? _planoComum;
-  List<DiaDoPlano>? _planoBissexto;
+
+  /// Os dias de cada plano anual já carregados, por plano e bissexto.
+  final Map<(PlanoAnual, bool), List<DiaDoPlano>> _planosAnuais = {};
   final Map<String, Introducao?> _introducoes = {};
 
   static bool ehBissexto(int ano) =>
@@ -313,40 +314,50 @@ class Conteudo {
     return textos.join(' ');
   }
 
-  /// O cronograma anual. Em ano bissexto usa a variante de 366 dias, com 29 de
+  /// Um plano anual: o cronograma de sempre ou um dos dois que a conta
+  /// ganha, na ordem cronológica ou de Gênesis a Apocalipse (ver
+  /// [PlanoAnual]). Em ano bissexto usa a variante de 366 dias, com 29 de
   /// fevereiro como dia próprio em vez de dobrar a leitura de 28/2.
-  Future<List<DiaDoPlano>> plano({bool bissexto = false}) async {
-    final cacheado = bissexto ? _planoBissexto : _planoComum;
+  Future<List<DiaDoPlano>> plano({
+    bool bissexto = false,
+    PlanoAnual planoAnual = PlanoAnual.tabernaculo,
+  }) async {
+    final cacheado = _planosAnuais[(planoAnual, bissexto)];
     if (cacheado != null) return cacheado;
-    final arquivo = bissexto ? 'cronograma_bissexto.json' : 'cronograma.json';
+    final arquivo = planoAnual.arquivoDoAno(bissexto: bissexto);
     final cru = await lerAsset('assets/planos/$arquivo');
     final dias = [
       for (final d in json.decode(cru) as List)
         DiaDoPlano.doJson(d as Map<String, dynamic>),
     ];
-    if (bissexto) {
-      _planoBissexto = dias;
-    } else {
-      _planoComum = dias;
-    }
+    _planosAnuais[(planoAnual, bissexto)] = dias;
     return dias;
   }
 
-  Future<DiaDoPlano?> diaDoPlano(DateTime data) async {
+  Future<DiaDoPlano?> diaDoPlano(
+    DateTime data, {
+    PlanoAnual planoAnual = PlanoAnual.tabernaculo,
+  }) async {
     final chave = chaveDoDia(data);
-    final dias = await plano(bissexto: ehBissexto(data.year));
+    final dias = await plano(
+      bissexto: ehBissexto(data.year),
+      planoAnual: planoAnual,
+    );
     for (final dia in dias) {
       if (dia.data == chave) return dia;
     }
     return null;
   }
 
-  /// O mesmo que [diaDoPlano], só com o cronograma que já veio do asset:
-  /// `null` se ele ainda não foi carregado. Para quem não pode esperar o
+  /// O mesmo que [diaDoPlano], só com o plano que já veio do asset: `null`
+  /// se ele ainda não foi carregado. Para quem não pode esperar o
   /// carregamento, como o aviso do fim da leitura do dia.
-  DiaDoPlano? diaDoPlanoEmCache(DateTime data) {
+  DiaDoPlano? diaDoPlanoEmCache(
+    DateTime data, {
+    PlanoAnual planoAnual = PlanoAnual.tabernaculo,
+  }) {
     final chave = chaveDoDia(data);
-    final dias = ehBissexto(data.year) ? _planoBissexto : _planoComum;
+    final dias = _planosAnuais[(planoAnual, ehBissexto(data.year))];
     if (dias == null) return null;
     for (final dia in dias) {
       if (dia.data == chave) return dia;
