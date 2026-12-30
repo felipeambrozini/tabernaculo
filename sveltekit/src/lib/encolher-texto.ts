@@ -10,7 +10,7 @@ export function encolherParaCaber(no: HTMLElement) {
 		no.style.fontSize = `${base}px`;
 		if (no.clientWidth > 0 && no.scrollWidth > no.clientWidth) {
 			const escala = no.clientWidth / no.scrollWidth;
-			no.style.fontSize = `${Math.max(12, Math.floor(base * escala * 10) / 10)}px`;
+			no.style.fontSize = `${Math.max(11, Math.floor(base * escala * 10) / 10)}px`;
 		}
 	};
 	ajustar();
