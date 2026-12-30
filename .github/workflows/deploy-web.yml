@@ -2,7 +2,7 @@ name: Deploy web
 
 on:
   push:
-    branches: [main]
+    branches: [main, sveltekit]
     # Ignora mudanças que só afetam Android/iOS — este workflow builda e
     # publica o site e as regras/functions do Firebase, não usa nada
     # específico das plataformas nativas.
@@ -30,6 +30,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -53,6 +55,8 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
       # A v2 mora na branch migracao-sveltekit e entra no mesmo deploy:
       # um deploy do Hosting substitui o site inteiro, entao publicar so
       # o Flutter apagaria o /tabernaculo-v2/.
