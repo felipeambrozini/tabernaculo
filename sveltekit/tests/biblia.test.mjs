@@ -76,3 +76,11 @@ test('alça de deslize sutil igual à do Flutter, sem vazar sobre o player', () 
 	assert.doesNotMatch(css, /height: (96|128)px/);
 	assert.doesNotMatch(css, /opacity: 0\.(45|9)/);
 });
+
+test('deslizar para fora da borda fecha a Bíblia e volta à Hoje, como na Biblioteca', () => {
+	assert.match(capitulo, /import \{ livroFechando \} from '#lib\/sons\.ts';/);
+	assert.match(
+		capitulo,
+		/if \(!destino\) \{\s*livroFechando\(\);\s*void goto\(`\$\{base\}\/hoje`\);/
+	);
+});

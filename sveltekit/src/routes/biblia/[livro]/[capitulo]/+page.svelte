@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
+	import { livroFechando } from '#lib/sons.ts';
 	import { encolherParaCaber } from '#lib/encolher-texto.ts';
 	import { buscarJson, canon, normalizar, planoDoDia, type ChavePlanoAnual, type LivroCanon } from '#lib/dados.ts';
 	import {
@@ -416,6 +417,9 @@
 	// velocidade de 250 px/s vence se a vertical não dominar por 2,5x;
 	// sem velocidade, precisa arrastar mais de 40% da largura. Sem
 	// vizinho, resistência visual. Depois da troca, aviso com Desfazer.
+	// Deslizar para fora da borda, em Gênesis 1 ou em Apocalipse 22,
+	// fecha a Bíblia como na Biblioteca: som de livro fechando e volta
+	// à Hoje, sem perder o lugar da leitura.
 	let deslizeX = 0;
 	let deslizeY = 0;
 	let deslizeInicio = 0;
@@ -460,7 +464,11 @@
 			Math.abs(dx) > window.innerWidth * 0.4;
 		if (!trocou) return;
 		const destino = dx < 0 ? data.proximo : data.anterior;
-		if (!destino) return;
+		if (!destino) {
+			livroFechando();
+			void goto(`${base}/hoje`);
+			return;
+		}
 		localStorage.setItem('tabernaculo:deslize-de-capitulo-usado', '1');
 		deslizeUsado = true;
 		const volta = { livro: data.livro.slug, capitulo: data.capitulo, nome: data.livro.nome };

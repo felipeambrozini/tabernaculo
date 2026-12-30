@@ -14,7 +14,7 @@ import '../funcoes/movimento.dart';
 /// conclusão ao fechar a leitura de um dia do plano, o sinal discreto
 /// entre capítulos na reprodução contínua do áudio e o livro fechando
 /// ao deslizar para fora do primeiro ou do último capítulo da
-/// Biblioteca (só nesse caso).
+/// Biblioteca ou da Bíblia (só nesse caso).
 ///
 /// Não há arquivo de som no repositório nem download: os bytes do WAV
 /// nascem da fórmula abaixo (senoides com harmônicos e decaimento de
@@ -58,8 +58,9 @@ abstract final class Sons {
       _tocar('troca-de-capitulo', wavDeTrocaDeCapitulo());
 
   /// O livro fechando: o deslize para fora da borda no primeiro ou no
-  /// último capítulo da Biblioteca devolve à estante, e só esse gesto
-  /// faz este som. Fechar não é terminar a leitura: nada é concluído.
+  /// último capítulo da Biblioteca devolve à estante, e em Gênesis 1 ou
+  /// Apocalipse 22 devolve à Hoje. Só esse gesto faz este som. Fechar
+  /// não é terminar a leitura: nada é concluído.
   static Future<void> livroFechando() =>
       _tocar('livro-fechando', wavDeLivroFechando());
 

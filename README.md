@@ -680,7 +680,10 @@ para um livro volta para a estante.
   (`test/linha_do_tempo_test.dart` confere as datas no texto).
 - **Trocar de capítulo**: o mesmo comportamento da Bíblia. No celular, arrastar
   na horizontal, com a página acompanhando o dedo
-  (`lib/widgets/pagina_que_vira.dart`), "Desfazer" e a alça na borda. Nos
+  (`lib/widgets/pagina_que_vira.dart`), "Desfazer" e a alça na borda.
+  Deslizar para fora da borda, no primeiro ou no último capítulo, fecha o
+  livro com o som de livro fechando e devolve à estante, sem concluir a
+  leitura; na Bíblia, em Gênesis 1 e Apocalipse 22, devolve à Hoje. Nos
   livros esse deslize usa o `replace` do go_router, e não o `pushReplacement`
   dos botões: a tela continua a mesma, e a página que saiu por um lado entra
   pelo outro sem a transição de rota por cima. No teclado, as

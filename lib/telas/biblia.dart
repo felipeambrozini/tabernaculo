@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../controladores/biblia_controlador.dart';
 import '../controladores/notas_controlador.dart';
@@ -14,6 +15,7 @@ import '../dados/conteudo.dart';
 import '../dados/dia_da_leitura.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
+import '../dados/sons.dart';
 import '../dados/voz.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/marcar_dia_da_leitura.dart';
@@ -279,6 +281,15 @@ class _TelaBibliaState extends State<TelaBiblia> {
                                           context,
                                           passo,
                                         ),
+                                    // Deslizar para fora da borda, em
+                                    // Gênesis 1 ou em Apocalipse 22, fecha
+                                    // a Bíblia como na Biblioteca: som de
+                                    // livro fechando e volta à Hoje, sem
+                                    // perder o lugar da leitura.
+                                    aoPassarDaBorda: (_) {
+                                      unawaited(Sons.livroFechando());
+                                      GoRouter.of(context).go('/hoje');
+                                    },
                                     child: TabernaculoCarregaUmaVez<Capitulo>(
                                       chave: '$livro/$capitulo/$_tentativa',
                                       carregar: () => Conteudo.instancia

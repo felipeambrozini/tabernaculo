@@ -604,8 +604,10 @@ enquanto baixa e o resto que a lista mandar para o caso.
   outro. Botão, chevrons, setas do teclado e ação semântica viram do mesmo
   jeito, porque também são gesto; abertura por link ou seletor e avanço
   automático do áudio não animam. No primeiro e no último capítulo ela
-  resiste e volta; no último de um livro, abre também a pergunta de terminar
-  a leitura.
+  resiste e volta, e o deslize para fora da borda fecha o livro com o som de
+  livro fechando: na Biblioteca devolve à estante, na Bíblia (Gênesis 1 e
+  Apocalipse 22) devolve à Hoje. Terminar a leitura continua no botão e no
+  avançar pelo teclado além do último.
 - **Navegação:** rota e troca de aba entram com fade e deslize direcional
   curto, no sentido de para onde a pessoa foi, igual na web e no PWA e
   também no voltar do navegador. Abertura por link direto nasce pronta. A

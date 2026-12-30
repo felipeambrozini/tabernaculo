@@ -2,7 +2,8 @@
  * O som do livro fechando, sintetizado aqui mesmo: o roçar das
  * páginas e da capa e o baque surdo do fecho. Só toca no deslize
  * para fora da borda, no primeiro ou no último capítulo da
- * Biblioteca, que devolve à estante sem concluir a leitura.
+ * Biblioteca, que devolve à estante sem concluir a leitura, e em
+ * Gênesis 1 ou Apocalipse 22, que devolve à Hoje.
  * Com animações reduzidas não toca, como os sons do Flutter.
  */
 export function livroFechando() {
