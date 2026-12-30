@@ -249,9 +249,10 @@
 	<span class="aba ativa" aria-current="page">Cronograma</span>
 	<a class="aba" href="{base}/meus-planos">Meus planos</a>
 </nav>
-<!-- Cabecalho e regua fora da largura de leitura, como a Column do
-     aba_do_cronograma.dart: só a lista de dias mora nos 720px. Presos
-     na coluna, a régua nascia cortada em tela larga. -->
+<!-- Cabecalho fora da largura de leitura, como a Column do
+     aba_do_cronograma.dart. A regua de meses mora nos mesmos 720px
+     centrados da lista de dias: em tela larga, cheia, ela nascia
+     encostada a esquerda, longe da coluna. -->
 <header class="cabecalho">
 	<p class="titulo-pequeno">{planoAnual.titulo}</p>
 <p class="descricao">{planoAnual.descricao}</p>
@@ -398,6 +399,8 @@
 	.meses {
 		display: flex;
 		gap: 8px;
+		width: min(100%, 720px);
+		margin: 0 auto;
 		overflow-x: auto;
 		padding: 8px 12px;
 		scrollbar-width: thin;
