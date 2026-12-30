@@ -343,8 +343,9 @@
     })();
 
     // A abertura sai no primeiro quadro, menos na primeira vez do dia:
-    // aí ela fica até a animação inteira passar (o nome termina aos 1,5s;
-    // 1,75s dá a respiração curta depois dele), porque o carregamento
+    // aí ela fica até a animação inteira passar e sai nesse instante
+    // (o nome termina aos 1,5s, sem respiração nem esmaecimento depois),
+    // porque o carregamento
     // rápido cortava antes de dar para ver. O dia local só é gravado
     // quando a abertura completa termina: fechar no meio não gasta a vez
     // do dia. Quem pede menos movimento nunca espera, e sem
@@ -362,7 +363,7 @@
       try {
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
             window.localStorage.getItem('tabernaculo:abertura-dia:flutter') !== hoje) {
-          espera = Math.max(0, 1750 - performance.now());
+          espera = Math.max(0, 1500 - performance.now());
         }
       } catch (_) {
         espera = 0;
@@ -371,6 +372,10 @@
         try {
           window.localStorage.setItem('tabernaculo:abertura-dia:flutter', hoje);
         } catch (_) {}
+        if (espera > 0) {
+          abertura.remove();
+          return;
+        }
         abertura.classList.add('saindo');
         setTimeout(function () { abertura.remove(); }, 250);
       }

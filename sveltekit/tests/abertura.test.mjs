@@ -3,6 +3,7 @@ import test from 'node:test';
 import { diaLocal, duracaoDaAberturaCompleta, esperaDaAbertura } from '../src/lib/abertura.ts';
 
 test('primeira vez do dia espera a abertura inteira', () => {
+	assert.equal(duracaoDaAberturaCompleta, 1500);
 	assert.equal(esperaDaAbertura(null, '2026-12-30', 200, false), duracaoDaAberturaCompleta - 200);
 	assert.equal(
 		esperaDaAbertura('2026-12-29', '2026-12-30', 0, false),

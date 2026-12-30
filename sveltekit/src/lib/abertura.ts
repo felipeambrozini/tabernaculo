@@ -1,11 +1,11 @@
 // Abertura do app.html: a animação inteira leva 1,5s (o nome surge aos
 // 1,1s e termina aos 1,5s), mas a v2 monta rápido e o primeiro quadro a
-// cortava antes de dar para ver. Na primeira vez do dia ela fica até o
-// fim, com uma respiração curta depois do nome; nas próximas sai no
+// cortava antes de dar para ver. Na primeira vez do dia ela fica
+// exatamente até o fim, sem respiração depois do nome; nas próximas sai no
 // primeiro quadro, como antes. Quem pede menos movimento nunca espera:
 // as peças já nascem no lugar.
 export const chaveDaAbertura = 'tabernaculo:abertura-dia:v2';
-export const duracaoDaAberturaCompleta = 1750;
+export const duracaoDaAberturaCompleta = 1500;
 
 export function diaLocal(agora: Date): string {
 	const ano = agora.getFullYear();

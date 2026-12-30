@@ -15,8 +15,9 @@
 	// A abertura do app.html sai no primeiro quadro montado, como o
 	// flutter-first-frame tira a do Flutter: esmaece e some, sem o app
 	// esperar a animação dela. Só na primeira vez do dia ela fica até a
-	// animação inteira passar, porque a v2 monta rápido demais para ela
-	// ser vista; nas próximas, a saída rápida de sempre. O dia só é
+	// animação inteira passar e sai nesse instante, sem respiração nem
+	// esmaecimento depois, porque a v2 monta rápido demais para ela ser
+	// vista; nas próximas, a saída rápida de sempre. O dia só é
 	// gravado quando a abertura completa termina de passar: fechar no
 	// meio não gasta a vez do dia. Sem armazenamento, sai rápido.
 	$effect(() => {
@@ -39,6 +40,10 @@
 			try {
 				localStorage.setItem(chaveDaAbertura, hoje);
 			} catch {}
+			if (espera > 0) {
+				abertura.remove();
+				return;
+			}
 			abertura.classList.add('saindo');
 			relogio = setTimeout(() => abertura.remove(), 250);
 		};
