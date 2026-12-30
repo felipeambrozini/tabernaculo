@@ -627,11 +627,14 @@ service cloud.firestore {
     //   fuso                 string — nome IANA (ex. "America/Sao_Paulo")
     //   ultimoEnvioManha     string — data ISO do último push (só a Function
     //                        escreve, via Admin SDK que ignora estas regras;
-    //                        por isso fora do hasOnly abaixo)
+    //                        no hasOnly com a guarda de campoDaFunctionIntacto,
+    //                        para a mescla do app poder mantê-lo ou apagá-lo)
     //   ultimoEnvioPromessas string — idem, slot Promessas
     //   ultimoEnvioLeitura   string — idem, slot Leitura
     //   ultimoEnvioNoite     string — idem, para o slot da noite
     //   ultimoEnvioInterpreteManha, ultimoEnvioInterpreteNoite string — idem
+    //   proximoEnvio         timestamp — quando o scheduler volta a ler o
+    //                        documento (só a Function escreve; mesma guarda)
     match /lembretes/{id} {
       function identificadorConfere() {
         let dados = request.resource.data;
