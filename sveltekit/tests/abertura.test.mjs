@@ -84,7 +84,7 @@ test('no modo nunca a abertura nem aparece: o app.html a esconde antes de pintar
 });
 
 test('navegação é rede primeiro, para o HTML velho não travar a abertura', () => {
-	const sw = readFileSync(new URL('../src/service-worker.ts', import.meta.url), 'utf8');
+	const sw = readFileSync(new URL('../src/service-worker/index.ts', import.meta.url), 'utf8');
 	const navegacao = sw.indexOf("evento.request.mode === 'navigate'");
 	const cachePrimeiro = sw.indexOf('const guardado =', navegacao);
 	assert.ok(navegacao > -1 && cachePrimeiro > navegacao);
@@ -94,7 +94,7 @@ test('navegação é rede primeiro, para o HTML velho não travar a abertura', (
 });
 
 test('precache fura o cache HTTP e a geração anterior fica de reserva', () => {
-	const sw = readFileSync(new URL('../src/service-worker.ts', import.meta.url), 'utf8');
+	const sw = readFileSync(new URL('../src/service-worker/index.ts', import.meta.url), 'utf8');
 	assert.match(sw, /new Request\(caminho, \{ cache: 'reload' \}\)/);
 	assert.match(sw, /geracoes\.at\(-2\)/);
 	assert.match(sw, /caches\.match\(evento\.request\)/);
@@ -104,10 +104,10 @@ test('rotas dos dois apps sem cache HTTP, assets imutáveis depois vencem', () =
 	const firebase = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8'));
 	const regras = firebase.hosting.headers;
 	const indice = (fonte) => regras.findIndex((regra) => regra.source === fonte);
-	assert.ok(indice('/tabernaculo-v2/**') > -1);
+	assert.ok(indice('/tabernaculo-flutter/**') > -1);
 	assert.ok(indice('/tabernaculo/**') > -1);
 	// A última regra que casa vence: assets com hash continuam imutáveis.
-	assert.ok(indice('**/assets/**') > indice('/tabernaculo-v2/**'));
+	assert.ok(indice('**/assets/**') > indice('/tabernaculo-flutter/**'));
 });
 
 test('layout nunca montar recarrega uma vez, sem laço', () => {

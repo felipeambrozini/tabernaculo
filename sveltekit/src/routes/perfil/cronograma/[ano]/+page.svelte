@@ -11,10 +11,10 @@
 	// marcados, nenhum toque muda nada, e abrir a leitura continua
 	// valendo pelo rótulo do dia.
 	let { data }: PageProps = $props();
-	const ano = data.ano;
-	const chavePlano = planoAnualDoAno(ano);
-	const planoAnual = planoAnualPorChave(chavePlano);
-	const dias = cronogramaDoPlano(chavePlano, ano);
+	const ano = $derived(data.ano);
+	const chavePlano = $derived(planoAnualDoAno(ano));
+	const planoAnual = $derived(planoAnualPorChave(chavePlano));
+	const dias = $derived(cronogramaDoPlano(chavePlano, ano));
 	const meses = [
 		'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
 		'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
@@ -45,7 +45,6 @@
 				type="button"
 				role="tab"
 				aria-selected={mes === indice + 1}
-				aria-pressed={mes === indice + 1}
 				onclick={() => (mes = indice + 1)}
 			>
 				{nome}
@@ -56,16 +55,15 @@
 	<p class="contagem">{lidosNoMes} de {diasDoMes.length} dias concluídos em {meses[mes - 1]}</p>
 	<ul class="dias">
 		{#each diasDoMes as dia (dia.date)}
-			{@const lido = diaFoiLido(chaveDeLeitura(ano, dia.date, chavePlano))}
-			{@const primeira = dia.ranges[0]}
+			{const lido = $derived(diaFoiLido(chaveDeLeitura(ano, dia.date, chavePlano)))}
+			{const primeira = $derived(dia.ranges[0])}
 			<li class="dia">
-				<span class="marca" class:lido aria-hidden="true">
+				<span class={{ marca: true, lido }} aria-hidden="true">
 					{#if lido}<Icone nome="check" tamanho={14} />{/if}
 				</span>
 				{#if primeira}
 					<a
-						class="rotulo"
-						class:lido
+						class={{ rotulo: true, lido }}
 						href="{base}/ler/{primeira.book}/{primeira.fromChapter}"
 						aria-label="Dia {Number.parseInt(dia.date.split('-')[0], 10)}, {dia.label}{lido
 							? ', lido'
@@ -74,7 +72,7 @@
 						{dia.label}
 					</a>
 				{:else}
-					<span class="rotulo" class:lido>{dia.label}</span>
+					<span class={{ rotulo: true, lido }}>{dia.label}</span>
 				{/if}
 			</li>
 		{/each}

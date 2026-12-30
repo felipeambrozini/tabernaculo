@@ -78,8 +78,7 @@
 
 {#snippet opcaoDeIcone(rotulo: string, icone: IconeDoApp, imagem: string)}
 	<button
-		class="opcao"
-		class:selecionada={escolhido === icone}
+		class={{ opcao: true, selecionada: escolhido === icone }}
 		type="button"
 		aria-pressed={escolhido === icone}
 		aria-label="Ícone {rotulo.toLowerCase()}"

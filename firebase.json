@@ -27,7 +27,9 @@
     {
       "source": "functions",
       "codebase": "default",
-      "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
     }
   ],
   "storage": {
@@ -53,6 +55,10 @@
         "function": "registrarErro"
       },
       {
+        "source": "/tabernaculo-flutter/api/erro",
+        "function": "registrarErro"
+      },
+      {
         "source": "/devocional/api/erro",
         "function": "registrarErro"
       },
@@ -73,8 +79,32 @@
         "destination": "/tabernaculo/termos.html"
       },
       {
+        "source": "/tabernaculo-flutter/sobre",
+        "destination": "/tabernaculo-flutter/sobre.html"
+      },
+      {
+        "source": "/tabernaculo-flutter/faq",
+        "destination": "/tabernaculo-flutter/faq.html"
+      },
+      {
+        "source": "/tabernaculo-flutter/privacidade",
+        "destination": "/tabernaculo-flutter/privacidade.html"
+      },
+      {
+        "source": "/tabernaculo-flutter/termos",
+        "destination": "/tabernaculo-flutter/termos.html"
+      },
+      {
         "source": "/tabernaculo/**",
-        "destination": "/tabernaculo/index.html"
+        "destination": "/tabernaculo/200.html"
+      },
+      {
+        "source": "/tabernaculo-flutter/**",
+        "destination": "/tabernaculo-flutter/index.html"
+      },
+      {
+        "source": "/tabernaculo-v2/**",
+        "destination": "/tabernaculo-v2/index.html"
       },
       {
         "source": "/devocional/**",
@@ -121,7 +151,7 @@
         ]
       },
       {
-        "source": "/tabernaculo-v2/**",
+        "source": "/tabernaculo-flutter/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -157,7 +187,7 @@
         ]
       },
       {
-        "source": "/tabernaculo/@(sobre|faq|privacidade|termos)",
+        "source": "/@(tabernaculo|tabernaculo-flutter)/@(sobre|faq|privacidade|termos)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -212,6 +242,24 @@
       },
       {
         "source": "**/firebase-messaging-sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/service-worker.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/manifest.webmanifest",
         "headers": [
           {
             "key": "Cache-Control",

@@ -28,3 +28,8 @@ test('ampulheta anima a areia caindo e vira no fim, igual ao Flutter', () => {
 	assert.match(player, /@keyframes ampulheta-virar/);
 	assert.match(player, /rotate\(180deg\)/);
 });
+
+test('rótulo do player encolhe até caber em vez de cortar', () => {
+	assert.match(player, /encolherParaCaber/);
+	assert.match(player, /\{#key visivel\}/);
+});

@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import { voltarOuReserva } from '#lib/voltar.ts';
+	import { encolherParaCaber } from '#lib/encolher-texto.ts';
 	import type { Snippet } from 'svelte';
 
 	let { titulo, voltar, children }: { titulo: string; voltar?: string; children?: Snippet } = $props();
@@ -59,7 +60,7 @@
 			</a>
 		{/if}
 	</span>
-	<h1>{titulo}</h1>
+	<h1 title={titulo} {@attach encolherParaCaber}>{titulo}</h1>
 	<span class="lado acoes">
 		{#if caminho.startsWith('/biblia/') || caminho.startsWith('/biblioteca/') || caminho === '/devocional' || caminho.startsWith('/devocional/')}
 			<IndicadorDeVoz />

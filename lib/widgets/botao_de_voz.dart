@@ -355,8 +355,8 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
                                 const SizedBox(
                                   width: TabernaculoEspacamento.sp6,
                                 ),
-                                // Flexible com reticências: em escala de texto 2x um
-                                // rótulo comprido ("O pregador está lendo…") não
+                                // Flexible: em escala de texto 2x um rótulo
+                                // comprido ("O pregador está lendo…") não
                                 // pode estourar a largura da tela. Semantics: o
                                 // rótulo completo já vive no Semantics acima, e o
                                 // texto visível repetido faria o leitor de tela ler
@@ -392,19 +392,41 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
                                             opacity: animation,
                                             child: child,
                                           ),
-                                      child: Text(
-                                        visivel,
-                                        key: ValueKey(visivel),
-                                        maxLines: repouso ? 2 : null,
-                                        overflow: repouso
-                                            ? null
-                                            : TextOverflow.ellipsis,
-                                        style: tema.labelLarge?.copyWith(
-                                          color: ativo || pausado
-                                              ? cor.primary
-                                              : cor.onSurfaceVariant,
-                                        ),
-                                      ),
+                                      // Com a sessão viva, a letra encolhe
+                                      // até caber numa linha em vez de
+                                      // cortar: "Pausado. Toque para
+                                      // retomar." virava "Pausado. Toque
+                                      // p…" em pílula estreita ou fonte
+                                      // grande, perdendo justamente a
+                                      // instrução. Reticências, só sem jeito.
+                                      child: repouso
+                                          ? Text(
+                                              visivel,
+                                              key: ValueKey(visivel),
+                                              maxLines: 2,
+                                              style: tema.labelLarge?.copyWith(
+                                                color: cor.onSurfaceVariant,
+                                              ),
+                                            )
+                                          : FittedBox(
+                                              key: ValueKey(visivel),
+                                              fit: BoxFit.scaleDown,
+                                              alignment:
+                                                  Alignment.centerLeft,
+                                              child: Text(
+                                                visivel,
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: tema.labelLarge
+                                                    ?.copyWith(
+                                                      color:
+                                                          ativo || pausado
+                                                          ? cor.primary
+                                                          : cor
+                                                                .onSurfaceVariant,
+                                                    ),
+                                              ),
+                                            ),
                                     ),
                                   ),
                                 ),

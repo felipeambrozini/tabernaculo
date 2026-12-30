@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    O endereço de teste /tabernaculo-v2/ acabou na transição: o SvelteKit
+    assumiu /tabernaculo/ e o Flutter foi para /tabernaculo-flutter/. Links
+    antigos chegam aqui: o firebase.json reescreve todo /tabernaculo-v2/**
+    para esta página, que troca só o começo do caminho e mantém o resto, a
+    busca e o fragmento. Não é redirect 301 pelo mesmo motivo do legado
+    /devocional/: o service worker antigo precisa atualizar para o de
+    despedida ao lado, e o navegador recusa worker redirecionado.
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/">
+  <title>Tabernáculo</title>
+  <script>
+    (function () {
+      var caminho = location.pathname.replace(/^\/tabernaculo-v2(?=\/|$)/, '/tabernaculo');
+      if (caminho === '/tabernaculo') caminho = '/tabernaculo/';
+      location.replace(caminho + location.search + location.hash);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=/tabernaculo/">
+  </noscript>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F7F1E3; color: #3D2417; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #2E1B10; color: #EDE0C8; }
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+    }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <p>O Tabernáculo mora agora em <a href="/tabernaculo/">/tabernaculo/</a>.</p>
+</body>
+</html>

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
+	import { livroFechando } from '#lib/sons.ts';
+	import { encolherParaCaber } from '#lib/encolher-texto.ts';
 	import { buscarJson, canon, normalizar, planoDoDia, type ChavePlanoAnual, type LivroCanon } from '#lib/dados.ts';
 	import {
 		alternarMarcacao,
@@ -411,16 +413,19 @@
 		if (livro.capitulos === 1) irPara(livro, 1);
 		else escolhido = livro;
 	}
-	// Deslize horizontal troca o capítulo (biblia.dart + alca_de_deslize):
-	// velocidade de 250 px/s vence se a vertical não dominar por 2,5x;
-	// sem velocidade, precisa arrastar mais de 40% da largura. Sem
-	// vizinho, resistência visual. Depois da troca, aviso com Desfazer.
+	// Deslize horizontal troca o capítulo (biblia.dart + alca_de_deslize),
+	// só deslizar, sem mexer na página, como na Biblioteca: ela fica
+	// parada sob o dedo e o capítulo troca ao soltar. Velocidade de
+	// 250 px/s vence se a vertical não dominar por 2,5x; sem velocidade,
+	// precisa deslizar mais de 40% da largura. Depois da troca, aviso
+	// com Desfazer.
+	// Deslizar para fora da borda, em Gênesis 1 ou em Apocalipse 22,
+	// fecha a Bíblia como na Biblioteca: som de livro fechando e volta
+	// à Hoje, sem perder o lugar da leitura.
 	let deslizeX = 0;
 	let deslizeY = 0;
 	let deslizeInicio = 0;
 	let deslizando = $state(false);
-	let deslocamento = $state(0);
-	let soltando = $state(false);
 	let deslizeUsado = $state(true);
 	$effect(() => {
 		deslizeUsado = localStorage.getItem('tabernaculo:deslize-de-capitulo-usado') === '1';
@@ -431,18 +436,6 @@
 		deslizeY = evento.clientY;
 		deslizeInicio = performance.now();
 		deslizando = true;
-		soltando = false;
-	}
-	function moverDeslize(evento: PointerEvent) {
-		if (!deslizando || evento.pointerType !== 'touch') return;
-		const dx = evento.clientX - deslizeX;
-		const dy = evento.clientY - deslizeY;
-		if (Math.abs(dx) <= Math.abs(dy)) {
-			deslocamento = 0;
-			return;
-		}
-		const destino = dx < 0 ? data.proximo : data.anterior;
-		deslocamento = destino ? dx : dx * 0.35;
 	}
 	function terminarDeslize(evento: PointerEvent) {
 		if (!deslizando || evento.pointerType !== 'touch') return;
@@ -451,15 +444,17 @@
 		const dy = evento.clientY - deslizeY;
 		const segundos = Math.max((performance.now() - deslizeInicio) / 1000, 0.001);
 		const velocidade = dx / segundos;
-		soltando = true;
-		deslocamento = 0;
 		if (Math.abs(dx) > 12) ignorarCliqueAte = Date.now() + 700;
 		const trocou =
 			(Math.abs(velocidade) >= 250 && Math.abs(dy) * 2.5 <= Math.abs(dx)) ||
 			Math.abs(dx) > window.innerWidth * 0.4;
 		if (!trocou) return;
 		const destino = dx < 0 ? data.proximo : data.anterior;
-		if (!destino) return;
+		if (!destino) {
+			livroFechando();
+			void goto(`${base}/hoje`);
+			return;
+		}
 		localStorage.setItem('tabernaculo:deslize-de-capitulo-usado', '1');
 		deslizeUsado = true;
 		const volta = { livro: data.livro.slug, capitulo: data.capitulo, nome: data.livro.nome };
@@ -477,8 +472,6 @@
 	// calculado passava dos 40% da largura.
 	function cancelarDeslize() {
 		deslizando = false;
-		soltando = true;
-		deslocamento = 0;
 	}
 	function aoTeclar(evento: KeyboardEvent) {
 		const alvo = evento.target as HTMLElement | null;
@@ -514,7 +507,7 @@
 		aria-haspopup="dialog"
 		onclick={abrirSeletor}
 	>
-		<span class="titulo-texto">{data.livro.nome} {data.capitulo}</span>
+		<span class="titulo-texto" {@attach encolherParaCaber}>{data.livro.nome} {data.capitulo}</span>
 		<Icone nome="chevronDown" tamanho={20} />
 	</button>
 	<span class="lado acoes">
@@ -660,14 +653,12 @@
 	title="Deslize para trocar capítulo"
 	aria-hidden="true"
 >
-	<Icone nome="gripVertical" tamanho={deslizeUsado ? 16 : 20} />
+	<Icone nome="gripVertical" tamanho={deslizeUsado ? 14 : 20} />
 </span>
 
 <article
-	class={['pagina', 'leitor', { soltando }]}
-	style="transform: translateX({deslocamento}px)"
+	class="pagina leitor"
 	onpointerdown={comecarDeslize}
-	onpointermove={moverDeslize}
 	onpointerup={terminarDeslize}
 	onpointercancel={cancelarDeslize}
 >
@@ -879,12 +870,15 @@
 	}
 	.barra-selecao button:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.barra-selecao button:active { background: rgb(from var(--metal) r g b / 0.16); }
+	/* Lados na largura do conteúdo e título no meio encolhendo, igual
+	   à Barra: com 1fr dos dois lados, a coluna das ações encolhia
+	   abaixo dos ícones e busca e marcador invadiam o título. */
 	.barra-capitulo {
 		position: sticky;
 		top: 0;
 		z-index: 9;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
 		min-height: 56px;
 		padding: 0 8px;
@@ -895,6 +889,7 @@
 		justify-content: flex-end;
 	}
 	.titulo-seletor {
+		justify-self: center;
 		min-width: 0;
 		max-width: 100%;
 		display: flex;
@@ -1154,34 +1149,29 @@
 		display: none;
 	}
 	@media (pointer: coarse) {
+		/* Igual ao Flutter: faixa de 24 na altura inteira, gradiente
+		   fraco (0.06, primeira vez 0.12) e pontos esmaecidos (0.22,
+		   primeira vez 0.5). A caixa curta e forte de antes vazava
+		   sobre o player como uma grade de pontos. */
 		.alca-de-deslize {
 			position: fixed;
 			left: 0;
-			top: 50%;
-			transform: translateY(-50%);
+			top: 0;
+			bottom: 0;
 			z-index: 8;
 			display: grid;
 			place-items: center;
 			width: 24px;
-			height: 96px;
-			color: var(--metal);
-			opacity: 0.45;
-			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.22), transparent);
+			color: rgb(from var(--metal) r g b / 0.22);
+			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.06), transparent);
 			pointer-events: none;
+			transition: color 200ms ease-out, background 200ms ease-out;
 		}
 		.alca-de-deslize.primeira-vez {
-			height: 128px;
-			opacity: 0.9;
-			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.4), transparent);
+			color: rgb(from var(--metal) r g b / 0.5);
+			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.12), transparent);
 		}
 	}
-	.leitor.soltando {
-		transition: transform 0.22s ease-out;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.leitor.soltando { transition: none; }
-	}
-
 	/* Comentário inline: caixa de citação sem fundo, fio de 3 do metal,
 	   bodySmall 13/1,5 na cor de apoio, sp8 acima do versículo. */
 	.comentario {
@@ -1222,5 +1212,4 @@
 		color: var(--texto);
 		opacity: 0.38;
 	}
-.voltar-topo { position: fixed; right: 16px; bottom: 96px; z-index: 20; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--outline-variant); background: var(--surface-container); color: var(--primary); box-shadow: var(--sombra); cursor: pointer; }
 </style>

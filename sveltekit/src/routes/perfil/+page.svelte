@@ -265,8 +265,8 @@
 			<section class="secao" aria-label="Planos concluídos">
 				<h3 class="secao-titulo">Planos concluídos</h3>
 				{#each concluidos as plano (plano.id)}
-					{@const totalDeDias = diasMontadosDoPlano(plano).length}
-					{@const lidos = (copia.planos_lidos[plano.id] ?? []).length}
+					{const totalDeDias = $derived(diasMontadosDoPlano(plano).length)}
+					{const lidos = $derived((copia.planos_lidos[plano.id] ?? []).length)}
 					<article class="cartao cartao-plano">
 						<h4>
 							<a href="{base}/plano/{encodeURIComponent(plano.id)}">{plano.titulo}</a>

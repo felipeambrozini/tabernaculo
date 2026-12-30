@@ -646,12 +646,10 @@
 		padding-bottom: 0;
 		justify-items: center;
 	}
+	/* Título da obra inteiro, quebrando em quantas linhas precisar:
+	   reticências só quando não tiver jeito. */
 	.lista-obras.em-blocos .textos-obra strong {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
+		overflow-wrap: break-word;
 	}
 	.lista-obras.em-blocos .compartilhar {
 		position: absolute;

@@ -130,7 +130,6 @@ void main() {
         _app(
           StatefulBuilder(
             builder: (context, atualizar) => TabernaculoPaginaQueVira(
-              pagina: capitulo,
               temVizinho: (passo) =>
                   capitulo + passo >= 1 && capitulo + passo <= 3,
               aoPassar: (passo) {
@@ -165,17 +164,18 @@ void main() {
       return dedo;
     }
 
-    testWidgets('acompanha o dedo e volta quando solta no começo', (
-      tester,
-    ) async {
-      await montar(tester);
-      final dedo = await arrastar(tester, -200);
-      expect(esquerda(tester), lessThan(-100));
-      await dedo.up();
-      await tester.pumpAndSettle();
-      expect(esquerda(tester), 0);
-      expect(passos, isEmpty);
-    });
+    testWidgets(
+      'só desliza, sem mexer na página, e soltar no começo não troca',
+      (tester) async {
+        await montar(tester);
+        final dedo = await arrastar(tester, -200);
+        expect(esquerda(tester), 0);
+        await dedo.up();
+        await tester.pumpAndSettle();
+        expect(esquerda(tester), 0);
+        expect(passos, isEmpty);
+      },
+    );
 
     testWidgets('levada além de 40% da largura, vira mesmo devagar', (
       tester,
@@ -189,17 +189,14 @@ void main() {
       expect(esquerda(tester), 0);
     });
 
-    testWidgets('a próxima página entra pelo outro lado', (tester) async {
+    testWidgets('o flick troca na hora, sem a página se mexer', (tester) async {
       await montar(tester);
       await tester.fling(find.byType(ListView), const Offset(300, 0), 800);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 130));
-      await tester.pump(const Duration(milliseconds: 30));
       expect(passos, [-1]);
       expect(find.text('Capítulo 1'), findsOneWidget);
-      expect(esquerda(tester), lessThan(0));
-      await tester.pumpAndSettle();
       expect(esquerda(tester), 0);
+      expect(tester.hasRunningAnimations, isFalse);
     });
 
     testWidgets('puxar de volta com força antes de soltar desiste', (
@@ -222,10 +219,12 @@ void main() {
       expect(esquerda(tester), 0);
     });
 
-    testWidgets('sem vizinho, resiste e volta', (tester) async {
+    testWidgets('sem vizinho, a página fica parada e nada troca', (
+      tester,
+    ) async {
       await montar(tester, inicio: 3);
       final dedo = await arrastar(tester, -380);
-      expect(esquerda(tester), inInclusiveRange(-100, -50));
+      expect(esquerda(tester), 0);
       await dedo.up();
       await tester.pumpAndSettle();
       await tester.fling(find.byType(ListView), const Offset(-300, 0), 800);
@@ -234,8 +233,9 @@ void main() {
       expect(esquerda(tester), 0);
     });
 
-    testWidgets('com animações reduzidas, a página fica parada e o gesto '
-        'vale', (tester) async {
+    testWidgets('com animações reduzidas, o gesto vale do mesmo jeito', (
+      tester,
+    ) async {
       await montar(tester, semAnimacoes: true);
       final dedo = await arrastar(tester, -380);
       expect(esquerda(tester), 0);
@@ -246,16 +246,15 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
-    testWidgets('sair da tela com a página no meio do caminho não quebra', (
+    testWidgets('sair da tela logo depois do deslize não quebra', (
       tester,
     ) async {
       await montar(tester);
       await tester.fling(find.byType(ListView), const Offset(-300, 0), 800);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 30));
+      expect(passos, [1]);
       await tester.pumpWidget(_app(const SizedBox()));
       await tester.pumpAndSettle();
-      expect(passos, isEmpty);
       expect(tester.takeException(), isNull);
     });
   });

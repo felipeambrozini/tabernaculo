@@ -1,19 +1,13 @@
-declare const self: ServiceWorkerGlobalScope;
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-
+import { self } from '$app/service-worker';
 import { immutable, prerendered } from '$app/manifest';
 import { version } from '$app/env';
 
-const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `tabernaculo-${version}`;
 // O shell entra no precache. Textos e capas (dezenas de MB) só entram no
 // cache depois de abertos, que é o offline que o app atual promete.
 // Todo caminho é relativo ao escopo do service worker, como os do
 // $app/manifest: caminho absoluto (/manifest.webmanifest) resolve para a
-// raiz do domínio, dá 404 fora dela (/tabernaculo-v2/), o addAll rejeita
+// raiz do domínio, dá 404 fora dela (/tabernaculo/), o addAll rejeita
 // inteiro e o service worker nunca instala, o que também mata o convite
 // de instalação do Chrome e trava o cadastro dos lembretes.
 const ROTAS_PRINCIPAIS = new Set(['hoje', 'biblia', 'devocional', 'biblioteca', 'plano']);
@@ -32,7 +26,7 @@ const PRECACHE = [
 	...prerendered.map((item) => item.path).filter((caminho) => ROTAS_PRINCIPAIS.has(caminho))
 ].filter((caminho) => !caminho.startsWith('dados/') && !caminho.startsWith('capas/'));
 
-sw.addEventListener('install', (evento) => {
+self.addEventListener('install', (evento) => {
 	evento.waitUntil(
 		caches
 			.open(CACHE)
@@ -45,11 +39,11 @@ sw.addEventListener('install', (evento) => {
 			.then((cache) =>
 				cache.addAll(PRECACHE.map((caminho) => new Request(caminho, { cache: 'reload' })))
 			)
-			.then(() => sw.skipWaiting())
+			.then(() => self.skipWaiting())
 	);
 });
 
-sw.addEventListener('activate', (evento) => {
+self.addEventListener('activate', (evento) => {
 	evento.waitUntil(
 		caches
 			.keys()
@@ -73,13 +67,13 @@ sw.addEventListener('activate', (evento) => {
 					geracoes.filter((chave) => !manter.has(chave)).map((chave) => caches.delete(chave))
 				);
 			})
-			.then(() => sw.clients.claim())
+			.then(() => self.clients.claim())
 	);
 });
 
-sw.addEventListener('fetch', (evento) => {
+self.addEventListener('fetch', (evento) => {
 	const url = new URL(evento.request.url);
-	if (evento.request.method !== 'GET' || url.origin !== sw.location.origin) return;
+	if (evento.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
 	evento.respondWith(
 		(async () => {

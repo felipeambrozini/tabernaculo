@@ -9,7 +9,9 @@
 // Roda no deploy, depois do `flutter build web` (ver deploy-web.yml): para
 // cada página, copia o index.html do build trocando título, descrição,
 // canonical, Open Graph e o bloco main do <noscript>, e grava <rota>.html ao
-// lado dele. O firebase.json reescreve /tabernaculo/<rota> para esse arquivo.
+// lado dele. O firebase.json reescreve /tabernaculo-flutter/<rota> para esse
+// arquivo; o canonical continua apontando para /tabernaculo/<rota>, onde o
+// SvelteKit serve a mesma página pré-renderizada.
 // O app abre igual, porque o resto do HTML (bootstrap, service worker,
 // beacon de erro) é o mesmo.
 //

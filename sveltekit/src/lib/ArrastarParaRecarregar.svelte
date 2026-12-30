@@ -105,10 +105,7 @@
 
 {#if deslocamento > 0 || recarregando || voltando}
 	<div
-		class="arrastar"
-		class:armado
-		class:recarregando
-		class:arrastando
+		class={{ arrastar: true, armado, recarregando, arrastando }}
 		style="transform: translate(-50%, {Math.min(deslocamento * 0.55, 88) - 72}px)"
 		aria-live="polite"
 	>

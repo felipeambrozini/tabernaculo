@@ -726,7 +726,7 @@
 		<section class="cartao previa" aria-labelledby="devocional">
 			<div class="cartao-cabecalho">
 				<h2 id="devocional">Devocional {periodoDestaque === 'manha' ? 'da manhã' : 'da noite'}</h2>
-				<span class="acessorio"><Icone nome={periodoDestaque === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
+				<span class="acessorio"><Icone nome={periodoDestaque === 'manha' ? 'solidSun' : 'solidMoon'} tamanho={20} /></span>
 			</div>
 			<hr class="filete-metal" />
 			{#if leituraDestaque}
@@ -750,7 +750,7 @@
 		<section class="cartao previa" aria-labelledby="interprete">
 			<div class="cartao-cabecalho">
 				<h2 id="interprete">O Intérprete {periodoDaHora === 'manha' ? 'da manhã' : 'da noite'}</h2>
-				<span class="acessorio"><Icone nome={periodoDaHora === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
+				<span class="acessorio"><Icone nome={periodoDaHora === 'manha' ? 'solidSun' : 'solidMoon'} tamanho={20} /></span>
 			</div>
 			{#if interprete}
 				<p class="titulo-leitura">{interprete[periodoDaHora].titulo}</p>

@@ -45,9 +45,9 @@ test('app.html guarda o convite e escolhe o manifesto antes de o Svelte carregar
 });
 
 test('precache do service worker só com caminhos relativos ao escopo', async () => {
-	const sw = await ler('../src/service-worker.ts');
+	const sw = await ler('../src/service-worker/index.ts');
 	// Caminho absoluto resolve para a raiz do domínio, dá 404 em
-	// /tabernaculo-v2/, o addAll rejeita e o service worker nunca
+	// /tabernaculo/, o addAll rejeita e o service worker nunca
 	// instala: sem ele não há convite de instalação nem cadastro de
 	// lembretes.
 	assert.doesNotMatch(sw, /'\/manifest/);

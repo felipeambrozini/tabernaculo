@@ -369,11 +369,17 @@ export async function ativarLembretes(horarios: {
 		import('firebase/firestore')
 	]);
 	const { initializeApp, getApp } = await import('firebase/app');
+	// App secundário só para a mensageria: os dois PWAs moram na mesma
+	// origem e, no app padrão, dividiam a mesma instalação do Firebase
+	// (mesmo FID, mesmo documento em lembretes). Cada abertura de um
+	// religava o cadastro no service worker dele e desfazia o do outro:
+	// no fim só um recebia, e na troca nenhum. Com nome próprio, a v2
+	// tem FID e documento próprios e os dois recebem.
 	let app;
 	try {
-		app = getApp();
+		app = getApp('tabernaculo-v2');
 	} catch {
-		app = initializeApp(config);
+		app = initializeApp(config, 'tabernaculo-v2');
 	}
 	// Sem service worker ativo o ready nunca resolve e o cadastro trava
 	// calado; o teto transforma a espera em erro visível.
@@ -407,6 +413,13 @@ export async function ativarLembretes(horarios: {
 	// O fid guardado é o que permite desligar depois apagando o cadastro,
 	// mesmo se a permissão tiver sido revogada no aparelho
 	// (Lembretes.cancelar do Flutter apaga o documento do fid).
+	// Cadastro anterior com outro FID (o compartilhado com o Flutter)
+	// sai junto, senão o mesmo aparelho recebe o lembrete duas vezes
+	// pelo documento velho; o Flutter recria o dele ao reabrir.
+	const fidAnterior = localStorage.getItem('tabernaculo:lembrete-token');
+	if (fidAnterior && fidAnterior !== fid) {
+		await firestore.deleteDoc(firestore.doc(db, 'lembretes', fidAnterior)).catch(() => {});
+	}
 	localStorage.setItem('tabernaculo:lembrete-token', fid);
 	const cadastro = {
 		fid,

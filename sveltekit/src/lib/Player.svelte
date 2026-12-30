@@ -10,6 +10,7 @@
 	// mostrarSemRede é falso (um botão por comentário no capítulo).
 	import { base as baseApp } from './base';
 	import Icone from '#lib/Icone.svelte';
+	import { encolherParaCaber } from '#lib/encolher-texto.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
 	import {
 		alternarVoz,
@@ -158,7 +159,7 @@
 						<Icone nome={tocando ? 'pause' : 'play'} tamanho={20} />
 					</span>
 				{/if}
-				<span class={["rotulo", { aceso: tocando || pausado, repouso }]}>{visivel}</span>
+				{#key visivel}<span class={["rotulo", { aceso: tocando || pausado, repouso }]} {@attach encolherParaCaber}>{visivel}</span>{/key}
 			</button>
 			{#if tocando || pausado}
 				<button
@@ -336,7 +337,9 @@
 		color: var(--metal);
 	}
 	/* Em repouso o rótulo quebra em até duas linhas em vez de cortar,
-	   como o Text do Flutter; com a sessão viva, uma linha e reticências. */
+	   como o Text do Flutter; com a sessão viva, uma linha e a letra
+	   encolhe até caber (encolherParaCaber), reticências só sem jeito:
+	   "Pausado. Toque para retomar." não pode virar "Pausado. Toque p…". */
 	.rotulo.repouso {
 		white-space: normal;
 		display: -webkit-box;

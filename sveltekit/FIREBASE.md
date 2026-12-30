@@ -1,84 +1,54 @@
-# O que Felipe precisa fazer no Firebase, no Google Cloud e no GitHub
+# SvelteKit em produção
 
-Para a versão SvelteKit ir ao ar em
-`https://www.felipeambrozini.com.br/tabernaculo-v2/`, ao lado do Flutter
-em `/tabernaculo/`. Projeto Firebase: `devocional-15815`.
+Transição feita em 30/12/2026, com o ok do Felipe depois da validação:
+o SvelteKit mora em `https://www.felipeambrozini.com.br/tabernaculo/` e
+o Flutter em `https://www.felipeambrozini.com.br/tabernaculo-flutter/`.
+O endereço de teste `/tabernaculo-v2/` acabou: só responde a página de
+despedida de `legado/tabernaculo-v2/`, que leva ao mesmo caminho em
+`/tabernaculo/` e desregistra o worker antigo. Projeto Firebase:
+`devocional-15815`, o mesmo dos dois apps.
 
-## Resumo
+## Como publica
 
-Quase nada é novo. O domínio já é o mesmo, os secrets já existem no
-GitHub e o projeto Firebase é o mesmo. Falta subir um arquivo de
-workflow, rodar ele uma vez e conferir três coisas no console.
+Um deploy só, pelo `.github/workflows/deploy-web.yml` da `main`: monta o
+Flutter com `--base-href /tabernaculo-flutter/`, monta o SvelteKit desta
+pasta com `BASE_PATH=/tabernaculo`, copia os dois para o mesmo `public/`
+e publica functions, hosting e regras juntos. Um deploy do Hosting
+substitui o site inteiro, então nunca publicar um app sem o outro.
 
-## 1. GitHub: subir o workflow
+Os secrets são os mesmos do environment `github-pages`, incluindo
+`FIREBASE_SERVICE_ACCOUNT`, as chaves web do Firebase, `AUDIO_BASE_URL`,
+`FCM_VAPID_KEY` e `RECAPTCHA_V3_SITE_KEY` (como
+`VITE_RECAPTCHA_V3_SITE_KEY`, para o App Check). A chave da Gemini não
+vai no build: é segredo da Cloud Function do proxy das Conversas
+(`firebase functions:secrets:set GEMINI_API_KEY`).
 
-O Alfred não tem permissão para criar arquivo em `.github/workflows/`
-pela integração, então este passo é seu:
+## PWA e lembretes na troca
 
-1. Na branch `sveltekit`, crie o arquivo
-   `.github/workflows/deploy-v2.yml` com o conteúdo que o Alfred te
-   entregou em anexo.
-2. Faça commit dele na branch.
+O manifesto do SvelteKit tem o mesmo `id`, `scope` e `start_url`
+relativos do Flutter, então o PWA instalado em `/tabernaculo/` atualiza
+para o SvelteKit sem reinstalar. O worker antigo do Flutter
+(`firebase-messaging-sw.js` nesse escopo) atualiza para o de despedida
+de `legado/tabernaculo/`, que apaga o cache offline do Flutter, se
+desregistra e recarrega já no SvelteKit, que registra o
+`service-worker.js` dele no mesmo escopo.
 
-Esse workflow monta os dois builds juntos, Flutter da `main` em
-`/tabernaculo/` e SvelteKit da branch em `/tabernaculo-v2/`, e publica
-uma vez só no mesmo site do Hosting. Ele reusa os secrets que já estão
-no environment `github-pages`, incluindo `FIREBASE_SERVICE_ACCOUNT`,
-as chaves web do Firebase, `AUDIO_BASE_URL`, `FCM_VAPID_KEY` e
-`RECAPTCHA_V3_SITE_KEY` (como `VITE_RECAPTCHA_V3_SITE_KEY`, para o App
-Check da v2). Nenhum secret novo precisa ser cadastrado: a chave da
-Gemini não vai mais no build, ela é segredo da Cloud Function do proxy
-das Conversas (`firebase functions:secrets:set GEMINI_API_KEY`).
+Os cadastros de lembrete continuam separados: o SvelteKit usa um app
+Firebase secundário só para a mensageria (nome interno
+`tabernaculo-v2`, mantido para não trocar o FID) e o Flutter o app
+padrão. Sem isso os dois, na mesma origem, dividiam o mesmo FID e um
+desfazia o cadastro do outro.
 
-## 2. GitHub: rodar a primeira vez
+## Voltar atrás
 
-1. Aba **Actions** do repositório.
-2. Workflow **Deploy Tabernáculo v2**.
-3. **Run workflow**, na branch `sveltekit`.
-
-Ele só roda à mão. Nada publica sozinho a partir da branch.
-
-## 3. Firebase Console: conferir, sem criar nada
-
-1. **Hosting**: depois da execução, o site continua sendo o mesmo, com
-   uma versão nova no histórico. Se algo der errado, o rollback é ali:
-   três pontos na versão anterior, **Reverter**. Isso volta o site
-   inteiro, incluindo o Flutter, para como estava.
-2. **Authentication, Settings, Authorized domains**: confirme que
-   `www.felipeambrozini.com.br` está na lista. Como a v2 mora no mesmo
-   domínio, o login com Google usa a mesma autorização do app
-   atual. Nenhum domínio novo entra.
-3. **Firestore e Storage**: nada muda. A v2 escreve nos mesmos
-   documentos `usuarios/{uid}`, `lembretes` e `denuncias`, no mesmo
-   formato do Flutter. Regras e functions não são publicadas pelo
-   workflow da v2, de propósito.
-
-## 4. Google Cloud: só se o login falhar
-
-Se o login com Google na v2 der erro de origem ou de cliente OAuth,
-confira em **Google Cloud Console, APIs e serviços, Credenciais** se o
-cliente OAuth web do projeto tem `https://www.felipeambrozini.com.br`
-nas origens JavaScript autorizadas. Como é o mesmo domínio do app
-atual, o esperado é já estar lá e nada precisar mudar.
-
-As Conversas da v2 chamam o mesmo proxy em Cloud Function do Flutter,
-com o token da conta e o do App Check. A chave da Gemini mora só no
-servidor, como segredo; nenhuma chave dela entra no ambiente da v2.
-
-## 5. O cuidado que continua valendo
-
-Um deploy do Hosting substitui o site inteiro. Hoje o deploy da `main`
-publica só o Flutter, então um push na `main` apaga o
-`/tabernaculo-v2/` até o workflow da v2 rodar de novo. Para as duas
-versões conviverem de vez, o `deploy-web.yml` da `main` precisa ganhar
-o mesmo passo de montar a v2. Isso é mudança na `main` e só entra com o
-seu sim.
+O Hosting tem histórico de versões no console do Firebase: três pontos
+na versão anterior, **Reverter**, volta o site inteiro ao estado de
+antes da transição, Flutter em `/tabernaculo/` incluído. Regras e
+functions voltam com `git revert` do commit da transição e um novo push.
 
 ## O que não precisa fazer
 
-- Não criar projeto Firebase novo.
-- Não criar segundo site de Hosting nem subdomínio.
-- Não mexer em DNS.
-- Não cadastrar secret novo no GitHub.
-- Não publicar regras do Firestore, do Storage nem functions por causa
-  da v2.
+- Não criar projeto Firebase novo nem segundo site de Hosting.
+- Não mexer em DNS nem cadastrar secret novo no GitHub.
+- Não publicar regras ou functions à mão por causa da troca de endereço:
+  o workflow publica tudo junto.

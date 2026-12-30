@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
@@ -11,6 +13,7 @@ import '../dados/aparelho.dart';
 import '../dados/estado.dart';
 import '../dados/modelos.dart';
 import '../dados/nuvem.dart';
+import '../dados/sons.dart';
 import '../dados/voz.dart';
 import '../estilo/espacamento.dart';
 import '../funcoes/aviso.dart';
@@ -51,8 +54,7 @@ class TabernaculoCapituloAberto extends StatefulWidget {
   });
 
   /// A chave da [TabernaculoPaginaQueVira]. Vem do pai, que continua na tela
-  /// quando o deslize troca de capítulo: este widget é refeito, e a página que
-  /// saiu por um lado precisa ser a mesma que entra pelo outro.
+  /// quando o deslize troca de capítulo e este widget é refeito.
   final GlobalKey chaveDaPagina;
 
   /// Vem do pai porque o `initState` não pode ler o escopo herdado.
@@ -193,9 +195,9 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     final titulo = widget.capitulos[destino].titulo;
     final roteador = GoRouter.of(context);
     final rota = _rotaDoCapitulo(destino);
-    // A troca em si, no meio da virada: `replace`, e não o
-    // `pushReplacement`, para a transição de rota não passar
-    // por cima da página que vira (como no deslize). Terminar a leitura,
+    // A troca em si: `replace`, e não o `pushReplacement`, para a
+    // transição de rota não mexer na página (como no deslize).
+    // Terminar a leitura,
     // acima, continua sem virar: é confirmação, não capítulo seguinte.
     void trocar(int _) {
       roteador.replace<void>(rota);
@@ -317,7 +319,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     final rotaDoAnterior = _rotaDoCapitulo(widget.indice);
     final destino = widget.indice + passo;
     // `replace`, e não `pushReplacement`: a mesma tela com outro
-    // capítulo, sem a transição de rota por cima da página que vira. Sem rota
+    // capítulo, sem a transição de rota mexendo na página. Sem rota
     // nova, ninguém traz as barras de volta (ver [ObservadorDasBarras]).
     roteador.replace<void>(_rotaDoCapitulo(destino));
     EscopoDasBarras.talvezDe(context)?.mostrar();
@@ -457,338 +459,376 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
             child: filho,
           );
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _passar(1),
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _passar(-1),
+    // O voltar do sistema fecha o livro e cai no sumário, sempre: sem
+    // isto, aberto pelo "Continuar leitura" da Hoje, o voltar devolvia
+    // à Hoje e o livro continuava aberto na aba Biblioteca. Na consulta
+    // empurrada por cima da conversa, o voltar continua devolvendo a
+    // quem abriu; sozinha na pilha, cai no sumário como o botão da barra.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (widget.consulta && context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/biblioteca/$_slug');
+        }
       },
-      child: TabernaculoAncoraDeFoco(
-        child: Scaffold(
-          appBar: TabernaculoAppBar(
-            esconderAoRolar: true,
-            // Com Capítulos, Notas, Ajustes e a voz, um título longo vira
-            // reticências na barra: o tooltip dá o nome inteiro, e o corpo
-            // repete o livro acima do capítulo.
-            title: Tooltip(
-              message: widget.obra.titulo,
-              // O leitor de tela já lê o título: sem isto, lia duas vezes.
-              excludeFromSemantics: true,
-              child: Text(widget.obra.titulo, overflow: TextOverflow.ellipsis),
-            ),
-            voltarPara: widget.voltarPara,
-            actions: [
-              // Quem rolou para longe da pílula ainda pausa ou encerra a
-              // leitura daqui, como na Bíblia.
-              _vozNaBarra,
-              IconButton(
-                tooltip: 'Capítulos',
-                icon: const FaIcon(FontAwesomeIcons.listUl),
-                onPressed: _voltarAoSumario,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+              _passar(1),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+              _passar(-1),
+        },
+        child: TabernaculoAncoraDeFoco(
+          child: Scaffold(
+            appBar: TabernaculoAppBar(
+              esconderAoRolar: true,
+              // Com Capítulos, Notas, Ajustes e a voz, um título longo vira
+              // reticências na barra: o tooltip dá o nome inteiro, e o corpo
+              // repete o livro acima do capítulo.
+              title: Tooltip(
+                message: widget.obra.titulo,
+                // O leitor de tela já lê o título: sem isto, lia duas vezes.
+                excludeFromSemantics: true,
+                child: Text(
+                  widget.obra.titulo,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              // Favoritos e notas da Biblioteca, como na Bíblia e no
-              // Devocional: quem lê um livro não precisa voltar à estante.
-              const TabernaculoBotaoDeNotas(origem: OrigemDasNotas.biblioteca),
-              TabernaculoBotaoDeAjustes(estado: estado),
-            ],
-          ),
-          body: TabernaculoBarrasAoRolar(
-            podeEsconder: () => !_vozNaBarra.noAr,
-            child: TabernaculoLarguraDeLeitura(
-              child: Focus(
-                autofocus: true,
-                child: Stack(
-                  children: [
-                    comSelecao(
-                      Semantics(
-                        // Leitor de tela não faz o arrasto: o mesmo passo vira
-                        // ação semântica (só no app; ver `TelaBiblia`).
-                        container: true,
-                        label:
-                            'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
-                        customSemanticsActions: {
-                          // No último capítulo "próximo" terminaria a leitura, e no
-                          // primeiro "anterior" não faria nada: ficam de fora.
-                          if (!_ehUltimo)
-                            const CustomSemanticsAction(
-                              label: 'Próximo capítulo',
-                            ): () =>
-                                _passar(1),
-                          if (widget.indice > 0)
-                            const CustomSemanticsAction(
-                              label: 'Capítulo anterior',
-                            ): () =>
-                                _passar(-1),
-                        },
-                        child: TabernaculoPaginaQueVira(
-                          key: widget.chaveDaPagina,
-                          pagina: widget.indice,
-                          temVizinho: _temVizinho,
-                          aoPassar: _passarDeslizando,
-                          // Antes do primeiro não há nada; depois do último, o
-                          // livro termina.
-                          aoPassarDaBorda: (passo) {
-                            if (passo > 0) _terminarLeitura();
+              voltarPara: widget.voltarPara,
+              actions: [
+                // Quem rolou para longe da pílula ainda pausa ou encerra a
+                // leitura daqui, como na Bíblia.
+                _vozNaBarra,
+                IconButton(
+                  tooltip: 'Capítulos',
+                  icon: const FaIcon(FontAwesomeIcons.listUl),
+                  onPressed: _voltarAoSumario,
+                ),
+                // Favoritos e notas da Biblioteca, como na Bíblia e no
+                // Devocional: quem lê um livro não precisa voltar à estante.
+                const TabernaculoBotaoDeNotas(
+                  origem: OrigemDasNotas.biblioteca,
+                ),
+                TabernaculoBotaoDeAjustes(estado: estado),
+              ],
+            ),
+            body: TabernaculoBarrasAoRolar(
+              podeEsconder: () => !_vozNaBarra.noAr,
+              child: TabernaculoLarguraDeLeitura(
+                child: Focus(
+                  autofocus: true,
+                  child: Stack(
+                    children: [
+                      comSelecao(
+                        Semantics(
+                          // Leitor de tela não faz o arrasto: o mesmo passo vira
+                          // ação semântica (só no app; ver `TelaBiblia`).
+                          container: true,
+                          label:
+                              'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
+                          customSemanticsActions: {
+                            // No último capítulo "próximo" terminaria a leitura, e no
+                            // primeiro "anterior" não faria nada: ficam de fora.
+                            if (!_ehUltimo)
+                              const CustomSemanticsAction(
+                                label: 'Próximo capítulo',
+                              ): () =>
+                                  _passar(1),
+                            if (widget.indice > 0)
+                              const CustomSemanticsAction(
+                                label: 'Capítulo anterior',
+                              ): () =>
+                                  _passar(-1),
                           },
-                          child: NotificationListener<ScrollEndNotification>(
-                            // Cada capítulo com a própria rolagem.
-                            key: ValueKey(widget.indice),
-                            onNotification: (aviso) {
-                              _controlador.guardarPosicao(
-                                folga: TabernaculoBarrasAoRolar.folgaEscondida(
-                                  aviso.context,
-                                ),
-                              );
-                              return false;
+                          child: TabernaculoPaginaQueVira(
+                            key: widget.chaveDaPagina,
+                            temVizinho: _temVizinho,
+                            aoPassar: _passarDeslizando,
+                            // Deslizar para fora da borda, no primeiro ou no
+                            // último capítulo, fecha o livro: som de livro
+                            // fechando (só aqui) e volta à Biblioteca, sem
+                            // concluir nem zerar a leitura. Terminar continua
+                            // no botão e no avançar além do último.
+                            aoPassarDaBorda: (_) {
+                              unawaited(Sons.livroFechando());
+                              GoRouter.of(context).go('/biblioteca');
                             },
-                            // Chegou ao fim do capítulo: marca como lido.
-                            child: TabernaculoVigiaDoFim(
-                              chave: widget.indice,
-                              rolagem: _controlador.rolagem,
-                              aoChegarAoFim: _marcarLidoAoChegarAoFim,
-                              child: SingleChildScrollView(
-                                controller: _controlador.rolagem,
-                                padding: const EdgeInsets.fromLTRB(
-                                  TabernaculoEspacamento.sp16,
-                                  TabernaculoEspacamento.sp8,
-                                  TabernaculoEspacamento.sp16,
-                                  TabernaculoEspacamento.sp32,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // O nome do livro na barra some em
-                                    // reticências no celular: aqui ele cabe
-                                    // inteiro, quebrando linha se precisar. Um
-                                    // nó só para o leitor de tela, livro e
-                                    // capítulo, antes do título do capítulo.
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                          child: MergeSemantics(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  widget.obra.titulo,
-                                                  style: tema.labelMedium,
-                                                ),
-                                                Text(
-                                                  'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
-                                                  style: tema.labelMedium,
-                                                ),
-                                              ],
+                            child: NotificationListener<ScrollEndNotification>(
+                              // Cada capítulo com a própria rolagem.
+                              key: ValueKey(widget.indice),
+                              onNotification: (aviso) {
+                                _controlador.guardarPosicao(
+                                  folga:
+                                      TabernaculoBarrasAoRolar.folgaEscondida(
+                                        aviso.context,
+                                      ),
+                                );
+                                return false;
+                              },
+                              // Chegou ao fim do capítulo: marca como lido.
+                              child: TabernaculoVigiaDoFim(
+                                chave: widget.indice,
+                                rolagem: _controlador.rolagem,
+                                aoChegarAoFim: _marcarLidoAoChegarAoFim,
+                                child: SingleChildScrollView(
+                                  controller: _controlador.rolagem,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    TabernaculoEspacamento.sp16,
+                                    TabernaculoEspacamento.sp8,
+                                    TabernaculoEspacamento.sp16,
+                                    TabernaculoEspacamento.sp32,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // O nome do livro na barra some em
+                                      // reticências no celular: aqui ele cabe
+                                      // inteiro, quebrando linha se precisar. Um
+                                      // nó só para o leitor de tela, livro e
+                                      // capítulo, antes do título do capítulo.
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: MergeSemantics(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    widget.obra.titulo,
+                                                    style: tema.labelMedium,
+                                                  ),
+                                                  Text(
+                                                    'Capítulo ${widget.indice + 1} de ${widget.capitulos.length}',
+                                                    style: tema.labelMedium,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        IconButton(
-                                          tooltip:
-                                              'Compartilhar capítulo: ${_capitulo.titulo}',
-                                          icon: FaIcon(
-                                            FontAwesomeIcons.shareNodes,
-                                            color: cor.primary,
+                                          IconButton(
+                                            tooltip:
+                                                'Compartilhar capítulo: ${_capitulo.titulo}',
+                                            icon: FaIcon(
+                                              FontAwesomeIcons.shareNodes,
+                                              color: cor.primary,
+                                            ),
+                                            onPressed: _compartilharCapitulo,
                                           ),
-                                          onPressed: _compartilharCapitulo,
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: TabernaculoEspacamento.sp4,
-                                    ),
-                                    // Container: sem ele, o leitor de tela
-                                    // fundia o título com a pílula de ouvir
-                                    // logo abaixo num nó só, como na Bíblia.
-                                    Semantics(
-                                      container: true,
-                                      header: true,
-                                      child: Text(
-                                        _capitulo.titulo,
-                                        style: tema.headlineMedium,
+                                        ],
                                       ),
-                                    ),
-                                    const SizedBox(
-                                      height: TabernaculoEspacamento.sp14,
-                                    ),
-                                    const TabernaculoFilete(),
-                                    const SizedBox(
-                                      height: TabernaculoEspacamento.sp16,
-                                    ),
-                                    // Só aparece quando o mp3 do capítulo já foi
-                                    // publicado: os livros ganham áudio aos
-                                    // poucos, livro a livro.
-                                    TabernaculoBotaoDeVoz(
-                                      chave: _chaveDaVoz,
-                                      referencia:
-                                          '${widget.obra.titulo}, ${_capitulo.titulo}',
-                                    ),
-                                    const SizedBox(
-                                      height: TabernaculoEspacamento.sp16,
-                                    ),
-                                    // Sem conta, o que foi favoritado antes não
-                                    // aparece destacado.
-                                    ListenableBuilder(
-                                      listenable: Nuvem.instancia,
-                                      builder: (context, _) {
-                                        // A assinatura no fim do texto vira a
-                                        // imagem, como nos devocionais; o
-                                        // parágrafo continua nos dados, e os
-                                        // índices de favorito e nota não mudam.
-                                        // Favoritada ou anotada antes, segue
-                                        // texto, para a nota ainda abrir.
-                                        final logado = Nuvem.instancia.logado;
-                                        final assinatura = _indiceDaAssinatura;
-                                        final comoImagem =
-                                            assinatura != null &&
-                                            !(logado &&
-                                                destaques[assinatura] != null);
-                                        return Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            for (final (n, paragrafo)
-                                                in _capitulo.paragrafos.indexed)
-                                              if (!comoImagem ||
-                                                  n != assinatura)
-                                                TabernaculoParagrafoDeLivro(
-                                                  key: n + 1 == widget.paragrafo
-                                                      ? _chaveDoParagrafo
-                                                      : null,
-                                                  foco:
-                                                      n + 1 == widget.paragrafo
-                                                      ? _focoDoParagrafo
-                                                      : null,
-                                                  texto: paragrafo,
-                                                  destaque: logado
-                                                      ? destaques[n]
-                                                      : null,
-                                                  aoTocar: () => _abrirAcoes(n),
-                                                ),
-                                            if (comoImagem) ...[
-                                              const SizedBox(
-                                                height:
-                                                    TabernaculoEspacamento.sp8,
-                                              ),
-                                              const SizedBox(
-                                                width: double.infinity,
-                                                child:
-                                                    TabernaculoAssinaturaDeSpurgeon(),
-                                              ),
-                                            ],
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: TabernaculoEspacamento.sp16,
-                                    ),
-                                    // Quem acaba de ler segue daqui, sem subir a mão
-                                    // para a barra nem adivinhar o deslize.
-                                    if (!_ehUltimo) ...[
-                                      Center(
-                                        child: TabernaculoBotaoPrimario.icon(
-                                          onPressed: () => _passar(1),
-                                          icon: const FaIcon(
-                                            FontAwesomeIcons.chevronRight,
-                                            size: 16,
-                                          ),
-                                          label: const Text('Próximo capítulo'),
+                                      const SizedBox(
+                                        height: TabernaculoEspacamento.sp4,
+                                      ),
+                                      // Container: sem ele, o leitor de tela
+                                      // fundia o título com a pílula de ouvir
+                                      // logo abaixo num nó só, como na Bíblia.
+                                      Semantics(
+                                        container: true,
+                                        header: true,
+                                        child: Text(
+                                          _capitulo.titulo,
+                                          style: tema.headlineMedium,
                                         ),
                                       ),
                                       const SizedBox(
-                                        height: TabernaculoEspacamento.sp8,
+                                        height: TabernaculoEspacamento.sp14,
                                       ),
-                                    ],
-                                    // O progresso só existe com conta: sem ela, nem o
-                                    // botão de lido nem o de terminar a leitura.
-                                    ListenableBuilder(
-                                      listenable: Nuvem.instancia,
-                                      builder: (context, _) {
-                                        if (!Nuvem.instancia.logado ||
-                                            widget.consulta) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Column(
-                                          children: [
-                                            if (_ehUltimo) ...[
+                                      const TabernaculoFilete(),
+                                      const SizedBox(
+                                        height: TabernaculoEspacamento.sp16,
+                                      ),
+                                      // Só aparece quando o mp3 do capítulo já foi
+                                      // publicado: os livros ganham áudio aos
+                                      // poucos, livro a livro.
+                                      TabernaculoBotaoDeVoz(
+                                        chave: _chaveDaVoz,
+                                        referencia:
+                                            '${widget.obra.titulo}, ${_capitulo.titulo}',
+                                      ),
+                                      const SizedBox(
+                                        height: TabernaculoEspacamento.sp16,
+                                      ),
+                                      // Sem conta, o que foi favoritado antes não
+                                      // aparece destacado.
+                                      ListenableBuilder(
+                                        listenable: Nuvem.instancia,
+                                        builder: (context, _) {
+                                          // A assinatura no fim do texto vira a
+                                          // imagem, como nos devocionais; o
+                                          // parágrafo continua nos dados, e os
+                                          // índices de favorito e nota não mudam.
+                                          // Favoritada ou anotada antes, segue
+                                          // texto, para a nota ainda abrir.
+                                          final logado = Nuvem.instancia.logado;
+                                          final assinatura =
+                                              _indiceDaAssinatura;
+                                          final comoImagem =
+                                              assinatura != null &&
+                                              !(logado &&
+                                                  destaques[assinatura] !=
+                                                      null);
+                                          return Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              for (final (n, paragrafo)
+                                                  in _capitulo
+                                                      .paragrafos
+                                                      .indexed)
+                                                if (!comoImagem ||
+                                                    n != assinatura)
+                                                  TabernaculoParagrafoDeLivro(
+                                                    key:
+                                                        n + 1 ==
+                                                            widget.paragrafo
+                                                        ? _chaveDoParagrafo
+                                                        : null,
+                                                    foco:
+                                                        n + 1 ==
+                                                            widget.paragrafo
+                                                        ? _focoDoParagrafo
+                                                        : null,
+                                                    texto: paragrafo,
+                                                    destaque: logado
+                                                        ? destaques[n]
+                                                        : null,
+                                                    aoTocar: () =>
+                                                        _abrirAcoes(n),
+                                                  ),
+                                              if (comoImagem) ...[
+                                                const SizedBox(
+                                                  height: TabernaculoEspacamento
+                                                      .sp8,
+                                                ),
+                                                const SizedBox(
+                                                  width: double.infinity,
+                                                  child:
+                                                      TabernaculoAssinaturaDeSpurgeon(),
+                                                ),
+                                              ],
+                                            ],
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(
+                                        height: TabernaculoEspacamento.sp16,
+                                      ),
+                                      // Quem acaba de ler segue daqui, sem subir a mão
+                                      // para a barra nem adivinhar o deslize.
+                                      if (!_ehUltimo) ...[
+                                        Center(
+                                          child: TabernaculoBotaoPrimario.icon(
+                                            onPressed: () => _passar(1),
+                                            icon: const FaIcon(
+                                              FontAwesomeIcons.chevronRight,
+                                              size: 16,
+                                            ),
+                                            label: const Text(
+                                              'Próximo capítulo',
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                          height: TabernaculoEspacamento.sp8,
+                                        ),
+                                      ],
+                                      // O progresso só existe com conta: sem ela, nem o
+                                      // botão de lido nem o de terminar a leitura.
+                                      ListenableBuilder(
+                                        listenable: Nuvem.instancia,
+                                        builder: (context, _) {
+                                          if (!Nuvem.instancia.logado ||
+                                              widget.consulta) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          return Column(
+                                            children: [
+                                              if (_ehUltimo) ...[
+                                                Center(
+                                                  child:
+                                                      TabernaculoBotaoPrimario.icon(
+                                                        onPressed:
+                                                            _terminarLeitura,
+                                                        icon: const FaIcon(
+                                                          FontAwesomeIcons
+                                                              .flagCheckered,
+                                                          size: 16,
+                                                        ),
+                                                        label: const Text(
+                                                          'Terminar a leitura',
+                                                        ),
+                                                      ),
+                                                ),
+                                                const SizedBox(
+                                                  height: TabernaculoEspacamento
+                                                      .sp8,
+                                                ),
+                                              ],
                                               Center(
                                                 child:
-                                                    TabernaculoBotaoPrimario.icon(
-                                                      onPressed:
-                                                          _terminarLeitura,
-                                                      icon: const FaIcon(
-                                                        FontAwesomeIcons
-                                                            .flagCheckered,
-                                                        size: 16,
-                                                      ),
-                                                      label: const Text(
-                                                        'Terminar a leitura',
+                                                    TabernaculoBotaoTerciario.icon(
+                                                      onPressed: _alternarLido,
+                                                      // A chave é do capítulo:
+                                                      // abrir um já lido não é
+                                                      // marcá-lo.
+                                                      icon:
+                                                          TabernaculoMarcaDeLido(
+                                                            key: ValueKey(
+                                                              widget.indice,
+                                                            ),
+                                                            lido: lido,
+                                                          ),
+                                                      label: Text(
+                                                        lido ? 'Capítulo lido' : 'Marcar como lido',
                                                       ),
                                                     ),
-                                              ),
-                                              const SizedBox(
-                                                height:
-                                                    TabernaculoEspacamento.sp8,
                                               ),
                                             ],
-                                            Center(
-                                              child:
-                                                  TabernaculoBotaoTerciario.icon(
-                                                    onPressed: _alternarLido,
-                                                    // A chave é do capítulo:
-                                                    // abrir um já lido não é
-                                                    // marcá-lo.
-                                                    icon:
-                                                        TabernaculoMarcaDeLido(
-                                                          key: ValueKey(
-                                                            widget.indice,
-                                                          ),
-                                                          lido: lido,
-                                                        ),
-                                                    label: Text(
-                                                      lido
-                                                          ? 'Capítulo lido'
-                                                          : 'Marcar como lido',
-                                                    ),
-                                                  ),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    // A alça é um indício de que dá para deslizar, não um controle.
-                    if (aparelhoDeToque)
-                      TabernaculoAlcaDeDeslize(
-                        primeiraVez: !estado.swipeTooltipDispensado,
-                      ),
-                  ],
+                      // A alça é um indício de que dá para deslizar, não um controle.
+                      if (aparelhoDeToque)
+                        TabernaculoAlcaDeDeslize(
+                          primeiraVez: !estado.swipeTooltipDispensado,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          // Como na Bíblia: a barra só existe na web, se a opção das setas
-          // estiver ligada (no celular ela nasce desligada).
-          bottomNavigationBar: TabernaculoAltura(
-            milissegundos: 220,
-            alinhamento: Alignment.bottomCenter,
-            child: kIsWeb && estado.setasDoRodape
-                ? TabernaculoBarraDeCapitulo(
-                    key: const ValueKey('barra-de-capitulo'),
-                    podeVoltar: widget.indice > 0,
-                    podeAvancar: true,
-                    aoVoltar: () => _passar(-1),
-                    aoAvancar: () => _passar(1),
-                  )
-                : const SizedBox.shrink(key: ValueKey('sem-barra-de-capitulo')),
+            // Como na Bíblia: a barra só existe na web, se a opção das setas
+            // estiver ligada (no celular ela nasce desligada).
+            bottomNavigationBar: TabernaculoAltura(
+              milissegundos: 220,
+              alinhamento: Alignment.bottomCenter,
+              child: kIsWeb && estado.setasDoRodape
+                  ? TabernaculoBarraDeCapitulo(
+                      key: const ValueKey('barra-de-capitulo'),
+                      podeVoltar: widget.indice > 0,
+                      podeAvancar: true,
+                      aoVoltar: () => _passar(-1),
+                      aoAvancar: () => _passar(1),
+                    )
+                  : const SizedBox.shrink(
+                      key: ValueKey('sem-barra-de-capitulo'),
+                    ),
+            ),
           ),
         ),
       ),

@@ -358,8 +358,8 @@
 				</p>
 			{:else if recursos}
 				{#each INTERRUPTORES as interruptor (interruptor.campo)}
-					{@const valor = valorDe(interruptor)}
-					{@const gravando = salvando.includes(interruptor.campo)}
+					{const valor = $derived(valorDe(interruptor))}
+					{const gravando = $derived(salvando.includes(interruptor.campo))}
 					<label class="interruptor">
 						<span class="interruptor-textos">
 							<span class="interruptor-titulo">{interruptor.titulo}</span>
@@ -414,6 +414,7 @@
 					<span class="campo-email">
 						<input
 							class="campo"
+							{@attach (campo) => campo.focus()}
 							type="email"
 							bind:value={emailNovo}
 							disabled={adicionando}
@@ -421,7 +422,6 @@
 							aria-label="E-mail para liberar"
 							aria-invalid={erroDoEmail ? 'true' : undefined}
 							autocomplete="email"
-							autofocus
 							autocapitalize="none"
 							autocorrect="off"
 							spellcheck="false"

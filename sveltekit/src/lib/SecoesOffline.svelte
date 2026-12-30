@@ -219,8 +219,8 @@
 </script>
 
 {#snippet linhaDeAudio(id: string, rotulo: string, doQue: string, caminhos: string[])}
-	{@const baixados = contagens[id] ?? 0}
-	{@const pronto = baixados >= caminhos.length && caminhos.length > 0}
+	{const baixados = $derived(contagens[id] ?? 0)}
+	{const pronto = $derived(baixados >= caminhos.length && caminhos.length > 0)}
 	<div class="linha">
 		<span class="linha-texto">
 			<span class="linha-titulo">{rotulo}</span>

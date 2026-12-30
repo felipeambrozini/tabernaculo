@@ -12,12 +12,13 @@
 	"name": "tabernaculo-sveltekit",
 	"private": true,
 	"scripts": {
-		"build": "npm run preparar && vite build",
-		"check": "npm run preparar && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p tsconfig.service-worker.json",
 		"dev": "npm run preparar && vite dev",
-		"preparar": "node scripts/preparar-dados.mjs",
+		"build": "npm run preparar && vite build",
 		"preview": "vite preview",
-		"test": "npm run preparar && node --test tests/*.test.mjs"
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "npm run preparar && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p src/service-worker/tsconfig.json",
+		"test": "npm run preparar && node --test tests/*.test.mjs",
+		"preparar": "node scripts/preparar-dados.mjs"
 	},
 	"type": "module",
 	"version": "0.1.0",

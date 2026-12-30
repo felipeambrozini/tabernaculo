@@ -38,7 +38,7 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Tabernáculo: Bíblia King James 1611 e devocionais de Spurgeon">
   <meta property="og:description" content="Bíblia na tradução autoral da King James 1611, devocionais de Spurgeon e 48 livros dele na Biblioteca. Gratuito e sem anúncio.">
-  <meta property="og:image" content="https://www.felipeambrozini.com.br/tabernaculo/og.png">
+  <meta property="og:image" content="https://www.felipeambrozini.com.br/tabernaculo-flutter/og.png">
   <meta property="og:url" content="https://www.felipeambrozini.com.br/tabernaculo/">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -447,10 +447,10 @@
       function registrarServiceWorker() {
         if (pedido) return;
         pedido = true;
-        navigator.serviceWorker.register('/tabernaculo/firebase-messaging-sw.js', {
-          // Escopo explícito: um link direto (/tabernaculo/biblia/gn/1) resolve
+        navigator.serviceWorker.register('/tabernaculo-flutter/firebase-messaging-sw.js', {
+          // Escopo explícito: um link direto (/tabernaculo-flutter/biblia/gn/1) resolve
           // URL relativa contra a rota, e o worker seria procurado dentro dela.
-          scope: '/tabernaculo/',
+          scope: '/tabernaculo-flutter/',
           updateViaCache: 'none'
         }).catch(function (erro) {
           // Sem service worker o app abre e funciona online: ficam de fora o

@@ -30,3 +30,20 @@ test('Hoje sem conta não põe a leitura em absoluto sobre os cartões', () => {
 	assert.doesNotMatch(hoje, /\.leitura-hoje\.sem-conta \.leitura-visivel \{[^}]*position: absolute/);
 	assert.match(hoje, /\.leitura-hoje\.sem-conta \.progresso \{\s*visibility: hidden;/);
 });
+
+test('deslizar para fora da borda fecha o livro e volta à Biblioteca', () => {
+	const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
+	const capitulo = ler('../src/routes/biblioteca/[obra]/[capitulo]/+page.svelte');
+	const sons = ler('../src/lib/sons.ts');
+	assert.match(capitulo, /if \(deslizando\) \{\s*livroFechando\(\);\s*void goto\(`\$\{base\}\/biblioteca`\);/);
+	// O som só existe para esse gesto, e cala com animações reduzidas.
+	assert.match(sons, /prefers-reduced-motion: reduce/);
+});
+
+test('voltar do sistema fecha o livro no sumário, sem cair na Hoje', () => {
+	const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
+	const capitulo = ler('../src/routes/biblioteca/[obra]/[capitulo]/+page.svelte');
+	assert.match(capitulo, /beforeNavigate\(\(\{ type, cancel \}\) => \{/);
+	assert.match(capitulo, /if \(type !== 'popstate' \|\| consulta\) return;/);
+	assert.match(capitulo, /goto\(`\$\{base\}\/biblioteca\/\$\{slug\}`, \{ replaceState: true \}\)/);
+});

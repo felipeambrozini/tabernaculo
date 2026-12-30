@@ -28,7 +28,7 @@ const _vapidKey = String.fromEnvironment('FCM_VAPID_KEY');
 ///
 /// Precisa ser passado à mão: sem ele o SDK registra por conta própria
 /// `/firebase-messaging-sw.js` **na raiz do domínio**, e o app mora em
-/// `/tabernaculo/` — na raiz o Hosting devolve a página 404 em HTML, o
+/// `/tabernaculo-flutter/` — na raiz o Hosting devolve a página 404 em HTML, o
 /// registro falha por tipo MIME e `register` lança. Resultado: nenhum FID
 /// web chegava ao Firestore, e a Function não tinha para quem enviar.
 ///

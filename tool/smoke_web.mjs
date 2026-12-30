@@ -19,7 +19,10 @@
 
 const BASE = (process.env.SMOKE_BASE_URL || 'https://www.felipeambrozini.com.br')
   .replace(/\/+$/, '');
+// Transição feita: o SvelteKit mora em /tabernaculo e o Flutter em
+// /tabernaculo-flutter. O /tabernaculo-v2 de teste só responde a despedida.
 const APP = '/tabernaculo';
+const FLUTTER = '/tabernaculo-flutter';
 const BUILD_ID = process.env.SMOKE_BUILD_ID || '';
 const ESPERA_MS = Number(process.env.SMOKE_ESPERA_MS || 5000);
 const TENTATIVAS = Number(process.env.SMOKE_TENTATIVAS || 24);
@@ -80,7 +83,7 @@ async function caso(nome, verificacao) {
 if (BUILD_ID) {
   try {
     await esperar('o build novo no ar', async () => {
-      const resposta = await pedir(`${APP}/firebase-messaging-sw.js`);
+      const resposta = await pedir(`${FLUTTER}/firebase-messaging-sw.js`);
       conferir(resposta.ok, `status ${resposta.status}`);
       const texto = await resposta.text();
       conferir(texto.includes(BUILD_ID), 'service worker ainda é o anterior');
@@ -100,12 +103,11 @@ await caso('página inicial responde com HTML e metadados', async () => {
   );
   const html = await resposta.text();
   conferir(html.includes('lang="pt-BR"'), 'falta lang="pt-BR"');
-  conferir(html.includes('rel="manifest"'), 'falta o manifest');
+  conferir(html.includes('manifest.webmanifest'), 'falta o manifest');
   conferir(
-    html.includes("register('/tabernaculo/firebase-messaging-sw.js'"),
-    'o index.html não registra o service worker do app',
+    !html.includes('flutter_bootstrap.js'),
+    'a inicial ainda é o Flutter, não o SvelteKit',
   );
-  conferir(html.includes('/tabernaculo/api/erro'), 'falta o beacon de erro');
   conferir(
     (resposta.headers.get('cache-control') || '').includes('no-cache'),
     'index.html sem no-cache',
@@ -126,8 +128,8 @@ await caso('página inicial responde com HTML e metadados', async () => {
   );
 });
 
-await caso('bootstrap é o próprio, sem o service worker do Flutter', async () => {
-  const resposta = await pedir(`${APP}/flutter_bootstrap.js`);
+await caso('bootstrap do Flutter é o próprio, sem o service worker dele', async () => {
+  const resposta = await pedir(`${FLUTTER}/flutter_bootstrap.js`);
   conferir(resposta.status === 200, `status ${resposta.status}`);
   const texto = await resposta.text();
   // O loader do Flutter carrega a biblioteca inteira no arquivo e cita
@@ -141,7 +143,7 @@ await caso('bootstrap é o próprio, sem o service worker do Flutter', async () 
 });
 
 await caso('manifest PWA tem escopo, idioma e ícones', async () => {
-  const resposta = await pedir(`${APP}/manifest.json`);
+  const resposta = await pedir(`${APP}/manifest.webmanifest`);
   conferir(resposta.status === 200, `status ${resposta.status}`);
   const manifest = await resposta.json();
   conferir(manifest.lang === 'pt-BR', 'lang ausente ou diferente de pt-BR');
@@ -153,15 +155,15 @@ await caso('manifest PWA tem escopo, idioma e ícones', async () => {
   const icones = Array.isArray(manifest.icons) ? manifest.icons : [];
   conferir(
     icones.some((i) => i.src === 'icons/Icon-192.png') &&
-      icones.some((i) => i.src === 'icons/Icon-vazio-512.png'),
+      icones.some((i) => i.src.startsWith('icons/Icon-vazio-512.png')),
     'faltam o ícone do lançador ou o vazio da splash',
   );
   // A escolha do ícone na instalação: um manifesto por desenho, mesmo id e
   // escopo, cada um com o seu vazio de splash na cor do fundo.
   for (const [arquivo, lancador, vazio, fundo] of [
-    ['manifest-escuro.json', 'icons/Icon-192.png',
+    ['manifest-escuro.webmanifest', 'icons/Icon-192.png',
       'icons/Icon-vazio-512.png', '#2E1B10'],
-    ['manifest-claro.json', 'icons/Icon-claro-192.png',
+    ['manifest-claro.webmanifest', 'icons/Icon-claro-192.png',
       'icons/Icon-vazio-claro-512.png', '#F7F1E3'],
   ]) {
     const r = await pedir(`${APP}/${arquivo}`);
@@ -174,7 +176,7 @@ await caso('manifest PWA tem escopo, idioma e ícones', async () => {
     const lista = Array.isArray(m.icons) ? m.icons : [];
     conferir(
       lista.some((i) => i.src === lancador) &&
-        lista.some((i) => i.src === vazio) &&
+        lista.some((i) => i.src.startsWith(vazio)) &&
         !lista.some((i) => (i.purpose || '').includes('maskable')),
       `${arquivo}: ícones fora do esperado`,
     );
@@ -182,7 +184,7 @@ await caso('manifest PWA tem escopo, idioma e ícones', async () => {
 });
 
 await caso('precache_manifest.json lista o build com hash', async () => {
-  const resposta = await pedir(`${APP}/precache_manifest.json`);
+  const resposta = await pedir(`${FLUTTER}/precache_manifest.json`);
   conferir(resposta.status === 200, `status ${resposta.status}`);
   const manifesto = await resposta.json();
   conferir(
@@ -197,7 +199,7 @@ await caso('precache_manifest.json lista o build com hash', async () => {
 
   // O arquivo principal precisa existir e ser servido como imutável; sem
   // isso, o cache offline guarda um nome que o Hosting não serve.
-  const arquivo = await pedir(`${APP}/${principal.url}`, {method: 'HEAD'});
+  const arquivo = await pedir(`${FLUTTER}/${principal.url}`, {method: 'HEAD'});
   conferir(arquivo.status === 200, `main.dart: status ${arquivo.status}`);
   conferir(
     (arquivo.headers.get('cache-control') || '').includes('immutable'),
@@ -205,8 +207,32 @@ await caso('precache_manifest.json lista o build com hash', async () => {
   );
 });
 
-await caso('service worker tem push e cache offline', async () => {
-  const resposta = await pedir(`${APP}/firebase-messaging-sw.js`);
+await caso('service worker do SvelteKit tem push e cache offline', async () => {
+  const resposta = await pedir(`${APP}/service-worker.js`);
+  conferir(resposta.status === 200, `status ${resposta.status}`);
+  conferir(
+    (resposta.headers.get('content-type') || '').includes('javascript'),
+    'content-type não é JavaScript',
+  );
+  conferir(
+    (resposta.headers.get('cache-control') || '').includes('no-cache'),
+    'worker sem no-cache',
+  );
+  const texto = await resposta.text();
+  conferir(texto.includes('push'), 'falta o handler de push');
+  conferir(texto.includes('fetch'), 'falta o handler de cache offline');
+  // O worker de despedida do Flutter no mesmo endereço: é ele que tira o
+  // registro antigo do escopo /tabernaculo/ de quem tinha o PWA instalado.
+  const despedida = await pedir(`${APP}/firebase-messaging-sw.js`);
+  conferir(despedida.status === 200, `despedida: status ${despedida.status}`);
+  conferir(
+    (await despedida.text()).includes('unregister'),
+    'falta o worker de despedida do Flutter',
+  );
+});
+
+await caso('service worker do Flutter tem push e cache offline', async () => {
+  const resposta = await pedir(`${FLUTTER}/firebase-messaging-sw.js`);
   conferir(resposta.status === 200, `status ${resposta.status}`);
   conferir(
     (resposta.headers.get('content-type') || '').includes('javascript'),
@@ -244,15 +270,16 @@ await caso('rota interna cai no index.html do app', async () => {
   );
   const html = await resposta.text();
   conferir(
-    html.includes('<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/">'),
-    'não é o index do app',
+    html.includes('<title>Hoje | Tabernáculo</title>'),
+    'não é a Hoje do SvelteKit',
   );
 });
 
-// Cada página de texto tem HTML próprio (tool/paginas_estaticas.mjs): título e
-// canonical dela, e o mesmo bootstrap do app, que abre igual.
+// Cada página de texto tem HTML próprio nos dois apps: no SvelteKit é a
+// página pré-renderizada, com o título dela; no Flutter é a gerada por
+// tool/paginas_estaticas.mjs, com canonical apontando para /tabernaculo/.
 for (const rota of ['sobre', 'faq', 'privacidade', 'termos']) {
-  await caso(`/${rota} tem título e canonical próprios`, async () => {
+  await caso(`/${rota} abre no SvelteKit com título próprio`, async () => {
     const resposta = await pedir(`${APP}/${rota}`);
     conferir(resposta.status === 200, `status ${resposta.status}`);
     conferir(
@@ -261,13 +288,44 @@ for (const rota of ['sobre', 'faq', 'privacidade', 'termos']) {
     );
     const html = await resposta.text();
     conferir(
-      html.includes(`<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/${rota}">`),
-      'canonical não é o da página',
+      /<title>[^<]+ \| Tabernáculo<\/title>/.test(html),
+      'não é a página pré-renderizada do SvelteKit',
     );
-    conferir(html.includes('flutter_bootstrap.js'), 'não abre o app');
+    conferir(
+      !html.includes('flutter_bootstrap.js'),
+      'a página ainda abre o Flutter',
+    );
+  });
+  await caso(`/tabernaculo-flutter/${rota} tem canonical para o app`, async () => {
+    const resposta = await pedir(`${FLUTTER}/${rota}`);
+    conferir(resposta.status === 200, `status ${resposta.status}`);
+    const html = await resposta.text();
+    conferir(
+      html.includes(`<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/${rota}">`),
+      'canonical não aponta para /tabernaculo/',
+    );
+    conferir(html.includes('flutter_bootstrap.js'), 'não abre o Flutter');
     if (rota === 'faq') conferir(html.includes('FAQPage'), 'falta o FAQPage');
   });
 }
+
+// O endereço de teste acabou: /tabernaculo-v2/ só leva ao mesmo caminho em
+// /tabernaculo/, e o worker de lá é o de despedida que se desregistra.
+await caso('/tabernaculo-v2 só responde a despedida', async () => {
+  const resposta = await pedir('/tabernaculo-v2/hoje');
+  conferir(resposta.status === 200, `status ${resposta.status}`);
+  const html = await resposta.text();
+  conferir(
+    html.includes("replace(/^\\/tabernaculo-v2"),
+    'não é a página de despedida do endereço de teste',
+  );
+  const worker = await pedir('/tabernaculo-v2/service-worker.js');
+  conferir(worker.status === 200, `worker: status ${worker.status}`);
+  conferir(
+    (await worker.text()).includes('unregister'),
+    'falta o worker de despedida do endereço de teste',
+  );
+});
 
 await caso('página de links responde com a foto', async () => {
   let resposta = await pedir('/links');
@@ -337,10 +395,8 @@ if (hostname.endsWith('felipeambrozini.com.br')) {
     });
     conferir(resposta.status === 200, `status ${resposta.status}`);
     const html = await resposta.text();
-    // O canonical do app (e o do index.html de fallback da raiz), e não o
-    // título: o título da inicial leva os termos de busca e muda com eles.
     conferir(
-      html.includes('<link rel="canonical" href="https://www.felipeambrozini.com.br/tabernaculo/">'),
+      html.includes('manifest.webmanifest'),
       'a raiz do apex não abre o app',
     );
   });

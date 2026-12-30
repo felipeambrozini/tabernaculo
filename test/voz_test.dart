@@ -147,13 +147,20 @@ void main() {
         const MaterialApp(home: Scaffold(body: TabernaculoAmpulhetaAnimada())),
       );
       FaIcon icone() => tester.widget<FaIcon>(find.byType(FaIcon));
-      expect(icone().icon, FontAwesomeIcons.hourglassStart);
+      expect(icone().icon, FontAwesomeIcons.hourglassStart.data);
       await tester.pump(const Duration(milliseconds: 900));
-      expect(icone().icon, FontAwesomeIcons.hourglassHalf);
+      expect(icone().icon, FontAwesomeIcons.hourglassHalf.data);
       await tester.pump(const Duration(milliseconds: 500));
-      expect(icone().icon, FontAwesomeIcons.hourglassEnd);
+      expect(icone().icon, FontAwesomeIcons.hourglassEnd.data);
       await tester.pump(const Duration(milliseconds: 300));
-      final virada = tester.widget<Transform>(find.byType(Transform).last);
+      final virada = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TabernaculoAmpulhetaAnimada),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
       expect(virada.transform.storage[0], lessThan(0));
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -169,7 +176,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 2));
       final icone = tester.widget<FaIcon>(find.byType(FaIcon));
-      expect(icone.icon, FontAwesomeIcons.hourglassStart);
+      expect(icone.icon, FontAwesomeIcons.hourglassStart.data);
     });
   });
 

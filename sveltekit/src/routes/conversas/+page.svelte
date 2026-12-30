@@ -1252,8 +1252,7 @@
 	<div class="motivos" role="group" aria-label="Motivo da denúncia">
 		{#each Object.entries(motivosDeDenuncia) as [codigo, rotulo] (codigo)}
 			<button
-				class="chip-motivo"
-				class:selecionado={denunciaMotivo === codigo}
+				class={{ 'chip-motivo': true, selecionado: denunciaMotivo === codigo }}
 				type="button"
 				aria-pressed={denunciaMotivo === codigo}
 				onclick={() => (denunciaMotivo = codigo)}
