@@ -2,7 +2,7 @@ name: Deploy web
 
 on:
   push:
-    branches: [main, sveltekit]
+    branches: [main]
     # Ignora mudanças que só afetam Android/iOS — este workflow builda e
     # publica o site e as regras/functions do Firebase, não usa nada
     # específico das plataformas nativas.
