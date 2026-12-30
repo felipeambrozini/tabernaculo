@@ -1,7 +1,12 @@
 # Tabernáculo
 
-Aplicativo devocional do Felipe, chamado Devocional até a versão 1.27, em
-Flutter (Android, iOS e web a partir do mesmo código).
+Aplicativo devocional do Felipe, chamado Devocional até a versão 1.27.
+Desde a transição de 30/12/2026, o app em produção é o SvelteKit
+(pasta `sveltekit/`), em `/tabernaculo/`; o Flutter, em
+`/tabernaculo-flutter/`, está congelado como reserva para voltar atrás.
+Toda alteração entra só no SvelteKit, sem replicar no Flutter: a regra
+para qualquer IA que mexer no projeto está em [AGENTS.md](AGENTS.md),
+[CLAUDE.md](CLAUDE.md) e [GEMINI.md](GEMINI.md).
 
 ## O que o app faz
 
