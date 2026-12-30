@@ -472,9 +472,9 @@
 		{#if capitulosVisiveis.length}
 			<ol class="lista">
 				{#each capitulosNaTela as capitulo (capitulo.numero)}
-					{@const lido = logado && lidos.has(capitulo.numero)}
-					{@const parouAqui = continuar === capitulo.numero}
-					{@const detalheCapitulo = detalhe(capitulo)}
+					{const lido = $derived(logado && lidos.has(capitulo.numero))}
+					{const parouAqui = $derived(continuar === capitulo.numero)}
+					{const detalheCapitulo = $derived(detalhe(capitulo))}
 					<li>
 						<a
 							href="{base}/biblioteca/{data.obra.slug}/{capitulo.numero}"

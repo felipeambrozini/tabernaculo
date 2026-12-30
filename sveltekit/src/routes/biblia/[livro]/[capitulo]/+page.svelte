@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
+	import { encolherParaCaber } from '#lib/encolher-texto.ts';
 	import { buscarJson, canon, normalizar, planoDoDia, type ChavePlanoAnual, type LivroCanon } from '#lib/dados.ts';
 	import {
 		alternarMarcacao,
@@ -514,7 +515,7 @@
 		aria-haspopup="dialog"
 		onclick={abrirSeletor}
 	>
-		<span class="titulo-texto">{data.livro.nome} {data.capitulo}</span>
+		<span class="titulo-texto" {@attach encolherParaCaber}>{data.livro.nome} {data.capitulo}</span>
 		<Icone nome="chevronDown" tamanho={20} />
 	</button>
 	<span class="lado acoes">
@@ -660,7 +661,7 @@
 	title="Deslize para trocar capítulo"
 	aria-hidden="true"
 >
-	<Icone nome="gripVertical" tamanho={deslizeUsado ? 16 : 20} />
+	<Icone nome="gripVertical" tamanho={deslizeUsado ? 14 : 20} />
 </span>
 
 <article
@@ -879,12 +880,15 @@
 	}
 	.barra-selecao button:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.barra-selecao button:active { background: rgb(from var(--metal) r g b / 0.16); }
+	/* Lados na largura do conteúdo e título no meio encolhendo, igual
+	   à Barra: com 1fr dos dois lados, a coluna das ações encolhia
+	   abaixo dos ícones e busca e marcador invadiam o título. */
 	.barra-capitulo {
 		position: sticky;
 		top: 0;
 		z-index: 9;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
 		min-height: 56px;
 		padding: 0 8px;
@@ -895,6 +899,7 @@
 		justify-content: flex-end;
 	}
 	.titulo-seletor {
+		justify-self: center;
 		min-width: 0;
 		max-width: 100%;
 		display: flex;
@@ -1154,25 +1159,27 @@
 		display: none;
 	}
 	@media (pointer: coarse) {
+		/* Igual ao Flutter: faixa de 24 na altura inteira, gradiente
+		   fraco (0.06, primeira vez 0.12) e pontos esmaecidos (0.22,
+		   primeira vez 0.5). A caixa curta e forte de antes vazava
+		   sobre o player como uma grade de pontos. */
 		.alca-de-deslize {
 			position: fixed;
 			left: 0;
-			top: 50%;
-			transform: translateY(-50%);
+			top: 0;
+			bottom: 0;
 			z-index: 8;
 			display: grid;
 			place-items: center;
 			width: 24px;
-			height: 96px;
-			color: var(--metal);
-			opacity: 0.45;
-			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.22), transparent);
+			color: rgb(from var(--metal) r g b / 0.22);
+			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.06), transparent);
 			pointer-events: none;
+			transition: color 200ms ease-out, background 200ms ease-out;
 		}
 		.alca-de-deslize.primeira-vez {
-			height: 128px;
-			opacity: 0.9;
-			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.4), transparent);
+			color: rgb(from var(--metal) r g b / 0.5);
+			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.12), transparent);
 		}
 	}
 	.leitor.soltando {
@@ -1222,5 +1229,4 @@
 		color: var(--texto);
 		opacity: 0.38;
 	}
-.voltar-topo { position: fixed; right: 16px; bottom: 96px; z-index: 20; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--outline-variant); background: var(--surface-container); color: var(--primary); box-shadow: var(--sombra); cursor: pointer; }
 </style>

@@ -173,15 +173,13 @@
 		regua.addEventListener('pointerup', aoSoltar);
 		regua.addEventListener('pointercancel', aoSoltar);
 		regua.addEventListener('click', aoClicar, true);
-		return {
-			destroy() {
-				regua.removeEventListener('wheel', naRoda);
-				regua.removeEventListener('pointerdown', aoDescer);
-				regua.removeEventListener('pointermove', aoMover);
-				regua.removeEventListener('pointerup', aoSoltar);
-				regua.removeEventListener('pointercancel', aoSoltar);
-				regua.removeEventListener('click', aoClicar, true);
-			}
+		return () => {
+			regua.removeEventListener('wheel', naRoda);
+			regua.removeEventListener('pointerdown', aoDescer);
+			regua.removeEventListener('pointermove', aoMover);
+			regua.removeEventListener('pointerup', aoSoltar);
+			regua.removeEventListener('pointercancel', aoSoltar);
+			regua.removeEventListener('click', aoClicar, true);
 		};
 	}
 
@@ -317,7 +315,7 @@
 
 <!-- Regua de meses: rolagem horizontal, padding 12/8, vao de 8. O
      escolhido acende no metal cheio pelo aria-selected do chip. -->
-<div class="meses" role="tablist" aria-label="Meses" use:rolagemHorizontal>
+<div class="meses" role="tablist" aria-label="Meses" {@attach rolagemHorizontal}>
 	{#each meses as nome, indice}
 		<button
 			id="mes-{indice + 1}"
@@ -336,9 +334,9 @@
 	<ol class="dias">
 		<li class="contagem">{lidosNoMes} de {diasDoMes.length} dias concluídos em {meses[mes - 1]}</li>
 		{#each diasDoMes as dia (dia.date)}
-			{@const numero = Number(dia.date.split('-')[0])}
-			{@const lido = logado && (marcados[dia.date] ?? false)}
-			{@const aberto = abertos[dia.date] ?? false}
+			{const numero = $derived(Number(dia.date.split('-')[0]))}
+			{const lido = $derived(logado && (marcados[dia.date] ?? false))}
+			{const aberto = $derived(abertos[dia.date] ?? false)}
 			<li id="dia-{dia.date}" class={{ cartao: true, dia: true, hoje: dia.date === chaveHoje }}>
 				<button
 					class="resumo"

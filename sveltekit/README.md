@@ -75,7 +75,7 @@ O script `scripts/preparar-dados.mjs` roda antes de `dev`, `build` e
 | `lib/estilo/tema.dart` e `DESIGN.md` | variáveis CSS em `src/app.css` |
 | `assets/` divididos por capítulo | os mesmos JSON, servidos de `static/dados` |
 | `lib/dados/canon.dart` e `biblioteca.dart` | índices gerados em `src/lib/gerado/` |
-| service worker e cache do PWA | `src/service-worker.ts` |
+| service worker e cache do PWA | `src/service-worker/index.ts` |
 | Firebase Hosting servindo o build web | adapter estático gerando `build/` |
 
 ## Duas versões no ar

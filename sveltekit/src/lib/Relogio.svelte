@@ -163,8 +163,7 @@
 	{:else}
 		<div class="campos">
 			<button
-				class="campo-grande"
-				class:escolhido={modo === 'hora'}
+				class={{ 'campo-grande': true, escolhido: modo === 'hora' }}
 				type="button"
 				bind:this={campoHora}
 				aria-label="Hora, {dois(hora)}"
@@ -175,8 +174,7 @@
 			</button>
 			<span class="dois-pontos" aria-hidden="true">:</span>
 			<button
-				class="campo-grande"
-				class:escolhido={modo === 'minuto'}
+				class={{ 'campo-grande': true, escolhido: modo === 'minuto' }}
 				type="button"
 				aria-label="Minuto, {dois(minuto)}"
 				aria-pressed={modo === 'minuto'}
@@ -228,17 +226,17 @@
 			<circle class="centro-mostrador" cx={centro} cy={centro} r="4" />
 			{#if modo === 'hora'}
 				{#each horasExternas as valor, indice (valor)}
-					{@const pos = ponto(indice * 30, raioExterno)}
-					<text class="numero" class:escolhido={hora === valor} x={pos.x} y={pos.y}>{dois(valor)}</text>
+					{const pos = $derived(ponto(indice * 30, raioExterno))}
+					<text class={{ numero: true, escolhido: hora === valor }} x={pos.x} y={pos.y}>{dois(valor)}</text>
 				{/each}
 				{#each horasInternas as valor, indice (valor)}
-					{@const pos = ponto(indice * 30, raioInterno)}
-					<text class="numero interno" class:escolhido={hora === valor} x={pos.x} y={pos.y}>{valor}</text>
+					{const pos = $derived(ponto(indice * 30, raioInterno))}
+					<text class={{ numero: true, interno: true, escolhido: hora === valor }} x={pos.x} y={pos.y}>{valor}</text>
 				{/each}
 			{:else}
 				{#each minutosDoMostrador as valor, indice (valor)}
-					{@const pos = ponto(indice * 30, raioExterno)}
-					<text class="numero" class:escolhido={minuto === valor} x={pos.x} y={pos.y}>{dois(valor)}</text>
+					{const pos = $derived(ponto(indice * 30, raioExterno))}
+					<text class={{ numero: true, escolhido: minuto === valor }} x={pos.x} y={pos.y}>{dois(valor)}</text>
 				{/each}
 			{/if}
 		</svg>

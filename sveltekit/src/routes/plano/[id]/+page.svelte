@@ -426,9 +426,9 @@
 </Barra>
 
 {#snippet cartaoDoDia(dia: DiaMontado)}
-	{@const lido = conjuntoLidos.has(dia.numero)}
-	{@const aberto = diasAbertos[dia.numero] ?? false}
-	{@const parametros = plano ? parametrosDoDiaDoPlano(plano.id, dia.numero, dia.itens) : ''}
+	{const lido = $derived(conjuntoLidos.has(dia.numero))}
+	{const aberto = $derived(diasAbertos[dia.numero] ?? false)}
+	{const parametros = $derived(plano ? parametrosDoDiaDoPlano(plano.id, dia.numero, dia.itens) : '')}
 	<li id="dia-do-plano-{dia.numero}" class="cartao dia">
 		<button
 			class="resumo"
@@ -494,10 +494,10 @@
 {/snippet}
 
 {#snippet cabecalhoDaSemana(indice: number)}
-	{@const semana = semanaDoDia(dias[indice].numero)}
-	{@const daSemana = dias.slice(indice, indice + 7)}
-	{@const lidosNaSemana = daSemana.filter((dia) => conjuntoLidos.has(dia.numero)).length}
-	{@const completa = lidosNaSemana >= daSemana.length}
+	{const semana = $derived(semanaDoDia(dias[indice].numero))}
+	{const daSemana = $derived(dias.slice(indice, indice + 7))}
+	{const lidosNaSemana = $derived(daSemana.filter((dia) => conjuntoLidos.has(dia.numero)).length)}
+	{const completa = $derived(lidosNaSemana >= daSemana.length)}
 	<li class="semana" aria-label="Semana {semana}, {completa ? 'lida' : `${lidosNaSemana} de ${daSemana.length} dias lidos`}">
 		<span class={{ 'titulo-semana': true, completa }}>Semana {semana}</span>
 		<span class={{ 'estado-semana': true, completa }}>
@@ -565,8 +565,9 @@
 			<section class="cartao participantes" aria-label="Participantes">
 				<h2>Participantes ({participantes.length})</h2>
 				{#each participantes as participante (participante.uid)}
-					{@const lidosDele =
-						participante.uid === uid ? lidos.length : lidosDoParticipante(participante.lidos)}
+					{const lidosDele = $derived(
+						participante.uid === uid ? lidos.length : lidosDoParticipante(participante.lidos)
+					)}
 					<div class="participante">
 						<div class="linha-participante">
 							<span class="nome-participante">{participante.nome?.trim() || 'Participante'}</span>
@@ -592,9 +593,9 @@
 		{#if blocos.length}
 			<div class="blocos">
 				{#each blocos as bloco, indiceDoBloco (bloco.inicio)}
-					{@const aberto = blocosAbertos[indiceDoBloco] ?? false}
-					{@const diasDoBloco = dias.slice(bloco.inicio, bloco.fim)}
-					{@const lidosNoBloco = diasDoBloco.filter((dia) => conjuntoLidos.has(dia.numero)).length}
+					{const aberto = $derived(blocosAbertos[indiceDoBloco] ?? false)}
+					{const diasDoBloco = $derived(dias.slice(bloco.inicio, bloco.fim))}
+					{const lidosNoBloco = $derived(diasDoBloco.filter((dia) => conjuntoLidos.has(dia.numero)).length)}
 					<section class="cartao bloco">
 						<button
 							class="resumo-bloco"

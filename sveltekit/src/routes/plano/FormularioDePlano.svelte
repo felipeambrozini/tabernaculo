@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { canon, catalogo, normalizar } from '#lib/dados.ts';
 	import {
@@ -42,11 +43,13 @@
 		aoSalvar: (dados: DadosDoFormulario) => void;
 	} = $props();
 
-	let titulo = $state(inicial?.titulo ?? '');
-	let livros = $state<string[]>([...(inicial?.livros ?? [])]);
-	let diasTexto = $state(String(inicial?.dias ?? 30));
-	let incluirDevocionais = $state(inicial?.incluirDevocionais ?? false);
-	let devocionalAntes = $state(inicial?.devocionalAntes ?? true);
+	// O formulário nasce dos dados iniciais e depois é do usuário:
+	// untrack deixa claro que mudar a prop não remonta os campos.
+	let titulo = $state(untrack(() => inicial?.titulo ?? ''));
+	let livros = $state<string[]>(untrack(() => [...(inicial?.livros ?? [])]));
+	let diasTexto = $state(untrack(() => String(inicial?.dias ?? 30)));
+	let incluirDevocionais = $state(untrack(() => inicial?.incluirDevocionais ?? false));
+	let devocionalAntes = $state(untrack(() => inicial?.devocionalAntes ?? true));
 	let erro = $state('');
 	let indice = $state<IndiceDeDevocionais | null>(null);
 
@@ -397,8 +400,8 @@
 	<div class="lista-seletor">
 		{#if origem === 'biblia' && !busca}
 			{#each [['antigo', 'Antigo Testamento'], ['novo', 'Novo Testamento']] as [testamento, nome]}
-				{@const estado = estadoDoTestamento(testamento)}
-				{@const grupo = opcoes.filter((opcao) => opcao.testamento === testamento)}
+				{const estado = $derived(estadoDoTestamento(testamento))}
+				{const grupo = $derived(opcoes.filter((opcao) => opcao.testamento === testamento))}
 				<label class="linha-seletor">
 					<input
 						type="checkbox"

@@ -10,9 +10,11 @@ import 'package:path_provider/path_provider.dart';
 
 import '../funcoes/movimento.dart';
 
-/// Os dois sons curtos do app, sintetizados aqui mesmo: o sino de
-/// conclusão ao fechar a leitura de um dia do plano e o sinal discreto
-/// entre capítulos na reprodução contínua do áudio.
+/// Os sons curtos do app, sintetizados aqui mesmo: o sino de
+/// conclusão ao fechar a leitura de um dia do plano, o sinal discreto
+/// entre capítulos na reprodução contínua do áudio e o livro fechando
+/// ao deslizar para fora do primeiro ou do último capítulo da
+/// Biblioteca (só nesse caso).
 ///
 /// Não há arquivo de som no repositório nem download: os bytes do WAV
 /// nascem da fórmula abaixo (senoides com harmônicos e decaimento de
@@ -27,7 +29,8 @@ import '../funcoes/movimento.dart';
 /// da ação, não a ação.
 abstract final class Sons {
   /// Gancho dos testes: quando posto, recebe o nome do som em vez de
-  /// tocar de verdade ('conclusao' ou 'troca-de-capitulo').
+  /// tocar de verdade ('conclusao', 'troca-de-capitulo' ou
+  /// 'livro-fechando').
   static void Function(String nome)? aoTocarParaTestes;
 
   /// Força animações reduzidas nos testes; nulo lê do aparelho.
@@ -53,6 +56,12 @@ abstract final class Sons {
   /// narração que vem em seguida.
   static Future<void> trocaDeCapitulo() =>
       _tocar('troca-de-capitulo', wavDeTrocaDeCapitulo());
+
+  /// O livro fechando: o deslize para fora da borda no primeiro ou no
+  /// último capítulo da Biblioteca devolve à estante, e só esse gesto
+  /// faz este som. Fechar não é terminar a leitura: nada é concluído.
+  static Future<void> livroFechando() =>
+      _tocar('livro-fechando', wavDeLivroFechando());
 
   static Future<void> _tocar(String nome, Uint8List wav) async {
     if (_semAnimacoes) return;
@@ -112,6 +121,33 @@ abstract final class Sons {
     batidas: const [(inicio: 0.0, frequencia: 880.0, forca: 0.4)],
   );
 
+  /// O livro fechando em WAV: o roçar das páginas e da capa (ruído
+  /// filtrado subindo e caindo) e o baque surdo do fecho no fim,
+  /// 0,5 s no todo. O ruído é determinístico, igual em toda abertura.
+  static Uint8List wavDeLivroFechando() {
+    const duracao = 0.5;
+    final total = (duracao * _amostragem).round();
+    final amostras = Float64List(total);
+    var semente = 0x2f6e2b1;
+    var filtrado = 0.0;
+    for (var i = 0; i < total; i++) {
+      final t = i / _amostragem;
+      semente = (semente * 1103515245 + 12345) & 0x7fffffff;
+      final ruido = semente / 0x3fffffff - 1.0;
+      // Passa-baixas simples: o roçar do papel, sem o chiado agudo.
+      filtrado += 0.18 * (ruido - filtrado);
+      final envelope = math.sin(math.pi * math.min(1.0, t / 0.42));
+      amostras[i] += 0.5 * envelope * envelope * filtrado;
+      // O baque da capa ao encostar, grave e curto, perto do fim.
+      if (t >= 0.34) {
+        final tb = t - 0.34;
+        amostras[i] +=
+            0.55 * math.sin(2 * math.pi * 82 * tb) * math.exp(-28 * tb);
+      }
+    }
+    return _wavDeAmostras(amostras);
+  }
+
   /// Monta o WAV mono de 16 bits das [batidas]: cada uma é a
   /// fundamental com os harmônicos de um sino (2×, 3× e 4,2×, cada vez
   /// mais fracos e mais rápidos para sumir), ataque de 4 ms para não
@@ -138,6 +174,12 @@ abstract final class Sons {
         amostras[i] += batida.forca * ataque * valor;
       }
     }
+    return _wavDeAmostras(amostras);
+  }
+
+  /// Empacota as [amostras] mono em WAV de 16 bits.
+  static Uint8List _wavDeAmostras(Float64List amostras) {
+    final total = amostras.length;
     final dados = ByteData(44 + total * 2);
     void texto(int posicao, String s) {
       for (var i = 0; i < s.length; i++) {

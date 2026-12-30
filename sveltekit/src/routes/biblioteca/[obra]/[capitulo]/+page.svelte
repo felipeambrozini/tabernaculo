@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Barra from '#lib/Barra.svelte';
+	import { livroFechando } from '#lib/sons.ts';
 	import Icone from '#lib/Icone.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import Player from '#lib/Player.svelte';
@@ -24,15 +25,26 @@
 		registrarPosicao,
 		type DiaDePlanoConcluido
 	} from '../../leitura.ts';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
 	const slug = $derived(data.obra.slug);
 	const ehUltimo = $derived(data.capitulo >= data.obra.capitulos);
 	const consulta = $derived(page.url.searchParams.get('consulta') === '1');
 	const paragrafoDestaque = $derived(Number(page.url.searchParams.get('paragrafo')) || 0);
+
+	// O voltar do sistema fecha o livro e cai no sumário, sempre: sem
+	// isto, aberto pelo "Continuar leitura" da Hoje, o voltar devolvia
+	// à Hoje e o livro continuava aberto na memória da aba Biblioteca.
+	// Na consulta, o voltar continua devolvendo a quem abriu.
+	beforeNavigate(({ type, cancel }) => {
+		if (type !== 'popstate' || consulta) return;
+		cancel();
+		void goto(`${base}/biblioteca/${slug}`, { replaceState: true });
+	});
 
 	// Conta e portão dos extras: obra em inglês só com recursosExtras ou
 	// dono, senão não encontrado, como na rota direta do Flutter. Sem
@@ -204,8 +216,10 @@
 	}
 
 	// Troca de capítulo: deslize com Desfazer, setas do teclado e a barra
-	// de chevrons. Depois do último, termina a leitura; antes do
-	// primeiro, nada.
+	// de chevrons. Deslizar para fora da borda, no primeiro ou no último
+	// capítulo, fecha o livro: som de livro fechando (só aqui) e volta
+	// à Biblioteca, sem concluir nem zerar a leitura. Pelo teclado,
+	// depois do último termina a leitura e antes do primeiro, nada.
 	let avisoDeslize = $state('');
 	function rotaDoCapitulo(capitulo: number) {
 		return `${base}/biblioteca/${slug}/${capitulo}${consulta ? '?consulta=1' : ''}`;
@@ -213,9 +227,13 @@
 	function passar(passo: number, deslizando = false) {
 		if (barrada) return;
 		const destino = data.capitulo + passo;
-		if (destino < 1) return;
-		if (destino > data.obra.capitulos) {
-			terminarLeitura();
+		if (destino < 1 || destino > data.obra.capitulos) {
+			if (deslizando) {
+				livroFechando();
+				void goto(`${base}/biblioteca`);
+			} else if (destino > data.obra.capitulos) {
+				terminarLeitura();
+			}
 			return;
 		}
 		if (deslizando) {
@@ -365,7 +383,7 @@
 		<div class="texto">
 			{#each data.paragrafos as paragrafo, indice}
 				{#if !(assinaturaComoImagem && indice === assinatura)}
-					{@const destaque = destaqueDe(indice)}
+					{const destaque = $derived(destaqueDe(indice))}
 					<div
 						id="p{indice + 1}"
 						class={{ paragrafo: true, grifado: !!destaque, destino: paragrafoDestaque === indice + 1 }}

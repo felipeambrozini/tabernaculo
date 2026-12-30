@@ -10,6 +10,7 @@ import 'package:tabernaculo/dados/leitura_de_livros.dart';
 import 'package:tabernaculo/dados/modelos.dart';
 import 'package:tabernaculo/dados/nuvem.dart';
 import 'package:tabernaculo/dados/recursos.dart';
+import 'package:tabernaculo/dados/sons.dart';
 import 'package:tabernaculo/dados/voz.dart';
 import 'package:tabernaculo/estilo/espacamento.dart';
 import 'package:tabernaculo/estilo/tema.dart';
@@ -61,12 +62,19 @@ void main() {
     capitulos = (await Biblioteca.instancia.capitulos(slug))!;
   });
 
+  final sonsTocados = <String>[];
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     // O progresso dos livros só existe com conta.
     Nuvem.instancia.logadoForcado = true;
+    sonsTocados.clear();
+    Sons.aoTocarParaTestes = sonsTocados.add;
   });
-  tearDown(() => Nuvem.instancia.logadoForcado = null);
+  tearDown(() {
+    Nuvem.instancia.logadoForcado = null;
+    Sons.aoTocarParaTestes = null;
+  });
 
   Future<Estado> abrirEstado() async =>
       Estado(await SharedPreferences.getInstance());
@@ -613,24 +621,25 @@ void main() {
       );
     });
 
-    testWidgets('o botão no topo, ao lado da lupa, troca lista por blocos em todas', (
-      tester,
-    ) async {
-      final estado = await abrir(tester, '/biblioteca');
-      expect(find.byType(ListView), findsWidgets);
-      expect(estado.bibliotecaEmBlocos, isFalse);
+    testWidgets(
+      'o botão no topo, ao lado da lupa, troca lista por blocos em todas',
+      (tester) async {
+        final estado = await abrir(tester, '/biblioteca');
+        expect(find.byType(ListView), findsWidgets);
+        expect(estado.bibliotecaEmBlocos, isFalse);
 
-      await tester.tap(find.byTooltip('Ver em blocos').first);
-      await tester.pumpAndSettle();
-      expect(estado.bibliotecaEmBlocos, isTrue);
-      expect(find.byType(GridView), findsWidgets);
+        await tester.tap(find.byTooltip('Ver em blocos').first);
+        await tester.pumpAndSettle();
+        expect(estado.bibliotecaEmBlocos, isTrue);
+        expect(find.byType(GridView), findsWidgets);
 
-      // A escolha vale também em Sermões, sem tocar de novo.
-      await tester.tap(find.text('Sermões'));
-      await tester.pumpAndSettle();
-      expect(find.byType(GridView), findsWidgets);
-      expect(find.byTooltip('Ver em lista'), findsWidgets);
-    });
+        // A escolha vale também em Sermões, sem tocar de novo.
+        await tester.tap(find.text('Sermões'));
+        await tester.pumpAndSettle();
+        expect(find.byType(GridView), findsWidgets);
+        expect(find.byTooltip('Ver em lista'), findsWidgets);
+      },
+    );
 
     testWidgets('a busca filtra a estante pelo título enquanto se digita', (
       tester,
@@ -780,25 +789,25 @@ void main() {
       expect(find.byType(TelaDoLivro), findsOneWidget);
     });
 
-    testWidgets('deslizar no último capítulo pergunta se terminou, com a '
-        'página no lugar', (tester) async {
+    testWidgets('deslizar para fora no último capítulo fecha o livro e '
+        'volta à Biblioteca, com o som de livro fechando', (tester) async {
       await abrir(tester, '/biblioteca/$slug/20');
       final texto = find.byType(SingleChildScrollView).first;
-      final lugar = tester.getTopLeft(texto);
       await tester.fling(texto, const Offset(-300, 0), 800);
       await tester.pumpAndSettle();
-      expect(find.text('Terminar a leitura?'), findsOneWidget);
-      await tester.tap(find.text('Cancelar'));
-      await tester.pumpAndSettle();
-      expect(find.text('Capítulo 20 de 20'), findsOneWidget);
-      expect(tester.getTopLeft(texto), lugar);
+      // Fechar não é terminar: sem confirmação, sem concluir a leitura.
+      expect(find.text('Terminar a leitura?'), findsNothing);
+      expect(find.byType(TelaBiblioteca), findsOneWidget);
+      expect(sonsTocados, ['livro-fechando']);
     });
 
-    testWidgets('no primeiro capítulo, voltar não faz nada', (tester) async {
+    testWidgets('no primeiro capítulo, deslizar para fora fecha o livro; '
+        'a seta não faz nada', (tester) async {
       await abrir(tester, '/biblioteca/$slug/1');
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
       expect(find.text('Capítulo 1 de 20'), findsOneWidget);
+      expect(sonsTocados, isEmpty);
 
       await tester.timedDrag(
         find.byType(SingleChildScrollView).first,
@@ -806,7 +815,8 @@ void main() {
         const Duration(milliseconds: 200),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Capítulo 1 de 20'), findsOneWidget);
+      expect(find.byType(TelaBiblioteca), findsOneWidget);
+      expect(sonsTocados, ['livro-fechando']);
     });
 
     testWidgets('do último capítulo, avançar termina a leitura e recomeça', (

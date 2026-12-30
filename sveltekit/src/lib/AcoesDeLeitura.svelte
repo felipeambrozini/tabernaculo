@@ -181,7 +181,7 @@
 
 {#if aberto}
 	<div class="veu" role="presentation" onclick={() => (aberto = false)}>
-		<section
+		<div
 			class="folha"
 			role="dialog"
 			aria-modal="true"
@@ -257,7 +257,7 @@
 					{/if}
 				</div>
 			{/if}
-		</section>
+		</div>
 	</div>
 {/if}
 
