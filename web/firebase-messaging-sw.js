@@ -392,11 +392,18 @@ async function servir(requisicao, evento) {
     return emCache;
   }
 
-  const resposta = await fetch(requisicao);
-  if (resposta && resposta.ok && resposta.type === 'basic') {
-    cache.put(requisicao, resposta.clone()).catch(() => {});
+  try {
+    const resposta = await fetch(requisicao);
+    if (resposta && resposta.ok && resposta.type === 'basic') {
+      cache.put(requisicao, resposta.clone()).catch(() => {});
+    }
+    return resposta;
+  } catch (_) {
+    // Rede que caiu ou pedido abortado: sem o catch, a promessa do
+    // respondWith rejeitava e o console registrava o erro do worker em
+    // vez de o navegador tratar como uma falha de rede comum.
+    return Response.error();
   }
-  return resposta;
 }
 
 // Responde o MP3 guardado, inteiro ou no pedaço que o player pediu. O

@@ -86,6 +86,9 @@ Future<String> perguntar({
   final conteudos = <Map<String, dynamic>>[];
   var ultimoPapel = '';
   for (final mensagem in _recentes(historico)) {
+    // Fala vazia guardada (resposta que caiu antes do primeiro pedaço)
+    // derrubaria o pedido inteiro na validação do proxy.
+    if (mensagem.texto.trim().isEmpty) continue;
     final papel = mensagem.doUsuario ? 'user' : 'model';
     if (papel == ultimoPapel) continue;
     // A API exige que a conversa comece no usuário.

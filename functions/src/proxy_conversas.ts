@@ -236,7 +236,11 @@ export const conversarComPersona = onRequest(
       resposta.status(401).json({ok: false});
       return;
     }
-    const conversa = validarPedidoDeConversa(pedido.body);
+    const conversa = validarPedidoDeConversa(pedido.body, (motivo) => {
+      // Só o motivo, sem pergunta nem histórico: sem isto, um 400 da
+      // validação e um 400 da Gemini eram indistinguíveis no log.
+      console.error(`Pedido de conversa recusado: ${motivo}`);
+    });
     if (conversa === null) {
       resposta.status(400).json({ok: false});
       return;
@@ -298,7 +302,17 @@ export const conversarComPersona = onRequest(
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "x-goog-api-key": chaveGemini.value(),
+              // Aparada: o segredo foi colado à mão no terminal, e espaço
+              // ou quebra de linha em volta invalida a chave na Gemini
+              // (400 API_KEY_INVALID) mesmo com a chave certa.
+              "x-goog-api-key": chaveGemini.value().trim(),
+              // A chave em uso é a antiga da web, restrita ao site: no
+              // navegador o Origin provava a origem, e a chamada do
+              // servidor, sem Referer, era recusada pela restrição. O
+              // servidor chama em nome do site, então declara a origem
+              // dele. Com uma chave nova só do servidor, isto é inócuo.
+              "Referer": "https://www.felipeambrozini.com.br/",
+              "Origin": "https://www.felipeambrozini.com.br",
             },
             body: JSON.stringify({
               systemInstruction: {parts: [{text: conversa.sistema}]},

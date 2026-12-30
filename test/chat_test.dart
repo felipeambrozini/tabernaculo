@@ -75,6 +75,23 @@ void main() {
       expect(corpo['systemInstruction'], isNotNull);
     });
 
+    test('fala vazia no histórico não entra no pedido', () async {
+      late Map<String, dynamic> corpo;
+      await perguntarCom(
+        (_) => respostaDaGemini('ok'),
+        historico: [
+          Mensagem(id: '1', papel: 'user', texto: 'Oi', momento: 1),
+          Mensagem(id: '2', papel: 'assistant', texto: '  ', momento: 2),
+        ],
+        aoReceber: (c) => corpo = c,
+      );
+      final conteudos = corpo['contents'] as List;
+      for (final fala in conteudos) {
+        final texto = ((fala as Map)['parts'] as List).first['text'];
+        expect((texto as String).trim(), isNotEmpty);
+      }
+    });
+
     test(
       'resposta que bate o teto de tokens vem marcada como cortada',
       () async {

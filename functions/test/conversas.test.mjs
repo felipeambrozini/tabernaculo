@@ -128,3 +128,23 @@ test("eventoDaGemini distingue texto, pensamento e bloqueio", () => {
   }), {texto: true, bloqueio: false});
   assert.deepEqual(eventoDaGemini(null), {texto: false, bloqueio: false});
 });
+
+test("validarPedidoDeConversa diz o motivo da recusa e aceita fala longa", () => {
+  const motivos = [];
+  assert.equal(
+      validarPedidoDeConversa(
+          {...pedidoValido, persona: "outra"}, (m) => motivos.push(m)),
+      null);
+  assert.deepEqual(motivos, ["persona fora da lista"]);
+  // Resposta do Felipe no teto de tokens, guardada e voltando no histórico.
+  const pedido = validarPedidoDeConversa({
+    ...pedidoValido,
+    persona: "felipe",
+    contents: [
+      {role: "user", parts: [{text: "Faça o sermão."}]},
+      {role: "model", parts: [{text: "a".repeat(80000)}]},
+      {role: "user", parts: [{text: "E os cortes?"}]},
+    ],
+  });
+  assert.equal(pedido.conteudos.length, 3);
+});

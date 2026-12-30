@@ -35,8 +35,10 @@ const MAX_CARACTERES_DO_SISTEMA = 120000;
 // Últimas 20 falas do histórico mais a pergunta, como o cliente monta.
 const MAX_FALAS = 21;
 // Uma resposta do Felipe no teto de 16 mil tokens passa de 60 mil
-// caracteres; a fala guardada volta no histórico seguinte.
-const MAX_CARACTERES_DA_FALA = 70000;
+// caracteres e, em português com Markdown, pode passar de 70 mil; a fala
+// guardada volta no histórico seguinte. O teto do pedido inteiro continua
+// segurando o total.
+const MAX_CARACTERES_DA_FALA = 100000;
 const MAX_CARACTERES_DO_PEDIDO = 600000;
 
 function textoDe(valor: unknown): string | null {
@@ -46,53 +48,76 @@ function textoDe(valor: unknown): string | null {
 /** O pedido validado, ou null fora do contrato. */
 export function validarPedidoDeConversa(
     corpo: unknown,
+    aoRecusar?: (motivo: string) => void,
 ): PedidoDeConversa | null {
-  if (typeof corpo !== "object" || corpo === null) return null;
+  const recusar = (motivo: string): null => {
+    aoRecusar?.(motivo);
+    return null;
+  };
+  if (typeof corpo !== "object" || corpo === null) {
+    return recusar("corpo não é objeto");
+  }
   const dados = corpo as Record<string, unknown>;
   const persona = textoDe(dados.persona);
   const limites = persona ? PERSONAS_DO_PROXY[persona] : undefined;
-  if (!persona || !limites) return null;
+  if (!persona || !limites) return recusar("persona fora da lista");
 
   const instrucao = dados.systemInstruction as
     {parts?: unknown} | undefined;
   const partesDoSistema = instrucao?.parts;
   if (!Array.isArray(partesDoSistema) || partesDoSistema.length !== 1) {
-    return null;
+    return recusar("instrução de sistema fora do formato");
   }
   const sistema = textoDe(
       (partesDoSistema[0] as {text?: unknown})?.text);
-  if (!sistema || sistema.length > MAX_CARACTERES_DO_SISTEMA) return null;
+  if (!sistema || sistema.length > MAX_CARACTERES_DO_SISTEMA) {
+    return recusar("instrução de sistema vazia ou acima do teto");
+  }
 
   if (!Array.isArray(dados.contents) ||
       dados.contents.length === 0 ||
       dados.contents.length > MAX_FALAS) {
-    return null;
+    return recusar("número de falas fora do contrato");
   }
   const conteudos: FalaDoPedido[] = [];
   let total = sistema.length;
   let papelAnterior = "";
   for (const item of dados.contents) {
     const fala = item as {role?: unknown; parts?: unknown};
-    if (fala.role !== "user" && fala.role !== "model") return null;
+    if (fala.role !== "user" && fala.role !== "model") {
+      return recusar("papel de fala desconhecido");
+    }
     // A Gemini exige conversa começando no usuário, papéis alternados e
     // terminando no usuário; o cliente já monta assim.
-    if (conteudos.length === 0 && fala.role !== "user") return null;
-    if (fala.role === papelAnterior) return null;
-    if (!Array.isArray(fala.parts) || fala.parts.length !== 1) return null;
+    if (conteudos.length === 0 && fala.role !== "user") {
+      return recusar("conversa não começa no usuário");
+    }
+    if (fala.role === papelAnterior) {
+      return recusar("papéis repetidos em sequência");
+    }
+    if (!Array.isArray(fala.parts) || fala.parts.length !== 1) {
+      return recusar("fala fora do formato");
+    }
     const texto = textoDe((fala.parts[0] as {text?: unknown})?.text);
-    if (!texto || texto.length > MAX_CARACTERES_DA_FALA) return null;
+    if (!texto || texto.length > MAX_CARACTERES_DA_FALA) {
+      return recusar("fala vazia ou acima do teto");
+    }
     // Pergunta nova fundida com a anterior que falhou dobra o teto do
     // campo; além disso é entrada fora do app.
     if (fala.role === "user" &&
         texto.length > limites.maxCaracteresDaPergunta * 2 + 2) {
-      return null;
+      return recusar("pergunta acima do teto da persona");
     }
     total += texto.length;
-    if (total > MAX_CARACTERES_DO_PEDIDO) return null;
+    if (total > MAX_CARACTERES_DO_PEDIDO) {
+      return recusar("pedido acima do teto total");
+    }
     conteudos.push({role: fala.role, parts: [{text: texto}]});
     papelAnterior = fala.role;
   }
-  if (papelAnterior !== "user") return null;
+  if (papelAnterior !== "user") {
+    return recusar("conversa não termina no usuário");
+  }
 
   return {
     persona,
