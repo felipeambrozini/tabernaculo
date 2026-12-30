@@ -1,6 +1,6 @@
 # Tabernáculo
 
-> Aplicativo devocional diário em português brasileiro: Bíblia completa em tradução autoral da King James 1611 (31.102 versículos, mesmo canon do original inglês), devocionais de Charles Spurgeon, 48 livros dele na Biblioteca e cronograma anual de leitura, com busca, favoritos, notas e leitura em voz alta, na web e como PWA.
+> Aplicativo devocional diário em português brasileiro: Bíblia de Estudo completa em tradução autoral da King James 1611 (31.102 versículos, mesmo canon do original inglês), baseada no trabalho de Charles Haddon Spurgeon, com introduções e comentários, devocionais, 48 livros na Biblioteca e cronograma anual de leitura, com busca, favoritos, notas e leitura em voz alta capítulo a capítulo, na web e como PWA.
 
 O texto da Bíblia é uma tradução autoral e inédita da King James 1611, feita
 diretamente do inglês em domínio público, com contagem de versículos
