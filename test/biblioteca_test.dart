@@ -732,8 +732,8 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
     });
 
-    testWidgets('a página do livro acompanha o dedo e a próxima entra pelo '
-        'outro lado, no começo do capítulo', (tester) async {
+    testWidgets('a página do livro fica parada sob o dedo e o capítulo '
+        'troca ao soltar, no começo do capítulo', (tester) async {
       await abrir(tester, '/biblioteca');
       final roteador = GoRouter.of(tester.element(find.byType(TelaBiblioteca)))
         ..go('/biblioteca/$slug/1');
@@ -752,29 +752,17 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await dedo.moveBy(const Offset(-45, 0));
         await tester.pump(const Duration(milliseconds: 50));
+        // Só deslizar, sem mexer na página: ela fica parada sob o dedo.
+        expect(esquerda(), lugar);
+        expect(find.text('Capítulo 1 de 20'), findsOneWidget);
       }
-      expect(esquerda(), lessThan(lugar - 300));
-      expect(find.text('Capítulo 1 de 20'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 300));
       await dedo.up();
-
-      // Quadro a quadro: o capítulo que saiu não volta à vista, e o novo vem
-      // da direita.
-      var entrou = false;
-      for (var i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        if (find.text('Capítulo 2 de 20').evaluate().isEmpty) {
-          expect(entrou, isFalse);
-          expect(esquerda(), lessThan(lugar - 300));
-        } else {
-          if (!entrou) expect(esquerda(), greaterThan(lugar + 300));
-          entrou = true;
-          expect(find.text('Capítulo 1 de 20'), findsNothing);
-          expect(esquerda(), greaterThanOrEqualTo(lugar));
-        }
-      }
-      expect(entrou, isTrue);
       await tester.pumpAndSettle();
+
+      // Ao soltar, o capítulo troca na hora, já no lugar e no começo.
+      expect(find.text('Capítulo 2 de 20'), findsOneWidget);
+      expect(find.text('Capítulo 1 de 20'), findsNothing);
       expect(esquerda(), lugar);
       expect(rolado(), 0);
 
