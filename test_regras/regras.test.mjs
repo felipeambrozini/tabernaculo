@@ -483,6 +483,12 @@ const lembretesValidos = () =>
 
 await caso('grava a própria copia',
   assertSucceeds(mesclar(alice, 'alice', {copia: copiaValida()})));
+await caso('copia com a escolha do plano anual é aceita',
+  assertSucceeds(mesclar(alice, 'alice', {copia: {...copiaValida(),
+    plano_anual: {'2027': {plano: 'cronologico', em: 1764000000000}}}})));
+await caso('copia com plano_anual que não é mapa é recusada',
+  assertFails(mesclar(alice, 'alice',
+    {copia: {...copiaValida(), plano_anual: 'cronologico'}})));
 await caso('copia com chave extra é recusada',
   assertFails(mesclar(alice, 'alice', {copia: {...copiaValida(), extra: 1}})));
 await caso('chave extra no topo do documento é recusada',
@@ -659,6 +665,12 @@ await caso('cliente não grava proximoEnvio (só a Function, via Admin SDK)',
 await caso('lembrete com fuso fora do formato IANA é recusado',
   assertFails(setDoc(lembreteAnonimo(fid),
     {...lembretePorFid, fuso: 'America/Sao Paulo'})));
+await caso('lembrete com o plano anual escolhido é aceito',
+  assertSucceeds(setDoc(lembreteAnonimo(fid),
+    {...lembretePorFid, planoAnual: 'cronologico'})));
+await caso('lembrete com plano anual desconhecido é recusado',
+  assertFails(setDoc(lembreteAnonimo(fid),
+    {...lembretePorFid, planoAnual: 'outro'})));
 await caso('lista de lembretes é negada',
   assertFails(getDocs(collection(anonimo.firestore(), 'lembretes'))));
 

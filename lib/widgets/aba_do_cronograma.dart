@@ -156,9 +156,39 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
     final estado = EscopoDoEstado.de(context);
     final hoje = _hoje;
     final ano = _ano;
+    // O plano escolhido para o ano é o cronograma da aba; num ano passado, o
+    // que foi escolhido nele. Sem conta vale o cronograma de sempre.
+    final planoAnual = estado.planoAnualDoAno(ano);
+    final tema = Theme.of(context);
 
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TabernaculoEspacamento.sp16,
+            TabernaculoEspacamento.sp12,
+            TabernaculoEspacamento.sp16,
+            0,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(planoAnual.titulo, style: tema.textTheme.titleSmall),
+                    Text(
+                      planoAnual.descricao,
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
@@ -196,9 +226,10 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
                 //
                 // A chave leva o ano porque é ele que escolhe o arquivo; o mês não, porque a
                 // filtragem por mês é feita sobre a lista já carregada.
-                chave: 'plano/$ano/$_tentativa',
+                chave: 'plano/$ano/${planoAnual.chave}/$_tentativa',
                 carregar: () => Conteudo.instancia.plano(
                   bissexto: Conteudo.ehBissexto(ano),
+                  planoAnual: planoAnual,
                 ),
                 construir: (context, snap) {
                   if (snap.hasError) {
@@ -212,7 +243,7 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
                   }
                   final dias = snap.data!.where((d) => d.mes == _mes).toList();
                   String chaveDe(DiaDoPlano dia) =>
-                      Estado.chaveDeLeitura(ano, dia.data);
+                      Estado.chaveDeLeitura(ano, dia.data, plano: planoAnual);
                   bool lidoNoDia(DiaDoPlano dia) =>
                       logado && estado.foiLido(chaveDe(dia));
                   final lidosNoMes = dias.where(lidoNoDia).length;
@@ -291,7 +322,7 @@ class _TabernaculoAbaDoCronogramaState extends State<TabernaculoAbaDoCronograma>
                             dia.dia == hoje.day;
                         return TabernaculoEntrada(
                           chaveDeEntrada:
-                              'cronograma:$ano:${dia.mes}:${dia.dia}',
+                              'cronograma:$ano:${planoAnual.chave}:${dia.mes}:${dia.dia}',
                           indice: i - 1,
                           child: TabernaculoCartaoDeDia(
                             key: ehHoje ? _chaveDeHoje : null,

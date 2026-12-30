@@ -148,6 +148,8 @@ void main() {
     Nuvem.instancia.logadoForcado = true;
     await aquecerAssets(tester);
     final estado = Estado(await SharedPreferences.getInstance());
+    // Sem a escolha do ano, o diálogo dela abre por cima da Hoje.
+    await estado.definirPlanoAnual(DateTime.now().year, PlanoAnual.tabernaculo);
     await tester.pumpWidget(AppTabernaculo(estado: estado));
     await tester.pumpAndSettle();
 

@@ -303,11 +303,13 @@ void main() {
     // O cronograma e a leitura do dia só existem com conta.
     Nuvem.instancia.logadoForcado = true;
     await aquecerAssets(tester);
-    // Consentimento dado e boas-vindas vistas: os dois diálogos abririam por
-    // cima da tela, e as rolagens abaixo não chegariam à lista.
+    // Consentimento dado, boas-vindas vistas e plano do ano já escolhido:
+    // os diálogos abririam por cima da tela, e as rolagens abaixo não
+    // chegariam à lista.
     final estado = await estadoLimpo();
     await estado.registrarConsentimentoDaNuvem();
     await estado.marcarBoasVindasVistas();
+    await estado.definirPlanoAnual(DateTime.now().year, PlanoAnual.tabernaculo);
     await tester.pumpWidget(AppTabernaculo(estado: estado));
     await tester.pumpAndSettle();
 
@@ -415,7 +417,10 @@ void main() {
     });
     Nuvem.instancia.logadoForcado = true;
     await aquecerAssets(tester);
-    await tester.pumpWidget(AppTabernaculo(estado: await estadoLimpo()));
+    final estado = await estadoLimpo();
+    // Sem a escolha do ano, o diálogo dela abre por cima da Hoje.
+    await estado.definirPlanoAnual(DateTime.now().year, PlanoAnual.tabernaculo);
+    await tester.pumpWidget(AppTabernaculo(estado: estado));
     await tester.pumpAndSettle();
 
     final foto = find.bySemanticsLabel('Abrir perfil');
@@ -506,6 +511,7 @@ void main() {
       dias: 1,
     );
     await estado.alternarLidoNoPlano(plano.id, 1);
+    await estado.definirPlanoAnual(DateTime.now().year, PlanoAnual.tabernaculo);
     await tester.pumpWidget(AppTabernaculo(estado: estado));
     await tester.pumpAndSettle();
     final rota = GoRouter.of(tester.element(find.byType(Scaffold).first));
@@ -538,7 +544,9 @@ void main() {
     Nuvem.instancia.logadoForcado = true;
     await aquecerAssets(tester, livros: ['marcos']);
     await tester.runAsync(() => Conteudo.instancia.plano(bissexto: false));
-    await tester.pumpWidget(AppTabernaculo(estado: await estadoLimpo()));
+    final estado = await estadoLimpo();
+    await estado.definirPlanoAnual(DateTime.now().year, PlanoAnual.tabernaculo);
+    await tester.pumpWidget(AppTabernaculo(estado: estado));
     await tester.pumpAndSettle();
     final rota = GoRouter.of(tester.element(find.byType(Scaffold).first));
     unawaited(rota.push('/perfil/cronograma/2025'));

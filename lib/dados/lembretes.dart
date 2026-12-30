@@ -338,6 +338,7 @@ const _camposDoCadastro = [
   'minutosNoite',
   'minutosInterpreteManha',
   'minutosInterpreteNoite',
+  'planoAnual',
   'fuso',
 ];
 
@@ -430,6 +431,9 @@ abstract class Lembretes {
   /// e arma o lembrete local recorrente de reserva (horário + 5 min, todo
   /// dia, sem precisar reabrir o app). Serve tanto para ligar quanto para
   /// mudar o horário: sempre substitui o registro anterior.
+  /// [planoAnual] é a chave do plano anual escolhido para o ano corrente
+  /// (ver `PlanoAnual`): o lembrete de leitura anuncia a leitura dele, não a
+  /// do cronograma de sempre.
   Future<void> agendar({
     required TimeOfDay manha,
     required TimeOfDay promessas,
@@ -437,6 +441,7 @@ abstract class Lembretes {
     required TimeOfDay noite,
     required TimeOfDay interpreteManha,
     required TimeOfDay interpreteNoite,
+    required String planoAnual,
   });
 
   Future<void> cancelar();
@@ -476,6 +481,10 @@ class LembretesReais implements Lembretes {
   /// com o FID novo quando ele muda (`onIdChange`) — sem isto, o lembrete
   /// silenciosamente para de chegar depois de uma reinstalação.
   _Horarios? _ultimosHorarios;
+
+  /// O plano anual do último [agendar], para regravar o cadastro igual se o
+  /// FID mudar.
+  String _ultimoPlanoAnual = 'tabernaculo';
   String? _ultimoFid;
   String _ultimoFuso = '';
 
@@ -555,7 +564,7 @@ class LembretesReais implements Lembretes {
       final horarios = _ultimosHorarios;
       if (horarios != null) {
         unawaited(
-          _gravar(fid, horarios).catchError(
+          _gravar(fid, horarios, _ultimoPlanoAnual).catchError(
             (Object erro, StackTrace pilha) =>
                 Registro.erro('Lembretes.gravar/novoFid', erro, pilha),
           ),
@@ -618,6 +627,7 @@ class LembretesReais implements Lembretes {
     required TimeOfDay noite,
     required TimeOfDay interpreteManha,
     required TimeOfDay interpreteNoite,
+    required String planoAnual,
   }) async {
     if (!lembretesSuportados) return;
     final horarios = (
@@ -629,6 +639,7 @@ class LembretesReais implements Lembretes {
       interpreteNoite: interpreteNoite,
     );
     _ultimosHorarios = horarios;
+    _ultimoPlanoAnual = planoAnual;
 
     await _armarReservas(horarios);
 
@@ -638,7 +649,7 @@ class LembretesReais implements Lembretes {
     final fid = await _fidRegistradoOuNulo();
     if (fid == null) return;
     try {
-      await _gravar(fid, horarios);
+      await _gravar(fid, horarios, planoAnual);
       await _limparCadastroLegado(fid);
     } catch (erro, pilha) {
       Registro.erro('Lembretes.gravar', erro, pilha);
@@ -650,7 +661,11 @@ class LembretesReais implements Lembretes {
   /// quando o horário ou o fuso muda isso é desejado (reagendar vale um
   /// reenvio no mesmo dia), mas a cada abertura do app faria a Function
   /// reenviar o aviso já entregue.
-  Future<void> _gravar(String fid, _Horarios horarios) async {
+  Future<void> _gravar(
+    String fid,
+    _Horarios horarios,
+    String planoAnual,
+  ) async {
     int minutos(TimeOfDay hora) => hora.hour * 60 + hora.minute;
     final fuso = await FlutterTimezone.getLocalTimezone();
     _ultimoFuso = fuso.identifier;
@@ -663,6 +678,7 @@ class LembretesReais implements Lembretes {
       'minutosNoite': minutos(horarios.noite),
       'minutosInterpreteManha': minutos(horarios.interpreteManha),
       'minutosInterpreteNoite': minutos(horarios.interpreteNoite),
+      'planoAnual': planoAnual,
       'fuso': _ultimoFuso,
     };
     final documento = FirebaseFirestore.instance.collection(_colecao).doc(fid);

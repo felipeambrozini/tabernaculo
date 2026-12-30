@@ -4,6 +4,7 @@ import 'package:tabernaculo/dados/config_admin.dart';
 import 'package:tabernaculo/dados/conversador.dart';
 import 'package:tabernaculo/dados/estado.dart';
 import 'package:tabernaculo/dados/ia.dart';
+import 'package:tabernaculo/dados/modelos.dart';
 import 'package:tabernaculo/dados/nuvem.dart';
 import 'package:tabernaculo/dados/personas.dart';
 import 'package:tabernaculo/dados/recursos.dart';
@@ -438,6 +439,11 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
         final estado = await abrir();
+        // Sem a escolha do ano, o diálogo dela abre por cima do app.
+        await estado.definirPlanoAnual(
+          DateTime.now().year,
+          PlanoAnual.tabernaculo,
+        );
         final uso = estado.usoDasConversas;
         await uso.usarGratis('spurgeon');
         await uso.usarGratis('felipe');

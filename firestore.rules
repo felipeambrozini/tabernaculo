@@ -11,7 +11,9 @@ rules_version = '2';
 // Contrato do documento usuarios/{uid} (ver nuvem.dart):
 //   copia       mapa — a cópia de segurança que exportar() produz, com o
 //               esquema {versao: int, marcacoes: list, dias_lidos: list} e,
-//               opcional, ultima_leitura: {livro: string, capitulo: int, em: int}
+//               opcionais, ultima_leitura: {livro: string, capitulo: int,
+//               em: int} e plano_anual: mapa ano → {plano: string, em: int},
+//               a escolha do plano anual de cada ano
 //   conversas   mapa — o histórico dos chats, serializado à parte
 //   lembretes   mapa — horários do lembrete, serializado à parte
 //   planos      mapa — planos do usuário (sem precisar compartilhar), com
@@ -186,8 +188,11 @@ service cloud.firestore {
 
       // Esquema da cópia: as chaves de exportar() em estado.dart são fixas e
       // conhecidas, então dá para validar forma e tipos de cada uma. A última
-      // leitura da Bíblia é opcional: cópias antigas não a têm, e sem leitura
-      // nenhuma o campo não é escrito.
+      // leitura da Bíblia e a escolha do plano anual são opcionais: cópias
+      // antigas não as têm, e sem leitura nem escolha o campo não é escrito.
+      // O conteúdo de plano_anual (ano → plano e carimbo) não dá para iterar
+      // na linguagem de regras: fica o tipo e o teto de anos, e quem lê
+      // descarta entrada quebrada (ver importar() em estado.dart).
       function copiaValida() {
         let c = request.resource.data.copia;
         let uOk = !('ultima_leitura' in c) ||
@@ -201,12 +206,15 @@ service cloud.firestore {
                 c.ultima_leitura.capitulo < 1000 &&
                 c.ultima_leitura.em is int &&
                 c.ultima_leitura.em >= 0);
+        let pOk = !('plano_anual' in c) ||
+            (c.plano_anual is map && c.plano_anual.size() < 100);
         return c.keys().hasOnly(
-                ['versao', 'marcacoes', 'dias_lidos', 'ultima_leitura']) &&
+                ['versao', 'marcacoes', 'dias_lidos', 'ultima_leitura',
+                 'plano_anual']) &&
             c.versao is int &&
             c.marcacoes is list && c.marcacoes.size() < 5000 &&
             c.dias_lidos is list && c.dias_lidos.size() < 5000 &&
-            uOk;
+            uOk && pOk;
       }
 
       // Conversas: mapa de personas com teto de chaves. O submapa `apagadas`
@@ -607,6 +615,11 @@ service cloud.firestore {
     //                        da Noite: versões antigas do app não gravam, e
     //                        sem ele a Function não envia o slot
     //   minutosInterpreteNoite int — O Intérprete da Noite
+    //   planoAnual           string — o plano anual escolhido para o ano
+    //                        corrente ("tabernaculo", "cronologico" ou
+    //                        "genesis_apocalipse"); opcional, como o
+    //                        Intérprete: versões antigas não gravam, e sem
+    //                        ele a Function anuncia o cronograma de sempre
     //   fuso                 string — nome IANA (ex. "America/Sao_Paulo")
     //   ultimoEnvioManha     string — data ISO do último push (só a Function
     //                        escreve, via Admin SDK que ignora estas regras;
@@ -627,7 +640,7 @@ service cloud.firestore {
         return dados.keys().hasOnly([
           'fid', 'token', 'minutosManha', 'minutosPromessas',
           'minutosLeitura', 'minutosNoite', 'minutosInterpreteManha',
-          'minutosInterpreteNoite', 'fuso'
+          'minutosInterpreteNoite', 'planoAnual', 'fuso'
         ]) &&
             identificadorConfere() &&
             dados.minutosManha is int &&
@@ -646,6 +659,9 @@ service cloud.firestore {
                 (dados.minutosInterpreteNoite is int &&
                     dados.minutosInterpreteNoite >= 0 &&
                     dados.minutosInterpreteNoite < 1440)) &&
+            (!('planoAnual' in dados) ||
+                dados.planoAnual in
+                    ['tabernaculo', 'cronologico', 'genesis_apocalipse']) &&
             dados.fuso is string && dados.fuso.size() < 100 &&
             dados.fuso.matches('^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$') &&
             id.size() >= 10 && id.size() < 512;

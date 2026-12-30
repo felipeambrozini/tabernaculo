@@ -1,0 +1,8143 @@
+[
+  {
+    "date": "01-01",
+    "label": "Gênesis 1 a 3",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "02-01",
+    "label": "Gênesis 4 a 7",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "03-01",
+    "label": "Gênesis 8 a 10",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "04-01",
+    "label": "Gênesis 11, Jó 1 a 3",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "jo",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "jo",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "jo",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "05-01",
+    "label": "Jó 4 a 8",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "jo",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "jo",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "jo",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "jo",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "06-01",
+    "label": "Jó 9 a 13",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "jo",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "jo",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "jo",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "jo",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "07-01",
+    "label": "Jó 14 a 18",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "jo",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "jo",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "jo",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "jo",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "08-01",
+    "label": "Jó 19 a 22",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "jo",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "jo",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "jo",
+        "fromChapter": 22,
+        "toChapter": 22
+      }
+    ]
+  },
+  {
+    "date": "09-01",
+    "label": "Jó 23 a 28",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "jo",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "jo",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "jo",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "jo",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "jo",
+        "fromChapter": 28,
+        "toChapter": 28
+      }
+    ]
+  },
+  {
+    "date": "10-01",
+    "label": "Jó 29 a 32",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "jo",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "jo",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "jo",
+        "fromChapter": 32,
+        "toChapter": 32
+      }
+    ]
+  },
+  {
+    "date": "11-01",
+    "label": "Jó 33 a 36",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "jo",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "jo",
+        "fromChapter": 35,
+        "toChapter": 35
+      },
+      {
+        "book": "jo",
+        "fromChapter": 36,
+        "toChapter": 36
+      }
+    ]
+  },
+  {
+    "date": "12-01",
+    "label": "Jó 37 a 40",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 37,
+        "toChapter": 37
+      },
+      {
+        "book": "jo",
+        "fromChapter": 38,
+        "toChapter": 38
+      },
+      {
+        "book": "jo",
+        "fromChapter": 39,
+        "toChapter": 39
+      },
+      {
+        "book": "jo",
+        "fromChapter": 40,
+        "toChapter": 40
+      }
+    ]
+  },
+  {
+    "date": "13-01",
+    "label": "Jó 41 e 42, Gênesis 12 e 13",
+    "ranges": [
+      {
+        "book": "jo",
+        "fromChapter": 41,
+        "toChapter": 41
+      },
+      {
+        "book": "jo",
+        "fromChapter": 42,
+        "toChapter": 42
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "14-01",
+    "label": "Gênesis 14 a 17",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 17,
+        "toChapter": 17
+      }
+    ]
+  },
+  {
+    "date": "15-01",
+    "label": "Gênesis 18 e 19",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "16-01",
+    "label": "Gênesis 20 a 23",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "17-01",
+    "label": "Gênesis 24 e 25",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 25,
+        "toChapter": 25
+      }
+    ]
+  },
+  {
+    "date": "18-01",
+    "label": "Gênesis 26 e 27",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 27,
+        "toChapter": 27
+      }
+    ]
+  },
+  {
+    "date": "19-01",
+    "label": "Gênesis 28 a 30",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 30,
+        "toChapter": 30
+      }
+    ]
+  },
+  {
+    "date": "20-01",
+    "label": "Gênesis 31 e 32",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 32,
+        "toChapter": 32
+      }
+    ]
+  },
+  {
+    "date": "21-01",
+    "label": "Gênesis 33 a 35",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 35,
+        "toChapter": 35
+      }
+    ]
+  },
+  {
+    "date": "22-01",
+    "label": "Gênesis 36 e 37",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 36,
+        "toChapter": 36
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 37,
+        "toChapter": 37
+      }
+    ]
+  },
+  {
+    "date": "23-01",
+    "label": "Gênesis 38 a 40",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 38,
+        "toChapter": 38
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 39,
+        "toChapter": 39
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 40,
+        "toChapter": 40
+      }
+    ]
+  },
+  {
+    "date": "24-01",
+    "label": "Gênesis 41 e 42",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 41,
+        "toChapter": 41
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 42,
+        "toChapter": 42
+      }
+    ]
+  },
+  {
+    "date": "25-01",
+    "label": "Gênesis 43 a 45",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 43,
+        "toChapter": 43
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 44,
+        "toChapter": 44
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 45,
+        "toChapter": 45
+      }
+    ]
+  },
+  {
+    "date": "26-01",
+    "label": "Gênesis 46 a 48",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 46,
+        "toChapter": 46
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 47,
+        "toChapter": 47
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 48,
+        "toChapter": 48
+      }
+    ]
+  },
+  {
+    "date": "27-01",
+    "label": "Gênesis 49 e 50, Êxodo 1",
+    "ranges": [
+      {
+        "book": "genesis",
+        "fromChapter": 49,
+        "toChapter": 49
+      },
+      {
+        "book": "genesis",
+        "fromChapter": 50,
+        "toChapter": 50
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "28-01",
+    "label": "Êxodo 2 a 4",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "29-01",
+    "label": "Êxodo 5 a 7",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "30-01",
+    "label": "Êxodo 8 e 9",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "31-01",
+    "label": "Êxodo 10 a 12",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "01-02",
+    "label": "Êxodo 13 a 15",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "02-02",
+    "label": "Êxodo 16 a 18",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "03-02",
+    "label": "Êxodo 19 a 21",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "04-02",
+    "label": "Êxodo 22 a 24",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "05-02",
+    "label": "Êxodo 25 e 26",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 26,
+        "toChapter": 26
+      }
+    ]
+  },
+  {
+    "date": "06-02",
+    "label": "Êxodo 27 e 28",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 28,
+        "toChapter": 28
+      }
+    ]
+  },
+  {
+    "date": "07-02",
+    "label": "Êxodo 29 e 30",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 30,
+        "toChapter": 30
+      }
+    ]
+  },
+  {
+    "date": "08-02",
+    "label": "Êxodo 31 a 33",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 32,
+        "toChapter": 32
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 33,
+        "toChapter": 33
+      }
+    ]
+  },
+  {
+    "date": "09-02",
+    "label": "Êxodo 34 e 35",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 35,
+        "toChapter": 35
+      }
+    ]
+  },
+  {
+    "date": "10-02",
+    "label": "Êxodo 36 e 37",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 36,
+        "toChapter": 36
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 37,
+        "toChapter": 37
+      }
+    ]
+  },
+  {
+    "date": "11-02",
+    "label": "Êxodo 38 e 39",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 38,
+        "toChapter": 38
+      },
+      {
+        "book": "exodo",
+        "fromChapter": 39,
+        "toChapter": 39
+      }
+    ]
+  },
+  {
+    "date": "12-02",
+    "label": "Êxodo 40, Levítico 1 a 3",
+    "ranges": [
+      {
+        "book": "exodo",
+        "fromChapter": 40,
+        "toChapter": 40
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "13-02",
+    "label": "Levítico 4 a 6",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "14-02",
+    "label": "Levítico 7 e 8",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "15-02",
+    "label": "Levítico 9 a 11",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "16-02",
+    "label": "Levítico 12 e 13",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "17-02",
+    "label": "Levítico 14 e 15",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "18-02",
+    "label": "Levítico 16 a 18",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "19-02",
+    "label": "Levítico 19 a 21",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "20-02",
+    "label": "Levítico 22 e 23",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "21-02",
+    "label": "Levítico 24 e 25",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 25,
+        "toChapter": 25
+      }
+    ]
+  },
+  {
+    "date": "22-02",
+    "label": "Levítico 26 e 27",
+    "ranges": [
+      {
+        "book": "levitico",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "levitico",
+        "fromChapter": 27,
+        "toChapter": 27
+      }
+    ]
+  },
+  {
+    "date": "23-02",
+    "label": "Números 1 e 2",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "24-02",
+    "label": "Números 3 e 4",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "25-02",
+    "label": "Números 5 e 6",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "26-02",
+    "label": "Números 7",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "27-02",
+    "label": "Números 8 a 10",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "28-02",
+    "label": "Números 11 a 13",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "29-02",
+    "label": "Números 14 e 15",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "01-03",
+    "label": "Números 16 a 18",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "02-03",
+    "label": "Números 19 a 21",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "03-03",
+    "label": "Números 22 a 24",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "04-03",
+    "label": "Números 25 e 26",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 26,
+        "toChapter": 26
+      }
+    ]
+  },
+  {
+    "date": "05-03",
+    "label": "Números 27 a 29",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 29,
+        "toChapter": 29
+      }
+    ]
+  },
+  {
+    "date": "06-03",
+    "label": "Números 30 e 31",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 31,
+        "toChapter": 31
+      }
+    ]
+  },
+  {
+    "date": "07-03",
+    "label": "Números 32 e 33",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 32,
+        "toChapter": 32
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 33,
+        "toChapter": 33
+      }
+    ]
+  },
+  {
+    "date": "08-03",
+    "label": "Números 34 a 36",
+    "ranges": [
+      {
+        "book": "numeros",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 35,
+        "toChapter": 35
+      },
+      {
+        "book": "numeros",
+        "fromChapter": 36,
+        "toChapter": 36
+      }
+    ]
+  },
+  {
+    "date": "09-03",
+    "label": "Deuteronômio 1 e 2",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "10-03",
+    "label": "Deuteronômio 3 e 4",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "11-03",
+    "label": "Deuteronômio 5 a 7",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "12-03",
+    "label": "Deuteronômio 8 a 10",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "13-03",
+    "label": "Deuteronômio 11 e 12",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "14-03",
+    "label": "Deuteronômio 13 a 15",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "15-03",
+    "label": "Deuteronômio 16 a 18",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "16-03",
+    "label": "Deuteronômio 19 a 21",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "17-03",
+    "label": "Deuteronômio 22 a 24",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "18-03",
+    "label": "Deuteronômio 25 a 27",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 27,
+        "toChapter": 27
+      }
+    ]
+  },
+  {
+    "date": "19-03",
+    "label": "Deuteronômio 28",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 28,
+        "toChapter": 28
+      }
+    ]
+  },
+  {
+    "date": "20-03",
+    "label": "Deuteronômio 29 a 31",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 31,
+        "toChapter": 31
+      }
+    ]
+  },
+  {
+    "date": "21-03",
+    "label": "Deuteronômio 32 a 34",
+    "ranges": [
+      {
+        "book": "deuteronomio",
+        "fromChapter": 32,
+        "toChapter": 32
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "deuteronomio",
+        "fromChapter": 34,
+        "toChapter": 34
+      }
+    ]
+  },
+  {
+    "date": "22-03",
+    "label": "Salmos 90, Josué 1 a 3",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 90,
+        "toChapter": 90
+      },
+      {
+        "book": "josue",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "josue",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "josue",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "23-03",
+    "label": "Josué 4 a 6",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "josue",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "josue",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "24-03",
+    "label": "Josué 7 e 8",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "josue",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "25-03",
+    "label": "Josué 9 e 10",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "josue",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "26-03",
+    "label": "Josué 11 a 13",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "josue",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "josue",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "27-03",
+    "label": "Josué 14 a 17",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "josue",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "josue",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "josue",
+        "fromChapter": 17,
+        "toChapter": 17
+      }
+    ]
+  },
+  {
+    "date": "28-03",
+    "label": "Josué 18 a 20",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "josue",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "josue",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "29-03",
+    "label": "Josué 21 e 22",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "josue",
+        "fromChapter": 22,
+        "toChapter": 22
+      }
+    ]
+  },
+  {
+    "date": "30-03",
+    "label": "Josué 23 e 24, Juízes 1",
+    "ranges": [
+      {
+        "book": "josue",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "josue",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "31-03",
+    "label": "Juízes 2 a 4",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "01-04",
+    "label": "Juízes 5 e 6",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "02-04",
+    "label": "Juízes 7 e 8",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "03-04",
+    "label": "Juízes 9 e 10",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "04-04",
+    "label": "Juízes 11 a 13",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "05-04",
+    "label": "Juízes 14 a 16",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "06-04",
+    "label": "Juízes 17 a 19",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "07-04",
+    "label": "Juízes 20 e 21",
+    "ranges": [
+      {
+        "book": "juizes",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "juizes",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "08-04",
+    "label": "Rute 1 a 4",
+    "ranges": [
+      {
+        "book": "rute",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "rute",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "rute",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "rute",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "09-04",
+    "label": "1 Samuel 1 a 3",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "10-04",
+    "label": "1 Samuel 4 a 6",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "11-04",
+    "label": "1 Samuel 7 a 9",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "12-04",
+    "label": "1 Samuel 10 a 12",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "13-04",
+    "label": "1 Samuel 13 e 14",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "14-04",
+    "label": "1 Samuel 15 e 16",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "15-04",
+    "label": "1 Samuel 17 e 18",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "16-04",
+    "label": "1 Samuel 19 e 20",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "17-04",
+    "label": "Salmos 11, 59, 1 Samuel 21 e 22",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 59,
+        "toChapter": 59
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 22,
+        "toChapter": 22
+      }
+    ]
+  },
+  {
+    "date": "18-04",
+    "label": "1 Samuel 23 e 24, Salmos 91, 7",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 91,
+        "toChapter": 91
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "19-04",
+    "label": "Salmos 27, 31, 34, 52, 56, 120, 140",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 52,
+        "toChapter": 52
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 56,
+        "toChapter": 56
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 120,
+        "toChapter": 120
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 140,
+        "toChapter": 140
+      }
+    ]
+  },
+  {
+    "date": "20-04",
+    "label": "Salmos 141 e 142, 1 Samuel 25",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 141,
+        "toChapter": 141
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 142,
+        "toChapter": 142
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 25,
+        "toChapter": 25
+      }
+    ]
+  },
+  {
+    "date": "21-04",
+    "label": "1 Samuel 26 e 27, Salmos 17, 35, 54",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 35,
+        "toChapter": 35
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 54,
+        "toChapter": 54
+      }
+    ]
+  },
+  {
+    "date": "22-04",
+    "label": "Salmos 63, 1 Samuel 28 a 30",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 63,
+        "toChapter": 63
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "1samuel",
+        "fromChapter": 30,
+        "toChapter": 30
+      }
+    ]
+  },
+  {
+    "date": "23-04",
+    "label": "1 Samuel 31, Salmos 18, 121, 123 a 125, 128",
+    "ranges": [
+      {
+        "book": "1samuel",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 121,
+        "toChapter": 121
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 123,
+        "toChapter": 123
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 124,
+        "toChapter": 124
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 125,
+        "toChapter": 125
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 128,
+        "toChapter": 128
+      }
+    ]
+  },
+  {
+    "date": "24-04",
+    "label": "Salmos 129 e 130, 2 Samuel 1 e 2",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 129,
+        "toChapter": 129
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 130,
+        "toChapter": 130
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "25-04",
+    "label": "2 Samuel 3 e 4, Salmos 6, 8 e 9",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "26-04",
+    "label": "Salmos 10, 14, 16, 19, 21, 1 Crônicas 1",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "27-04",
+    "label": "1 Crônicas 2, Salmos 43 a 45, 49, 84",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 43,
+        "toChapter": 43
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 44,
+        "toChapter": 44
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 45,
+        "toChapter": 45
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 49,
+        "toChapter": 49
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 84,
+        "toChapter": 84
+      }
+    ]
+  },
+  {
+    "date": "28-04",
+    "label": "Salmos 85, 87, 1 Crônicas 3 a 5",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 85,
+        "toChapter": 85
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 87,
+        "toChapter": 87
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "29-04",
+    "label": "Salmos 73, 77 e 78",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 73,
+        "toChapter": 73
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 77,
+        "toChapter": 77
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 78,
+        "toChapter": 78
+      }
+    ]
+  },
+  {
+    "date": "30-04",
+    "label": "1 Crônicas 6, Salmos 81, 88",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 81,
+        "toChapter": 81
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 88,
+        "toChapter": 88
+      }
+    ]
+  },
+  {
+    "date": "01-05",
+    "label": "Salmos 92 e 93, 1 Crônicas 7 e 8",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 92,
+        "toChapter": 92
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 93,
+        "toChapter": 93
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "02-05",
+    "label": "1 Crônicas 9 e 10, Salmos 102 e 103",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 102,
+        "toChapter": 102
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 103,
+        "toChapter": 103
+      }
+    ]
+  },
+  {
+    "date": "03-05",
+    "label": "Salmos 104, 2 Samuel 5, 1 Crônicas 11",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 104,
+        "toChapter": 104
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "04-05",
+    "label": "1 Crônicas 12, Salmos 133, 106",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 133,
+        "toChapter": 133
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 106,
+        "toChapter": 106
+      }
+    ]
+  },
+  {
+    "date": "05-05",
+    "label": "Salmos 107, 1 Crônicas 13 a 15",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 107,
+        "toChapter": 107
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "06-05",
+    "label": "1 Crônicas 16, Salmos 1 e 2, 15, 22 e 23",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "07-05",
+    "label": "Salmos 24, 47, 68, 89",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 47,
+        "toChapter": 47
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 68,
+        "toChapter": 68
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 89,
+        "toChapter": 89
+      }
+    ]
+  },
+  {
+    "date": "08-05",
+    "label": "Salmos 96, 100 e 101, 105, 132, 2 Samuel 6",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 96,
+        "toChapter": 96
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 100,
+        "toChapter": 100
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 101,
+        "toChapter": 101
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 105,
+        "toChapter": 105
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 132,
+        "toChapter": 132
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "09-05",
+    "label": "2 Samuel 7, 1 Crônicas 17, Salmos 25, 29",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 29,
+        "toChapter": 29
+      }
+    ]
+  },
+  {
+    "date": "10-05",
+    "label": "Salmos 33, 36, 39, 2 Samuel 8 e 9, 1 Crônicas 18",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 36,
+        "toChapter": 36
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 39,
+        "toChapter": 39
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "11-05",
+    "label": "Salmos 50, 53, 60, 75, 2 Samuel 10, 1 Crônicas 19, Salmos 20",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 50,
+        "toChapter": 50
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 53,
+        "toChapter": 53
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 60,
+        "toChapter": 60
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 75,
+        "toChapter": 75
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "12-05",
+    "label": "Salmos 65 a 67, 69 e 70, 2 Samuel 11",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 65,
+        "toChapter": 65
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 66,
+        "toChapter": 66
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 67,
+        "toChapter": 67
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 69,
+        "toChapter": 69
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 70,
+        "toChapter": 70
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "13-05",
+    "label": "2 Samuel 12, 1 Crônicas 20, Salmos 32, 51, 86, 122",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 32,
+        "toChapter": 32
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 51,
+        "toChapter": 51
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 86,
+        "toChapter": 86
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 122,
+        "toChapter": 122
+      }
+    ]
+  },
+  {
+    "date": "14-05",
+    "label": "2 Samuel 13 e 14",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "15-05",
+    "label": "2 Samuel 15, Salmos 3 e 4, 12 e 13, 28",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 28,
+        "toChapter": 28
+      }
+    ]
+  },
+  {
+    "date": "16-05",
+    "label": "Salmos 55, 2 Samuel 16 e 17",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 55,
+        "toChapter": 55
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 17,
+        "toChapter": 17
+      }
+    ]
+  },
+  {
+    "date": "17-05",
+    "label": "2 Samuel 18, Salmos 26, 40, 58",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 40,
+        "toChapter": 40
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 58,
+        "toChapter": 58
+      }
+    ]
+  },
+  {
+    "date": "18-05",
+    "label": "Salmos 61 e 62, 64, 2 Samuel 19",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 61,
+        "toChapter": 61
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 62,
+        "toChapter": 62
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 64,
+        "toChapter": 64
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "19-05",
+    "label": "2 Samuel 20 e 21, Salmos 5, 38",
+    "ranges": [
+      {
+        "book": "2samuel",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 38,
+        "toChapter": 38
+      }
+    ]
+  },
+  {
+    "date": "20-05",
+    "label": "Salmos 41 e 42, 2 Samuel 22 e 23",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 41,
+        "toChapter": 41
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 42,
+        "toChapter": 42
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "21-05",
+    "label": "Salmos 57, 95, 97 a 99, 2 Samuel 24",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 57,
+        "toChapter": 57
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 95,
+        "toChapter": 95
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 97,
+        "toChapter": 97
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 98,
+        "toChapter": 98
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 99,
+        "toChapter": 99
+      },
+      {
+        "book": "2samuel",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "22-05",
+    "label": "1 Crônicas 21 e 22, Salmos 30, 108",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 108,
+        "toChapter": 108
+      }
+    ]
+  },
+  {
+    "date": "23-05",
+    "label": "Salmos 109 e 110, 1 Crônicas 23 e 24",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 109,
+        "toChapter": 109
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 110,
+        "toChapter": 110
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "24-05",
+    "label": "1 Crônicas 25, Salmos 131, 138 e 139, 143 a 145",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 131,
+        "toChapter": 131
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 138,
+        "toChapter": 138
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 139,
+        "toChapter": 139
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 143,
+        "toChapter": 143
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 144,
+        "toChapter": 144
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 145,
+        "toChapter": 145
+      }
+    ]
+  },
+  {
+    "date": "25-05",
+    "label": "1 Crônicas 26 a 28",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "1cronicas",
+        "fromChapter": 28,
+        "toChapter": 28
+      }
+    ]
+  },
+  {
+    "date": "26-05",
+    "label": "1 Crônicas 29, Salmos 127, 111 a 115",
+    "ranges": [
+      {
+        "book": "1cronicas",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 127,
+        "toChapter": 127
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 111,
+        "toChapter": 111
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 112,
+        "toChapter": 112
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 113,
+        "toChapter": 113
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 114,
+        "toChapter": 114
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 115,
+        "toChapter": 115
+      }
+    ]
+  },
+  {
+    "date": "27-05",
+    "label": "Salmos 116 a 118, 1 Reis 1",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 116,
+        "toChapter": 116
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 117,
+        "toChapter": 117
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 118,
+        "toChapter": 118
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "28-05",
+    "label": "1 Reis 2",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "29-05",
+    "label": "Salmos 37, 71, 94",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 37,
+        "toChapter": 37
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 71,
+        "toChapter": 71
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 94,
+        "toChapter": 94
+      }
+    ]
+  },
+  {
+    "date": "30-05",
+    "label": "Salmos 119",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 119,
+        "toChapter": 119
+      }
+    ]
+  },
+  {
+    "date": "31-05",
+    "label": "1 Reis 3 e 4, 2 Crônicas 1",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "01-06",
+    "label": "Salmos 72, Cantares de Salomão 1 a 5",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 72,
+        "toChapter": 72
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "02-06",
+    "label": "Cantares de Salomão 6 a 8, Provérbios 1 a 3",
+    "ranges": [
+      {
+        "book": "cantares",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "cantares",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "03-06",
+    "label": "Provérbios 4 a 8",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "04-06",
+    "label": "Provérbios 9 a 13",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "05-06",
+    "label": "Provérbios 14 a 17",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 17,
+        "toChapter": 17
+      }
+    ]
+  },
+  {
+    "date": "06-06",
+    "label": "Provérbios 18 a 21",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "07-06",
+    "label": "Provérbios 22 a 24, 1 Reis 5",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "08-06",
+    "label": "1 Reis 6, 2 Crônicas 2 e 3",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "09-06",
+    "label": "1 Reis 7, 2 Crônicas 4",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "10-06",
+    "label": "1 Reis 8",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "11-06",
+    "label": "2 Crônicas 5 e 6",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "12-06",
+    "label": "2 Crônicas 7, Salmos 136, 134, 146 a 149",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 136,
+        "toChapter": 136
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 134,
+        "toChapter": 134
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 146,
+        "toChapter": 146
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 147,
+        "toChapter": 147
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 148,
+        "toChapter": 148
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 149,
+        "toChapter": 149
+      }
+    ]
+  },
+  {
+    "date": "13-06",
+    "label": "Salmos 150, 1 Reis 9, 2 Crônicas 8, Provérbios 25",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 150,
+        "toChapter": 150
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 25,
+        "toChapter": 25
+      }
+    ]
+  },
+  {
+    "date": "14-06",
+    "label": "Provérbios 26 a 29, Eclesiastes 1",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 29,
+        "toChapter": 29
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "15-06",
+    "label": "Eclesiastes 2 a 5",
+    "ranges": [
+      {
+        "book": "eclesiastes",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "16-06",
+    "label": "Eclesiastes 6 a 9",
+    "ranges": [
+      {
+        "book": "eclesiastes",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "17-06",
+    "label": "Eclesiastes 10 a 12, 1 Reis 10",
+    "ranges": [
+      {
+        "book": "eclesiastes",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "eclesiastes",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "18-06",
+    "label": "1 Reis 11, 2 Crônicas 9",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "19-06",
+    "label": "Provérbios 30 e 31, 1 Reis 12",
+    "ranges": [
+      {
+        "book": "proverbios",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "proverbios",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "20-06",
+    "label": "1 Reis 13 e 14",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "21-06",
+    "label": "2 Crônicas 10 a 12, 1 Reis 15",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "22-06",
+    "label": "2 Crônicas 13 a 16",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "23-06",
+    "label": "1 Reis 16, 2 Crônicas 17, 1 Reis 17",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 17,
+        "toChapter": 17
+      }
+    ]
+  },
+  {
+    "date": "24-06",
+    "label": "1 Reis 18 e 19",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "25-06",
+    "label": "1 Reis 20 e 21",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "1reis",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "26-06",
+    "label": "1 Reis 22, 2 Crônicas 18",
+    "ranges": [
+      {
+        "book": "1reis",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "27-06",
+    "label": "2 Crônicas 19 a 21",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "28-06",
+    "label": "2 Crônicas 22 e 23, Obadias 1, Salmos 82 e 83",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "obadias",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 82,
+        "toChapter": 82
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 83,
+        "toChapter": 83
+      }
+    ]
+  },
+  {
+    "date": "29-06",
+    "label": "2 Reis 1 a 3",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "30-06",
+    "label": "2 Reis 4 e 5",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "01-07",
+    "label": "2 Reis 6 e 7",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "02-07",
+    "label": "2 Reis 8 e 9",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "03-07",
+    "label": "2 Reis 10 e 11",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "04-07",
+    "label": "2 Reis 12 e 13, 2 Crônicas 24",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "05-07",
+    "label": "2 Reis 14, 2 Crônicas 25, Jonas 1",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "jonas",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "06-07",
+    "label": "Jonas 2 a 4, 2 Reis 15",
+    "ranges": [
+      {
+        "book": "jonas",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "jonas",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "jonas",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "07-07",
+    "label": "2 Crônicas 26, Isaías 1 e 2",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "08-07",
+    "label": "Isaías 3 a 6",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "09-07",
+    "label": "Isaías 7 e 8, Amós 1 e 2",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "amos",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "amos",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "10-07",
+    "label": "Amós 3 a 6",
+    "ranges": [
+      {
+        "book": "amos",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "amos",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "amos",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "amos",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "11-07",
+    "label": "Amós 7 a 9, 2 Crônicas 27, Isaías 9",
+    "ranges": [
+      {
+        "book": "amos",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "amos",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "amos",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "12-07",
+    "label": "Isaías 10 a 12, Miqueias 1",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "miqueias",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "13-07",
+    "label": "Miqueias 2 a 6",
+    "ranges": [
+      {
+        "book": "miqueias",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "miqueias",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "miqueias",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "miqueias",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "miqueias",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "14-07",
+    "label": "Miqueias 7, 2 Crônicas 28, 2 Reis 16",
+    "ranges": [
+      {
+        "book": "miqueias",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "15-07",
+    "label": "2 Reis 17, Isaías 13",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "16-07",
+    "label": "Isaías 14 a 18",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "17-07",
+    "label": "Isaías 19 a 22",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 22,
+        "toChapter": 22
+      }
+    ]
+  },
+  {
+    "date": "18-07",
+    "label": "Isaías 23 a 27",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 26,
+        "toChapter": 26
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 27,
+        "toChapter": 27
+      }
+    ]
+  },
+  {
+    "date": "19-07",
+    "label": "2 Reis 18, 2 Crônicas 29",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 29,
+        "toChapter": 29
+      }
+    ]
+  },
+  {
+    "date": "20-07",
+    "label": "2 Crônicas 30 e 31, Salmos 48",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 48,
+        "toChapter": 48
+      }
+    ]
+  },
+  {
+    "date": "21-07",
+    "label": "Oseias 1 a 6",
+    "ranges": [
+      {
+        "book": "oseias",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "22-07",
+    "label": "Oseias 7 a 12",
+    "ranges": [
+      {
+        "book": "oseias",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "23-07",
+    "label": "Oseias 13 e 14, Isaías 28 e 29",
+    "ranges": [
+      {
+        "book": "oseias",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "oseias",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 29,
+        "toChapter": 29
+      }
+    ]
+  },
+  {
+    "date": "24-07",
+    "label": "Isaías 30 a 32",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 32,
+        "toChapter": 32
+      }
+    ]
+  },
+  {
+    "date": "25-07",
+    "label": "Isaías 33 a 36",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 35,
+        "toChapter": 35
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 36,
+        "toChapter": 36
+      }
+    ]
+  },
+  {
+    "date": "26-07",
+    "label": "Isaías 37 a 39, Salmos 76",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 37,
+        "toChapter": 37
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 38,
+        "toChapter": 38
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 39,
+        "toChapter": 39
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 76,
+        "toChapter": 76
+      }
+    ]
+  },
+  {
+    "date": "27-07",
+    "label": "Isaías 40 a 42",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 40,
+        "toChapter": 40
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 41,
+        "toChapter": 41
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 42,
+        "toChapter": 42
+      }
+    ]
+  },
+  {
+    "date": "28-07",
+    "label": "Isaías 43 a 45",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 43,
+        "toChapter": 43
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 44,
+        "toChapter": 44
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 45,
+        "toChapter": 45
+      }
+    ]
+  },
+  {
+    "date": "29-07",
+    "label": "Isaías 46 a 48, 2 Reis 19",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 46,
+        "toChapter": 46
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 47,
+        "toChapter": 47
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 48,
+        "toChapter": 48
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "30-07",
+    "label": "Salmos 46, 80, 135, Isaías 49 e 50",
+    "ranges": [
+      {
+        "book": "salmos",
+        "fromChapter": 46,
+        "toChapter": 46
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 80,
+        "toChapter": 80
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 135,
+        "toChapter": 135
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 49,
+        "toChapter": 49
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 50,
+        "toChapter": 50
+      }
+    ]
+  },
+  {
+    "date": "31-07",
+    "label": "Isaías 51 a 55",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 51,
+        "toChapter": 51
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 52,
+        "toChapter": 52
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 53,
+        "toChapter": 53
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 54,
+        "toChapter": 54
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 55,
+        "toChapter": 55
+      }
+    ]
+  },
+  {
+    "date": "01-08",
+    "label": "Isaías 56 a 59",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 56,
+        "toChapter": 56
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 57,
+        "toChapter": 57
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 58,
+        "toChapter": 58
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 59,
+        "toChapter": 59
+      }
+    ]
+  },
+  {
+    "date": "02-08",
+    "label": "Isaías 60 a 64",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 60,
+        "toChapter": 60
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 61,
+        "toChapter": 61
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 62,
+        "toChapter": 62
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 63,
+        "toChapter": 63
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 64,
+        "toChapter": 64
+      }
+    ]
+  },
+  {
+    "date": "03-08",
+    "label": "Isaías 65 e 66, 2 Reis 20",
+    "ranges": [
+      {
+        "book": "isaias",
+        "fromChapter": 65,
+        "toChapter": 65
+      },
+      {
+        "book": "isaias",
+        "fromChapter": 66,
+        "toChapter": 66
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "04-08",
+    "label": "2 Reis 21, 2 Crônicas 32",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 32,
+        "toChapter": 32
+      }
+    ]
+  },
+  {
+    "date": "05-08",
+    "label": "2 Crônicas 33, Naum 1 a 3",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "naum",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "naum",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "naum",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "06-08",
+    "label": "2 Reis 22 e 23",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "07-08",
+    "label": "2 Crônicas 34 e 35",
+    "ranges": [
+      {
+        "book": "2cronicas",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 35,
+        "toChapter": 35
+      }
+    ]
+  },
+  {
+    "date": "08-08",
+    "label": "Sofonias 1 a 3, Jeremias 1",
+    "ranges": [
+      {
+        "book": "sofonias",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "sofonias",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "sofonias",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "09-08",
+    "label": "Jeremias 2 e 3",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "10-08",
+    "label": "Jeremias 4 e 5",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "11-08",
+    "label": "Jeremias 6 a 8",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "12-08",
+    "label": "Jeremias 9 a 11",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "13-08",
+    "label": "Jeremias 12 a 14",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "14-08",
+    "label": "Jeremias 15 a 17",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 17,
+        "toChapter": 17
+      }
+    ]
+  },
+  {
+    "date": "15-08",
+    "label": "Jeremias 18 a 21",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "16-08",
+    "label": "Jeremias 22 e 23",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "17-08",
+    "label": "Jeremias 24 a 26",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 26,
+        "toChapter": 26
+      }
+    ]
+  },
+  {
+    "date": "18-08",
+    "label": "Jeremias 27 a 29",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 29,
+        "toChapter": 29
+      }
+    ]
+  },
+  {
+    "date": "19-08",
+    "label": "Jeremias 30 e 31",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 31,
+        "toChapter": 31
+      }
+    ]
+  },
+  {
+    "date": "20-08",
+    "label": "Jeremias 32 e 33",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 32,
+        "toChapter": 32
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 33,
+        "toChapter": 33
+      }
+    ]
+  },
+  {
+    "date": "21-08",
+    "label": "Jeremias 34 a 36",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 35,
+        "toChapter": 35
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 36,
+        "toChapter": 36
+      }
+    ]
+  },
+  {
+    "date": "22-08",
+    "label": "Jeremias 37 a 39",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 37,
+        "toChapter": 37
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 38,
+        "toChapter": 38
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 39,
+        "toChapter": 39
+      }
+    ]
+  },
+  {
+    "date": "23-08",
+    "label": "Jeremias 40, Salmos 74, 79, 2 Reis 24",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 40,
+        "toChapter": 40
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 74,
+        "toChapter": 74
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 79,
+        "toChapter": 79
+      },
+      {
+        "book": "2reis",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "24-08",
+    "label": "2 Reis 25, 2 Crônicas 36, Habacuque 1",
+    "ranges": [
+      {
+        "book": "2reis",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "2cronicas",
+        "fromChapter": 36,
+        "toChapter": 36
+      },
+      {
+        "book": "habacuque",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "25-08",
+    "label": "Habacuque 2 e 3, Jeremias 41 e 42",
+    "ranges": [
+      {
+        "book": "habacuque",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "habacuque",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 41,
+        "toChapter": 41
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 42,
+        "toChapter": 42
+      }
+    ]
+  },
+  {
+    "date": "26-08",
+    "label": "Jeremias 43 a 45",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 43,
+        "toChapter": 43
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 44,
+        "toChapter": 44
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 45,
+        "toChapter": 45
+      }
+    ]
+  },
+  {
+    "date": "27-08",
+    "label": "Jeremias 46 a 48",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 46,
+        "toChapter": 46
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 47,
+        "toChapter": 47
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 48,
+        "toChapter": 48
+      }
+    ]
+  },
+  {
+    "date": "28-08",
+    "label": "Jeremias 49 e 50",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 49,
+        "toChapter": 49
+      },
+      {
+        "book": "jeremias",
+        "fromChapter": 50,
+        "toChapter": 50
+      }
+    ]
+  },
+  {
+    "date": "29-08",
+    "label": "Jeremias 51",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 51,
+        "toChapter": 51
+      }
+    ]
+  },
+  {
+    "date": "30-08",
+    "label": "Jeremias 52, Lamentações 1",
+    "ranges": [
+      {
+        "book": "jeremias",
+        "fromChapter": 52,
+        "toChapter": 52
+      },
+      {
+        "book": "lamentacoes",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "31-08",
+    "label": "Lamentações 2 a 4",
+    "ranges": [
+      {
+        "book": "lamentacoes",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "lamentacoes",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "lamentacoes",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "01-09",
+    "label": "Lamentações 5, Ezequiel 1 a 3",
+    "ranges": [
+      {
+        "book": "lamentacoes",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "02-09",
+    "label": "Ezequiel 4 a 7",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "03-09",
+    "label": "Ezequiel 8 a 11",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "04-09",
+    "label": "Ezequiel 12 a 14",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "05-09",
+    "label": "Ezequiel 15 e 16",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "06-09",
+    "label": "Ezequiel 17 a 19",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "07-09",
+    "label": "Ezequiel 20 e 21",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "08-09",
+    "label": "Ezequiel 22 e 23",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "09-09",
+    "label": "Ezequiel 24 a 26",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 26,
+        "toChapter": 26
+      }
+    ]
+  },
+  {
+    "date": "10-09",
+    "label": "Ezequiel 27 a 29",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 29,
+        "toChapter": 29
+      }
+    ]
+  },
+  {
+    "date": "11-09",
+    "label": "Ezequiel 30 a 32",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 30,
+        "toChapter": 30
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 31,
+        "toChapter": 31
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 32,
+        "toChapter": 32
+      }
+    ]
+  },
+  {
+    "date": "12-09",
+    "label": "Ezequiel 33 a 35",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 33,
+        "toChapter": 33
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 34,
+        "toChapter": 34
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 35,
+        "toChapter": 35
+      }
+    ]
+  },
+  {
+    "date": "13-09",
+    "label": "Ezequiel 36 e 37",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 36,
+        "toChapter": 36
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 37,
+        "toChapter": 37
+      }
+    ]
+  },
+  {
+    "date": "14-09",
+    "label": "Ezequiel 38 e 39",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 38,
+        "toChapter": 38
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 39,
+        "toChapter": 39
+      }
+    ]
+  },
+  {
+    "date": "15-09",
+    "label": "Ezequiel 40 e 41",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 40,
+        "toChapter": 40
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 41,
+        "toChapter": 41
+      }
+    ]
+  },
+  {
+    "date": "16-09",
+    "label": "Ezequiel 42 a 44",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 42,
+        "toChapter": 42
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 43,
+        "toChapter": 43
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 44,
+        "toChapter": 44
+      }
+    ]
+  },
+  {
+    "date": "17-09",
+    "label": "Ezequiel 45 e 46",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 45,
+        "toChapter": 45
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 46,
+        "toChapter": 46
+      }
+    ]
+  },
+  {
+    "date": "18-09",
+    "label": "Ezequiel 47 e 48, Joel 1",
+    "ranges": [
+      {
+        "book": "ezequiel",
+        "fromChapter": 47,
+        "toChapter": 47
+      },
+      {
+        "book": "ezequiel",
+        "fromChapter": 48,
+        "toChapter": 48
+      },
+      {
+        "book": "joel",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "19-09",
+    "label": "Joel 2 e 3, Daniel 1",
+    "ranges": [
+      {
+        "book": "joel",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "joel",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "daniel",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "20-09",
+    "label": "Daniel 2 e 3",
+    "ranges": [
+      {
+        "book": "daniel",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "daniel",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "21-09",
+    "label": "Daniel 4 e 5",
+    "ranges": [
+      {
+        "book": "daniel",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "daniel",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "22-09",
+    "label": "Daniel 6 e 7",
+    "ranges": [
+      {
+        "book": "daniel",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "daniel",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "23-09",
+    "label": "Daniel 8 e 9",
+    "ranges": [
+      {
+        "book": "daniel",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "daniel",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "24-09",
+    "label": "Daniel 10 e 11",
+    "ranges": [
+      {
+        "book": "daniel",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "daniel",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "25-09",
+    "label": "Daniel 12, Esdras 1 a 3",
+    "ranges": [
+      {
+        "book": "daniel",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "26-09",
+    "label": "Esdras 4 a 6, Salmos 137",
+    "ranges": [
+      {
+        "book": "esdras",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 137,
+        "toChapter": 137
+      }
+    ]
+  },
+  {
+    "date": "27-09",
+    "label": "Ageu 1 e 2, Zacarias 1 a 3",
+    "ranges": [
+      {
+        "book": "ageu",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "ageu",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "28-09",
+    "label": "Zacarias 4 a 8",
+    "ranges": [
+      {
+        "book": "zacarias",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "29-09",
+    "label": "Zacarias 9 a 13",
+    "ranges": [
+      {
+        "book": "zacarias",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "zacarias",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "30-09",
+    "label": "Zacarias 14, Ester 1 e 2",
+    "ranges": [
+      {
+        "book": "zacarias",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "ester",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "ester",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "01-10",
+    "label": "Ester 3 a 6",
+    "ranges": [
+      {
+        "book": "ester",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "ester",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "ester",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "ester",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "02-10",
+    "label": "Ester 7 a 9",
+    "ranges": [
+      {
+        "book": "ester",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "ester",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "ester",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "03-10",
+    "label": "Ester 10, Esdras 7 e 8",
+    "ranges": [
+      {
+        "book": "ester",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "04-10",
+    "label": "Esdras 9 e 10, Neemias 1",
+    "ranges": [
+      {
+        "book": "esdras",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "esdras",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "05-10",
+    "label": "Neemias 2 a 4",
+    "ranges": [
+      {
+        "book": "neemias",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "06-10",
+    "label": "Neemias 5 a 7",
+    "ranges": [
+      {
+        "book": "neemias",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "07-10",
+    "label": "Neemias 8 e 9",
+    "ranges": [
+      {
+        "book": "neemias",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "08-10",
+    "label": "Neemias 10 a 12",
+    "ranges": [
+      {
+        "book": "neemias",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "neemias",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "09-10",
+    "label": "Neemias 13, Salmos 126, Malaquias 1 e 2",
+    "ranges": [
+      {
+        "book": "neemias",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "salmos",
+        "fromChapter": 126,
+        "toChapter": 126
+      },
+      {
+        "book": "malaquias",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "malaquias",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "10-10",
+    "label": "Malaquias 3 e 4, Lucas 1",
+    "ranges": [
+      {
+        "book": "malaquias",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "malaquias",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "11-10",
+    "label": "João 1, Mateus 1",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "12-10",
+    "label": "Lucas 2, Mateus 2 e 3",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "13-10",
+    "label": "Marcos 1, Lucas 3, Mateus 4",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "14-10",
+    "label": "Lucas 4 e 5, João 2",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "joao",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "15-10",
+    "label": "João 3 e 4",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "joao",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "16-10",
+    "label": "Mateus 8, Marcos 2, João 5",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "joao",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "17-10",
+    "label": "Mateus 12, Marcos 3",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "18-10",
+    "label": "Lucas 6, Mateus 5",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "19-10",
+    "label": "Mateus 6 e 7, 9",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "20-10",
+    "label": "Lucas 7, Mateus 11",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "21-10",
+    "label": "Lucas 11, Mateus 13",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "22-10",
+    "label": "Lucas 8, Marcos 4",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "23-10",
+    "label": "Marcos 5, Mateus 10, 14",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "24-10",
+    "label": "Marcos 6, Lucas 9",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "25-10",
+    "label": "João 6, Mateus 15",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "26-10",
+    "label": "Marcos 7, Mateus 16, Marcos 8",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "27-10",
+    "label": "Mateus 17, Marcos 9, Mateus 18",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "28-10",
+    "label": "João 7 e 8",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "joao",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "29-10",
+    "label": "João 9 e 10, Lucas 10",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "joao",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "30-10",
+    "label": "Lucas 12 e 13",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "31-10",
+    "label": "Lucas 14 a 16",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "01-11",
+    "label": "Lucas 17, João 11, Lucas 18",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "joao",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 18,
+        "toChapter": 18
+      }
+    ]
+  },
+  {
+    "date": "02-11",
+    "label": "Mateus 19, Marcos 10, Mateus 20",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "03-11",
+    "label": "Mateus 21, Lucas 19",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "04-11",
+    "label": "Marcos 11, João 12",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "joao",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "05-11",
+    "label": "Mateus 22, Marcos 12",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "marcos",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "06-11",
+    "label": "Mateus 23, Lucas 20 e 21",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 23,
+        "toChapter": 23
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 21,
+        "toChapter": 21
+      }
+    ]
+  },
+  {
+    "date": "07-11",
+    "label": "Marcos 13, Mateus 24",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 24,
+        "toChapter": 24
+      }
+    ]
+  },
+  {
+    "date": "08-11",
+    "label": "Mateus 25 e 26",
+    "ranges": [
+      {
+        "book": "mateus",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 26,
+        "toChapter": 26
+      }
+    ]
+  },
+  {
+    "date": "09-11",
+    "label": "Marcos 14",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "10-11",
+    "label": "Lucas 22, João 13",
+    "ranges": [
+      {
+        "book": "lucas",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "joao",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "11-11",
+    "label": "João 14 a 16",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "joao",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "joao",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "12-11",
+    "label": "João 17, Mateus 27",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 27,
+        "toChapter": 27
+      }
+    ]
+  },
+  {
+    "date": "13-11",
+    "label": "Marcos 15, Lucas 23",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "14-11",
+    "label": "João 18 e 19, Mateus 28",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "joao",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "mateus",
+        "fromChapter": 28,
+        "toChapter": 28
+      }
+    ]
+  },
+  {
+    "date": "15-11",
+    "label": "Marcos 16, Lucas 24, João 20",
+    "ranges": [
+      {
+        "book": "marcos",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "lucas",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "joao",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "16-11",
+    "label": "João 21, Atos 1 e 2",
+    "ranges": [
+      {
+        "book": "joao",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "atos",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "atos",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "17-11",
+    "label": "Atos 3 a 5",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "atos",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "atos",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "18-11",
+    "label": "Atos 6 e 7",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "atos",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "19-11",
+    "label": "Atos 8 e 9",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "atos",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "20-11",
+    "label": "Atos 10 a 12",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "atos",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "atos",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "21-11",
+    "label": "Atos 13 e 14",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "atos",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "22-11",
+    "label": "Tiago 1 a 5",
+    "ranges": [
+      {
+        "book": "tiago",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "tiago",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "tiago",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "tiago",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "tiago",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "23-11",
+    "label": "Atos 15 e 16, Gálatas 1",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "atos",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "galatas",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "24-11",
+    "label": "Gálatas 2 a 5",
+    "ranges": [
+      {
+        "book": "galatas",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "galatas",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "galatas",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "galatas",
+        "fromChapter": 5,
+        "toChapter": 5
+      }
+    ]
+  },
+  {
+    "date": "25-11",
+    "label": "Gálatas 6, Atos 17, 1 Tessalonicenses 1 e 2",
+    "ranges": [
+      {
+        "book": "galatas",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "atos",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "1tessalonicenses",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "1tessalonicenses",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "26-11",
+    "label": "1 Tessalonicenses 3 a 5, 2 Tessalonicenses 1 a 3",
+    "ranges": [
+      {
+        "book": "1tessalonicenses",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "1tessalonicenses",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1tessalonicenses",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "2tessalonicenses",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "2tessalonicenses",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "2tessalonicenses",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "27-11",
+    "label": "Atos 18 e 19, 1 Coríntios 1",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "atos",
+        "fromChapter": 19,
+        "toChapter": 19
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "28-11",
+    "label": "1 Coríntios 2 a 6",
+    "ranges": [
+      {
+        "book": "1corintios",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 6,
+        "toChapter": 6
+      }
+    ]
+  },
+  {
+    "date": "29-11",
+    "label": "1 Coríntios 7 a 9",
+    "ranges": [
+      {
+        "book": "1corintios",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "30-11",
+    "label": "1 Coríntios 10 a 13",
+    "ranges": [
+      {
+        "book": "1corintios",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "01-12",
+    "label": "1 Coríntios 14 e 15",
+    "ranges": [
+      {
+        "book": "1corintios",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "1corintios",
+        "fromChapter": 15,
+        "toChapter": 15
+      }
+    ]
+  },
+  {
+    "date": "02-12",
+    "label": "1 Coríntios 16, 2 Coríntios 1 a 4",
+    "ranges": [
+      {
+        "book": "1corintios",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "03-12",
+    "label": "2 Coríntios 5 a 9",
+    "ranges": [
+      {
+        "book": "2corintios",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 9,
+        "toChapter": 9
+      }
+    ]
+  },
+  {
+    "date": "04-12",
+    "label": "2 Coríntios 10 a 13",
+    "ranges": [
+      {
+        "book": "2corintios",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "2corintios",
+        "fromChapter": 13,
+        "toChapter": 13
+      }
+    ]
+  },
+  {
+    "date": "05-12",
+    "label": "Romanos 1 a 3",
+    "ranges": [
+      {
+        "book": "romanos",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "06-12",
+    "label": "Romanos 4 a 7",
+    "ranges": [
+      {
+        "book": "romanos",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 7,
+        "toChapter": 7
+      }
+    ]
+  },
+  {
+    "date": "07-12",
+    "label": "Romanos 8 a 10",
+    "ranges": [
+      {
+        "book": "romanos",
+        "fromChapter": 8,
+        "toChapter": 8
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 10,
+        "toChapter": 10
+      }
+    ]
+  },
+  {
+    "date": "08-12",
+    "label": "Romanos 11 a 14",
+    "ranges": [
+      {
+        "book": "romanos",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 14,
+        "toChapter": 14
+      }
+    ]
+  },
+  {
+    "date": "09-12",
+    "label": "Romanos 15 e 16, Atos 20",
+    "ranges": [
+      {
+        "book": "romanos",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "romanos",
+        "fromChapter": 16,
+        "toChapter": 16
+      },
+      {
+        "book": "atos",
+        "fromChapter": 20,
+        "toChapter": 20
+      }
+    ]
+  },
+  {
+    "date": "10-12",
+    "label": "Atos 21 a 23",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "atos",
+        "fromChapter": 22,
+        "toChapter": 22
+      },
+      {
+        "book": "atos",
+        "fromChapter": 23,
+        "toChapter": 23
+      }
+    ]
+  },
+  {
+    "date": "11-12",
+    "label": "Atos 24 a 26",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 24,
+        "toChapter": 24
+      },
+      {
+        "book": "atos",
+        "fromChapter": 25,
+        "toChapter": 25
+      },
+      {
+        "book": "atos",
+        "fromChapter": 26,
+        "toChapter": 26
+      }
+    ]
+  },
+  {
+    "date": "12-12",
+    "label": "Atos 27 e 28, Colossenses 1",
+    "ranges": [
+      {
+        "book": "atos",
+        "fromChapter": 27,
+        "toChapter": 27
+      },
+      {
+        "book": "atos",
+        "fromChapter": 28,
+        "toChapter": 28
+      },
+      {
+        "book": "colossenses",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "13-12",
+    "label": "Colossenses 2 a 4, Filemom 1",
+    "ranges": [
+      {
+        "book": "colossenses",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "colossenses",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "colossenses",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "filemom",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "14-12",
+    "label": "Efésios 1 a 4",
+    "ranges": [
+      {
+        "book": "efesios",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "efesios",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "efesios",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "efesios",
+        "fromChapter": 4,
+        "toChapter": 4
+      }
+    ]
+  },
+  {
+    "date": "15-12",
+    "label": "Efésios 5 e 6, Filipenses 1 e 2",
+    "ranges": [
+      {
+        "book": "efesios",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "efesios",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "filipenses",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "filipenses",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "16-12",
+    "label": "Filipenses 3 e 4, 1 Timóteo 1 a 3",
+    "ranges": [
+      {
+        "book": "filipenses",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "filipenses",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1timoteo",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "1timoteo",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "1timoteo",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "17-12",
+    "label": "1 Timóteo 4 a 6, Tito 1 e 2",
+    "ranges": [
+      {
+        "book": "1timoteo",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1timoteo",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "1timoteo",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "tito",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "tito",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "18-12",
+    "label": "Tito 3, 1 Pedro 1 a 3",
+    "ranges": [
+      {
+        "book": "tito",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "1pedro",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "1pedro",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "1pedro",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "19-12",
+    "label": "1 Pedro 4 e 5, Hebreus 1 a 3",
+    "ranges": [
+      {
+        "book": "1pedro",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1pedro",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "20-12",
+    "label": "Hebreus 4 a 8",
+    "ranges": [
+      {
+        "book": "hebreus",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "21-12",
+    "label": "Hebreus 9 a 11",
+    "ranges": [
+      {
+        "book": "hebreus",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 11,
+        "toChapter": 11
+      }
+    ]
+  },
+  {
+    "date": "22-12",
+    "label": "Hebreus 12 e 13, 2 Timóteo 1 e 2",
+    "ranges": [
+      {
+        "book": "hebreus",
+        "fromChapter": 12,
+        "toChapter": 12
+      },
+      {
+        "book": "hebreus",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "2timoteo",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "2timoteo",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "23-12",
+    "label": "2 Timóteo 3 e 4, 2 Pedro 1 e 2",
+    "ranges": [
+      {
+        "book": "2timoteo",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "2timoteo",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "2pedro",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "2pedro",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "24-12",
+    "label": "2 Pedro 3, Judas 1, 1 João 1 e 2",
+    "ranges": [
+      {
+        "book": "2pedro",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "judas",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "1joao",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "1joao",
+        "fromChapter": 2,
+        "toChapter": 2
+      }
+    ]
+  },
+  {
+    "date": "25-12",
+    "label": "1 João 3 a 5, 2 João 1, 3 João 1",
+    "ranges": [
+      {
+        "book": "1joao",
+        "fromChapter": 3,
+        "toChapter": 3
+      },
+      {
+        "book": "1joao",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "1joao",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "2joao",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "3joao",
+        "fromChapter": 1,
+        "toChapter": 1
+      }
+    ]
+  },
+  {
+    "date": "26-12",
+    "label": "Apocalipse 1 a 3",
+    "ranges": [
+      {
+        "book": "apocalipse",
+        "fromChapter": 1,
+        "toChapter": 1
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 2,
+        "toChapter": 2
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 3,
+        "toChapter": 3
+      }
+    ]
+  },
+  {
+    "date": "27-12",
+    "label": "Apocalipse 4 a 8",
+    "ranges": [
+      {
+        "book": "apocalipse",
+        "fromChapter": 4,
+        "toChapter": 4
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 5,
+        "toChapter": 5
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 6,
+        "toChapter": 6
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 7,
+        "toChapter": 7
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 8,
+        "toChapter": 8
+      }
+    ]
+  },
+  {
+    "date": "28-12",
+    "label": "Apocalipse 9 a 12",
+    "ranges": [
+      {
+        "book": "apocalipse",
+        "fromChapter": 9,
+        "toChapter": 9
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 10,
+        "toChapter": 10
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 11,
+        "toChapter": 11
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 12,
+        "toChapter": 12
+      }
+    ]
+  },
+  {
+    "date": "29-12",
+    "label": "Apocalipse 13 a 16",
+    "ranges": [
+      {
+        "book": "apocalipse",
+        "fromChapter": 13,
+        "toChapter": 13
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 14,
+        "toChapter": 14
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 15,
+        "toChapter": 15
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 16,
+        "toChapter": 16
+      }
+    ]
+  },
+  {
+    "date": "30-12",
+    "label": "Apocalipse 17 a 19",
+    "ranges": [
+      {
+        "book": "apocalipse",
+        "fromChapter": 17,
+        "toChapter": 17
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 18,
+        "toChapter": 18
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 19,
+        "toChapter": 19
+      }
+    ]
+  },
+  {
+    "date": "31-12",
+    "label": "Apocalipse 20 a 22",
+    "ranges": [
+      {
+        "book": "apocalipse",
+        "fromChapter": 20,
+        "toChapter": 20
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 21,
+        "toChapter": 21
+      },
+      {
+        "book": "apocalipse",
+        "fromChapter": 22,
+        "toChapter": 22
+      }
+    ]
+  }
+]

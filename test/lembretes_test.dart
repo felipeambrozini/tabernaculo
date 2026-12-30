@@ -33,6 +33,7 @@ class _LembretesFalsas implements Lembretes {
         )
       >[];
   int vezesCancelado = 0;
+  final planosAnuais = <String>[];
 
   @override
   Future<void> inicializar({
@@ -58,7 +59,9 @@ class _LembretesFalsas implements Lembretes {
     required TimeOfDay noite,
     required TimeOfDay interpreteManha,
     required TimeOfDay interpreteNoite,
+    required String planoAnual,
   }) async {
+    planosAnuais.add(planoAnual);
     agendamentos.add((
       manha,
       promessas,

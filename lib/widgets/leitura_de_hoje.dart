@@ -59,9 +59,15 @@ class _LeituraDeHojeState extends State<TabernaculoLeituraDeHoje> {
     required bool verificandoConta,
   }) {
     final estado = EscopoDoEstado.de(context);
+    // O plano escolhido para o ano é a leitura de hoje; sem conta (ou antes
+    // da escolha) vale o cronograma de sempre. A chave leva o plano: trocar
+    // de plano refaz o carregamento na hora.
+    final planoAnual = estado.planoAnualDoAno(widget.data.year);
     return TabernaculoCarregaUmaVez<DiaDoPlano?>(
-      chave: '${Conteudo.chaveDoDia(widget.data)}/$_tentativa',
-      carregar: () => Conteudo.instancia.diaDoPlano(widget.data),
+      chave:
+          '${Conteudo.chaveDoDia(widget.data)}/${planoAnual.chave}/$_tentativa',
+      carregar: () =>
+          Conteudo.instancia.diaDoPlano(widget.data, planoAnual: planoAnual),
       construir: (context, snap) {
         // Espera, erro e conteúdo trocam com fade e altura animada, para a
         // Hoje não pular quando o cronograma chega.

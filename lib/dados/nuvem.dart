@@ -759,6 +759,7 @@ Future<void> fundirLembretesDaConta(Estado estado, String remota) async {
     noite: hora(estado.minutosLembreteNoite),
     interpreteManha: hora(estado.minutosLembreteInterpreteManha),
     interpreteNoite: hora(estado.minutosLembreteInterpreteNoite),
+    planoAnual: estado.planoAnualDoAno(DateTime.now().year).chave,
   );
 }
 

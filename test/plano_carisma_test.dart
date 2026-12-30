@@ -97,13 +97,25 @@ void main() {
       expect(estado.planosDoUsuario, hasLength(1));
     });
 
-    test('garantirPlanosDoDono entrega a Semana e o Carisma', () async {
+    test('garantirPlanosDoDono entrega os quatro planos fixos', () async {
       final estado = Estado(await SharedPreferences.getInstance());
       await estado.garantirPlanosDoDono();
       expect(estado.planosDoUsuario.map((p) => p.titulo).toSet(), {
         tituloDoPlanoDaSemana,
         tituloDoPlanoCarisma,
+        tituloDoPlanoCronologico,
+        tituloDoPlanoGenesisApocalipse,
       });
+      final cronologico = estado.planosDoUsuario.singleWhere(
+        ehPlanoCronologico,
+      );
+      expect(cronologico.dias, 365);
+      expect(cronologico.podeEditar, isFalse);
+      expect(cronologico.podeExcluir, isFalse);
+      expect(cronologico.diasDoPlano.first.rotulo, 'Gênesis 1 a 3');
+      // Entregar de novo não duplica.
+      await estado.garantirPlanosDoDono();
+      expect(estado.planosDoUsuario, hasLength(4));
     });
 
     test('duas cópias do Carisma viram uma, com os dias das duas', () async {

@@ -34,6 +34,7 @@ export 'caixa_de_citacao.dart';
 export 'cabecalho_da_hoje.dart';
 export 'cabecalho_da_semana.dart';
 export 'cabecalho_do_plano.dart';
+export 'escolha_do_plano_anual.dart';
 export 'candeia.dart';
 export 'capa_de_obra.dart';
 export 'capitulo_aberto.dart';
