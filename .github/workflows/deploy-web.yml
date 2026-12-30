@@ -53,6 +53,13 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A v2 mora na branch migracao-sveltekit e entra no mesmo deploy:
+      # um deploy do Hosting substitui o site inteiro, entao publicar so
+      # o Flutter apagaria o /tabernaculo-v2/.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: migracao-sveltekit
+          path: v2
       # Mesmo canal do .fvmrc, que já fixa o SDK local. Se uma release nova
       # do canal stable quebrar o deploy, o workflow falha aqui e avisa no
       # GitHub Actions — não é um risco silencioso.
@@ -175,6 +182,34 @@ jobs:
           # em arquivo próprio ao lado do index.html.
           mkdir -p public/links
           cp hospedagem/links/* public/links/
+          # Build da v2 com o prefixo /tabernaculo-v2, reusando os mesmos
+          # secrets do Flutter, e copia para o mesmo site.
+          cd v2/sveltekit
+          npm ci
+          BASE_PATH=/tabernaculo-v2 VITE_BASE_PATH=/tabernaculo-v2 \
+          VITE_FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY_WEB }} \
+          VITE_FIREBASE_AUTH_DOMAIN=${{ secrets.FIREBASE_AUTH_DOMAIN }} \
+          VITE_FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }} \
+          VITE_FIREBASE_STORAGE_BUCKET=${{ secrets.FIREBASE_STORAGE_BUCKET }} \
+          VITE_FIREBASE_MESSAGING_SENDER_ID=${{ secrets.FIREBASE_MESSAGING_SENDER_ID }} \
+          VITE_FIREBASE_APP_ID=${{ secrets.FIREBASE_APP_ID_WEB }} \
+          VITE_FIREBASE_VAPID_KEY=${{ secrets.FCM_VAPID_KEY }} \
+          VITE_GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY_WEB }} \
+          VITE_AUDIO_BASE_URL=${{ secrets.AUDIO_BASE_URL }} \
+          npm run build
+          cd ../..
+          mkdir -p public/tabernaculo-v2
+          cp -r v2/sveltekit/build/* public/tabernaculo-v2/
+          python3 - <<'PYEOF'
+          import json
+          with open('firebase.json') as arquivo:
+              config = json.load(arquivo)
+          rewrites = config['hosting']['rewrites']
+          if not any(r['source'] == '/tabernaculo-v2/**' for r in rewrites):
+              rewrites.insert(0, {'source': '/tabernaculo-v2/**', 'destination': '/tabernaculo-v2/200.html'})
+          with open('firebase.json', 'w') as arquivo:
+              json.dump(config, arquivo, ensure_ascii=False, indent=2)
+          PYEOF
       # firestore:rules e storage junto com hosting: sem isto, uma
       # mudança em firestore.rules ou storage.rules no repositório não
       # publicava nada — as regras ficavam divergentes do repo até alguém
