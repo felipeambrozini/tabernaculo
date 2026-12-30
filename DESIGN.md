@@ -599,13 +599,13 @@ enquanto baixa e o resto que a lista mandar para o caso.
 - **Voltar ao topo (`TabernaculoVoltarAoTopo`):** nas telas longas, depois
   de descer bastante surge no canto de baixo, com fade e deslize curto, um
   botão de 48 dp que leva a rolagem ao topo; perto do topo ele some.
-- **Virar o capítulo (`TabernaculoPaginaQueVira`, na Bíblia e nos livros):** a
-  página acompanha o dedo, sai pelo lado do gesto e a próxima entra pelo
-  outro. Botão, chevrons, setas do teclado e ação semântica viram do mesmo
-  jeito, porque também são gesto; abertura por link ou seletor e avanço
-  automático do áudio não animam. No primeiro e no último capítulo ela
-  resiste e volta, e o deslize para fora da borda fecha o livro com o som de
-  livro fechando: na Biblioteca devolve à estante, na Bíblia (Gênesis 1 e
+- **Virar o capítulo (`TabernaculoPaginaQueVira`, na Bíblia e nos livros):**
+  só deslizar, sem mexer na página: ela fica parada sob o dedo e o capítulo
+  troca ao soltar, na Bíblia igual à Biblioteca. Botão, chevrons, setas do
+  teclado e ação semântica trocam do mesmo jeito, na hora. No primeiro e no
+  último capítulo nada troca, e o deslize para fora da borda fecha o livro
+  com o som de livro fechando: na Biblioteca devolve à estante, na Bíblia
+  (Gênesis 1 e
   Apocalipse 22) devolve à Hoje. Terminar a leitura continua no botão e no
   avançar pelo teclado além do último.
 - **Navegação:** rota e troca de aba entram com fade e deslize direcional

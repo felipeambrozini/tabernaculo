@@ -413,10 +413,12 @@
 		if (livro.capitulos === 1) irPara(livro, 1);
 		else escolhido = livro;
 	}
-	// Deslize horizontal troca o capítulo (biblia.dart + alca_de_deslize):
-	// velocidade de 250 px/s vence se a vertical não dominar por 2,5x;
-	// sem velocidade, precisa arrastar mais de 40% da largura. Sem
-	// vizinho, resistência visual. Depois da troca, aviso com Desfazer.
+	// Deslize horizontal troca o capítulo (biblia.dart + alca_de_deslize),
+	// só deslizar, sem mexer na página, como na Biblioteca: ela fica
+	// parada sob o dedo e o capítulo troca ao soltar. Velocidade de
+	// 250 px/s vence se a vertical não dominar por 2,5x; sem velocidade,
+	// precisa deslizar mais de 40% da largura. Depois da troca, aviso
+	// com Desfazer.
 	// Deslizar para fora da borda, em Gênesis 1 ou em Apocalipse 22,
 	// fecha a Bíblia como na Biblioteca: som de livro fechando e volta
 	// à Hoje, sem perder o lugar da leitura.
@@ -424,8 +426,6 @@
 	let deslizeY = 0;
 	let deslizeInicio = 0;
 	let deslizando = $state(false);
-	let deslocamento = $state(0);
-	let soltando = $state(false);
 	let deslizeUsado = $state(true);
 	$effect(() => {
 		deslizeUsado = localStorage.getItem('tabernaculo:deslize-de-capitulo-usado') === '1';
@@ -436,18 +436,6 @@
 		deslizeY = evento.clientY;
 		deslizeInicio = performance.now();
 		deslizando = true;
-		soltando = false;
-	}
-	function moverDeslize(evento: PointerEvent) {
-		if (!deslizando || evento.pointerType !== 'touch') return;
-		const dx = evento.clientX - deslizeX;
-		const dy = evento.clientY - deslizeY;
-		if (Math.abs(dx) <= Math.abs(dy)) {
-			deslocamento = 0;
-			return;
-		}
-		const destino = dx < 0 ? data.proximo : data.anterior;
-		deslocamento = destino ? dx : dx * 0.35;
 	}
 	function terminarDeslize(evento: PointerEvent) {
 		if (!deslizando || evento.pointerType !== 'touch') return;
@@ -456,8 +444,6 @@
 		const dy = evento.clientY - deslizeY;
 		const segundos = Math.max((performance.now() - deslizeInicio) / 1000, 0.001);
 		const velocidade = dx / segundos;
-		soltando = true;
-		deslocamento = 0;
 		if (Math.abs(dx) > 12) ignorarCliqueAte = Date.now() + 700;
 		const trocou =
 			(Math.abs(velocidade) >= 250 && Math.abs(dy) * 2.5 <= Math.abs(dx)) ||
@@ -486,8 +472,6 @@
 	// calculado passava dos 40% da largura.
 	function cancelarDeslize() {
 		deslizando = false;
-		soltando = true;
-		deslocamento = 0;
 	}
 	function aoTeclar(evento: KeyboardEvent) {
 		const alvo = evento.target as HTMLElement | null;
@@ -673,10 +657,8 @@
 </span>
 
 <article
-	class={['pagina', 'leitor', { soltando }]}
-	style="transform: translateX({deslocamento}px)"
+	class="pagina leitor"
 	onpointerdown={comecarDeslize}
-	onpointermove={moverDeslize}
 	onpointerup={terminarDeslize}
 	onpointercancel={cancelarDeslize}
 >
@@ -1190,13 +1172,6 @@
 			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.12), transparent);
 		}
 	}
-	.leitor.soltando {
-		transition: transform 0.22s ease-out;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.leitor.soltando { transition: none; }
-	}
-
 	/* Comentário inline: caixa de citação sem fundo, fio de 3 do metal,
 	   bodySmall 13/1,5 na cor de apoio, sp8 acima do versículo. */
 	.comentario {

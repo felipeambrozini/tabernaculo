@@ -65,8 +65,8 @@ class _TelaBibliaState extends State<TelaBiblia> {
   /// Muda a chave do carregamento para refazer o pedido que falhou.
   int _tentativa = 0;
 
-  /// A página que vira, para os controles (chevrons, teclado, ação
-  /// semântica e "Próximo") virarem do mesmo jeito que o deslize.
+  /// O deslize de capítulo, para os controles (chevrons, teclado, ação
+  /// semântica e "Próximo") trocarem do mesmo jeito que ele.
   final _chaveDaPagina = GlobalKey<TabernaculoPaginaQueViraState>();
 
   /// O capítulo que estava à vista na última notificação do controller, para
@@ -121,7 +121,7 @@ class _TelaBibliaState extends State<TelaBiblia> {
     }
   }
 
-  /// A troca em si, no meio da virada (ou na hora, sem página montada).
+  /// A troca em si, na hora, sem mexer na página.
   void _passarSemAnimacao(int passo) {
     if (_controller.proximoCapitulo(passo) == null) return;
     _controller.passarCapitulo(context, passo);
@@ -222,9 +222,9 @@ class _TelaBibliaState extends State<TelaBiblia> {
                             child: Text(
                               '${_controller.livroAtual.nome} $capitulo',
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(
-                                context,
-                              ).appBarTheme.titleTextStyle,
+                              style: Theme.of(context)
+                                  .appBarTheme
+                                  .titleTextStyle,
                             ),
                           ),
                           const SizedBox(width: TabernaculoEspacamento.sp8),
@@ -266,13 +266,12 @@ class _TelaBibliaState extends State<TelaBiblia> {
                             // capítulo novo, ainda na espera ou não. A alça
                             // fica irmã da página, e não dentro dela:
                             // dentro, deslizaria junto e sairia da borda na
-                            // virada (como no leitor de livros).
+                            // troca (como no leitor de livros).
                             child: Stack(
                               children: [
                                 Positioned.fill(
                                   child: TabernaculoPaginaQueVira(
                                     key: _chaveDaPagina,
-                                    pagina: '$livro/$capitulo',
                                     temVizinho: (passo) =>
                                         _controller.proximoCapitulo(passo) !=
                                         null,

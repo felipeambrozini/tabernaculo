@@ -54,8 +54,7 @@ class TabernaculoCapituloAberto extends StatefulWidget {
   });
 
   /// A chave da [TabernaculoPaginaQueVira]. Vem do pai, que continua na tela
-  /// quando o deslize troca de capítulo: este widget é refeito, e a página que
-  /// saiu por um lado precisa ser a mesma que entra pelo outro.
+  /// quando o deslize troca de capítulo e este widget é refeito.
   final GlobalKey chaveDaPagina;
 
   /// Vem do pai porque o `initState` não pode ler o escopo herdado.
@@ -196,9 +195,9 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     final titulo = widget.capitulos[destino].titulo;
     final roteador = GoRouter.of(context);
     final rota = _rotaDoCapitulo(destino);
-    // A troca em si, no meio da virada: `replace`, e não o
-    // `pushReplacement`, para a transição de rota não passar
-    // por cima da página que vira (como no deslize). Terminar a leitura,
+    // A troca em si: `replace`, e não o `pushReplacement`, para a
+    // transição de rota não mexer na página (como no deslize).
+    // Terminar a leitura,
     // acima, continua sem virar: é confirmação, não capítulo seguinte.
     void trocar(int _) {
       roteador.replace<void>(rota);
@@ -320,7 +319,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
     final rotaDoAnterior = _rotaDoCapitulo(widget.indice);
     final destino = widget.indice + passo;
     // `replace`, e não `pushReplacement`: a mesma tela com outro
-    // capítulo, sem a transição de rota por cima da página que vira. Sem rota
+    // capítulo, sem a transição de rota mexendo na página. Sem rota
     // nova, ninguém traz as barras de volta (ver [ObservadorDasBarras]).
     roteador.replace<void>(_rotaDoCapitulo(destino));
     EscopoDasBarras.talvezDe(context)?.mostrar();
@@ -546,7 +545,6 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                           },
                           child: TabernaculoPaginaQueVira(
                             key: widget.chaveDaPagina,
-                            pagina: widget.indice,
                             temVizinho: _temVizinho,
                             aoPassar: _passarDeslizando,
                             // Deslizar para fora da borda, no primeiro ou no
@@ -788,9 +786,7 @@ class _CapituloAbertoState extends State<TabernaculoCapituloAberto> {
                                                             lido: lido,
                                                           ),
                                                       label: Text(
-                                                        lido
-                                                            ? 'Capítulo lido'
-                                                            : 'Marcar como lido',
+                                                        lido ? 'Capítulo lido' : 'Marcar como lido',
                                                       ),
                                                     ),
                                               ),

@@ -84,3 +84,13 @@ test('deslizar para fora da borda fecha a Bíblia e volta à Hoje, como na Bibli
 		/if \(!destino\) \{\s*livroFechando\(\);\s*void goto\(`\$\{base\}\/hoje`\);/
 	);
 });
+
+test('deslize troca o capítulo sem mexer na página, como na Biblioteca', () => {
+	// Só deslizar: a página fica parada sob o dedo, sem translateX
+	// acompanhando o arrasto, e o capítulo troca ao soltar.
+	assert.doesNotMatch(capitulo, /translateX/);
+	assert.doesNotMatch(capitulo, /deslocamento/);
+	assert.doesNotMatch(capitulo, /moverDeslize/);
+	assert.match(capitulo, /onpointerdown=\{comecarDeslize\}/);
+	assert.match(capitulo, /onpointerup=\{terminarDeslize\}/);
+});
