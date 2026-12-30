@@ -136,6 +136,42 @@ Future<void> ajustesDeLeitura(BuildContext context, Estado estado) {
                     ],
                   ),
                 ),
+                // A animação de abertura é da web (web/index.html): no
+                // Android a tela de abertura é a imagem estática do
+                // sistema, sem animação para escolher, como as setas do
+                // rodapé mais abaixo.
+                if (kIsWeb) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      TabernaculoEspacamento.sp20,
+                      TabernaculoEspacamento.sp24,
+                      TabernaculoEspacamento.sp20,
+                      TabernaculoEspacamento.sp12,
+                    ),
+                    child: Text(
+                      'Animação de abertura',
+                      style: tema.headlineSmall,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: TabernaculoEspacamento.sp20,
+                    ),
+                    child: Wrap(
+                      spacing: TabernaculoEspacamento.sp8,
+                      runSpacing: TabernaculoEspacamento.sp8,
+                      children: [
+                        for (final modo in ModoDaAbertura.values)
+                          ChoiceChip(
+                            label: Text(modo.rotulo),
+                            selected: modo == estado.modoDaAbertura,
+                            onSelected: (_) =>
+                                estado.definirModoDaAbertura(modo),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
                 SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: TabernaculoEspacamento.sp20,

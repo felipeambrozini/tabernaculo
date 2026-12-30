@@ -1,11 +1,35 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
-	import { buscarJson, canon, normalizar, type LivroCanon } from '#lib/dados.ts';
-	import { alternarMarcacao, marcacoes, registrarUltimaLeitura } from '#lib/estado.ts';
+	import { buscarJson, canon, normalizar, planoDoDia, type ChavePlanoAnual, type LivroCanon } from '#lib/dados.ts';
+	import {
+		alternarMarcacao,
+		copiaPlanosLocal,
+		definirDiaLido,
+		diaFoiLido,
+		marcacoes,
+		registrarCapituloDoDia,
+		registrarUltimaLeitura,
+		salvarPlanos
+	} from '#lib/estado.ts';
+	import {
+		alternarDiaDoPlanoNaCopia,
+		planoDeJesus,
+		planoEstaConcluido,
+		sincronizarConclusao
+	} from '#lib/planos.ts';
 	import { observarUsuario } from '#lib/conta.ts';
+	import IntroducaoDeLivro from '#lib/IntroducaoDeLivro.svelte';
+	import BaixarAudioDoLivro from '#lib/BaixarAudioDoLivro.svelte';
+	import { nomeNaReferencia } from '#lib/referencias.ts';
+	import { compartilharCartao } from '#lib/cartao-imagem.ts';
+	import { mostrarAviso, mostrarErro, duracaoDeAvisoAutomatico } from '#lib/aviso.ts';
+	import { abrirFolhaDeEntrar } from '#lib/entrar.ts';
+	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
 	import Ajustes from '#lib/Ajustes.svelte';
+	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
+	import Esqueleto from '#lib/Esqueleto.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
 	import { lerPreferencias } from '#lib/preferencias.ts';
@@ -14,6 +38,7 @@
 
 	let { data }: { data: PageData } = $props();
 	let comentarios = $state<Record<string, string>>({});
+	let comentariosCarregando = $state(true);
 	let versiculoSelecionado = $state<number | null>(null);
 	let selecionados = $state<Set<number>>(new Set());
 	let folhaAberta = $state(false);
@@ -23,9 +48,9 @@
 	let ignorarCliqueAte = 0;
 	let toqueLongoX = 0;
 	let toqueLongoY = 0;
-	let avisoSelecao = $state('');
 	let nota = $state('');
 	let marcados = $state<Set<number>>(new Set());
+	let notas = $state<Record<number, string>>({});
 	let logado = $state(false);
 	let comentarioAtivo = $state(true);
 	let comentarioNoTexto = $state(false);
@@ -38,62 +63,177 @@
 	});
 	let versiculoDestaque = $state(0);
 	let versiculoFinalDestaque = $state(0);
+	// Contexto do dia (DiaDaLeitura): aberto pelo cronograma ou por um
+	// plano, chegar ao fim de todos os capítulos marca o dia.
+	let contaResolvida = $state(false);
+	let avisoDoDia = $state<{ texto: string; rotulo: string; aoAgir: () => void } | null>(null);
+	let relogioDoAvisoDoDia: ReturnType<typeof setTimeout> | undefined;
+	function mostrarAvisoDoDia(texto: string, rotulo: string, aoAgir: () => void) {
+		avisoDoDia = { texto, rotulo, aoAgir };
+		clearTimeout(relogioDoAvisoDoDia);
+		relogioDoAvisoDoDia = setTimeout(() => (avisoDoDia = null), 8000);
+	}
+	function marcarDiaDoCronograma(chave: string) {
+		if (diaFoiLido(chave)) return;
+		definirDiaLido(chave, true);
+		// "Leitura do dia marcada como lida. Amanhã: <rótulo>".
+		let texto = 'Leitura do dia marcada como lida';
+		const partes = chave.match(/^(?:([a-z_]+):)?(\d{4})-(\d{2})-(\d{2})$/);
+		if (partes) {
+			const amanha = new Date(Number(partes[2]), Number(partes[3]) - 1, Number(partes[4]) + 1);
+			const diaSeguinte = planoDoDia(amanha, (partes[1] as ChavePlanoAnual) ?? 'tabernaculo');
+			if (diaSeguinte) texto += `. Amanhã: ${diaSeguinte.label}`;
+		}
+		mostrarAvisoDoDia(texto, 'Desfazer', () => {
+			avisoDoDia = null;
+			definirDiaLido(chave, false);
+		});
+	}
+	function marcarDiaDoPlano(planoId: string, numero: number) {
+		const copia = copiaPlanosLocal();
+		const plano =
+			planoId === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === planoId);
+		if (!plano || (copia.planos_lidos[planoId] ?? []).includes(numero)) return;
+		alternarDiaDoPlanoNaCopia(copia, plano, numero);
+		sincronizarConclusao(copia, plano);
+		salvarPlanos(copia);
+		mostrarAvisoDoDia(
+			planoEstaConcluido(plano, copia.planos_lidos[planoId])
+				? `Você concluiu o plano ${plano.titulo}`
+				: `Dia ${numero} de ${plano.titulo} marcado como lido`,
+			'Desfazer',
+			() => {
+			avisoDoDia = null;
+			const atual = copiaPlanosLocal();
+			alternarDiaDoPlanoNaCopia(atual, plano, numero);
+			sincronizarConclusao(atual, plano);
+				salvarPlanos(atual);
+			}
+		);
+	}
 	let tocarAoAbrir = $state(false);
 	const primeiroVersiculo = $derived(Object.values(data.versiculos)[0] ?? '');
 
-	// Introdução expansível no próprio capítulo (TabernaculoAberturaDeLivro):
-	// recolhida por padrão, abre ali mesmo com a voz; a rota
-	// /biblia/<livro>/introducao continua existindo para link direto.
-	let introducaoAberta = $state(false);
-	let introducao = $state<{
-		sections: { heading: string; body: string }[];
-		quote?: string;
-		quoteSource?: string;
-	} | null>(null);
-	let introducaoFalhou = $state(false);
-
-	async function alternarIntroducao() {
-		introducaoAberta = !introducaoAberta;
-		if (!introducaoAberta || introducao) return;
-		try {
-			introducao = await buscarJson(`/dados/biblia/introducoes/${data.livro.slug}.json`);
-		} catch {
-			introducaoFalhou = true;
-		}
-	}
-
 	$effect(() => {
-		// Comentários sempre junto do texto, sem interruptor: fio de 3 do
-		// metal e bodySmall, como TabernaculoComentarioNoCapitulo.
+		const slug = data.livro.slug;
+		const capitulo = data.capitulo;
+		// Trocar de capítulo limpa seleção, folha, nota e comentários do
+		// anterior (biblia_controlador.dart); a introdução é estado local
+		// do componente, remontado pela chave do livro.
+		selecionados = new Set();
+		versiculoSelecionado = null;
+		folhaAberta = false;
+		nota = '';
+		comentarios = {};
+		comentariosCarregando = true;
+		versiculoDestaque = 0;
+		versiculoFinalDestaque = 0;
+		let vivo = true;
 		buscarJson<{ capitulos: Record<string, Record<string, string>> }>(
-			`/dados/biblia/comentarios/${data.livro.slug}.json`
+			`/dados/biblia/comentarios/${slug}.json`
 		)
-			.then((dados) => (comentarios = dados.capitulos[String(data.capitulo)] ?? {}))
-			.catch(() => (comentarios = {}));
+			.then((dados) => {
+				if (vivo) comentarios = dados.capitulos[String(capitulo)] ?? {};
+			})
+			.catch(() => {
+				if (vivo) comentarios = {};
+			})
+			.finally(() => {
+				if (vivo) comentariosCarregando = false;
+			});
 		const parametros = new URLSearchParams(location.search);
 		const faixa = (parametros.get('v') ?? parametros.get('versiculos') ?? '').split('-').map(Number);
 		versiculoDestaque = faixa[0] || 0;
 		versiculoFinalDestaque = faixa[1] >= versiculoDestaque ? faixa[1] : versiculoDestaque;
 		tocarAoAbrir = parametros.get('tocar') === '1';
 		registrarUltimaLeitura(data.livro.slug, data.capitulo);
-		marcados = new Set(
-			marcacoes()
-				.filter((m) => m.livro === data.livro.slug && m.capitulo === data.capitulo)
-				.map((m) => m.versiculo)
-		);
+		atualizarMarcados();
 		if (versiculoDestaque) {
 			document.getElementById(`v${versiculoDestaque}`)?.scrollIntoView({ block: 'center' });
 		}
 		let cancelar: (() => void) | undefined;
-		observarUsuario((u) => (logado = u !== null)).then((fn) => (cancelar = fn));
-		return () => cancelar?.();
+		observarUsuario((u) => {
+			logado = u !== null;
+			contaResolvida = true;
+		}).then((fn) => (cancelar = fn));
+		// Vigia do fim: rolou até perto do fim do capítulo (ou ele cabe
+		// na tela e ficou aberto), registra o capítulo no dia.
+		const capitulosDoDia = (parametros.get('capitulos') ?? '').split(',').filter(Boolean);
+		const esteCapitulo = `${data.livro.slug}.${data.capitulo}`;
+		const chaveCronograma = parametros.get('diaDoCronograma');
+		const planoId = parametros.get('plano');
+		const diaDoPlano = Number(parametros.get('diaDoPlano'));
+		let registrou = false;
+		let esperaSemRolagem: ReturnType<typeof setTimeout> | undefined;
+		const registrar = () => {
+			if (registrou || !contaResolvida) return;
+			registrou = true;
+			if (!logado) {
+				// Sem conta nada é guardado; o andamento fica só na memória
+				// e o convite sai quando o dia inteiro termina.
+				if (chaveCronograma) {
+					const memoria = window as unknown as {
+						__lidosSemConta?: Record<string, string[]>;
+					};
+					memoria.__lidosSemConta ??= {};
+					const lidosSemConta = new Set(memoria.__lidosSemConta[chaveCronograma] ?? []);
+					lidosSemConta.add(esteCapitulo);
+					memoria.__lidosSemConta[chaveCronograma] = [...lidosSemConta];
+					if (!capitulosDoDia.every((capitulo) => lidosSemConta.has(capitulo))) return;
+					delete memoria.__lidosSemConta[chaveCronograma];
+					mostrarAvisoDoDia('Entre para guardar a leitura do dia', 'Entrar', () => {
+						avisoDoDia = null;
+						abrirFolhaDeEntrar(() => {
+							const completo = registrarCapituloDoDia(
+									`cronograma:${chaveCronograma}`,
+									esteCapitulo,
+									capitulosDoDia
+								);
+								if (completo) marcarDiaDoCronograma(chaveCronograma);
+						});
+					});
+				}
+				return;
+			}
+			if (chaveCronograma) {
+				if (
+					registrarCapituloDoDia(`cronograma:${chaveCronograma}`, esteCapitulo, capitulosDoDia)
+				) {
+					marcarDiaDoCronograma(chaveCronograma);
+				}
+			} else if (planoId && diaDoPlano > 0) {
+				if (registrarCapituloDoDia(`plano:${planoId}:${diaDoPlano}`, esteCapitulo, capitulosDoDia)) {
+					marcarDiaDoPlano(planoId, diaDoPlano);
+				}
+			}
+		};
+		const aoRolar = () => {
+			const fim = document.documentElement.scrollHeight - window.innerHeight;
+			if (fim <= 0 || window.scrollY >= fim - 240) registrar();
+		};
+		if (capitulosDoDia.includes(esteCapitulo) && (chaveCronograma || planoId)) {
+			window.addEventListener('scroll', aoRolar, { passive: true });
+			// Capítulo que cabe na tela: 20s aberto conta como lido
+			// (TabernaculoVigiaDoFim.esperaSemRolagem).
+			esperaSemRolagem = setTimeout(() => {
+				if (document.documentElement.scrollHeight - window.innerHeight <= 0) registrar();
+			}, 20000);
+		}
+		return () => {
+			vivo = false;
+			cancelar?.();
+			window.removeEventListener('scroll', aoRolar);
+			clearTimeout(esperaSemRolagem);
+		};
 	});
 
 	function atualizarMarcados() {
-		marcados = new Set(
-			marcacoes()
-				.filter((m) => m.livro === data.livro.slug && m.capitulo === data.capitulo)
-				.map((m) => m.versiculo)
+		const doCapitulo = marcacoes().filter(
+			(m) => m.livro === data.livro.slug && m.capitulo === data.capitulo
+		);
+		marcados = new Set(doCapitulo.map((m) => m.versiculo));
+		notas = Object.fromEntries(
+			doCapitulo.filter((m) => m.nota?.trim()).map((m) => [m.versiculo, m.nota])
 		);
 	}
 	function selecionar(numero: string) {
@@ -154,13 +294,7 @@
 			trechos.push(fim > i ? `${numeros[i]}-${numeros[fim]}` : `${numeros[i]}`);
 			i = fim;
 		}
-		return `${data.livro.nome} ${data.capitulo}:${trechos.join(', ')}`;
-	}
-	function textoSelecionado(): string {
-		const numeros = selecionados.size
-			? [...selecionados].sort((a, b) => a - b)
-			: versiculoSelecionado ? [versiculoSelecionado] : [];
-		return `${referenciaSelecionada(numeros)}\n${numeros.map((n) => data.versiculos[String(n)] ?? '').join(' ')}`;
+		return `${nomeNaReferencia(data.livro)} ${data.capitulo}:${trechos.join(', ')}`;
 	}
 	// O que Copiar e Compartilhar da barra levam, como textoCitado do
 	// Flutter: citação entre aspas, referência e link do primeiro.
@@ -188,27 +322,26 @@
 		try {
 			await navigator.clipboard.writeText(textoCitadoDaSelecao());
 			selecionados = new Set();
-			avisoSelecao = 'Versículos copiados';
+			mostrarAviso('Versículos copiados');
 		} catch {
-			avisoSelecao = 'Não foi possível copiar';
+			mostrarErro('Não foi possível copiar');
 		}
-		setTimeout(() => (avisoSelecao = ''), 2500);
 	}
 	async function compartilharSelecionados() {
-		const texto = textoCitadoDaSelecao();
+		const numeros = [...selecionados].sort((a, b) => a - b);
+		const texto = numeros.map((n) => data.versiculos[String(n)] ?? '').join(' ');
 		try {
-			if (navigator.share)
-				await navigator.share({ title: `${data.livro.nome} ${data.capitulo}`, text: texto });
-			else {
-				await navigator.clipboard.writeText(texto);
-				avisoSelecao = 'Versículos copiados';
-				setTimeout(() => (avisoSelecao = ''), 2500);
-			}
+			const resultado = await compartilharCartao({
+				texto: `"${texto}"`,
+				referencia: referenciaSelecionada(numeros),
+				link: `${location.origin}${base}/ler/${data.livro.slug}/${data.capitulo}?versiculos=${numeros[0]}`,
+				textoParaAcompanhar: textoCitadoDaSelecao()
+			});
+			if (resultado === 'copiado') mostrarAviso('Versículos copiados');
 			selecionados = new Set();
 		} catch (erro) {
 			if (!(erro instanceof Error && erro.name === 'AbortError'))
-				avisoSelecao = 'Não foi possível compartilhar';
-			setTimeout(() => (avisoSelecao = ''), 2500);
+				mostrarErro('Não foi possível compartilhar');
 		}
 	}
 
@@ -278,20 +411,74 @@
 		if (livro.capitulos === 1) irPara(livro, 1);
 		else escolhido = livro;
 	}
-	let toqueX = 0;
-	let toqueY = 0;
-	let ultimoScroll = 0;
-	let mostrarTopo = $state(false);
-	function aoTocar(evento: TouchEvent) {
-		toqueX = evento.changedTouches[0]?.clientX ?? 0;
-		toqueY = evento.changedTouches[0]?.clientY ?? 0;
+	// Deslize horizontal troca o capítulo (biblia.dart + alca_de_deslize):
+	// velocidade de 250 px/s vence se a vertical não dominar por 2,5x;
+	// sem velocidade, precisa arrastar mais de 40% da largura. Sem
+	// vizinho, resistência visual. Depois da troca, aviso com Desfazer.
+	let deslizeX = 0;
+	let deslizeY = 0;
+	let deslizeInicio = 0;
+	let deslizando = $state(false);
+	let deslocamento = $state(0);
+	let soltando = $state(false);
+	let deslizeUsado = $state(true);
+	$effect(() => {
+		deslizeUsado = localStorage.getItem('tabernaculo:deslize-de-capitulo-usado') === '1';
+	});
+	function comecarDeslize(evento: PointerEvent) {
+		if (evento.pointerType !== 'touch') return;
+		deslizeX = evento.clientX;
+		deslizeY = evento.clientY;
+		deslizeInicio = performance.now();
+		deslizando = true;
+		soltando = false;
 	}
-	function aoSoltar(evento: TouchEvent) {
-		const dx = (evento.changedTouches[0]?.clientX ?? 0) - toqueX;
-		const dy = (evento.changedTouches[0]?.clientY ?? 0) - toqueY;
-		if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+	function moverDeslize(evento: PointerEvent) {
+		if (!deslizando || evento.pointerType !== 'touch') return;
+		const dx = evento.clientX - deslizeX;
+		const dy = evento.clientY - deslizeY;
+		if (Math.abs(dx) <= Math.abs(dy)) {
+			deslocamento = 0;
+			return;
+		}
 		const destino = dx < 0 ? data.proximo : data.anterior;
-		if (destino) void goto(`${base}/biblia/${destino.livro}/${destino.capitulo}`);
+		deslocamento = destino ? dx : dx * 0.35;
+	}
+	function terminarDeslize(evento: PointerEvent) {
+		if (!deslizando || evento.pointerType !== 'touch') return;
+		deslizando = false;
+		const dx = evento.clientX - deslizeX;
+		const dy = evento.clientY - deslizeY;
+		const segundos = Math.max((performance.now() - deslizeInicio) / 1000, 0.001);
+		const velocidade = dx / segundos;
+		soltando = true;
+		deslocamento = 0;
+		if (Math.abs(dx) > 12) ignorarCliqueAte = Date.now() + 700;
+		const trocou =
+			(Math.abs(velocidade) >= 250 && Math.abs(dy) * 2.5 <= Math.abs(dx)) ||
+			Math.abs(dx) > window.innerWidth * 0.4;
+		if (!trocou) return;
+		const destino = dx < 0 ? data.proximo : data.anterior;
+		if (!destino) return;
+		localStorage.setItem('tabernaculo:deslize-de-capitulo-usado', '1');
+		deslizeUsado = true;
+		const volta = { livro: data.livro.slug, capitulo: data.capitulo, nome: data.livro.nome };
+		void goto(`${base}/biblia/${destino.livro}/${destino.capitulo}`);
+		mostrarAviso(`${destino.nome} ${destino.capitulo}`, {
+			rotuloDeAcao: 'Desfazer',
+			aoAgir: () => void goto(`${base}/biblia/${volta.livro}/${volta.capitulo}`),
+			duracao: duracaoDeAvisoAutomatico
+		});
+	}
+	// Cancelamento é o navegador tomando o gesto para rolar a página
+	// (touch-action: pan-y): nunca vira capítulo. Avaliar o deslize
+	// aqui trocava o capítulo na rolagem vertical, porque o
+	// pointercancel chega sem as coordenadas do dedo (0,0) e o dx
+	// calculado passava dos 40% da largura.
+	function cancelarDeslize() {
+		deslizando = false;
+		soltando = true;
+		deslocamento = 0;
 	}
 	function aoTeclar(evento: KeyboardEvent) {
 		const alvo = evento.target as HTMLElement | null;
@@ -306,17 +493,8 @@
 		if (evento.key === 'ArrowLeft' && data.anterior)
 			void goto(`${base}/biblia/${data.anterior.livro}/${data.anterior.capitulo}`);
 	}
-	function aoRolar() {
-		const atual = window.scrollY;
-		mostrarTopo = atual > 900;
-		window.dispatchEvent(
-			new CustomEvent('tabernaculo:barras-ocultas', { detail: atual > 240 && atual > ultimoScroll + 8 })
-		);
-		if (Math.abs(atual - ultimoScroll) > 8) ultimoScroll = atual;
-	}
-	$effect(() => () => window.dispatchEvent(new CustomEvent('tabernaculo:barras-ocultas', { detail: false })));
 </script>
-<svelte:window onkeydown={aoTeclar} onscroll={aoRolar} />
+<svelte:window onkeydown={aoTeclar} />
 
 <svelte:head>
 	<title>{data.livro.nome} {data.capitulo} | Tabernáculo</title>
@@ -340,11 +518,12 @@
 		<Icone nome="chevronDown" tamanho={20} />
 	</button>
 	<span class="lado acoes">
+		<IndicadorDeVoz />
 		<a class="acao-barra" href="{base}/busca" aria-label="Buscar" title="Buscar">
 			<Icone nome="magnifyingGlass" tamanho={24} />
 		</a>
 		{#if logado}
-			<a class="acao-barra" href="{base}/notas" aria-label="Favoritos e notas" title="Favoritos e notas">
+			<a class="acao-barra" href="{base}/notas?aba=biblia" aria-label="Favoritos e notas" title="Favoritos e notas">
 				<Icone nome="bookmark" tamanho={24} />
 			</a>
 		{/if}
@@ -373,6 +552,7 @@
 				</button>
 			</div>
 			<div class="folha-rolagem">
+				<BaixarAudioDoLivro livro={escolhido} />
 				<div class="capitulos-grade">
 					{#each Array.from({ length: escolhido.capitulos }, (_, i) => i + 1) as capitulo}
 						<button
@@ -473,60 +653,27 @@
 <!-- TabernaculoLeitorDaBiblia: padding 20/8/20/32, cartão de abertura,
      título formal no capítulo 1, displayMedium, filete, voz, título do
      capítulo e versículos com o comentário inline. -->
-<article class="pagina leitor">
-	<div class="cartao-introducao">
-		<button
-			class="cabecalho-introducao"
-			type="button"
-			aria-expanded={introducaoAberta}
-			onclick={alternarIntroducao}
-		>
-			<img class="capa capa-escura" src="{base}/capas/capa_biblia_spurgeon_dark.webp" alt="" />
-			<img class="capa capa-clara" src="{base}/capas/capa_biblia_spurgeon_light.webp" alt="" />
-			<span class="textos-introducao">
-				<strong>{data.tituloIntroducao}</strong>
-				<span class="subtitulo-introducao">Bíblia de Estudo Charles Haddon Spurgeon</span>
-				<span class="aviso-introducao">Obra imaginada, escrita com inteligência artificial no estilo de Spurgeon</span>
-			</span>
-			<span class={{ chevron: true, aberto: introducaoAberta }} aria-hidden="true">
-				<Icone nome="chevronDown" tamanho={24} />
-			</span>
-		</button>
-		{#if introducaoAberta}
-			<div class="corpo-introducao">
-				<hr class="filete-metal filete-introducao" />
-				<div class="voz-introducao">
-					<Player
-						caminho="biblia/introducoes/{data.livro.slug}.mp3"
-						titulo="Introdução de {data.livro.nome}"
-					/>
-				</div>
-				{#if introducao}
-					{#each introducao.sections as secao}
-						<section>
-							<h2>{secao.heading}</h2>
-							{#each secao.body.split(/\n{2,}/) as paragrafo}
-								<p>{paragrafo}</p>
-							{/each}
-						</section>
-					{/each}
-					{#if introducao.quote}
-						<blockquote class="cartao-frase">
-							<p>"{introducao.quote}"</p>
-							{#if introducao.quoteSource}
-								<footer>Charles Spurgeon, {introducao.quoteSource}</footer>
-							{/if}
-						</blockquote>
-					{/if}
-				{:else if introducaoFalhou}
-					<p class="falha-introducao">
-						Não foi possível carregar a introdução aqui.
-						<a href="{base}/biblia/{data.livro.slug}/introducao">Abrir a introdução</a>
-					</p>
-				{/if}
-			</div>
-		{/if}
-	</div>
+<!-- Alça de deslize na borda esquerda, só em aparelho de toque: mais
+     forte na primeira vez, sutil depois, nunca some. -->
+<span
+	class={['alca-de-deslize', { 'primeira-vez': !deslizeUsado }]}
+	title="Deslize para trocar capítulo"
+	aria-hidden="true"
+>
+	<Icone nome="gripVertical" tamanho={deslizeUsado ? 16 : 20} />
+</span>
+
+<article
+	class={['pagina', 'leitor', { soltando }]}
+	style="transform: translateX({deslocamento}px)"
+	onpointerdown={comecarDeslize}
+	onpointermove={moverDeslize}
+	onpointerup={terminarDeslize}
+	onpointercancel={cancelarDeslize}
+>
+	{#key data.livro.slug}
+		<IntroducaoDeLivro livro={data.livro} />
+	{/key}
 
 	{#if data.capitulo === 1}
 		<p class="titulo-formal">{data.tituloFormal}</p>
@@ -549,10 +696,12 @@
 			     no texto abre a folha de ações; toque longo abre a
 			     multi-seleção e, dentro dela, o toque marca e desmarca.
 			     Antes só o número respondia, e o texto não fazia nada. -->
-			<p
+			<div
 				id="v{numero}"
 				class={{
-					destaque: Number(numero) >= versiculoDestaque && Number(numero) <= versiculoFinalDestaque,
+					linha: true,
+					destaque: versiculoDestaque > 0 && Number(numero) >= versiculoDestaque && Number(numero) <= versiculoFinalDestaque,
+					'fora-da-faixa': versiculoDestaque > 0 && (Number(numero) < versiculoDestaque || Number(numero) > versiculoFinalDestaque),
 					marcado: logado && marcados.has(Number(numero)),
 					selecionado: selecionados.has(Number(numero))
 				}}
@@ -571,17 +720,27 @@
 				onpointerleave={cancelarLongo}
 				oncontextmenu={(evento) => menuLongo(numero, evento)}
 			>
-				<span class="numero" aria-hidden="true">{numero}</span>{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
-						><Icone nome="solidBookmark" tamanho={11} /></span
-					>{/if}{#each segmentos(numero, texto) as parte}{#if parte.divina}<span class="fala-divina"
-							>{parte.texto}</span
-						>{:else}{parte.texto}{/if}{/each}
-			</p>
+				<p class="texto-versiculo">
+					<span class="numero" aria-hidden="true">{numero}</span>{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
+							><Icone nome="solidBookmark" tamanho={11} /></span
+						>{/if}{#each segmentos(numero, texto) as parte}{#if parte.divina}<span class="fala-divina"
+								>{parte.texto}</span
+							>{:else}{parte.texto}{/if}{/each}
+				</p>
+				{#if logado && notas[Number(numero)]}
+					<p class="nota-versiculo">
+						<span class="nota-icone" aria-hidden="true"><Icone nome="penToSquare" tamanho={15} /></span>
+						<span>{notas[Number(numero)]}</span>
+					</p>
+				{/if}
+			</div>
 			{#if comentarioAtivo && comentarioNoTexto && comentarios[numero]}
 				<aside class="comentario" aria-label="Comentário no estilo de Spurgeon">
 					<Player
 						caminho="biblia/comentarios/{data.livro.slug}/{data.capitulo}-{numero}.mp3"
 						titulo="{data.livro.nome} {data.capitulo}:{numero}, comentário"
+						oQueOuvir="o comentário"
+						mostrarSemRede={false}
 					/>
 					<p>{comentarios[numero]}</p>
 				</aside>
@@ -591,9 +750,30 @@
 
 	<AcoesDeLeitura
 		bind:aberto={folhaAberta}
-		titulo={versiculoSelecionado ? `${data.livro.nome} ${data.capitulo}:${versiculoSelecionado}` : ''}
-		texto={textoSelecionado()}
+		titulo={versiculoSelecionado ? `${nomeNaReferencia(data.livro)} ${data.capitulo}:${versiculoSelecionado}` : ''}
+		texto={versiculoSelecionado
+			? `"${data.versiculos[String(versiculoSelecionado)] ?? ''}"\n${nomeNaReferencia(data.livro)} ${data.capitulo}:${versiculoSelecionado}`
+			: ''}
+		textoCompleto={versiculoSelecionado
+			? `"${data.versiculos[String(versiculoSelecionado)] ?? ''}"\n${nomeNaReferencia(data.livro)} ${data.capitulo}:${versiculoSelecionado}\n${typeof location !== 'undefined' ? location.origin : ''}${base}/ler/${data.livro.slug}/${data.capitulo}?versiculos=${versiculoSelecionado}`
+			: ''}
 		link={versiculoSelecionado ? `${typeof location !== 'undefined' ? location.origin : ''}${base}/ler/${data.livro.slug}/${data.capitulo}?versiculos=${versiculoSelecionado}` : undefined}
+		cartao={versiculoSelecionado
+			? {
+					texto: `"${data.versiculos[String(versiculoSelecionado)] ?? ''}"`,
+					referencia: `${nomeNaReferencia(data.livro)} ${data.capitulo}:${versiculoSelecionado}`
+				}
+			: undefined}
+		comentario={comentarioAtivo && versiculoSelecionado
+			? {
+					texto: comentarios[String(versiculoSelecionado)] ?? '',
+					carregando: comentariosCarregando,
+					juntoAoTexto: comentarioNoTexto,
+					caminhoAudio: `biblia/comentarios/${data.livro.slug}/${data.capitulo}-${versiculoSelecionado}.mp3`,
+					tituloAudio: `${data.livro.nome} ${data.capitulo}:${versiculoSelecionado}, comentário`,
+					referencia: `${nomeNaReferencia(data.livro)} ${data.capitulo}:${versiculoSelecionado}`
+				}
+			: undefined}
 		{logado}
 		favoritado={versiculoSelecionado ? marcados.has(versiculoSelecionado) : false}
 		notaInicial={nota}
@@ -629,7 +809,14 @@
 			</button>
 		</div>
 	{/if}
-	{#if avisoSelecao}<p class="aviso-selecao" role="status">{avisoSelecao}</p>{/if}
+	{#if avisoDoDia}
+		<AvisoComDesfazer
+			texto={avisoDoDia.texto}
+			rotuloDaAcao={avisoDoDia.rotulo}
+			aoAgir={avisoDoDia.aoAgir}
+			aoFechar={() => (avisoDoDia = null)}
+		/>
+	{/if}
 
 	{#if data.proximo}
 		<p class="proximo">
@@ -640,11 +827,6 @@
 		</p>
 	{/if}
 
-	{#if mostrarTopo}
-		<button class="voltar-topo" type="button" aria-label="Voltar ao topo" title="Voltar ao topo" onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-			<Icone nome="arrowUp" tamanho={20} />
-		</button>
-	{/if}
 	<!-- TabernaculoBarraDeCapitulo: chevrons nas pontas, padding 12/4. -->
 	<nav class="barra-de-capitulo" aria-label="Capítulos vizinhos">
 		{#if data.anterior}
@@ -697,13 +879,6 @@
 	}
 	.barra-selecao button:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.barra-selecao button:active { background: rgb(from var(--metal) r g b / 0.16); }
-	.aviso-selecao {
-		position: fixed; left: 50%; transform: translateX(-50%);
-		bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 31;
-		margin: 0; padding: 10px 16px; border-radius: 999px;
-		background: var(--superficie-alta); color: var(--texto);
-		border: 1px solid var(--traco); white-space: nowrap;
-	}
 	.barra-capitulo {
 		position: sticky;
 		top: 0;
@@ -876,117 +1051,7 @@
 		font-weight: 600;
 	}
 
-	.leitor { padding-inline: 20px; }
-
-	/* TabernaculoAberturaDeLivro: cartão com margem inferior de 24,
-	   cabeçalho tocável que expande a introdução ali mesmo. */
-	.cartao-introducao {
-		margin-bottom: 24px;
-		border: 1px solid var(--borda);
-		border-radius: 14px;
-		background: var(--superficie);
-	}
-	.cabecalho-introducao {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		width: 100%;
-		padding: 16px;
-		border: 0;
-		border-radius: 14px;
-		background: transparent;
-		color: var(--texto);
-		text-align: left;
-		cursor: pointer;
-	}
-	.cabecalho-introducao:hover { background: rgb(from var(--metal) r g b / 0.05); }
-	.cabecalho-introducao:active { background: rgb(from var(--metal) r g b / 0.12); }
-	.capa {
-		width: 78px;
-		height: 104px;
-		border-radius: 3px;
-		object-fit: cover;
-		flex: none;
-	}
-	.capa-clara { display: none; }
-	:global(:root[data-theme='claro']) .capa-clara { display: block; }
-	:global(:root[data-theme='claro']) .capa-escura { display: none; }
-	.textos-introducao {
-		display: grid;
-		flex: 1;
-		min-width: 0;
-	}
-	.textos-introducao strong {
-		font-family: 'Cinzel', serif;
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--metal);
-	}
-	.subtitulo-introducao {
-		margin-top: 4px;
-		font-size: 12px;
-		line-height: 1.4;
-		color: var(--texto-suave);
-	}
-	.aviso-introducao {
-		margin-top: 4px;
-		font-size: 13px;
-		line-height: 1.45;
-		color: var(--texto-suave);
-	}
-	.chevron {
-		color: var(--metal);
-		flex: none;
-		transition: transform 0.22s ease-out;
-	}
-	.chevron.aberto { transform: rotate(180deg); }
-	@media (min-width: 720px) {
-		.capa { width: 109.2px; height: 145.6px; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.chevron { transition: none; }
-	}
-	/* _IntroducaoAberta: padding 16/0/16/16, filete, voz, seções. */
-	.corpo-introducao { padding: 0 16px 16px; }
-	.filete-introducao { margin: 0 0 16px; }
-	.voz-introducao { margin-bottom: 16px; }
-	.voz-introducao :global(.player) { margin: 0; }
-	.corpo-introducao section { margin-bottom: 12px; }
-	.corpo-introducao section h2 {
-		margin-bottom: 8px;
-		font-size: 19px;
-	}
-	.corpo-introducao section p {
-		margin: 0 0 10px;
-		font-size: 15px;
-		line-height: 1.7;
-	}
-	.cartao-frase {
-		margin: 0;
-		padding: 14px;
-		border-left: 3px solid var(--metal);
-		border-radius: 10px;
-		background: var(--superficie-alta);
-	}
-	.cartao-frase p {
-		margin: 0;
-		font-size: 15px;
-		font-style: italic;
-		line-height: 1.6;
-		color: var(--metal-claro);
-	}
-	.cartao-frase footer {
-		margin-top: 8px;
-		font-size: 12px;
-		line-height: 1.4;
-		color: var(--texto-suave);
-	}
-	.falha-introducao {
-		margin: 0;
-		font-size: 15px;
-		line-height: 1.5;
-	}
+	.leitor { padding-inline: 20px; touch-action: pan-y; }
 
 	/* Título formal só no capítulo 1: bodySmall itálico, sp4 abaixo. */
 	.titulo-formal {
@@ -1014,7 +1079,7 @@
 
 	/* TabernaculoLinhaDeVersiculo: padding 12/6, raio 12, bodyLarge
 	   17/1,6, sem borda em repouso; o fio só entra no selecionado. */
-	.versiculos p {
+	.versiculos .linha {
 		margin: 0;
 		padding: 12px 6px;
 		border-radius: 12px;
@@ -1026,14 +1091,16 @@
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
-		touch-action: manipulation;
+		/* pan-y: a rolagem vertical é do navegador, o arrasto horizontal
+		   chega como pointer para virar o capítulo. */
+		touch-action: pan-y;
 		-webkit-tap-highlight-color: transparent;
 	}
-	.versiculos p:focus-visible { outline: 2px solid var(--metal); outline-offset: -2px; }
-	.versiculos p:hover { background: rgb(from var(--metal) r g b / 0.04); }
-	.versiculos p.marcado { background: rgb(from var(--traco) r g b / 0.18); }
-	.versiculos p.destaque { background: rgb(from var(--metal) r g b / 0.16); }
-	.versiculos p.selecionado {
+	.versiculos .linha:focus-visible { outline: 2px solid var(--metal); outline-offset: -2px; }
+	.versiculos .linha:hover { background: rgb(from var(--metal) r g b / 0.04); }
+	.versiculos .linha.marcado { background: rgb(from var(--traco) r g b / 0.18); }
+	.versiculos .linha.destaque { background: rgb(from var(--metal) r g b / 0.16); }
+	.versiculos .linha.selecionado {
 		background: var(--superficie-alta);
 		box-shadow: inset 0 0 0 1.5px var(--metal);
 	}
@@ -1056,33 +1123,65 @@
 	}
 	.fala-divina { color: var(--carmim); }
 
-	.painel-nota {
-		margin: 0 6px 12px;
-		padding: 12px;
-		border-left: 3px solid var(--metal);
-		border-radius: 10px;
-		background: var(--superficie-alta);
+	.texto-versiculo { margin: 0; }
+	/* Fora do recorte esmaecido, mas legível (leitor_da_biblia.dart):
+	   texto a 75%, fala divina a 80% fora e 90% dentro do destaque,
+	   número fora da faixa na cor suave. */
+	.versiculos .linha.fora-da-faixa { color: rgb(from var(--texto) r g b / 0.75); }
+	.versiculos .linha.fora-da-faixa .numero { color: var(--texto-suave); }
+	.versiculos .linha.fora-da-faixa .fala-divina { color: rgb(from var(--carmim) r g b / 0.8); }
+	.versiculos .linha.destaque .fala-divina { color: rgb(from var(--carmim) r g b / 0.9); }
+	/* Nota sob o versículo: ícone do metal e texto itálico suave. */
+	.nota-versiculo {
+		display: flex;
+		align-items: flex-start;
+		gap: 6px;
+		margin: 6px 0 0;
+		font-size: 13px;
+		font-style: italic;
+		line-height: 1.5;
+		color: var(--texto-suave);
 	}
-	.rotulo-nota {
-		margin: 0 0 8px;
-		font-size: 12px;
-		font-weight: 700;
-		line-height: 1.4;
+	.nota-icone {
+		flex: none;
+		margin-top: 2px;
 		color: var(--metal);
 	}
-	.campo-nota {
-		display: grid;
-		gap: 4px;
-		color: var(--texto-suave);
-		font-size: 12px;
-		line-height: 1.4;
+
+	/* Alça de deslize (alca_de_deslize.dart): borda esquerda, gradiente
+	   do metal para transparente, só em aparelho de toque. */
+	.alca-de-deslize {
+		display: none;
 	}
-	.acoes-nota {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 12px;
+	@media (pointer: coarse) {
+		.alca-de-deslize {
+			position: fixed;
+			left: 0;
+			top: 50%;
+			transform: translateY(-50%);
+			z-index: 8;
+			display: grid;
+			place-items: center;
+			width: 24px;
+			height: 96px;
+			color: var(--metal);
+			opacity: 0.45;
+			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.22), transparent);
+			pointer-events: none;
+		}
+		.alca-de-deslize.primeira-vez {
+			height: 128px;
+			opacity: 0.9;
+			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.4), transparent);
+		}
 	}
+	.leitor.soltando {
+		transition: transform 0.22s ease-out;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.leitor.soltando { transition: none; }
+	}
+
 	/* Comentário inline: caixa de citação sem fundo, fio de 3 do metal,
 	   bodySmall 13/1,5 na cor de apoio, sp8 acima do versículo. */
 	.comentario {

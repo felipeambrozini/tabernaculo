@@ -1,24 +1,70 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { diaLocal, duracaoDaAberturaCompleta, esperaDaAbertura } from '../src/lib/abertura.ts';
+import {
+	diaLocal,
+	duracaoDaAberturaCompleta,
+	esperaDaAbertura,
+	modoDaAbertura,
+	modosDaAbertura
+} from '../src/lib/abertura.ts';
+
+test('padrão é a primeira do dia, e valor torto volta ao padrão', () => {
+	assert.equal(modoDaAbertura(null), 'primeira-do-dia');
+	assert.equal(modoDaAbertura('primeira-do-dia'), 'primeira-do-dia');
+	assert.equal(modoDaAbertura('sempre'), 'sempre');
+	assert.equal(modoDaAbertura('nunca'), 'nunca');
+	assert.equal(modoDaAbertura('as-vezes'), 'primeira-do-dia');
+	assert.deepEqual(
+		modosDaAbertura.map((opcao) => opcao.rotulo),
+		['Sempre', 'Primeira do dia', 'Nunca']
+	);
+});
 
 test('primeira vez do dia espera a abertura inteira', () => {
 	assert.equal(duracaoDaAberturaCompleta, 1500);
-	assert.equal(esperaDaAbertura(null, '2026-12-30', 200, false), duracaoDaAberturaCompleta - 200);
 	assert.equal(
-		esperaDaAbertura('2026-12-29', '2026-12-30', 0, false),
+		esperaDaAbertura('primeira-do-dia', null, '2026-12-30', 200, false),
+		duracaoDaAberturaCompleta - 200
+	);
+	assert.equal(
+		esperaDaAbertura('primeira-do-dia', '2026-12-29', '2026-12-30', 0, false),
 		duracaoDaAberturaCompleta
 	);
 });
 
 test('nas próximas do dia a abertura sai rápida', () => {
-	assert.equal(esperaDaAbertura('2026-12-30', '2026-12-30', 200, false), 0);
+	assert.equal(esperaDaAbertura('primeira-do-dia', '2026-12-30', '2026-12-30', 200, false), 0);
 });
 
-test('menos movimento nunca espera, e carregamento lento não espera de novo', () => {
-	assert.equal(esperaDaAbertura(null, '2026-12-30', 200, true), 0);
-	assert.equal(esperaDaAbertura(null, '2026-12-30', duracaoDaAberturaCompleta + 500, false), 0);
+test('sempre espera a abertura inteira, mesmo já tendo visto hoje', () => {
+	assert.equal(
+		esperaDaAbertura('sempre', '2026-12-30', '2026-12-30', 200, false),
+		duracaoDaAberturaCompleta - 200
+	);
+	assert.equal(esperaDaAbertura('sempre', null, '2026-12-30', 0, false), duracaoDaAberturaCompleta);
+});
+
+test('nunca não espera, nem na primeira vez do dia', () => {
+	assert.equal(esperaDaAbertura('nunca', null, '2026-12-30', 0, false), 0);
+	assert.equal(esperaDaAbertura('nunca', '2026-12-29', '2026-12-30', 200, false), 0);
+});
+
+test('menos movimento nunca espera, em nenhum modo', () => {
+	for (const modo of ['sempre', 'primeira-do-dia', 'nunca']) {
+		assert.equal(esperaDaAbertura(modo, null, '2026-12-30', 200, true), 0, modo);
+	}
+});
+
+test('carregamento lento não espera de novo', () => {
+	assert.equal(
+		esperaDaAbertura('primeira-do-dia', null, '2026-12-30', duracaoDaAberturaCompleta + 500, false),
+		0
+	);
+	assert.equal(
+		esperaDaAbertura('sempre', null, '2026-12-30', duracaoDaAberturaCompleta + 500, false),
+		0
+	);
 });
 
 test('dia local, não UTC: virada do dia no fuso de quem usa', () => {
@@ -29,6 +75,12 @@ test('dia local, não UTC: virada do dia no fuso de quem usa', () => {
 test('abertura nunca trava: saída de emergência no fim da animação', () => {
 	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
 	assert.match(html, /getElementById\('carregando'\)\?\.remove\(\);[\s\S]*?\}, 1500\);/);
+});
+
+test('no modo nunca a abertura nem aparece: o app.html a esconde antes de pintar', () => {
+	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+	assert.match(html, /localStorage\.getItem\('tabernaculo-abertura'\) === 'nunca'/);
+	assert.match(html, /:root\[data-abertura='nunca'\] #carregando \{ display: none; \}/);
 });
 
 test('navegação é rede primeiro, para o HTML velho não travar a abertura', () => {

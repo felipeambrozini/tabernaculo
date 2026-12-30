@@ -1,6 +1,6 @@
-import { base } from '#lib/base.ts';
-import { redirect } from '@sveltejs/kit';
+import type { PageLoad } from './$types';
+
+// Id só existe no aparelho/conta: nada para pré-renderizar.
 export const prerender = false;
-export function load({ params }: { params: { id: string } }) {
-	redirect(307, `${base}/conversas?persona=felipe-ambrozini&conversa=${encodeURIComponent(params.id)}`);
-}
+
+export const load: PageLoad = ({ params }) => ({ id: params.id });

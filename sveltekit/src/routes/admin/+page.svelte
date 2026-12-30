@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Barra from '#lib/Barra.svelte';
+	import { base } from '#lib/base.ts';
+	import { goto } from '$app/navigation';
 	import Icone from '#lib/Icone.svelte';
 	import Candeia from '#lib/Candeia.svelte';
 	import {
@@ -176,6 +178,14 @@
 			vivo = false;
 			cancelar?.();
 		};
+	});
+
+	// Link direto de quem não é o dono volta para a Hoje, sem mostrar
+	// o motivo (redirect do main.dart).
+	$effect(() => {
+		if (usuario !== undefined && !ehAdmin) {
+			void goto(`${base}/hoje`, { replaceState: true });
+		}
 	});
 
 	// As escutas do painel só abrem para o dono: nenhuma outra conta
@@ -411,6 +421,7 @@
 							aria-label="E-mail para liberar"
 							aria-invalid={erroDoEmail ? 'true' : undefined}
 							autocomplete="email"
+							autofocus
 							autocapitalize="none"
 							autocorrect="off"
 							spellcheck="false"

@@ -156,6 +156,21 @@
     body em vez de limpá-lo, então ela ficaria por cima do app. O evento
     flutter-first-frame é o gancho de quando há o que mostrar embaixo.
   -->
+  <script>
+    // Animação de abertura desligada na folha de ajustes: nem aparece,
+    // para não piscar antes de o primeiro quadro tirá-la (ver o script
+    // do flutter-first-frame). A escolha mora no shared_preferences,
+    // que na web grava string como JSON entre aspas em `flutter.` +
+    // chave (Estado.chaveDaAbertura). O CSS abaixo esconde pelo atributo.
+    try {
+      var aberturaEscolhida = JSON.parse(
+        window.localStorage.getItem('flutter.abertura') || 'null'
+      );
+      if (aberturaEscolhida === 'nunca') {
+        document.documentElement.dataset.abertura = 'nunca';
+      }
+    } catch (_) {}
+  </script>
   <style>
     /* Claro por padrão e escuro por consulta de mídia, para o primeiro frame já
        sair na cor que o app vai assumir. Com uma cor fixa, metade das pessoas
@@ -167,10 +182,12 @@
     }
     /* O Tabernáculo se ergue enquanto o Flutter carrega: chão, colunas, viga,
        telhado, cortina, chama e nome. O primeiro quadro a corta, sem o app
-       esperar a animação, menos na primeira vez do dia, em que ela fica até
-       o fim para dar tempo de ver (ver o script do flutter-first-frame).
-       Sem `animation`, cada peça já está no lugar: é o que vê quem pede menos
-       movimento. */
+       esperar a animação, menos quando a escolha da folha de ajustes manda
+       ela ficar até o fim para dar tempo de ver (sempre, ou só na primeira
+       vez do dia; ver o script do flutter-first-frame). No modo nunca, o
+       script acima marca o <html> e ela nem aparece. Sem `animation`, cada
+       peça já está no lugar: é o que vê quem pede menos movimento. */
+    html[data-abertura="nunca"] #carregando { display: none; }
     #carregando {
       position: fixed;
       inset: 0;
@@ -342,16 +359,21 @@
       });
     })();
 
-    // A abertura sai no primeiro quadro, menos na primeira vez do dia:
-    // aí ela fica até a animação inteira passar e sai nesse instante
-    // (o nome termina aos 1,5s, sem respiração nem esmaecimento depois),
-    // porque o carregamento
-    // rápido cortava antes de dar para ver. O dia local só é gravado
-    // quando a abertura completa termina: fechar no meio não gasta a vez
-    // do dia. Quem pede menos movimento nunca espera, e sem
-    // armazenamento a saída é a rápida de sempre. A chave tem o sufixo
-    // do Flutter porque a v2 mora no mesmo domínio e cada uma tem a sua
-    // primeira vez do dia.
+    // A abertura sai no primeiro quadro, menos quando a escolha da
+    // folha de ajustes manda ela ficar até a animação inteira passar:
+    // sempre, ou só na primeira vez do dia (o padrão). Aí ela sai nesse
+    // instante (o nome termina aos 1,5s, sem respiração nem
+    // esmaecimento depois), porque o carregamento rápido cortava antes
+    // de dar para ver. No nunca ela nem aparece (script no <head>) e
+    // some direto, sem esmaecer. O dia local só é gravado quando a
+    // abertura completa termina: fechar no meio não gasta a vez do dia,
+    // e no nunca nada se grava, para voltar à primeira do dia ainda
+    // valer hoje. Quem pede menos movimento nunca espera, em nenhum
+    // modo, e sem armazenamento a saída é a rápida de sempre. A chave
+    // do dia tem o sufixo do Flutter porque a v2 mora no mesmo domínio
+    // e cada uma tem a sua primeira vez do dia. A escolha mora no
+    // shared_preferences (`flutter.abertura`, string como JSON; ver
+    // Estado.chaveDaAbertura), com os mesmos valores da v2.
     window.addEventListener('flutter-first-frame', function () {
       const abertura = document.getElementById('carregando');
       if (!abertura) return;
@@ -359,20 +381,31 @@
       const hoje = agora.getFullYear() + '-' +
         String(agora.getMonth() + 1).padStart(2, '0') + '-' +
         String(agora.getDate()).padStart(2, '0');
+      let modo = 'primeira-do-dia';
       let espera = 0;
       try {
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-            window.localStorage.getItem('tabernaculo:abertura-dia:flutter') !== hoje) {
+        const escolhido = JSON.parse(
+          window.localStorage.getItem('flutter.abertura') || 'null'
+        );
+        if (escolhido === 'sempre' || escolhido === 'nunca') modo = escolhido;
+        if (modo !== 'nunca' &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            (modo === 'sempre' ||
+             window.localStorage.getItem(
+               'tabernaculo:abertura-dia:flutter') !== hoje)) {
           espera = Math.max(0, 1500 - performance.now());
         }
       } catch (_) {
         espera = 0;
       }
       function sair() {
-        try {
-          window.localStorage.setItem('tabernaculo:abertura-dia:flutter', hoje);
-        } catch (_) {}
-        if (espera > 0) {
+        if (modo !== 'nunca') {
+          try {
+            window.localStorage.setItem(
+              'tabernaculo:abertura-dia:flutter', hoje);
+          } catch (_) {}
+        }
+        if (espera > 0 || modo === 'nunca') {
           abertura.remove();
           return;
         }

@@ -155,7 +155,13 @@ for (const obra of OBRAS_EXTRAS) {
 			capitulos: indice.capitulos.map((capitulo, i) => ({
 				titulo: capitulo.titulo,
 				arquivo: `${i + 1}.json`,
-				inicio: capitulo.inicio ?? []
+				inicio: capitulo.inicio ?? [],
+				// Metadados do sumário (busca e filtros da revista e dos
+				// púlpitos, como no Flutter): sem eles a folha de tema/ano
+				// e a busca por número nascem vazias.
+				...(capitulo.numero != null ? { numero: capitulo.numero } : {}),
+				...(capitulo.ano != null ? { ano: capitulo.ano } : {}),
+				...(capitulo.tema ? { tema: capitulo.tema } : {})
 			}))
 		})
 	);

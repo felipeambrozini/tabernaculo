@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
 	import Barra from '#lib/Barra.svelte';
+	import licencas from '../../lib/licencas-geradas.json';
+
+	// Pacotes de produção com a licença de cada um, gerados do
+	// package-lock por scripts/gerar-licencas.mjs: a LicensePage do
+	// Flutter lista os pacotes do pub, aqui os do npm.
+	const pacotes = licencas.pacotes;
+	const textos = licencas.textos;
 
 	// Igual à LicensePage do Flutter (Sobre → Licenças de código
 	// aberto): as fontes empacotadas com o aviso de copyright de cada
@@ -44,14 +51,17 @@
 			{#if ofl}<pre>{ofl}</pre>{/if}
 		</details>
 	{/each}
-	<details>
-		<summary>Font Awesome Free</summary>
-		<p>
-			Ícones Font Awesome Free, de Fonticons, Inc., sob CC BY 4.0
-			(https://creativecommons.org/licenses/by/4.0/); fontes sob SIL
-			OFL 1.1 e código sob MIT.
-		</p>
-	</details>
+	{#each pacotes as pacote (pacote.nome + pacote.versao)}
+		<details>
+			<summary>{pacote.nome}</summary>
+			<p class="pacote-meta">
+				{#if pacote.versao}Versão {pacote.versao}{/if}
+				{#if pacote.versao && pacote.licenca} · {/if}
+				{#if pacote.licenca}{pacote.licenca}{/if}
+			</p>
+			{#if pacote.texto >= 0}<pre>{textos[pacote.texto]}</pre>{/if}
+		</details>
+	{/each}
 </article>
 
 <style>
@@ -84,6 +94,10 @@
 		margin: 10px 0 16px;
 		font-size: 17px;
 		line-height: 1.7;
+	}
+	.pacote-meta {
+		font-size: 14px;
+		color: var(--texto-suave);
 	}
 	pre {
 		white-space: pre-wrap;

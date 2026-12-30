@@ -6,9 +6,20 @@ import {
 	copiaLocal,
 	copiaPlanosLocal,
 	fundirCopia,
+	fundirLembretes,
 	fundirPlanos,
+	fundirUsoDasConversas,
+	lembretesLocais,
 	type Copia,
-	type CopiaPlanos, fundirDestaques, planoAnualDoAno, type Destaque } from '#lib/estado.ts';
+	type CopiaPlanos,
+	type DiaProprio,
+	type ParticipanteDoPlano,
+	type PlanoDoUsuario,
+	fundirDestaques,
+	planoAnualDoAno,
+	type Destaque
+} from '#lib/estado.ts';
+import { fundirLivrosDaConta } from '#lib/livros.ts';
 
 export type Usuario = {
 	uid: string;
@@ -102,11 +113,19 @@ export async function observarUsuario(
 	});
 }
 
-// Login só com Google: Apple na web exige conta de desenvolvedor paga.
-export async function entrar(): Promise<void> {
+export type ProvedorDeEntrada = 'google' | 'apple';
+
+// Google é o caminho de sempre. Apple só aparece na folha de entrar com o
+// interruptor loginAppleAtivo ligado no painel (desligado por padrão, como
+// no Flutter): na web ela exige conta de desenvolvedor paga e o provedor
+// configurado no Firebase, então sem o interruptor nada promete Apple.
+export async function entrar(provedor: ProvedorDeEntrada = 'google'): Promise<void> {
 	const { auth } = await carregar();
-	const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
-	await signInWithPopup(auth, new GoogleAuthProvider());
+	const { GoogleAuthProvider, OAuthProvider, signInWithPopup } = await import('firebase/auth');
+	await signInWithPopup(
+		auth,
+		provedor === 'apple' ? new OAuthProvider('apple.com') : new GoogleAuthProvider()
+	);
 }
 
 function limparDadosPessoaisDoAparelho(): void {
@@ -124,7 +143,11 @@ function limparDadosPessoaisDoAparelho(): void {
 					'tabernaculo:setas-do-rodape',
 					'tabernaculo:velocidade-voz',
 					'tabernaculo:lembretes',
-					'tabernaculo:lembrete-token'
+					'tabernaculo:lembrete-token',
+					// A marca da migração fica: sem ela, o Sair limparia a
+					// v2 e a abertura seguinte ressuscitaria os dados do
+					// Flutter da conta que saiu.
+					'tabernaculo:migracao-flutter-v2'
 				].includes(chave))
 		) {
 			localStorage.removeItem(chave);
@@ -190,79 +213,85 @@ async function sincronizarAgora(uid: string, consentiu: boolean): Promise<void> 
 	const dados = documento.data() ?? {};
 	if (dados.copia) fundirCopia(dados.copia as Partial<Copia>);
 	if (dados.planos) fundirPlanos(dados.planos as Partial<CopiaPlanos>);
-	// Leitura de livros no formato do Flutter:
-	// { versao, livros: { slug: { concluidas, posicao, lidos } }, destaques }.
-	// A v2 antiga gravava só { slug: capitulo }; essa forma é convertida sem
-	// apagar posição, capítulos lidos, voltas ou destaques vindos da v1.
-	type LivroRemoto = {
-		concluidas?: number;
-		posicao?: { capitulo: number; fracao: number; em: number };
-		lidos?: number[];
-		[chave: string]: unknown;
-	};
+	// Leitura de livros no formato do Flutter ({ versao, livros: { slug:
+	// { concluidas, posicao, lidos } }, destaques }, capítulos a partir
+	// de 0): a fusão mora em livros.ts e já grava o resultado neste
+	// aparelho; aqui só monta o campo que sobe, preservando chaves que
+	// esta versão não conhece.
 	const brutoLivros = (dados.livros ?? {}) as Record<string, unknown>;
-	const livrosRemotos = (
-		brutoLivros.livros && typeof brutoLivros.livros === 'object'
-			? brutoLivros.livros
-			: {}
-	) as Record<string, LivroRemoto>;
-	const livros: Record<string, LivroRemoto> = { ...livrosRemotos };
-	for (const [slug, valor] of Object.entries(brutoLivros)) {
-		if (typeof valor === 'number' && valor > 0 && !livros[slug]) {
-			livros[slug] = {
-				concluidas: 0,
-				posicao: { capitulo: valor, fracao: 0, em: 0 },
-				lidos: []
-			};
-		}
-	}
-	for (const [slug, remoto] of Object.entries(livros)) {
-		const capituloRemoto = remoto.posicao?.capitulo ?? 0;
-		const local = Number(localStorage.getItem(`tabernaculo:livro:${slug}`) ?? 0);
-		if (capituloRemoto > local) {
-			localStorage.setItem(`tabernaculo:livro:${slug}`, String(capituloRemoto));
-		}
-	}
-	for (let i = 0; i < localStorage.length; i++) {
-		const chave = localStorage.key(i) ?? '';
-		if (!chave.startsWith('tabernaculo:livro:')) continue;
-		const slug = chave.slice('tabernaculo:livro:'.length);
-		const capitulo = Number(localStorage.getItem(chave) ?? 0);
-		if (!slug || !(capitulo > 0)) continue;
-		const atual = livros[slug] ?? { concluidas: 0, lidos: [] };
-		const posicaoAtual = atual.posicao;
-		livros[slug] = {
-			...atual,
-			concluidas: atual.concluidas ?? 0,
-			posicao:
-				posicaoAtual && posicaoAtual.capitulo >= capitulo
-					? posicaoAtual
-					: { capitulo, fracao: 0, em: Date.now() },
-			lidos: [...new Set(atual.lidos ?? [])].sort((a, b) => a - b)
-		};
-	}
 	const campoLivros = {
 		...Object.fromEntries(
-			Object.entries(brutoLivros).filter(([, valor]) => typeof valor !== 'number')
+			Object.entries(brutoLivros).filter(
+				([chave, valor]) => typeof valor !== 'number' && chave !== 'livros' && chave !== 'destaques'
+			)
 		),
 		versao: typeof brutoLivros.versao === 'number' ? brutoLivros.versao : 1,
-		livros,
-		destaques: fundirDestaques(Array.isArray(brutoLivros.destaques) ? brutoLivros.destaques as Destaque[] : [])
+		livros: fundirLivrosDaConta(brutoLivros),
+		destaques: fundirDestaques(
+			Array.isArray(brutoLivros.destaques) ? (brutoLivros.destaques as Destaque[]) : []
+		)
 	};
-	// Uso das Conversas: usadas se somam e nunca voltam.
-	const usoRemoto = (dados.usoDasConversas ?? {}) as { usadas?: string[]; foraDoMenu?: boolean; foraDoMenuEm?: number };
-	const usadas = [...new Set([...(usoRemoto.usadas ?? []), ...JSON.parse(localStorage.getItem('tabernaculo:conversas-usadas') ?? '[]')])].sort();
-	localStorage.setItem('tabernaculo:conversas-usadas', JSON.stringify(usadas));
+	// Lembretes no campo próprio `lembretes`, como no Flutter
+	// (serializarLembretes/fundirLembretes): a fusão é pelo alteradoEm.
+	// A segunda via dentro da cópia (v2 antiga) já fundiu em fundirCopia
+	// acima; o campo próprio funde depois e vence em empate de carimbo
+	// por ser a fonte atual. Se o que desceu mudou ativo/horários, o
+	// cadastro deste aparelho acompanha: ligado rearma (sem pedir
+	// permissão de novo; sem permissão, fica a preferência e nada
+	// aparece aqui), desligado apaga o cadastro. Import dinâmico para
+	// lembretes.ts, que importa este arquivo, não fechar um ciclo.
+	const lembretesAntes = lembretesLocais();
+	if (fundirLembretes(dados.lembretes as Record<string, unknown> | undefined)) {
+		void (async () => {
+			const { lerCadastroDeLembretes } = await import('./lembretes.ts');
+			const cadastro = lerCadastroDeLembretes();
+			if (cadastro.ativo) {
+				if ('Notification' in window && Notification.permission === 'granted') {
+					await ativarLembretes(cadastro).catch(() => {});
+				}
+			} else if (lembretesAntes?.ativo === true) {
+				await desativarLembretes().catch(() => {});
+			}
+		})().catch(() => {});
+	}
+	const lembretesParaConta = lembretesLocais();
+	// Uso das Conversas: usadas se somam e nunca voltam; foraDoMenu é a
+	// escolha mais nova que vence (UsoDasConversas do Flutter).
+	const usoDasConversas = fundirUsoDasConversas(
+		dados.usoDasConversas as
+			| { usadas?: string[]; foraDoMenu?: boolean; foraDoMenuEm?: number }
+			| undefined
+	);
 
+	// Conversas no campo próprio `conversas`, como mapa, igual ao Flutter
+	// (_empurrarCampo grava o json.decode do serializado, e o
+	// firestore.rules exige `conversas is map`). Ler só string aqui fazia
+	// o histórico da conta ser ignorado e a string com só o local ser
+	// recusada pelas regras, derrubando o setDoc inteiro da sincronia.
+	// Remoto ilegível (null): o campo fica fora deste envio e o que a
+	// conta tem não é sobrescrito.
+	const conversasDaConta = fundirConversas(dados.conversas);
 	const campos: Record<string, unknown> = {
 		copia: { ...((dados.copia ?? {}) as Record<string, unknown>), ...copiaLocal() },
 		planos: { ...((dados.planos ?? {}) as Record<string, unknown>), ...copiaPlanosLocal() },
 		livros: campoLivros,
-		conversas: fundirConversas(typeof dados.conversas === 'string' ? dados.conversas : ''),
-		usoDasConversas: { ...usoRemoto, usadas, foraDoMenu: usoRemoto.foraDoMenu ?? false, foraDoMenuEm: usoRemoto.foraDoMenuEm ?? 0 },
+		...(conversasDaConta ? { conversas: conversasDaConta } : {}),
+		usoDasConversas: {
+			...((dados.usoDasConversas ?? {}) as Record<string, unknown>),
+			...usoDasConversas
+		},
+		...(lembretesParaConta ? { lembretes: lembretesParaConta } : {}),
 		atualizadoEm: serverTimestamp()
 	};
-	const mergeFields = ['copia', 'planos', 'livros', 'conversas', 'usoDasConversas', 'atualizadoEm'];
+	const mergeFields = [
+		'copia',
+		'planos',
+		'livros',
+		...(conversasDaConta ? ['conversas'] : []),
+		'usoDasConversas',
+		...(lembretesParaConta ? ['lembretes'] : []),
+		'atualizadoEm'
+	];
 	if (consentiu && !dados.consentimento) {
 		campos.consentimento = {
 			em: serverTimestamp(),
@@ -288,6 +317,9 @@ export async function denunciar(dados: {
 	pergunta: string;
 	resposta: string;
 	motivo: string;
+	detalhe?: string;
+	conversaId?: string;
+	mensagemId?: string;
 }): Promise<void> {
 	const { auth, db } = await carregar();
 	if (!auth.currentUser) throw new Error('sem conta');
@@ -296,10 +328,10 @@ export async function denunciar(dados: {
 		uid: auth.currentUser.uid,
 		criadoEm: serverTimestamp(),
 		motivo: dados.motivo,
-		detalhe: '',
+		detalhe: (dados.detalhe ?? '').slice(0, 1000),
 		persona: dados.persona.slice(0, 40),
-		conversaId: '',
-		mensagemId: '',
+		conversaId: (dados.conversaId ?? '').slice(0, 100),
+		mensagemId: (dados.mensagemId ?? '').slice(0, 100),
 		pergunta: dados.pergunta.slice(0, 20000),
 		resposta: dados.resposta.slice(0, 30000),
 		versao: 'sveltekit',
@@ -528,27 +560,244 @@ export async function ehConvidado(email: string): Promise<boolean> {
 	return foto.exists();
 }
 
-export async function compartilharPlano(uid: string, plano: { id: string; titulo: string; livros: string[]; dias: number; origem?: string }): Promise<string> {
+// --- plano compartilhado (planos_nuvem.dart do Flutter) --- //
+// Documento planos/{id}: titulo, livros, dias, origem,
+// incluirDevocionais, devocionalAntes, diasProprios (quando os dias são
+// escritos à mão), criadoPor, criadoEm, revisao (quando o criador troca
+// livros/dias) e participantes { uid: { nome, lidos, revisao? } }.
+
+export type PlanoCompartilhado = {
+	id: string;
+	titulo: string;
+	livros: string[];
+	dias: number;
+	origem: string;
+	incluirDevocionais: boolean;
+	devocionalAntes: boolean;
+	criadoPor: string | null;
+	criadoEm: number;
+	diasProprios?: DiaProprio[];
+	participantes: ParticipanteDoPlano[];
+	outrosParticipantes: number;
+	revisao?: number;
+};
+
+/** O id de verdade dentro do parâmetro ?plano= (slug legível na frente). */
+export function idDoPlanoCompartilhado(parametro: string): string {
+	return parametro.split('-').pop() ?? parametro;
+}
+
+function planoCompartilhadoDe(id: string, d: Record<string, unknown>): PlanoCompartilhado {
+	const participantesBrutos =
+		d.participantes && typeof d.participantes === 'object'
+			? (d.participantes as Record<string, { nome?: unknown; lidos?: unknown; revisao?: unknown }>)
+			: {};
+	const participantes: ParticipanteDoPlano[] = Object.entries(participantesBrutos).map(
+		([uid, entrada]) => ({
+			uid,
+			nome: typeof entrada?.nome === 'string' ? entrada.nome : undefined,
+			lidos: (Array.isArray(entrada?.lidos) ? entrada.lidos : []).filter(
+				(dia): dia is number => Number.isInteger(dia) && dia >= 1
+			),
+			...(typeof entrada?.revisao === 'number' ? { revisao: entrada.revisao } : {})
+		})
+	);
+	const criadoPor = typeof d.criadoPor === 'string' ? d.criadoPor : null;
+	const criadoEmBruto = d.criadoEm as { toMillis?: () => number } | number | undefined;
+	const diasProprios = Array.isArray(d.diasProprios)
+		? (d.diasProprios as DiaProprio[])
+		: undefined;
+	return {
+		id,
+		titulo: String(d.titulo ?? 'Plano compartilhado'),
+		livros: Array.isArray(d.livros)
+			? d.livros.filter((l): l is string => typeof l === 'string')
+			: [],
+		dias: diasProprios?.length ?? (Number(d.dias) || 30),
+		origem: d.origem === 'biblioteca' ? 'biblioteca' : 'biblia',
+		incluirDevocionais: d.incluirDevocionais === true,
+		devocionalAntes: d.devocionalAntes !== false,
+		criadoPor,
+		criadoEm:
+			typeof criadoEmBruto === 'number'
+				? criadoEmBruto
+				: typeof criadoEmBruto?.toMillis === 'function'
+					? criadoEmBruto.toMillis()
+					: Date.now(),
+		...(diasProprios ? { diasProprios } : {}),
+		participantes,
+		outrosParticipantes: Math.max(
+			0,
+			participantes.length - (criadoPor && participantesBrutos[criadoPor] ? 1 : 0)
+		),
+		...(typeof d.revisao === 'number' ? { revisao: d.revisao } : {})
+	};
+}
+
+function nomeDoParticipante(nome: string | null | undefined): string {
+	const limpo = nome?.trim();
+	return limpo ? limpo : 'Participante';
+}
+
+export async function compartilharPlano(
+	uid: string,
+	plano: Pick<
+		PlanoDoUsuario,
+		| 'id'
+		| 'titulo'
+		| 'livros'
+		| 'dias'
+		| 'origem'
+		| 'incluirDevocionais'
+		| 'devocionalAntes'
+		| 'diasProprios'
+	>,
+	nome?: string | null
+): Promise<string> {
 	const { db } = await carregar();
 	const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
 	await setDoc(doc(db, 'planos', plano.id), {
-		titulo: plano.titulo, livros: plano.livros, dias: plano.dias,
+		titulo: plano.titulo,
+		livros: plano.livros,
+		dias: plano.dias,
 		// A origem separa as áreas: plano da Biblioteca compartilhado
 		// continua da Biblioteca em quem recebe, e o da Bíblia idem.
-		origem: plano.origem === 'biblioteca' ? 'biblioteca' : 'biblia', incluirDevocionais: false, devocionalAntes: false,
-		criadoPor: uid, criadoEm: serverTimestamp(),
-		participantes: { [uid]: { diasLidos: [] } }
+		origem: plano.origem === 'biblioteca' ? 'biblioteca' : 'biblia',
+		incluirDevocionais: plano.incluirDevocionais === true,
+		devocionalAntes: plano.devocionalAntes !== false,
+		// Dias escritos à mão: sem eles o participante não remonta o
+		// dia a dia a partir de livros e dias.
+		...(plano.diasProprios?.length ? { diasProprios: plano.diasProprios } : {}),
+		criadoPor: uid,
+		criadoEm: serverTimestamp(),
+		participantes: {
+			[uid]: { nome: nomeDoParticipante(nome), lidos: [] }
+		}
 	});
 	return `${location.origin}${location.pathname.replace(/\/meus-planos.*$/, '')}/meus-planos?plano=${plano.id}`;
 }
 
-export async function lerPlanoCompartilhado(id: string): Promise<{ titulo: string; livros: string[]; dias: number; origem: string } | null> {
+export async function lerPlanoCompartilhado(
+	id: string
+): Promise<PlanoCompartilhado | null> {
 	const { db } = await carregar();
 	const { doc, getDoc } = await import('firebase/firestore');
-	const foto = await getDoc(doc(db, 'planos', id.split('-').pop() ?? id));
+	const idReal = idDoPlanoCompartilhado(id);
+	const foto = await getDoc(doc(db, 'planos', idReal));
 	if (!foto.exists()) return null;
-	const d = foto.data();
-	return { titulo: String(d.titulo ?? 'Plano compartilhado'), livros: (d.livros as string[]) ?? [], dias: Number(d.dias ?? 30), origem: d.origem === 'biblioteca' ? 'biblioteca' : 'biblia' };
+	return planoCompartilhadoDe(idReal, foto.data());
+}
+
+/**
+ * Assina o documento do plano (deUmPlano do Flutter): a tela do plano
+ * vê participantes, progresso e edição do criador ao vivo. Devolve a
+ * função de cancelar; documento apagado chega como null.
+ */
+export async function observarPlanoCompartilhado(
+	id: string,
+	aoMudar: (plano: PlanoCompartilhado | null) => void,
+	aoFalhar?: () => void
+): Promise<() => void> {
+	const { db } = await carregar();
+	const { doc, onSnapshot } = await import('firebase/firestore');
+	const idReal = idDoPlanoCompartilhado(id);
+	return onSnapshot(
+		doc(db, 'planos', idReal),
+		(foto) => aoMudar(foto.exists() ? planoCompartilhadoDe(idReal, foto.data()) : null),
+		() => aoFalhar?.()
+	);
+}
+
+/**
+ * Entra no plano pelo link (entrar do Flutter): grava só a própria
+ * entrada, com arrayUnion vazio em lidos para repetir a chamada nunca
+ * zerar o progresso de quem já participa.
+ */
+export async function entrarNoPlanoCompartilhado(id: string): Promise<void> {
+	const { auth, db } = await carregar();
+	const usuario = auth.currentUser;
+	if (!usuario) throw new Error('sem conta');
+	const { arrayUnion, doc, updateDoc } = await import('firebase/firestore');
+	await updateDoc(doc(db, 'planos', idDoPlanoCompartilhado(id)), {
+		[`participantes.${usuario.uid}.nome`]: nomeDoParticipante(usuario.displayName),
+		[`participantes.${usuario.uid}.lidos`]: arrayUnion()
+	});
+}
+
+/** Marca/desmarca um dia na própria entrada (gravarDias do Flutter). */
+export async function gravarDiaDoPlanoCompartilhado(
+	planoId: string,
+	dia: number,
+	marcado: boolean
+): Promise<void> {
+	const { auth, db } = await carregar();
+	const usuario = auth.currentUser;
+	if (!usuario) throw new Error('sem conta');
+	const { arrayRemove, arrayUnion, doc, updateDoc } = await import('firebase/firestore');
+	await updateDoc(doc(db, 'planos', planoId), {
+		[`participantes.${usuario.uid}.lidos`]: marcado ? arrayUnion(dia) : arrayRemove(dia)
+	});
+}
+
+/** O criador apaga o plano para todos; já apagado conta como sucesso. */
+export async function excluirPlanoCompartilhado(planoId: string): Promise<void> {
+	const { db } = await carregar();
+	const { deleteDoc, doc } = await import('firebase/firestore');
+	try {
+		await deleteDoc(doc(db, 'planos', planoId));
+	} catch (erro) {
+		if ((erro as { code?: string })?.code !== 'not-found') throw erro;
+	}
+}
+
+/** Sai do plano: apaga só a própria participação; o plano fica. */
+export async function sairDoPlanoCompartilhado(planoId: string): Promise<void> {
+	const { auth, db } = await carregar();
+	const usuario = auth.currentUser;
+	if (!usuario) return;
+	const { deleteField, doc, updateDoc } = await import('firebase/firestore');
+	try {
+		await updateDoc(doc(db, 'planos', planoId), {
+			[`participantes.${usuario.uid}`]: deleteField()
+		});
+	} catch (erro) {
+		if ((erro as { code?: string })?.code !== 'not-found') throw erro;
+	}
+}
+
+/**
+ * Edição do criador no documento (atualizar do Flutter): título,
+ * livros, dias e devocionais. Livros ou dias mudaram, vai uma revisão
+ * nova e os diasProprios saem, porque não descrevem mais o plano; cada
+ * participante zera a própria entrada ao ver a revisão
+ * (alinharRevisao). Devolve a revisão gravada, ou null sem remontagem.
+ */
+export async function atualizarPlanoCompartilhado(
+	planoId: string,
+	edicao: {
+		titulo: string;
+		livros: string[];
+		dias: number;
+		incluirDevocionais: boolean;
+		devocionalAntes: boolean;
+		mudouODiaADia: boolean;
+	}
+): Promise<number | null> {
+	const { db } = await carregar();
+	const { deleteField, doc, updateDoc } = await import('firebase/firestore');
+	const revisao = edicao.mudouODiaADia ? Date.now() : null;
+	await updateDoc(doc(db, 'planos', planoId), {
+		titulo: edicao.titulo,
+		livros: edicao.livros,
+		dias: edicao.dias,
+		incluirDevocionais: edicao.incluirDevocionais,
+		devocionalAntes: edicao.devocionalAntes,
+		...(revisao != null ? { revisao, diasProprios: deleteField() } : {})
+	});
+	if (revisao != null) {
+		await zerarDiasDoPlanoCompartilhado(planoId, revisao);
+	}
+	return revisao;
 }
 
 // Tokens que o proxy das Conversas exige: o da conta logada e o do App
@@ -570,4 +819,83 @@ export async function cabecalhosDoProxy(): Promise<Record<string, string>> {
 	if (!token) throw new Error('sem token do App Check');
 	cabecalhos['X-Firebase-AppCheck'] = token;
 	return cabecalhos;
+}
+
+// Apagar conta e dados (retirada do consentimento, como
+// Nuvem.apagarDados do Flutter): sai dos planos compartilhados, apaga o
+// documento usuarios/{uid} e a conta em si, e limpa a cópia deste
+// navegador. Login antigo reautentica antes de apagar qualquer coisa,
+// com o provedor da própria conta.
+export async function apagarConta(): Promise<void> {
+	const { auth, db } = await carregar();
+	const usuario = auth.currentUser;
+	if (!usuario) throw new Error('sem conta');
+	const ultimoLogin = usuario.metadata.lastSignInTime
+		? Date.parse(usuario.metadata.lastSignInTime)
+		: 0;
+	if (!ultimoLogin || Date.now() - ultimoLogin > 5 * 60 * 1000) {
+		const { GoogleAuthProvider, OAuthProvider, reauthenticateWithPopup } =
+			await import('firebase/auth');
+		const resultado = await usuario.getIdTokenResult();
+		const provedor = (resultado.claims.firebase as { sign_in_provider?: string } | undefined)
+			?.sign_in_provider;
+		await reauthenticateWithPopup(
+			usuario,
+			provedor === 'apple.com' ? new OAuthProvider('apple.com') : new GoogleAuthProvider()
+		);
+	}
+	const { collection, deleteDoc, deleteField, doc, getDocs, query, updateDoc, where } =
+		await import('firebase/firestore');
+	// Planos compartilhados: a entrada desta conta sai de cada um; o plano
+	// dos outros participantes fica.
+	try {
+		const meus = await getDocs(
+			query(collection(db, 'planos'), where(`participantes.${usuario.uid}`, '!=', null))
+		);
+		for (const plano of meus.docs) {
+			await updateDoc(plano.ref, { [`participantes.${usuario.uid}`]: deleteField() });
+		}
+	} catch {
+		// Sem índice ou sem permissão de listar, o documento e a conta ainda
+		// apagam: a entrada órfã num plano não segura a retirada.
+	}
+	await deleteDoc(doc(db, 'usuarios', usuario.uid));
+	await usuario.delete();
+	limparDadosPessoaisDoAparelho();
+	localStorage.removeItem(chaveConsentimento);
+}
+
+// Fazer um plano compartilhado de novo: zera só a entrada desta conta no
+// documento do plano, antes de zerar o espelho local (substituirDias do
+// Flutter), senão a sincronia devolveria os dias antigos.
+export async function zerarDiasDoPlanoCompartilhado(
+	planoId: string,
+	revisao?: number
+): Promise<void> {
+	const { auth, db } = await carregar();
+	const usuario = auth.currentUser;
+	if (!usuario) throw new Error('sem conta');
+	const { doc, updateDoc } = await import('firebase/firestore');
+	await updateDoc(doc(db, 'planos', planoId), {
+		[`participantes.${usuario.uid}.lidos`]: [],
+		...(revisao != null ? { [`participantes.${usuario.uid}.revisao`]: revisao } : {})
+	});
+}
+
+/**
+ * Põe a própria entrada na revisão atual do plano, se ela ficou para
+ * trás (alinharRevisao do Flutter): zera os dias na nuvem e carimba a
+ * revisão. Devolve se havia dias marcados (o progresso recomeçou).
+ * Documento sem revisão nunca deixa ninguém para trás.
+ */
+export async function alinharRevisaoDoPlano(
+	plano: PlanoCompartilhado,
+	entrada: { lidos: number[]; revisao?: number } | undefined
+): Promise<boolean> {
+	if (plano.revisao == null || !entrada || entrada.revisao === plano.revisao) {
+		return false;
+	}
+	const tinhaDias = entrada.lidos.length > 0;
+	await zerarDiasDoPlanoCompartilhado(plano.id, plano.revisao);
+	return tinhaDias;
 }

@@ -1,11 +1,61 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
-	import { buscarJson, catalogo, chaveDoDia, livroPorSlug, obraPorSlug, planoAnualPorChave, planoDoDia, resolverReferencia } from '#lib/dados.ts';
-	import { alternarDiaLido, chaveDeLeitura, copiaPlanosLocal, diaFoiLido, diasLidosNoAno, planoAnualDoAno } from '#lib/estado.ts';
-	import { diasDoPlano } from '#lib/planos.ts';
-	import { observarUsuario, type Usuario } from '#lib/conta.ts';
+	import {
+		buscarJson,
+		catalogo,
+		chaveDoDia,
+		obraPorSlug,
+		planoDoDia
+	} from '#lib/dados.ts';
+	import {
+		alternarDiaLido,
+		chaveDeLeitura,
+		copiaPlanosLocal,
+		diaFoiLido,
+		diasLidos,
+		diasLidosNoAno,
+		planoAnualDoAno,
+		salvarPlanos,
+		type CopiaPlanos,
+		type PlanoDoUsuario
+	} from '#lib/estado.ts';
+	import {
+		alternarDiaDoPlanoNaCopia,
+		carregarIndiceDeDevocionais,
+		diasMontadosDoPlano,
+		hrefDaFaixa,
+		hrefDoDevocional,
+		parametrosDoDiaDoCronograma,
+		parametrosDoDiaDoPlano,
+		planoDeJesus,
+		planoEstaConcluido,
+		rotuloDoDevocional,
+		rotuloDoTrecho,
+		type DiaMontado,
+		type IndiceDeDevocionais,
+		type ItemDoDia
+	} from '#lib/planos.ts';
+	import {
+		ativarLembretes,
+		observarUsuario,
+		pedirPermissaoDeLembretes,
+		type Usuario
+	} from '#lib/conta.ts';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
-	import { instalacaoDisponivel, instalarComoApp, observarInstalacao } from '#lib/instalacao.ts';
+	import {
+		instalacaoDisponivel,
+		instalarComoApp,
+		lembretesPedemInstalar,
+		observarInstalacao
+	} from '#lib/instalacao.ts';
+	import {
+		gravarCadastroDeLembretes,
+		lerCadastroDeLembretes
+	} from '#lib/lembretes.ts';
+	import { linkDaReferencia, referenciaPorExtenso, trechosDaReferencia } from '#lib/referencias.ts';
+	import { paresDaEpigrafe, type ParDaEpigrafe } from '#lib/epigrafe.ts';
+	import { mostrarAviso, mostrarErro, duracaoDeAvisoAutomatico } from '#lib/aviso.ts';
+	import { abrirFolhaDeEntrar } from '#lib/entrar.ts';
 	import Icone from '#lib/Icone.svelte';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -17,13 +67,13 @@
 		manha: { titulo: string; referencia: string };
 		noite: { titulo: string; referencia: string };
 	};
+	type Periodo = 'manha' | 'noite';
 
 	const hoje = new Date();
 	const chave = chaveDoDia(hoje);
 	let chavePlanoAnual = $state(planoAnualDoAno(hoje.getFullYear()));
 	const plano = $derived(planoDoDia(hoje, chavePlanoAnual));
-	const planoAnual = $derived(planoAnualPorChave(chavePlanoAnual));
-	const periodo = hoje.getHours() < 18 ? 'manha' : 'noite';
+	const periodoDaHora: Periodo = hoje.getHours() < 18 ? 'manha' : 'noite';
 	const saudacao =
 		hoje.getHours() < 6 ? 'Boa noite' : hoje.getHours() < 12 ? 'Bom dia' : hoje.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
 	// dataLonga do Flutter: "30 de dezembro", sem o dia da semana.
@@ -32,9 +82,6 @@
 		'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
 	];
 	const dataLonga = `${hoje.getDate()} de ${meses[hoje.getMonth()]}`;
-	let devocional = $state<Leitura | null>(null);
-	let promessa = $state<Promessa | null>(null);
-	let interprete = $state<Interprete | null>(null);
 	let usuario = $state<Usuario | null>(null);
 	// Até a conta responder quem é, a Hoje mostra o esqueleto: sem isto,
 	// quem está logado vê o layout de sem conta (Entrar, sem foto nem
@@ -42,10 +89,6 @@
 	let contaConhecida = $state(false);
 	let lidos = $state(0);
 	let diaLido = $state(false);
-	let avisoEntrar = $state(false);
-	let carregando = $state(true);
-	let erro = $state('');
-	let tentativa = $state(0);
 	// diasDoAno do Flutter: o total do progresso segue o ano, 366 no bissexto.
 	const ano = hoje.getFullYear();
 	const totalDias = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0 ? 366 : 365;
@@ -56,23 +99,213 @@
 	let instalarDispensado = $state(true);
 	let recursos = $state<Recursos>({});
 	let ajudaDispensada = $state(true);
-	let planosEmAndamento = $state<{ id: string; titulo: string; lidos: number; total: number; proximo: number }[]>([]);
-	let livrosEmLeitura = $state<{ slug: string; titulo: string; capitulo: number; capitulos: number }[]>([]);
+	// Cartão "Lembrete diário" (cartao_de_lembrete.dart), na mesma vaga
+	// do convite de instalar, depois do "Como usar".
+	let lembreteDispensado = $state(true);
+	let lembretesAtivos = $state(false);
+	let temDiaLido = $state(false);
+	let ligandoLembretes = $state(false);
+
+	// Cada prévia carrega por si (previa_da_leitura.dart): a falha de uma
+	// não derruba as outras, e cada cartão tem a sua espera e o seu erro.
+	let manhaNoite = $state<ManhaNoite | null>(null);
+	let erroManhaNoite = $state(false);
+	let tentativaManhaNoite = $state(0);
+	let promessa = $state<Promessa | null>(null);
+	let erroPromessa = $state(false);
+	let tentativaPromessa = $state(0);
+	let interprete = $state<Interprete | null>(null);
+	let erroInterprete = $state(false);
+	let tentativaInterprete = $state(0);
+	let paresDestaque = $state<ParDaEpigrafe[]>([]);
+	let paresPromessa = $state<ParDaEpigrafe[]>([]);
+
+	// A leitura da hora pode estar desligada no painel: o destaque cai
+	// para a outra leitura do período que continuar ligada, e some se
+	// as duas estiverem fora do ar. O Intérprete exige a leitura da
+	// hora ligada, mesmo quando o destaque caiu para a outra.
+	const leituraAtiva = (periodo: Periodo) =>
+		recursos[periodo === 'manha' ? 'manhaAtivo' : 'noiteAtivo'] !== false;
+	const periodoDestaque = $derived<Periodo | null>(
+		leituraAtiva(periodoDaHora)
+			? periodoDaHora
+			: leituraAtiva('manha')
+				? 'manha'
+				: leituraAtiva('noite')
+					? 'noite'
+					: null
+	);
+	const leituraDestaque = $derived(
+		periodoDestaque && manhaNoite ? manhaNoite[periodoDestaque] : null
+	);
+
 	$effect(() => {
-		ajudaDispensada = localStorage.getItem('tabernaculo:ajuda-dispensada') === '1';
-		const copia = copiaPlanosLocal();
-		planosEmAndamento = copia.planos.flatMap((plano) => {
-			const total = diasDoPlano(plano).length;
-			const lidos = copia.planos_lidos[plano.id] ?? [];
-			if (!lidos.length || lidos.length >= total) return [];
-			const proximo = Array.from({ length: total }, (_, i) => i + 1).find((dia) => !lidos.includes(dia)) ?? total;
-			return [{ id: plano.id, titulo: plano.titulo, lidos: lidos.length, total, proximo }];
+		void tentativaManhaNoite;
+		let vivo = true;
+		erroManhaNoite = false;
+		buscarJson<ManhaNoite>(`/dados/devocionais/manha_noite/${chave}.json`)
+			.then((dados) => {
+				if (vivo) manhaNoite = dados;
+			})
+			.catch(() => {
+				if (vivo) erroManhaNoite = true;
+			});
+		return () => {
+			vivo = false;
+		};
+	});
+	$effect(() => {
+		void tentativaPromessa;
+		let vivo = true;
+		erroPromessa = false;
+		buscarJson<Promessa>(`/dados/devocionais/promessas/${chave}.json`)
+			.then((dados) => {
+				if (vivo) promessa = dados;
+			})
+			.catch(() => {
+				if (vivo) erroPromessa = true;
+			});
+		return () => {
+			vivo = false;
+		};
+	});
+	$effect(() => {
+		void tentativaInterprete;
+		let vivo = true;
+		erroInterprete = false;
+		buscarJson<Interprete>(`/dados/devocionais/interprete/${chave}.json`)
+			.then((dados) => {
+				if (vivo) interprete = dados;
+			})
+			.catch(() => {
+				if (vivo) erroInterprete = true;
+			});
+		return () => {
+			vivo = false;
+		};
+	});
+	$effect(() => {
+		const leitura = leituraDestaque;
+		paresDestaque = [];
+		if (!leitura) return;
+		let vivo = true;
+		paresDaEpigrafe(leitura).then((pares) => {
+			if (vivo) paresDestaque = pares;
 		});
+		return () => {
+			vivo = false;
+		};
+	});
+	$effect(() => {
+		const leitura = promessa;
+		paresPromessa = [];
+		if (!leitura) return;
+		let vivo = true;
+		paresDaEpigrafe(leitura).then((pares) => {
+			if (vivo) paresPromessa = pares;
+		});
+		return () => {
+			vivo = false;
+		};
+	});
+
+	// Planos em andamento e Seus livros, relidos quando o estado pessoal
+	// muda (marcar aqui, sincronizar, voltar de outra tela).
+	let copiaPlanos = $state<CopiaPlanos | null>(null);
+	let indiceDeDevocionais = $state<IndiceDeDevocionais | null>(null);
+	type LivroEmLeitura = {
+		slug: string;
+		titulo: string;
+		subtitulo: string;
+		capa: string | null;
+		capitulo: number;
+		capitulos: number;
+		lidos: number;
+		em: number;
+	};
+	let livrosEmLeitura = $state<LivroEmLeitura[]>([]);
+
+	function relerPessoal() {
+		ajudaDispensada = localStorage.getItem('tabernaculo:ajuda-dispensada') === '1';
+		lembreteDispensado =
+			localStorage.getItem('tabernaculo:convite-de-lembrete-dispensado') === '1';
+		lembretesAtivos = lerCadastroDeLembretes().ativo;
+		temDiaLido = diasLidos().length > 0;
+		// Cópia local: relerPessoal roda dentro de $effect (montagem e
+		// retorno da conta), e ler copiaPlanos logo depois de gravá-lo
+		// fazia o efeito se disparar sem parar, objeto novo a cada
+		// volta, até effect_update_depth_exceeded. Ler a cópia local
+		// quebra o ciclo, como no Ajustes.
+		const copia = copiaPlanosLocal();
+		copiaPlanos = copia;
+		if (
+			!indiceDeDevocionais &&
+			[planoDeJesus, ...copia.planos].some((item) => item.incluirDevocionais)
+		) {
+			carregarIndiceDeDevocionais()
+				.then((indice) => (indiceDeDevocionais = indice))
+				.catch(() => {});
+		}
+		// Seus livros do mais recente ao mais antigo (livrosEmLeitura do
+		// Flutter, pelo carimbo da posição); sem carimbo, depois dos
+		// carimbados, na ordem do catálogo.
 		livrosEmLeitura = catalogo.flatMap((obra) => {
 			const capitulo = Number(localStorage.getItem(`tabernaculo:livro:${obra.slug}`) ?? 0);
-			return capitulo > 0 ? [{ slug: obra.slug, titulo: obra.titulo, capitulo, capitulos: obra.capitulos }] : [];
-		});
+			if (!(capitulo > 0)) return [];
+			let lidosDoLivro = 0;
+			try {
+				const lista = JSON.parse(
+					localStorage.getItem(`tabernaculo:livro-lidos:${obra.slug}`) ?? '[]'
+				) as number[];
+				lidosDoLivro = lista.filter(
+					(numero) => Number.isInteger(numero) && numero > 0 && numero <= obra.capitulos
+				).length;
+			} catch {}
+			return [
+				{
+					slug: obra.slug,
+					titulo: obra.titulo,
+					subtitulo: obra.subtitulo,
+					capa: obra.capa,
+					capitulo: Math.min(capitulo, obra.capitulos),
+					capitulos: obra.capitulos,
+					lidos: lidosDoLivro,
+					em: Number(localStorage.getItem(`tabernaculo:livro-em:${obra.slug}`) ?? 0) || 0
+				}
+			];
+		}).sort((a, b) => b.em - a.em);
+		lidos = diasLidosNoAno(ano, chavePlanoAnual);
+		if (plano) diaLido = diaFoiLido(chaveDeLeitura(ano, plano.date, chavePlanoAnual));
+	}
+	$effect(() => {
+		relerPessoal();
+		const ouvir = () => relerPessoal();
+		window.addEventListener('tabernaculo:estado-pessoal', ouvir);
+		return () => window.removeEventListener('tabernaculo:estado-pessoal', ouvir);
 	});
+
+	// Só planos começados e não concluídos, o fixo primeiro
+	// (planosParaExibir do Flutter).
+	const planosEmAndamento = $derived.by(() => {
+		if (!copiaPlanos) return [];
+		const resultado: {
+			plano: PlanoDoUsuario;
+			dias: DiaMontado[];
+			proximo: DiaMontado;
+			lidos: number;
+		}[] = [];
+		for (const item of [planoDeJesus, ...copiaPlanos.planos]) {
+			const dias = diasMontadosDoPlano(item, indiceDeDevocionais);
+			if (!dias.length) continue;
+			const marcados = new Set(copiaPlanos.planos_lidos[item.id] ?? []);
+			const quantos = dias.filter((dia) => marcados.has(dia.numero)).length;
+			if (quantos === 0 || quantos >= dias.length) continue;
+			const proximo = dias.find((dia) => !marcados.has(dia.numero)) ?? dias[dias.length - 1];
+			resultado.push({ plano: item, dias, proximo, lidos: quantos });
+		}
+		return resultado;
+	});
+
 	function dispensarAjuda() {
 		localStorage.setItem('tabernaculo:ajuda-dispensada', '1');
 		ajudaDispensada = true;
@@ -88,10 +321,55 @@
 		localStorage.setItem('tabernaculo:convite-de-instalar-dispensado', '1');
 		instalarDispensado = true;
 	}
+	const conviteDeInstalarNaTela = $derived(ajudaDispensada && podeInstalar && !instalarDispensado);
+	const mostrarLembrete = $derived(
+		ajudaDispensada &&
+			typeof window !== 'undefined' &&
+			'Notification' in window &&
+			!lembretesAtivos &&
+			!lembreteDispensado &&
+			temDiaLido &&
+			!conviteDeInstalarNaTela &&
+			!lembretesPedemInstalar()
+	);
+	function dispensarLembrete() {
+		localStorage.setItem('tabernaculo:convite-de-lembrete-dispensado', '1');
+		lembreteDispensado = true;
+	}
+	async function ligarLembretes() {
+		if (ligandoLembretes) return;
+		ligandoLembretes = true;
+		try {
+			if (!(await pedirPermissaoDeLembretes())) {
+				mostrarErro(
+					'Permissão de notificação negada. Ative em Configurações do aparelho para usar os lembretes.'
+				);
+				return;
+			}
+			const cadastro = lerCadastroDeLembretes();
+			gravarCadastroDeLembretes({ ...cadastro, ativo: true });
+			lembretesAtivos = true;
+			await ativarLembretes(cadastro);
+			mostrarAviso('Lembretes ligados');
+		} catch {
+			mostrarErro(
+				'Notification' in window && Notification.permission === 'denied'
+					? 'Permissão de notificação negada. Ative em Configurações do aparelho para usar os lembretes.'
+					: 'Não deu para ligar os lembretes neste aparelho. Confira a conexão e tente de novo.'
+			);
+		} finally {
+			ligandoLembretes = false;
+		}
+	}
 
 	$effect(() => {
 		let cancelar: (() => void) | undefined;
-		observarUsuario((atual) => { usuario = atual; contaConhecida = true; chavePlanoAnual = planoAnualDoAno(hoje.getFullYear()); }).then((fn) => (cancelar = fn));
+		observarUsuario((atual) => {
+			usuario = atual;
+			contaConhecida = true;
+			chavePlanoAnual = planoAnualDoAno(hoje.getFullYear());
+			relerPessoal();
+		}).then((fn) => (cancelar = fn));
 		// Se a conta nunca responder, o esqueleto não pode prender a
 		// página: depois de 4s ela abre como sem conta.
 		const limite = setTimeout(() => (contaConhecida = true), 4000);
@@ -101,46 +379,74 @@
 		};
 	});
 
-	$effect(() => {
-		void tentativa;
-		chavePlanoAnual = planoAnualDoAno(hoje.getFullYear());
-		lidos = diasLidosNoAno(ano, chavePlanoAnual);
-		if (plano) diaLido = diaFoiLido(chaveDeLeitura(ano, plano.date, chavePlanoAnual));
-		carregando = true;
-		erro = '';
-		let vivo = true;
-		Promise.all([
-			buscarJson<ManhaNoite>(`/dados/devocionais/manha_noite/${chave}.json`),
-			buscarJson<Promessa>(`/dados/devocionais/promessas/${chave}.json`),
-			buscarJson<Interprete>(`/dados/devocionais/interprete/${chave}.json`).catch(() => null)
-		])
-			.then(([mn, pr, inter]) => {
-				if (!vivo) return;
-				devocional = mn[periodo];
-				promessa = pr;
-				interprete = inter;
-				carregando = false;
-			})
-			.catch(() => {
-				if (!vivo) return;
-				carregando = false;
-				erro = 'Não foi possível carregar as leituras de hoje.';
-			});
-		return () => {
-			vivo = false;
-		};
-	});
-
-	// Marcar como lido: com conta alterna o dia do plano; sem conta o dia
-	// nunca aparece lido e o toque convida a entrar, como no Flutter.
-	function alternarLido() {
+	// Marcar como lido: com conta alterna o dia e avisa com Desfazer;
+	// sem conta, convida a entrar e conclui a marca depois do login,
+	// salvo se a sincronização já trouxe o dia como lido
+	// (cartao_leitura_progresso.dart).
+	function marcarDia() {
 		if (!plano) return;
+		const chaveDoDiaLido = chaveDeLeitura(ano, plano.date, chavePlanoAnual);
 		if (!usuario) {
-			avisoEntrar = true;
+			mostrarAviso('Entre para marcar a leitura', {
+				rotuloDeAcao: 'Entrar',
+				aoAgir: () =>
+					abrirFolhaDeEntrar(() => {
+						if (diaFoiLido(chaveDoDiaLido)) {
+							relerPessoal();
+							return;
+						}
+						diaLido = alternarDiaLido(chaveDoDiaLido);
+						lidos = diasLidosNoAno(ano, chavePlanoAnual);
+						temDiaLido = true;
+						avisarDiaMarcado(diaLido);
+					}),
+				duracao: duracaoDeAvisoAutomatico
+			});
 			return;
 		}
-		diaLido = alternarDiaLido(chaveDeLeitura(ano, plano.date, chavePlanoAnual));
+		diaLido = alternarDiaLido(chaveDoDiaLido);
 		lidos = diasLidosNoAno(ano, chavePlanoAnual);
+		temDiaLido = diasLidos().length > 0;
+		avisarDiaMarcado(diaLido);
+	}
+	function avisarDiaMarcado(marcado: boolean) {
+		if (!plano) return;
+		const chaveDoDiaLido = chaveDeLeitura(ano, plano.date, chavePlanoAnual);
+		mostrarAviso(marcado ? 'Dia marcado como lido' : 'Dia desmarcado', {
+			rotuloDeAcao: 'Desfazer',
+			aoAgir: () => {
+				diaLido = alternarDiaLido(chaveDoDiaLido);
+				lidos = diasLidosNoAno(ano, chavePlanoAnual);
+				temDiaLido = diasLidos().length > 0;
+			},
+			duracao: duracaoDeAvisoAutomatico
+		});
+	}
+
+	// Marcar o dia do plano no cartão, com Desfazer
+	// (alternarDiaDoPlanoComDesfazer do Flutter).
+	function alternarDiaDoPlano(item: PlanoDoUsuario, numero: number) {
+		const copia = copiaPlanosLocal();
+		const marcado = alternarDiaDoPlanoNaCopia(copia, item, numero);
+		salvarPlanos(copia);
+		copiaPlanos = copia;
+		mostrarAviso(
+			marcado
+				? planoEstaConcluido(item, copia.planos_lidos[item.id])
+					? `Você concluiu o plano ${item.titulo}`
+					: `Dia ${numero} de ${item.titulo} marcado como lido`
+				: `Dia ${numero} de ${item.titulo} desmarcado`,
+			{
+				rotuloDeAcao: 'Desfazer',
+				aoAgir: () => {
+					const atual = copiaPlanosLocal();
+					alternarDiaDoPlanoNaCopia(atual, item, numero);
+					salvarPlanos(atual);
+					copiaPlanos = atual;
+				},
+				duracao: duracaoDeAvisoAutomatico
+			}
+		);
 	}
 
 	// textoCorrido do Flutter: o texto inteiro numa linha só; o corte em
@@ -149,41 +455,32 @@
 		return texto.replace(/\s+/g, ' ').trim();
 	}
 
-	// Referência por extenso, Salmo no singular (nomeNaReferencia do
-	// Flutter); passagem que o canon não resolve segue como veio.
-	function referenciaPorExtenso(referencia: string): string {
-		return referencia
-			.split('; ')
-			.map((passagem) => {
-				const resolvida = resolverReferencia(passagem);
-				if (!resolvida) return passagem;
-				const nome = resolvida.livro.nome === 'Salmos' ? 'Salmo' : resolvida.livro.nome;
-				const resto = passagem.match(/\d+:\d.*$/)?.[0] ?? String(resolvida.capitulo);
-				return `${nome} ${resto}`;
-			})
-			.join('; ');
-	}
-
-	function linkDaReferencia(referencia: string): string {
-		const resolvida = resolverReferencia(referencia);
-		return resolvida
-			? `${base}/biblia/${resolvida.livro.slug}/${resolvida.capitulo}${resolvida.versiculo ? `?v=${resolvida.versiculo}` : ''}`
-			: `${base}/biblia`;
-	}
-
-	// Faixa.divididaPorCapitulo: cada capítulo ganha o seu botão.
-	const capitulosDeHoje = $derived.by(() => {
+	// Botões da leitura do dia (faixa.dart): faixa por capítulo dividida,
+	// um botão por capítulo; faixa por versículo fica um botão só, com
+	// o recorte e o contexto do dia para o auto-marcar.
+	const itensDeHoje = $derived.by<ItemDoDia[]>(() => {
 		if (!plano) return [];
-		const botoes: { slug: string; nome: string; capitulo: number }[] = [];
+		const itens: ItemDoDia[] = [];
 		for (const faixa of plano.ranges) {
-			const livro = livroPorSlug(faixa.book);
-			if (!livro) continue;
+			if (faixa.fromVerse != null && faixa.toVerse != null) {
+				itens.push({
+					tipo: 'capitulo',
+					livro: faixa.book,
+					capitulo: faixa.fromChapter,
+					deVersiculo: faixa.fromVerse,
+					ateVersiculo: faixa.toVerse
+				});
+				continue;
+			}
 			for (let capitulo = faixa.fromChapter; capitulo <= faixa.toChapter; capitulo++) {
-				botoes.push({ slug: livro.slug, nome: livro.nome, capitulo });
+				itens.push({ tipo: 'capitulo', livro: faixa.book, capitulo });
 			}
 		}
-		return botoes;
+		return itens;
 	});
+	const parametrosDeHoje = $derived(
+		plano ? parametrosDoDiaDoCronograma(chaveDeLeitura(ano, plano.date, chavePlanoAnual), itensDeHoje) : ''
+	);
 
 	const primeiroNome = $derived(usuario?.nome?.trim().split(/\s+/)[0] ?? null);
 </script>
@@ -192,6 +489,27 @@
 	<title>Hoje | Tabernáculo</title>
 	<meta property="og:title" content="Hoje | Tabernáculo" />
 </svelte:head>
+
+{#snippet epigrafe(pares: ParDaEpigrafe[])}
+	{#each pares as par}
+		<p class="epigrafe">
+			{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}" </span>{/if}{#if par.referencia}
+				{#if par.href}<a
+						class="epigrafe-referencia"
+						href={par.href}
+						aria-label="Abrir {par.referencia} na Bíblia">{par.referencia}</a
+					>{:else}<span class="epigrafe-referencia">{par.referencia}</span>{/if}
+			{/if}
+		</p>
+	{/each}
+{/snippet}
+
+{#snippet previaErro(aoTentar: () => void)}
+	<p class="carregando" role="alert">Não foi possível carregar esta leitura</p>
+	<div class="ler-tudo">
+		<button class="botao-quieto" type="button" onclick={aoTentar}>Tentar de novo</button>
+	</div>
+{/snippet}
 
 <div class="pagina">
 {#if !contaConhecida}
@@ -206,7 +524,8 @@
 	<section class="cartao"><Esqueleto linhas={3} /></section>
 {:else}
 	<!-- Cabeçalho da Hoje do Flutter: foto e nome de quem entrou, saudação,
-	     data longa, Entrar para quem não entrou e ajustes no fim. -->
+	     data longa, Entrar para quem não entrou e ajustes no fim. Entrar
+	     abre a folha de login, não navega para o Perfil. -->
 	<div class="cabecalho">
 		{#if usuario}
 			<a class="avatar" href="{base}/perfil" aria-label="Abrir perfil">
@@ -222,10 +541,10 @@
 			<p class="data">{dataLonga}</p>
 		</div>
 		{#if !usuario}
-			<a class="botao entrar" href="{base}/perfil">
+			<button class="botao entrar" type="button" onclick={() => abrirFolhaDeEntrar()}>
 				<Icone nome="rightToBracket" tamanho={16} />
 				Entrar
-			</a>
+			</button>
 		{/if}
 		<Ajustes />
 	</div>
@@ -247,40 +566,55 @@
 				<button class="botao-quieto" type="button" onclick={dispensarAjuda}>Entendi</button>
 			</div>
 		</section>
-	{/if}
+	{:else}
+		{#if conviteDeInstalarNaTela}
+			<section class="cartao instalar" aria-labelledby="instalar">
+				<div class="cartao-cabecalho">
+					<h2 id="instalar">Instalar como app</h2>
+					<span class="acessorio"><Icone nome="mobileScreen" tamanho={20} /></span>
+				</div>
+				<p class="instalar-texto">O Tabernáculo ganha ícone como os outros apps e abre em janela própria, sem passar por loja. Se preferir depois, a opção fica em Sobre.</p>
+				<div class="instalar-acoes">
+					<button class="botao-quieto" type="button" title="Esconde este convite; a opção continua em Sobre" onclick={dispensarInstalar}>Agora não</button>
+					<button class="botao" type="button" title="Instala o Tabernáculo como app" onclick={instalarComoApp}>Instalar</button>
+				</div>
+			</section>
+		{/if}
 
-	{#if ajudaDispensada && podeInstalar && !instalarDispensado}
-		<section class="cartao instalar" aria-labelledby="instalar">
-			<div class="cartao-cabecalho">
-				<h2 id="instalar">Instalar como app</h2>
-				<span class="acessorio"><Icone nome="mobileScreen" tamanho={20} /></span>
-			</div>
-			<p class="instalar-texto">O Tabernáculo ganha ícone como os outros apps e abre em janela própria, sem passar por loja. Se preferir depois, a opção fica em Sobre.</p>
-			<div class="instalar-acoes">
-				<button class="botao-quieto" type="button" title="Esconde este convite; a opção continua em Sobre" onclick={dispensarInstalar}>Agora não</button>
-				<button class="botao" type="button" title="Instala o Tabernáculo como app" onclick={instalarComoApp}>Instalar</button>
-			</div>
-		</section>
+		{#if mostrarLembrete}
+			<section class="cartao instalar" aria-labelledby="lembrete">
+				<div class="cartao-cabecalho">
+					<h2 id="lembrete">Lembrete diário</h2>
+					<span class="acessorio"><Icone nome="bell" tamanho={20} /></span>
+				</div>
+				<p class="instalar-texto">Receba um aviso no horário da leitura do dia e de cada devocional. Para mudar os horários ou desligar, toque em Ajustes e ajuda.</p>
+				<div class="instalar-acoes">
+					<button class="botao-quieto" type="button" title="Esconde este convite; os lembretes continuam em Ajustes e ajuda" onclick={dispensarLembrete}>Agora não</button>
+					<button class="botao" type="button" title="Pede a permissão de notificação e liga os avisos" disabled={ligandoLembretes} onclick={ligarLembretes}>Ligar lembretes</button>
+				</div>
+			</section>
+		{/if}
 	{/if}
 
 	{#if plano && recursos.cronogramaAtivo !== false}
 		<!-- TabernaculoCartaoLeituraProgresso: filete, título, rótulo do dia,
-		     um botão secundário por capítulo e o progresso do ano. -->
+		     um botão secundário por capítulo (faixa por versículo inteira)
+		     e o progresso do ano. -->
 		<section class={["cartao", "leitura-hoje", { "sem-conta": !usuario }]} aria-labelledby="leitura">
 			<div class="leitura-visivel">
 				<hr class="filete-metal" />
 				<h2 id="leitura">Leitura de hoje</h2>
 				<p class="rotulo-leitura">{plano.label}</p>
-				<div class="espaco"></div>
 				<div class="faixas">
-					{#each capitulosDeHoje as faixa}
-						<a class="botao faixa" href="{base}/biblia/{faixa.slug}/{faixa.capitulo}">
-							<Icone nome="bookBible" tamanho={17} />
-							{faixa.nome} {faixa.capitulo}
-						</a>
+					{#each itensDeHoje as item}
+						{#if item.tipo === 'capitulo'}
+							<a class="botao faixa" href={hrefDaFaixa(item, parametrosDeHoje)}>
+								<Icone nome="bookBible" tamanho={17} />
+								{rotuloDoTrecho(item)}
+							</a>
+						{/if}
 					{/each}
 				</div>
-				<div class="espaco"></div>
 				<div class="marcar">
 					<button
 						class="botao-quieto"
@@ -291,17 +625,11 @@
 								? `Desmarcar ${plano.label}`
 								: `Marcar ${plano.label} como lido`
 							: 'Entre para marcar a leitura'}
-						onclick={alternarLido}
+						onclick={marcarDia}
 					>
 						<Icone nome={usuario && diaLido ? 'circleCheck' : 'circle'} tamanho={14} />
 						{usuario && diaLido ? 'Dia lido' : 'Marcar como lido'}
 					</button>
-					{#if avisoEntrar && !usuario}
-						<span class="aviso-entrar" aria-live="polite">
-							Entre para marcar a leitura
-							<a href="{base}/perfil">Entrar</a>
-						</span>
-					{/if}
 				</div>
 			</div>
 			<!-- Sem conta o progresso não aparece, mas guarda a altura: o
@@ -319,111 +647,195 @@
 		</section>
 	{/if}
 
-	{#if recursos.planoPersonalizadoAtivo !== false && planosEmAndamento.length}
-		<section class="cartao previa" aria-labelledby="planos-andamento">
-			<div class="cartao-cabecalho"><h2 id="planos-andamento">Planos em andamento</h2></div>
-			{#each planosEmAndamento as plano (plano.id)}
-				<p><a href="{base}/plano/{plano.id}"><strong>{plano.titulo}</strong></a><br />
-				<span class="suave">Próximo: dia {plano.proximo} · {plano.lidos} de {plano.total} dias</span></p>
-			{/each}
-		</section>
-	{/if}
-
-	<!-- TabernaculoPreviaDaLeitura em destaque: a leitura da hora ganha o
-	     filete sob o título. -->
-	{#if devocional && recursos[periodo === 'manha' ? 'manhaAtivo' : 'noiteAtivo'] !== false}
-		<section class="cartao previa" aria-labelledby="devocional">
-			<div class="cartao-cabecalho">
-				<h2 id="devocional">Devocional {periodo === 'manha' ? 'da manhã' : 'da noite'}</h2>
-				<span class="acessorio"><Icone nome={periodo === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
-			</div>
-			<hr class="filete-metal" />
-			{#if devocional.titulo}
-				<p class="titulo-leitura">{devocional.titulo}</p>
-			{/if}
-			<p class="epigrafe">
-				<span class="epigrafe-texto">"{devocional.versiculo}" </span><a class="epigrafe-referencia" href={linkDaReferencia(devocional.referencia)} aria-label="Abrir {referenciaPorExtenso(devocional.referencia)} na Bíblia">{referenciaPorExtenso(devocional.referencia)}</a>
-			</p>
-			<p class="trecho">{textoCorrido(devocional.devocional)}</p>
-			<div class="ler-tudo">
-				<a class="botao-quieto" href="{base}/devocional?leitura={periodo}">
-					<Icone nome="arrowRight" tamanho={16} />
-					Ler tudo
-				</a>
-			</div>
-		</section>
-	{:else}
-		<!-- Carregando e erro mantêm o cartão da prévia, com Tentar de novo. -->
-		<section class="cartao previa" aria-labelledby="devocional">
-			<div class="cartao-cabecalho">
-				<h2 id="devocional">Devocional {periodo === 'manha' ? 'da manhã' : 'da noite'}</h2>
-				<span class="acessorio"><Icone nome={periodo === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
-			</div>
-			<hr class="filete-metal" />
-			{#if erro}
-				<p class="carregando" role="alert">{erro}</p>
-				<div class="ler-tudo">
-					<button class="botao-quieto" type="button" onclick={() => tentativa++}>Tentar de novo</button>
+	{#if usuario && recursos.planoPersonalizadoAtivo !== false && planosEmAndamento.length}
+		<!-- Planos em andamento: um cartão inteiro, ou lista horizontal de
+		     cartões de 320 com a barra visível. -->
+		{#snippet cartaoDoPlano(entrada: (typeof planosEmAndamento)[number])}
+			{let parametros = $derived(parametrosDoDiaDoPlano(entrada.plano.id, entrada.proximo.numero, entrada.proximo.itens))}
+			<section class="cartao leitura-hoje cartao-plano" aria-label={entrada.plano.titulo}>
+				<hr class="filete-metal" />
+				<h2>{entrada.plano.titulo}</h2>
+				<p class="rotulo-leitura">{entrada.proximo.rotulo}</p>
+				<div class="faixas">
+					{#each entrada.proximo.itens as item}
+						{#if item.tipo === 'capitulo'}
+							<a class="botao faixa" href={hrefDaFaixa(item, parametros)}>
+								<Icone nome="bookBible" tamanho={17} />
+								{rotuloDoTrecho(item)}
+							</a>
+						{:else if item.tipo === 'biblioteca'}
+							<a class="botao faixa" href="{base}/biblioteca/{item.livro}/{item.capitulo}">
+								<Icone nome="bookOpen" tamanho={17} />
+								{obraPorSlug(item.livro)?.titulo ?? item.livro} {item.capitulo}
+							</a>
+						{:else}
+							<a class="botao faixa" href={hrefDoDevocional(item)}>
+								<Icone
+									nome={item.devocional === 'manha' || item.devocional === 'interpreteManha'
+										? 'sun'
+										: item.devocional === 'promessas'
+											? 'dove'
+											: item.devocional === 'noite' || item.devocional === 'interpreteNoite'
+												? 'moon'
+												: 'bookOpen'}
+									tamanho={17}
+								/>
+								{rotuloDoDevocional(item)}
+							</a>
+						{/if}
+					{/each}
 				</div>
+				<div class="marcar">
+					<button
+						class="botao-quieto"
+						type="button"
+						title="Marcar {entrada.proximo.rotulo} como lido"
+						onclick={() => alternarDiaDoPlano(entrada.plano, entrada.proximo.numero)}
+					>
+						<Icone nome="circle" tamanho={14} />
+						Marcar como lido
+					</button>
+				</div>
+				<div class="progresso">
+					<hr class="filete-metal" />
+					<div class="progresso-linha">
+						<p class="progresso-rotulo">Progresso do plano</p>
+						<p class="progresso-conta"><strong>{entrada.lidos}</strong> <span>de {entrada.dias.length} dias</span></p>
+					</div>
+					<div class="trilho" role="progressbar" aria-label="Progresso do plano" aria-valuenow={Math.round((entrada.lidos / entrada.dias.length) * 100)} aria-valuemin="0" aria-valuemax="100">
+						<div class="preenchido" style="width: {Math.round((entrada.lidos / entrada.dias.length) * 100)}%"></div>
+					</div>
+				</div>
+			</section>
+		{/snippet}
+		{#if planosEmAndamento.length === 1}
+			{@render cartaoDoPlano(planosEmAndamento[0])}
+		{:else}
+			<div class="fila-horizontal">
+				{#each planosEmAndamento as entrada (entrada.plano.id)}
+					<div class="fila-item fila-plano">{@render cartaoDoPlano(entrada)}</div>
+				{/each}
+			</div>
+		{/if}
+	{/if}
+
+	<!-- TabernaculoPreviaDaLeitura em destaque: a leitura da hora, ou a
+	     outra ativa quando ela está desligada, ganha o filete. Espera e
+	     erro são dela, sem derrubar as outras prévias. -->
+	{#if periodoDestaque}
+		<section class="cartao previa" aria-labelledby="devocional">
+			<div class="cartao-cabecalho">
+				<h2 id="devocional">Devocional {periodoDestaque === 'manha' ? 'da manhã' : 'da noite'}</h2>
+				<span class="acessorio"><Icone nome={periodoDestaque === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
+			</div>
+			<hr class="filete-metal" />
+			{#if leituraDestaque}
+				{@render epigrafe(paresDestaque)}
+				<p class="trecho">{textoCorrido(leituraDestaque.devocional)}</p>
+				<div class="ler-tudo">
+					<a class="botao-quieto" href="{base}/devocional?leitura={periodoDestaque}">
+						<Icone nome="arrowRight" tamanho={16} />
+						Ler tudo
+					</a>
+				</div>
+			{:else if erroManhaNoite}
+				{@render previaErro(() => tentativaManhaNoite++)}
 			{:else}
-				<Esqueleto linhas={4} />
+				<p class="carregando" aria-live="polite">Carregando...</p>
 			{/if}
 		</section>
 	{/if}
 
-	{#if interprete && recursos.interpreteAtivo !== false}
+	{#if leituraAtiva(periodoDaHora) && recursos.interpreteAtivo !== false}
 		<section class="cartao previa" aria-labelledby="interprete">
 			<div class="cartao-cabecalho">
-				<h2 id="interprete">O Intérprete {periodo === 'manha' ? 'da manhã' : 'da noite'}</h2>
-				<span class="acessorio"><Icone nome={periodo === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
+				<h2 id="interprete">O Intérprete {periodoDaHora === 'manha' ? 'da manhã' : 'da noite'}</h2>
+				<span class="acessorio"><Icone nome={periodoDaHora === 'manha' ? 'sun' : 'moon'} tamanho={20} /></span>
 			</div>
-			<p class="titulo-leitura">{interprete[periodo].titulo}</p>
-			<p class="referencia-interprete">
-				{#each interprete[periodo].referencia.split('; ') as passagem, indice}
-					{#if indice > 0}<br />{/if}<a
-						class="epigrafe-referencia"
-						href={linkDaReferencia(passagem)}
-						aria-label="Abrir {referenciaPorExtenso(passagem)} na Bíblia"
-						>{referenciaPorExtenso(passagem)}</a
-					>
-				{/each}
-			</p>
-			<div class="ler-tudo">
-				<a class="botao-quieto" href="{base}/devocional?leitura={periodo}&livro=interprete">
-					<Icone nome="arrowRight" tamanho={16} />
-					Ler tudo
-				</a>
-			</div>
+			{#if interprete}
+				<p class="titulo-leitura">{interprete[periodoDaHora].titulo}</p>
+				<p class="referencia-interprete">
+					{#each trechosDaReferencia(interprete[periodoDaHora].referencia) as passagem, indice}
+						{#if indice > 0}<br />{/if}<a
+							class="epigrafe-referencia"
+							href={linkDaReferencia(passagem)}
+							aria-label="Abrir {referenciaPorExtenso(passagem)} na Bíblia"
+							>{referenciaPorExtenso(passagem)}</a
+						>
+					{/each}
+				</p>
+				<div class="ler-tudo">
+					<a class="botao-quieto" href="{base}/devocional?leitura={periodoDaHora}&livro=interprete">
+						<Icone nome="arrowRight" tamanho={16} />
+						Ler tudo
+					</a>
+				</div>
+			{:else if erroInterprete}
+				{@render previaErro(() => tentativaInterprete++)}
+			{:else}
+				<Esqueleto linhas={3} />
+			{/if}
 		</section>
 	{/if}
 
-	{#if promessa && recursos.promessasAtivo !== false}
+	{#if recursos.promessasAtivo !== false}
 		<section class="cartao previa" aria-labelledby="promessa">
 			<div class="cartao-cabecalho">
 				<h2 id="promessa">Promessas de Deus</h2>
 				<span class="acessorio"><Icone nome="dove" tamanho={20} /></span>
 			</div>
-			<p class="titulo-leitura">{promessa.titulo}</p>
-			<p class="epigrafe">
-				<span class="epigrafe-texto">"{promessa.versiculo}" </span><a class="epigrafe-referencia" href={linkDaReferencia(promessa.referencia)} aria-label="Abrir {referenciaPorExtenso(promessa.referencia)} na Bíblia">{referenciaPorExtenso(promessa.referencia)}</a>
-			</p>
-			<p class="trecho">{textoCorrido(promessa.devocional)}</p>
-			<div class="ler-tudo">
-				<a class="botao-quieto" href="{base}/devocional?leitura=promessas">
-					<Icone nome="arrowRight" tamanho={16} />
-					Ler tudo
-				</a>
-			</div>
+			{#if promessa}
+				<p class="titulo-leitura">{promessa.titulo}</p>
+				{@render epigrafe(paresPromessa)}
+				<p class="trecho">{textoCorrido(promessa.devocional)}</p>
+				<div class="ler-tudo">
+					<a class="botao-quieto" href="{base}/devocional?leitura=promessas">
+						<Icone nome="arrowRight" tamanho={16} />
+						Ler tudo
+					</a>
+				</div>
+			{:else if erroPromessa}
+				{@render previaErro(() => tentativaPromessa++)}
+			{:else}
+				<p class="carregando" aria-live="polite">Carregando...</p>
+			{/if}
 		</section>
 	{/if}
+
 	{#if usuario && recursos.bibliotecaAtiva !== false && livrosEmLeitura.length}
-		<section class="cartao previa" aria-labelledby="seus-livros">
-			<div class="cartao-cabecalho"><h2 id="seus-livros">Seus livros</h2></div>
-			{#each livrosEmLeitura as livro (livro.slug)}
-				<p><a href="{base}/biblioteca/{livro.slug}/{livro.capitulo}"><strong>{livro.titulo}</strong></a><br />
-				<span class="suave">Capítulo {livro.capitulo} de {livro.capitulos}</span></p>
-			{/each}
-		</section>
+		<!-- Seus livros: um cartão inteiro, ou título e lista horizontal
+		     de cartões de 290. Abre na posição salva. -->
+		{#snippet cartaoDoLivro(livro: LivroEmLeitura, compacto: boolean)}
+			<a class="cartao cartao-livro" href="{base}/biblioteca/{livro.slug}/{livro.capitulo}">
+				{#if livro.capa}
+					<img class="capa-livro" src="{base}{livro.capa}" alt="" />
+				{/if}
+				<span class="livro-textos">
+					<span class={['livro-titulo', { compacto }]}>{livro.titulo}</span>
+					{#if !compacto && livro.subtitulo}
+						<span class="livro-subtitulo">{livro.subtitulo}</span>
+					{/if}
+					{#if livro.lidos > 0}
+						<span class="trilho trilho-livro" role="progressbar" aria-label="Progresso de {livro.titulo}" aria-valuenow={Math.round((livro.lidos / livro.capitulos) * 100)} aria-valuemin="0" aria-valuemax="100">
+							<span class="preenchido" style="width: {Math.round((livro.lidos / livro.capitulos) * 100)}%"></span>
+						</span>
+						<span class="livro-progresso">{livro.lidos} de {livro.capitulos} capítulos lidos</span>
+					{:else}
+						<span class="livro-progresso">Leitura começada</span>
+					{/if}
+				</span>
+			</a>
+		{/snippet}
+		{#if livrosEmLeitura.length === 1}
+			{@render cartaoDoLivro(livrosEmLeitura[0], false)}
+		{:else}
+			<h2 class="seus-livros-titulo">Seus livros</h2>
+			<div class="fila-horizontal">
+				{#each livrosEmLeitura as livro (livro.slug)}
+					<div class="fila-item fila-livro">{@render cartaoDoLivro(livro, true)}</div>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 {/if}
 </div>
@@ -497,7 +909,7 @@
 		color: var(--metal);
 	}
 
-	/* TabernaculoCartaoDeInstalar. */
+	/* TabernaculoCartaoDeInstalar e o do lembrete, na mesma vaga. */
 	.instalar {
 		margin-bottom: 16px;
 	}
@@ -514,14 +926,15 @@
 		gap: 8px;
 		margin-top: 8px;
 	}
+	.instalar-acoes .botao:disabled {
+		opacity: 0.38;
+		cursor: default;
+	}
 
-	/* Cartão da leitura de hoje: padding de 20. */
+	/* Cartão da leitura de hoje e o do plano: padding de 20. */
 	.leitura-hoje {
 		position: relative;
 		padding: 20px;
-	}
-	.espaco {
-		display: none;
 	}
 	.marcar {
 		display: flex;
@@ -532,17 +945,6 @@
 	}
 	.marcar .botao-quieto {
 		margin-left: -12px;
-	}
-	.aviso-entrar {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 13px;
-		color: var(--texto-suave);
-	}
-	.aviso-entrar a {
-		color: var(--metal-claro);
-		font-weight: 600;
 	}
 	/* Sem conta: o progresso invisível, no fluxo, guarda a altura do
 	   cartão de quem tem conta. Nada de absoluto aqui: a altura do
@@ -604,6 +1006,7 @@
 	}
 	/* TabernaculoProgressoFino: trilho alto, fio do metal, raio de 3. */
 	.trilho {
+		display: block;
 		height: 6px;
 		margin-top: 8px;
 		border-radius: 3px;
@@ -611,9 +1014,95 @@
 		overflow: hidden;
 	}
 	.preenchido {
+		display: block;
 		height: 100%;
 		background: var(--metal);
 		transition: width 0.25s ease-out;
+	}
+
+	/* Listas horizontais de planos e livros: cartões lado a lado com a
+	   barra visível, respiro de 8, altura acompanhando o maior. */
+	.fila-horizontal {
+		display: flex;
+		gap: 8px;
+		margin-top: 16px;
+		padding-bottom: 12px;
+		overflow-x: auto;
+		scrollbar-width: thin;
+	}
+	.fila-item {
+		flex: none;
+		display: flex;
+	}
+	.fila-item > :global(*) {
+		flex: 1;
+		margin-top: 0;
+	}
+	.fila-plano {
+		width: 320px;
+		max-width: calc(100vw - 48px);
+	}
+	.fila-livro {
+		width: 290px;
+		max-width: calc(100vw - 48px);
+	}
+
+	/* TabernaculoCartaoDaObra: capa à esquerda, título, subtítulo e o
+	   progresso; compacto corta o título em duas linhas, sem subtítulo. */
+	.cartao-livro {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 16px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.capa-livro {
+		flex: none;
+		height: 104px;
+		aspect-ratio: 3 / 4;
+		object-fit: cover;
+		border-radius: 3px;
+	}
+	.livro-textos {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+		gap: 4px;
+	}
+	.livro-titulo {
+		font-family: 'Cinzel', serif;
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--metal);
+	}
+	.livro-titulo.compacto {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	.livro-subtitulo {
+		font-size: 13px;
+		line-height: 1.45;
+		color: var(--texto-suave);
+	}
+	.trilho-livro {
+		margin-top: 4px;
+	}
+	.livro-progresso {
+		font-size: 12px;
+		line-height: 1.4;
+		color: var(--texto-suave);
+	}
+	.seus-livros-titulo {
+		margin: 16px 0 0;
+		font-size: 16px;
+	}
+	.seus-livros-titulo + .fila-horizontal {
+		margin-top: 8px;
 	}
 
 	/* Prévias: título da leitura, epígrafe corrida e trecho de cinco linhas

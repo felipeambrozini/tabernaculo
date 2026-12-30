@@ -5,9 +5,20 @@
 	import Icone from '#lib/Icone.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
+	import IntroducaoDeLivro from '#lib/IntroducaoDeLivro.svelte';
 	import { observarUsuario } from '#lib/conta.ts';
 	import { alternarDestaque, definirNotaDestaque, destaqueDe } from '#lib/estado.ts';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
+	import {
+		linkDaReferencia,
+		livrosDaReferencia,
+		nomeNaReferencia,
+		referenciaPorExtenso,
+		trechosDaReferencia
+	} from '#lib/referencias.ts';
+	import { paresDaEpigrafe, textoDeCitacao, type ParDaEpigrafe } from '#lib/epigrafe.ts';
+	import { compartilharCartao } from '#lib/cartao-imagem.ts';
+	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
 
 	type Leitura = { referencia: string; versiculo: string; devocional: string };
 	type ManhaNoite = { manha: Leitura; noite: Leitura };
@@ -16,100 +27,137 @@
 	// e: Escritura em tradução própria, com ou sem o v que a numera.
 	type BlocoInterprete = { c?: string; v?: string; e?: string };
 	type Interprete = { manha: { titulo: string; referencia: string; blocos: BlocoInterprete[] }; noite: { titulo: string; referencia: string; blocos: BlocoInterprete[] } };
-	type Introducao = {
-		quote?: string;
-		quoteSource?: string;
-		sections: { heading: string; body: string }[];
-	};
 	type Escolha = 'manha' | 'promessas' | 'noite';
 
 	let {
 		chave,
 		titulo,
 		leituraInicial,
-		livroInicial
+		livroInicial,
+		comData = false
 	}: {
 		chave: string;
 		titulo: string;
 		leituraInicial?: Escolha;
 		livroInicial?: 'manha-e-noite' | 'interprete';
+		/** Entrada com data no endereço: Manhã e Noite nasce aberto. */
+		comData?: boolean;
 	} = $props();
-	let manhaNoite = $state<ManhaNoite | null>(null);
-	let promessa = $state<Promessa | null>(null);
-	let interprete = $state<Interprete | null>(null);
-	let erro = $state('');
-	let carregando = $state(true);
+
 	// Alternador do Flutter: Manhã, Promessas de Deus, Noite, nesta ordem,
 	// abrindo na leitura da hora, ou na que o link pediu (?leitura=).
 	// svelte-ignore state_referenced_locally
 	let escolha = $state<Escolha>(
 		leituraInicial ?? (new Date().getHours() < 18 ? 'manha' : 'noite')
 	);
-	// Blocos independentes, como os ExpansionTile do Flutter: os dois
-	// abertos, os dois fechados, ou um de cada. O link (?livro=interprete)
-	// abre o bloco dele e fecha o outro, como o livroInicial de lá.
+	// Estado inicial dos blocos (devocional_controlador.dart): pela aba,
+	// sem data e sem livro, os dois recolhidos; com data, Manhã e Noite
+	// aberto; ?livro= abre o bloco dele e fecha o outro.
 	// svelte-ignore state_referenced_locally
 	let blocosAbertos = $state({
-		manhaENoite: livroInicial !== 'interprete',
+		manhaENoite:
+			livroInicial === 'interprete' ? false : livroInicial === 'manha-e-noite' ? true : comData,
 		interprete: livroInicial === 'interprete'
 	});
+	let recursos = $state<Recursos>({});
+	$effect(() => observarRecursosDoApp((r) => (recursos = r)));
+
+	const ativa = (leitura: Escolha) =>
+		recursos[
+			leitura === 'manha' ? 'manhaAtivo' : leitura === 'noite' ? 'noiteAtivo' : 'promessasAtivo'
+		] !== false;
+	const leiturasAtivas = $derived(
+		(['manha', 'promessas', 'noite'] as Escolha[]).filter(ativa)
+	);
+	const interpreteAtivo = $derived(recursos.interpreteAtivo !== false);
+	// Intérprete desligado remove os blocos: introdução e cartão direto.
+	const temBlocos = $derived(escolha !== 'promessas' && interpreteAtivo);
+
+	// A URL acompanha chip e bloco, sem empilhar histórico: livro só
+	// quando há blocos, nunca em Promessas.
+	function sincronizarUrl() {
+		const parametros = new URLSearchParams({ leitura: escolha });
+		if (temBlocos) {
+			if (blocosAbertos.interprete) parametros.set('livro', 'interprete');
+			else if (blocosAbertos.manhaENoite) parametros.set('livro', 'manha-e-noite');
+		}
+		window.history.replaceState(null, '', `${window.location.pathname}?${parametros}`);
+	}
+	function trocarEscolha(nova: Escolha) {
+		escolha = nova;
+		sincronizarUrl();
+	}
+	function alternarBloco(bloco: 'manhaENoite' | 'interprete') {
+		blocosAbertos[bloco] = !blocosAbertos[bloco];
+		sincronizarUrl();
+	}
+
+	// Cada leitura carrega por si: a falha de Promessas não bloqueia
+	// Manhã e Noite nem o Intérprete, e vice-versa.
+	let manhaNoite = $state<ManhaNoite | null>(null);
+	let erroManhaNoite = $state(false);
+	let tentativaManhaNoite = $state(0);
+	let promessa = $state<Promessa | null>(null);
+	let erroPromessa = $state(false);
+	let tentativaPromessa = $state(0);
+	let interprete = $state<Interprete | null>(null);
+	let erroInterprete = $state(false);
+	let tentativaInterprete = $state(0);
 	// Texto dos versículos do Intérprete, da Bíblia já servida em
 	// /dados/biblia/<slug>/<capítulo>.json: chave "slug/capítulo/versículo".
 	let versiculos = $state<Record<string, string>>({});
-	let avisoCompartilhar = $state('');
-	let introducoes = $state<Record<string, Introducao | null>>({});
-	let introducaoAberta = $state<string | null>(null);
-	let logado = $state(false);
-	let acoesAbertas = $state(false);
-	let acaoAtual = $state<{ titulo: string; texto: string; link: string; slug: string; dia: number } | null>(null);
-	let versaoDestaques = $state(0);
-	let recursos = $state<Recursos>({});
-	$effect(() => observarRecursosDoApp((r) => (recursos = r)));
-	$effect(() => {
-		let cancelar: (() => void) | undefined;
-		observarUsuario((u) => (logado = u !== null)).then((fn) => (cancelar = fn));
-		return () => cancelar?.();
-	});
-	function abrirAcoes(titulo: string, leitura: Leitura, nomeLeitura: string, slug: string) {
-		const [dia, mes] = chave.split('-').map(Number);
-		const link = `${window.location.origin}${base}/devocional/${mes}-${dia}?leitura=${slug.replace('devocional_', '')}`;
-			acaoAtual = {
-				titulo,
-				texto: `${nomeLeitura}, ${dataLonga}\n\n${leitura.versiculo ? `"${leitura.versiculo}" ${referenciaPorExtenso(leitura.referencia)}\n\n` : ''}${leitura.devocional}`,
-				link,
-				slug,
-				dia: mes * 100 + dia
-		};
-		acoesAbertas = true;
-	}
+	let pares = $state<Record<string, ParDaEpigrafe[]>>({});
 
-	let tentativa = $state(0);
 	$effect(() => {
-		void tentativa;
-		manhaNoite = null;
-		promessa = null;
-		interprete = null;
-		versiculos = {};
-		erro = '';
-		carregando = true;
+		void tentativaManhaNoite;
 		let vivo = true;
-		Promise.all([
-			buscarJson<ManhaNoite>(`/dados/devocionais/manha_noite/${chave}.json`),
-			buscarJson<Promessa>(`/dados/devocionais/promessas/${chave}.json`),
-			buscarJson<Interprete>(`/dados/devocionais/interprete/${chave}.json`).catch(() => null)
-		])
-			.then(async ([mn, pr, inter]) => {
+		erroManhaNoite = false;
+		buscarJson<ManhaNoite>(`/dados/devocionais/manha_noite/${chave}.json`)
+			.then(async (dados) => {
 				if (!vivo) return;
-				manhaNoite = mn;
-				promessa = pr;
-				interprete = inter;
-				carregando = false;
-				if (inter) await carregarVersiculos(inter);
+				manhaNoite = dados;
+				pares = {
+					...pares,
+					manha: await paresDaEpigrafe(dados.manha),
+					noite: await paresDaEpigrafe(dados.noite)
+				};
 			})
 			.catch(() => {
+				if (vivo) erroManhaNoite = true;
+			});
+		return () => {
+			vivo = false;
+		};
+	});
+	$effect(() => {
+		void tentativaPromessa;
+		let vivo = true;
+		erroPromessa = false;
+		buscarJson<Promessa>(`/dados/devocionais/promessas/${chave}.json`)
+			.then(async (dados) => {
 				if (!vivo) return;
-				carregando = false;
-				erro = 'Não foi possível carregar o devocional desta data.';
+				promessa = dados;
+				pares = { ...pares, promessas: await paresDaEpigrafe(dados) };
+			})
+			.catch(() => {
+				if (vivo) erroPromessa = true;
+			});
+		return () => {
+			vivo = false;
+		};
+	});
+	$effect(() => {
+		void tentativaInterprete;
+		let vivo = true;
+		erroInterprete = false;
+		buscarJson<Interprete>(`/dados/devocionais/interprete/${chave}.json`)
+			.then(async (dados) => {
+				if (!vivo) return;
+				interprete = dados;
+				await carregarVersiculos(dados);
+			})
+			.catch(() => {
+				if (vivo) erroInterprete = true;
 			});
 		return () => {
 			vivo = false;
@@ -155,39 +203,13 @@
 	}
 
 	// O link de Ler tudo do Intérprete pousa no bloco dele, não no topo.
+	// svelte-ignore state_referenced_locally
+	const pousarNoInterprete = livroInicial === 'interprete';
 	$effect(() => {
-		if (livroInicial === 'interprete' && !carregando) {
+		if (pousarNoInterprete && interprete) {
 			document.getElementById('bloco-interprete')?.scrollIntoView({ block: 'start' });
 		}
 	});
-
-	function linkDaReferencia(referencia: string): string {
-		const resolvida = resolverReferencia(referencia);
-		return resolvida
-			? `${base}/biblia/${resolvida.livro.slug}/${resolvida.capitulo}${resolvida.versiculo ? `?v=${resolvida.versiculo}` : ''}`
-			: `${base}/biblia`;
-	}
-
-	// nomeNaReferencia do Flutter: um salmo citado é "Salmo 23:1", no
-	// singular; o livro continua Salmos.
-	function nomeNaReferencia(nome: string): string {
-		return nome === 'Salmos' ? 'Salmo' : nome;
-	}
-
-	// Referência por extenso: o nome inteiro do livro no lugar de sigla ou
-	// slug, mantendo capítulo, versículo e faixa como vieram. Passagem que
-	// o canon não resolve segue como veio.
-	function referenciaPorExtenso(referencia: string): string {
-		return referencia
-			.split('; ')
-			.map((passagem) => {
-				const resolvida = resolverReferencia(passagem);
-				if (!resolvida) return passagem;
-				const resto = passagem.match(/\d+:\d.*$/)?.[0] ?? String(resolvida.capitulo);
-				return `${nomeNaReferencia(resolvida.livro.nome)} ${resto}`;
-			})
-			.join('; ');
-	}
 
 	function paragrafos(texto: string): string[] {
 		return texto.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -202,58 +224,6 @@
 		}));
 	}
 
-	// Compartilhar do Intérprete: título, passagens e o link que reabre a
-	// leitura no bloco dele, sem o texto inteiro.
-	async function compartilharInterprete(periodo: 'manha' | 'noite') {
-		if (!interprete) return;
-		const leitura = interprete[periodo];
-		const nome = `O Intérprete, ${periodo === 'manha' ? 'manhã' : 'noite'}`;
-		const link = `${window.location.origin}${base}/devocional/${chave.split('-').reverse().join('-')}?leitura=${periodo}&livro=interprete`;
-		const texto = [
-			`${nome}\n${dataLonga}`,
-			`${leitura.titulo}\n${referenciaPorExtenso(leitura.referencia)}`,
-			link
-		].join('\n\n');
-		try {
-			if (navigator.share) {
-				await navigator.share({ title: nome, text: texto, url: link });
-				avisoCompartilhar = '';
-			} else {
-				await navigator.clipboard.writeText(texto);
-				avisoCompartilhar = 'Texto copiado';
-			}
-		} catch {
-			avisoCompartilhar = 'Não foi possível compartilhar';
-		}
-	}
-
-	// Introdução de Spurgeon ao livro do versículo, recolhida por padrão,
-	// como a abertura de livro do Flutter.
-	async function alternarIntroducao(slug: string) {
-		if (introducaoAberta === slug) {
-			introducaoAberta = null;
-			return;
-		}
-		introducaoAberta = slug;
-		if (!(slug in introducoes)) {
-			introducoes[slug] = await buscarJson<Introducao>(
-				`/dados/biblia/introducoes/${slug}.json`
-			).catch(() => null);
-		}
-	}
-
-	const livroDaEscolha = $derived.by(() => {
-		const referencia =
-			escolha === 'promessas'
-				? promessa?.referencia
-				: manhaNoite?.[escolha].referencia;
-		return referencia ? resolverReferencia(referencia)?.livro : undefined;
-	});
-	const livroDoInterprete = $derived.by(() => {
-		if (escolha === 'promessas' || !interprete) return undefined;
-		return resolverReferencia(interprete[escolha].referencia)?.livro;
-	});
-
 	// dataLonga do Flutter a partir da chave dia-mês: "30 de dezembro".
 	const meses = [
 		'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -264,92 +234,123 @@
 		return dia && mes ? `${dia} de ${meses[mes - 1]}` : '';
 	});
 
-	// Título formal de cada livro (lib/dados/canon.dart), para o cabeçalho da
-	// introdução sair como no Flutter: "Introdução ao Livro de Josué".
-	const titulosFormais: Record<string, string> = {
-		'genesis': 'O Primeiro Livro de Moisés, chamado Gênesis',
-		'exodo': 'O Segundo Livro de Moisés, chamado Êxodo',
-		'levitico': 'O Terceiro Livro de Moisés, chamado Levítico',
-		'numeros': 'O Quarto Livro de Moisés, chamado Números',
-		'deuteronomio': 'O Quinto Livro de Moisés, chamado Deuteronômio',
-		'josue': 'O Livro de Josué',
-		'juizes': 'O Livro de Juízes',
-		'rute': 'O Livro de Rute',
-		'1samuel': 'O Primeiro Livro de Samuel',
-		'2samuel': 'O Segundo Livro de Samuel',
-		'1reis': 'O Primeiro Livro de Reis',
-		'2reis': 'O Segundo Livro de Reis',
-		'1cronicas': 'O Primeiro Livro das Crônicas',
-		'2cronicas': 'O Segundo Livro das Crônicas',
-		'esdras': 'O Livro de Esdras',
-		'neemias': 'O Livro de Neemias',
-		'ester': 'O Livro de Ester',
-		'jo': 'O Livro de Jó',
-		'salmos': 'O Livro de Salmos',
-		'proverbios': 'O Livro de Provérbios',
-		'eclesiastes': 'O Livro de Eclesiastes',
-		'cantares': 'Cantares de Salomão',
-		'isaias': 'O Livro de Isaías',
-		'jeremias': 'O Livro de Jeremias',
-		'lamentacoes': 'As Lamentações de Jeremias',
-		'ezequiel': 'O Livro de Ezequiel',
-		'daniel': 'O Livro de Daniel',
-		'oseias': 'O Livro de Oseias',
-		'joel': 'O Livro de Joel',
-		'amos': 'O Livro de Amós',
-		'obadias': 'O Livro de Obadias',
-		'jonas': 'O Livro de Jonas',
-		'miqueias': 'O Livro de Miqueias',
-		'naum': 'O Livro de Naum',
-		'habacuque': 'O Livro de Habacuque',
-		'sofonias': 'O Livro de Sofonias',
-		'ageu': 'O Livro de Ageu',
-		'zacarias': 'O Livro de Zacarias',
-		'malaquias': 'O Livro de Malaquias',
-		'mateus': 'O Evangelho Segundo Mateus',
-		'marcos': 'O Evangelho Segundo Marcos',
-		'lucas': 'O Evangelho Segundo Lucas',
-		'joao': 'O Evangelho Segundo João',
-		'atos': 'Os Atos dos Apóstolos',
-		'romanos': 'A Carta do Apóstolo Paulo aos Romanos',
-		'1corintios': 'Primeira Carta do Apóstolo Paulo aos Coríntios',
-		'2corintios': 'A Segunda Carta do Apóstolo Paulo aos Coríntios',
-		'galatas': 'A Carta do Apóstolo Paulo aos Gálatas',
-		'efesios': 'A Carta do Apóstolo Paulo aos Efésios',
-		'filipenses': 'A Carta do Apóstolo Paulo aos Filipenses',
-		'colossenses': 'A Carta do Apóstolo Paulo aos Colossenses',
-		'1tessalonicenses': 'A Primeira Carta do Apóstolo Paulo aos Tessalonicenses',
-		'2tessalonicenses': 'A Segunda Carta do Apóstolo Paulo aos Tessalonicenses',
-		'1timoteo': 'A Primeira Carta do Apóstolo Paulo a Timóteo',
-		'2timoteo': 'A Segunda Carta do Apóstolo Paulo a Timóteo',
-		'tito': 'A Carta de Paulo a Tito',
-		'filemom': 'A Carta de Paulo a Filemom',
-		'hebreus': 'A Carta aos Hebreus',
-		'tiago': 'A Carta de Tiago',
-		'1pedro': 'A Primeira Carta de Pedro',
-		'2pedro': 'A Segunda Carta de Pedro',
-		'1joao': 'A Primeira Carta de João',
-		'2joao': 'A Segunda Carta de João',
-		'3joao': 'A Terceira Carta de João',
-		'judas': 'A Carta de Judas',
-		'apocalipse': 'O Apocalipse de João',
+	const nomes: Record<Escolha, string> = {
+		manha: 'Devocional da manhã',
+		noite: 'Devocional da noite',
+		promessas: 'Promessas de Deus'
 	};
-	function tituloDaIntroducao(livro: LivroCanon): string {
-		const formal = titulosFormais[livro.slug] ?? livro.nome;
-		const contracoes: Record<string, string> = {
-			'O ': 'ao ',
-			'A ': 'à ',
-			'Os ': 'aos ',
-			'As ': 'às '
-		};
-		for (const [artigo, contracao] of Object.entries(contracoes)) {
-			if (formal.startsWith(artigo)) {
-				return `Introdução ${contracao}${formal.slice(artigo.length)}`;
-			}
-		}
-		const semArtigo: Record<string, string> = { cantares: 'aos ', '1corintios': 'à ' };
-		return `Introdução ${semArtigo[livro.slug] ?? ''}${formal}`;
+	const icones: Record<Escolha, 'sun' | 'moon' | 'dove'> = {
+		manha: 'sun',
+		noite: 'moon',
+		promessas: 'dove'
+	};
+
+	function linkDaLeitura(leitura: Escolha, livro?: 'interprete'): string {
+		const [dia, mes] = chave.split('-').map(Number);
+		return `${window.location.origin}${base}/devocional/${mes}-${dia}?leitura=${leitura}${livro ? `&livro=${livro}` : ''}`;
 	}
+
+	// textoDoDevocional do Flutter: nome da leitura e data, título de
+	// Promessas, citação, comentário e o link que reabre o dia certo.
+	function textoDoDevocional(
+		leitura: Escolha,
+		dados: Leitura,
+		tituloDaPromessa?: string
+	): string {
+		return [
+			`${nomes[leitura]}\n${dataLonga}`,
+			tituloDaPromessa,
+			textoDeCitacao(pares[leitura] ?? []),
+			dados.devocional,
+			linkDaLeitura(leitura)
+		]
+			.filter(Boolean)
+			.join('\n\n');
+	}
+
+	let logado = $state(false);
+	let acoesAbertas = $state(false);
+	let acaoAtual = $state<{
+		titulo: string;
+		texto: string;
+		textoCompleto: string;
+		link: string;
+		cartao: { texto: string; referencia: string };
+		slug: string;
+		dia: number;
+	} | null>(null);
+	let versaoDestaques = $state(0);
+	$effect(() => {
+		let cancelar: (() => void) | undefined;
+		observarUsuario((u) => (logado = u !== null)).then((fn) => (cancelar = fn));
+		return () => cancelar?.();
+	});
+
+	function abrirAcoes(
+		tituloCartao: string,
+		leitura: Escolha,
+		dados: Leitura,
+		tituloDaPromessa?: string
+	) {
+		const [dia, mes] = chave.split('-').map(Number);
+		acaoAtual = {
+			titulo: tituloCartao,
+			texto: textoDeCitacao(pares[leitura] ?? []) || dados.devocional,
+			textoCompleto: textoDoDevocional(leitura, dados, tituloDaPromessa),
+			link: linkDaLeitura(leitura),
+			cartao: {
+				texto: textoDeCitacao(pares[leitura] ?? []),
+				referencia: `${nomes[leitura]}, ${dataLonga}`
+			},
+			slug: `devocional_${leitura}`,
+			dia: mes * 100 + dia
+		};
+		acoesAbertas = true;
+	}
+
+	function destaqueAtual(slug: string) {
+		void versaoDestaques;
+		const [dia, mes] = chave.split('-').map(Number);
+		return logado ? destaqueDe(slug, mes * 100 + dia, 0) : undefined;
+	}
+
+	// Compartilhar do Intérprete: cartão-imagem com o título, e o texto
+	// com nome, data, título, passagens e o link do bloco dele.
+	async function compartilharInterprete(periodo: 'manha' | 'noite') {
+		if (!interprete) return;
+		const leitura = interprete[periodo];
+		const nome = `O Intérprete, ${periodo === 'manha' ? 'manhã' : 'noite'}`;
+		const link = linkDaLeitura(periodo, 'interprete');
+		const texto = [
+			`${nome}\n${dataLonga}`,
+			`${leitura.titulo}\n${referenciaPorExtenso(leitura.referencia)}`,
+			link
+		].join('\n\n');
+		try {
+			const resultado = await compartilharCartao({
+				texto: `"${leitura.titulo}"`,
+				referencia: `${nome}, ${dataLonga}`,
+				link,
+				textoParaAcompanhar: texto
+			});
+			if (resultado === 'copiado') mostrarAviso('Texto copiado');
+		} catch (erro) {
+			if (erro instanceof Error && erro.name === 'AbortError') return;
+			mostrarErro('Não foi possível compartilhar');
+		}
+	}
+
+	// Introdução de cada livro citado na leitura, na ordem em que
+	// aparecem, antes do cartão.
+	const livrosDaLeitura = $derived.by<LivroCanon[]>(() => {
+		const referencia =
+			escolha === 'promessas' ? promessa?.referencia : manhaNoite?.[escolha].referencia;
+		return referencia ? livrosDaReferencia(referencia) : [];
+	});
+	const livrosDoInterprete = $derived.by<LivroCanon[]>(() => {
+		if (escolha === 'promessas' || !interprete) return [];
+		return livrosDaReferencia(interprete[escolha].referencia);
+	});
 
 	// Cabeçalho de capítulo do Intérprete quando o capítulo muda.
 	function cabecalhoDoBloco(blocos: BlocoInterprete[], indice: number): string | null {
@@ -363,9 +364,9 @@
 			const outra = resolverReferencia(anterior);
 			return outra && outra.livro.slug === resolvida.livro.slug && outra.capitulo === resolvida.capitulo
 				? null
-				: `${nomeNaReferencia(resolvida.livro.nome)} ${resolvida.capitulo}`;
+				: `${nomeNaReferencia(resolvida.livro)} ${resolvida.capitulo}`;
 		}
-		return `${nomeNaReferencia(resolvida.livro.nome)} ${resolvida.capitulo}`;
+		return `${nomeNaReferencia(resolvida.livro)} ${resolvida.capitulo}`;
 	}
 </script>
 
@@ -375,58 +376,10 @@
 	<meta property="og:title" content="{titulo} | Tabernáculo" />
 </svelte:head>
 
-<!-- TabernaculoAberturaDeLivro: capa da Bíblia de Estudo à esquerda, título
-     formal, obra e aviso curto, chevron à direita; aberta, filete, voz,
-     seções e o cartão da frase no fim. -->
-{#snippet introducao(livro: LivroCanon | undefined)}
-	{#if livro}
-		<section class="cartao introducao" aria-label={tituloDaIntroducao(livro)}>
-			<button
-				class="introducao-cabecalho"
-				type="button"
-				aria-expanded={introducaoAberta === livro.slug}
-				onclick={() => alternarIntroducao(livro.slug)}
-			>
-				<img class="capa-introducao capa-escura" src="{base}/capas/capa_biblia_spurgeon_dark.webp" alt="" />
-				<img class="capa-introducao capa-clara" src="{base}/capas/capa_biblia_spurgeon_light.webp" alt="" />
-				<span class="introducao-textos">
-					<span class="introducao-titulo">{tituloDaIntroducao(livro)}</span>
-					<span class="introducao-obra">Bíblia de Estudo Charles Haddon Spurgeon</span>
-					<span class="introducao-aviso">Obra imaginada, escrita com inteligência artificial no estilo de Spurgeon</span>
-				</span>
-				<span class={["chevron", { aberta: introducaoAberta === livro.slug }]}>
-					<Icone nome="chevronDown" tamanho={24} />
-				</span>
-			</button>
-			{#if introducaoAberta === livro.slug}
-				{#if introducoes[livro.slug]}
-					{let intro = $derived(introducoes[livro.slug])}
-					<div class="introducao-corpo">
-						<hr class="filete-metal" />
-						<Player caminho="biblia/introducoes/{livro.slug}.mp3" titulo="Introdução de {livro.nome}" />
-						<div class="introducao-secoes">
-							{#each intro?.sections ?? [] as secao}
-								<section class="introducao-secao">
-									<h3>{secao.heading}</h3>
-									{#each paragrafos(secao.body) as paragrafo}
-										<p>{paragrafo}</p>
-									{/each}
-								</section>
-							{/each}
-							{#if intro?.quote}
-								<blockquote class="cartao-da-frase">
-									<p>"{intro.quote}"</p>
-									{#if intro.quoteSource}<footer>Charles Spurgeon, {intro.quoteSource}</footer>{/if}
-								</blockquote>
-							{/if}
-						</div>
-					</div>
-				{:else}
-					<div class="introducao-espera"><Esqueleto linhas={3} /></div>
-				{/if}
-			{/if}
-		</section>
-	{/if}
+{#snippet introducoes(livros: LivroCanon[])}
+	{#each livros as livro (livro.slug)}
+		<IntroducaoDeLivro {livro} />
+	{/each}
 {/snippet}
 
 <!-- TabernaculoAssinaturaDeSpurgeon: tinta de uma cor só, tingida pelo
@@ -441,39 +394,57 @@
 {/snippet}
 
 <!-- TabernaculoCartaoDeLeitura: capa e título com a epígrafe ao lado,
-     filete, voz, texto e assinatura. -->
+     uma linha por versículo-base, filete, voz, texto e assinatura. O
+     texto favoritado ganha fundo e fio do metal, com a nota embaixo. -->
 {#snippet cartaoDeLeitura(
 	tituloCartao: string,
 	capa: string,
 	caminhoAudio: string,
 	tituloAudio: string,
-	leitura: Leitura
+	leitura: Escolha,
+	dados: Leitura,
+	tituloDaPromessa?: string
 )}
+	{let destaque = $derived(destaqueAtual(`devocional_${leitura}`))}
 	<section class="cartao cartao-leitura" aria-label={tituloCartao}>
 		<div class="leitura-topo">
 			<img class="capa-leitura" src="{base}/capas/{capa}" alt="" />
 			<div class="leitura-cabecalho">
 				<h2>{tituloCartao}</h2>
-				{#if leitura.versiculo || leitura.referencia}
+				{#each pares[leitura] ?? [] as par}
 					<p class="epigrafe">
-						{#if leitura.versiculo}<span class="epigrafe-texto">"{leitura.versiculo}" </span>{/if}{#if leitura.referencia}<a class="epigrafe-referencia" href={linkDaReferencia(leitura.referencia)} aria-label="Abrir {referenciaPorExtenso(leitura.referencia)} na Bíblia">{referenciaPorExtenso(leitura.referencia)}</a>{/if}
+						{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}" </span>{/if}{#if par.referencia}
+							{#if par.href}<a
+									class="epigrafe-referencia"
+									href={par.href}
+									aria-label="Abrir {par.referencia} na Bíblia">{par.referencia}</a
+								>{:else}<span class="epigrafe-referencia">{par.referencia}</span>{/if}
+						{/if}
 					</p>
-				{/if}
+				{/each}
 			</div>
 		</div>
 		<hr class="filete-metal leitura-filete" />
 		<Player caminho={caminhoAudio} titulo={tituloAudio} />
 		<div
-			class="texto texto-acionavel"
+			class={['texto', 'texto-acionavel', { favoritado: Boolean(destaque) }]}
 			role="button"
 			tabindex="0"
 			aria-label="Ações de {tituloCartao}"
-			onclick={() => abrirAcoes(tituloCartao, leitura, tituloAudio, caminhoAudio.includes('promessas') ? 'devocional_promessas' : caminhoAudio.includes('/noite/') ? 'devocional_noite' : 'devocional_manha')}
-			onkeydown={(evento) => { if (evento.key === 'Enter' || evento.key === ' ') { evento.preventDefault(); abrirAcoes(tituloCartao, leitura, tituloAudio, caminhoAudio.includes('promessas') ? 'devocional_promessas' : caminhoAudio.includes('/noite/') ? 'devocional_noite' : 'devocional_manha'); } }}
+			onclick={() => abrirAcoes(tituloCartao, leitura, dados, tituloDaPromessa)}
+			onkeydown={(evento) => {
+				if (evento.key === 'Enter' || evento.key === ' ') {
+					evento.preventDefault();
+					abrirAcoes(tituloCartao, leitura, dados, tituloDaPromessa);
+				}
+			}}
 		>
-			{#each blocosDeTexto(leitura.devocional) as bloco}
+			{#each blocosDeTexto(dados.devocional) as bloco}
 				<p class={{ estrofe: bloco.estrofe }}>{bloco.texto}</p>
 			{/each}
+			{#if destaque?.nota}
+				<p class="nota-do-texto">{destaque.nota}</p>
+			{/if}
 		</div>
 		{@render assinatura()}
 	</section>
@@ -486,6 +457,7 @@
 			'capa_manha_e_noite.webp',
 			`devocionais/manha_e_noite/${periodo}/${chave}.mp3`,
 			`Manhã e Noite, ${periodo === 'manha' ? 'manhã' : 'noite'}`,
+			periodo,
 			manhaNoite[periodo]
 		)}
 	{/if}
@@ -503,7 +475,7 @@
 				<div class="leitura-cabecalho">
 					<h2>{leitura.titulo}</h2>
 					<p class="passagens">
-						{#each leitura.referencia.split('; ') as passagem, indice}
+						{#each trechosDaReferencia(leitura.referencia) as passagem, indice}
 							{#if indice > 0}<br />{/if}<a
 								class="epigrafe-referencia"
 								href={linkDaReferencia(passagem)}
@@ -543,7 +515,6 @@
 			</div>
 			{@render assinatura()}
 			<div class="compartilhar">
-				{#if avisoCompartilhar}<span class="aviso-compartilhar" aria-live="polite">{avisoCompartilhar}</span>{/if}
 				<button class="botao-quieto" type="button" onclick={() => compartilharInterprete(periodo)}>
 					<Icone nome="arrowUpFromBracket" tamanho={16} />
 					Compartilhar
@@ -553,14 +524,32 @@
 	{/if}
 {/snippet}
 
+{#snippet esperaOuErro(falhou: boolean, aoTentar: () => void)}
+	<section class="cartao cartao-espera" aria-live="polite">
+		{#if falhou}
+			<p role="alert">Não foi possível carregar esta leitura</p>
+			<div class="ler-tudo">
+				<button class="botao-quieto" type="button" onclick={aoTentar}>Tentar de novo</button>
+			</div>
+		{:else}
+			<Esqueleto tipo="leitura" />
+		{/if}
+	</section>
+{/snippet}
+
 {#if acaoAtual}
 	{let atual = $derived(acaoAtual)}
-	{let destaque = $derived.by(() => { void versaoDestaques; return logado ? destaqueDe(atual.slug, atual.dia, 0) : undefined; })}
+	{let destaque = $derived.by(() => {
+		void versaoDestaques;
+		return logado ? destaqueDe(atual.slug, atual.dia, 0) : undefined;
+	})}
 	<AcoesDeLeitura
 		bind:aberto={acoesAbertas}
 		titulo={atual.titulo}
 		texto={atual.texto}
+		textoCompleto={atual.textoCompleto}
 		link={atual.link}
+		cartao={atual.cartao}
 		{logado}
 		favoritado={Boolean(destaque)}
 		notaInicial={destaque?.nota ?? ''}
@@ -569,42 +558,59 @@
 	/>
 {/if}
 
-<!-- Os chips ficam sempre, como no Flutter: carregando e erro trocam só o
-     conteúdo abaixo deles, no cartão, com Tentar de novo no erro. -->
-<div class="alternador" role="group" aria-label="Leitura do dia">
-	{#if recursos.manhaAtivo !== false}<button class="chip" type="button" aria-pressed={escolha === 'manha'} onclick={() => (escolha = 'manha')}>Manhã</button>{/if}
-	{#if recursos.promessasAtivo !== false}<button class="chip" type="button" aria-pressed={escolha === 'promessas'} onclick={() => (escolha = 'promessas')}>Promessas de Deus</button>{/if}
-	{#if recursos.noiteAtivo !== false}<button class="chip" type="button" aria-pressed={escolha === 'noite'} onclick={() => (escolha = 'noite')}>Noite</button>{/if}
-</div>
+<!-- Alternador só com as leituras ativas, e some com uma ou nenhuma. -->
+{#if leiturasAtivas.length > 1}
+	<div class="alternador" role="group" aria-label="Leitura do dia">
+		{#each leiturasAtivas as leitura}
+			<button
+				class="chip"
+				type="button"
+				aria-pressed={escolha === leitura}
+				onclick={() => trocarEscolha(leitura)}
+			>
+				{leitura === 'manha' ? 'Manhã' : leitura === 'noite' ? 'Noite' : 'Promessas de Deus'}
+			</button>
+		{/each}
+	</div>
+{/if}
 
-{#snippet cartaoDeEspera()}
-	<section class="cartao cartao-espera" aria-live="polite">
-		{#if erro}
-			<p role="alert">{erro}</p>
-			<button class="botao-quieto" type="button" onclick={() => tentativa++}>Tentar de novo</button>
-		{:else}
-			<Esqueleto tipo="leitura" />
-		{/if}
+{#if !ativa(escolha)}
+	<!-- Leitura desativada: aviso vazio, as outras continuam no alternador. -->
+	<section class="cartao cartao-vazio" aria-label={nomes[escolha]}>
+		<span class="vazio-icone"><Icone nome={icones[escolha]} tamanho={32} /></span>
+		<h2>{nomes[escolha]}</h2>
+		<p>Esta leitura está desativada temporariamente. As outras continuam no alternador acima.</p>
 	</section>
-{/snippet}
-
-{#if carregando || erro || !manhaNoite || !promessa}
-	{@render cartaoDeEspera()}
 {:else if escolha === 'promessas'}
-	{@render introducao(livroDaEscolha)}
-	{@render cartaoDeLeitura(
-		promessa.titulo,
-		'capa_promessas_de_deus.webp',
-		`devocionais/promessas_de_deus/${chave}.mp3`,
-		'Promessas de Deus',
-		promessa
-	)}
+	{#if promessa}
+		{@render introducoes(livrosDaLeitura)}
+		{@render cartaoDeLeitura(
+			promessa.titulo,
+			'capa_promessas_de_deus.webp',
+			`devocionais/promessas_de_deus/${chave}.mp3`,
+			'Promessas de Deus',
+			'promessas',
+			promessa,
+			promessa.titulo
+		)}
+	{:else}
+		{@render esperaOuErro(erroPromessa, () => tentativaPromessa++)}
+	{/if}
+{:else if !temBlocos}
+	<!-- Intérprete desligado: introdução e cartão direto, sem blocos. -->
+	{#if manhaNoite}
+		{@render introducoes(livrosDaLeitura)}
+		{@render leituraManhaNoite(escolha)}
+	{:else}
+		{@render esperaOuErro(erroManhaNoite, () => tentativaManhaNoite++)}
+	{/if}
 {:else}
-	<!-- Manhã e Noite dividem a tela em dois blocos expansíveis independentes,
-	     como no Flutter: Manhã e Noite e O Intérprete, cada um com a
-	     introdução do livro da sua leitura antes do cartão. -->
+	<!-- Manhã e Noite dividem a tela em dois blocos expansíveis
+	     independentes: Manhã e Noite e O Intérprete, cada um com as
+	     introduções dos livros da sua leitura antes do cartão, e a sua
+	     própria espera e erro. -->
 	<div class="bloco">
-		<button class="bloco-cabecalho" type="button" aria-expanded={blocosAbertos.manhaENoite} onclick={() => (blocosAbertos.manhaENoite = !blocosAbertos.manhaENoite)}>
+		<button class="bloco-cabecalho" type="button" aria-expanded={blocosAbertos.manhaENoite} onclick={() => alternarBloco('manhaENoite')}>
 			<span class="bloco-icone"><Icone nome="sun" tamanho={24} /></span>
 			<span class="bloco-titulo">Manhã e Noite</span>
 			<span class={["chevron", { aberta: blocosAbertos.manhaENoite }]}>
@@ -612,13 +618,17 @@
 			</span>
 		</button>
 		{#if blocosAbertos.manhaENoite}
-			{@render introducao(livroDaEscolha)}
-			{@render leituraManhaNoite(escolha)}
+			{#if manhaNoite}
+				{@render introducoes(livrosDaLeitura)}
+				{@render leituraManhaNoite(escolha)}
+			{:else}
+				{@render esperaOuErro(erroManhaNoite, () => tentativaManhaNoite++)}
+			{/if}
 		{/if}
 	</div>
 
 	<div class="bloco" id="bloco-interprete">
-		<button class="bloco-cabecalho" type="button" aria-expanded={blocosAbertos.interprete} onclick={() => (blocosAbertos.interprete = !blocosAbertos.interprete)}>
+		<button class="bloco-cabecalho" type="button" aria-expanded={blocosAbertos.interprete} onclick={() => alternarBloco('interprete')}>
 			<span class="bloco-icone"><Icone nome="bookOpen" tamanho={24} /></span>
 			<span class="bloco-titulo">O Intérprete</span>
 			<span class={["chevron", { aberta: blocosAbertos.interprete }]}>
@@ -627,13 +637,10 @@
 		</button>
 		{#if blocosAbertos.interprete}
 			{#if interprete}
-				{@render introducao(livroDoInterprete)}
+				{@render introducoes(livrosDoInterprete)}
 				{@render leituraInterprete(escolha)}
 			{:else}
-				<section class="cartao cartao-espera">
-					<p role="alert">Não foi possível carregar O Intérprete desta data.</p>
-					<button class="botao-quieto" type="button" onclick={() => tentativa++}>Tentar de novo</button>
-				</section>
+				{@render esperaOuErro(erroInterprete, () => tentativaInterprete++)}
 			{/if}
 		{/if}
 	</div>
@@ -694,115 +701,29 @@
 		transform: rotate(180deg);
 	}
 
-	/* TabernaculoAberturaDeLivro: cartão com respiro de 24 embaixo. */
-	.introducao {
-		margin-bottom: 24px;
-		padding: 0;
-		overflow: hidden;
+	/* TabernaculoCartaoDeLeitura / DoInterprete: padding de 20. */
+	/* Aviso vazio da leitura desativada. */
+	.cartao-vazio {
+		padding: 32px 20px;
+		text-align: center;
 	}
-	.introducao-cabecalho {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		width: 100%;
-		padding: 16px;
-		border: 0;
-		border-radius: 14px;
-		background: transparent;
-		cursor: pointer;
-		text-align: left;
-	}
-	.introducao-cabecalho:hover {
-		background: rgb(from var(--metal) r g b / 0.05);
-	}
-	/* alturaCapa: 104, e 1,4x a partir de 720 de largura. */
-	.capa-introducao {
-		flex: none;
-		height: 104px;
-		aspect-ratio: 3 / 4;
-		object-fit: cover;
-		border-radius: 3px;
-	}
-	.capa-clara {
-		display: none;
-	}
-	:global(:root[data-theme='claro']) .capa-clara {
-		display: block;
-	}
-	:global(:root[data-theme='claro']) .capa-escura {
-		display: none;
-	}
-	.introducao-textos {
-		flex: 1;
-		min-width: 0;
+	.vazio-icone {
 		display: grid;
-		gap: 4px;
-	}
-	.introducao-titulo {
-		font-family: 'Cinzel', serif;
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1.25;
+		place-items: center;
+		margin-bottom: 12px;
 		color: var(--metal);
 	}
-	.introducao-obra {
-		font-size: 12px;
-		line-height: 1.4;
-		color: var(--texto-suave);
-	}
-	.introducao-aviso {
-		font-size: 13px;
-		line-height: 1.45;
-		color: var(--texto-suave);
-	}
-	.introducao-corpo {
-		padding: 0 16px 16px;
-	}
-	.introducao-corpo .filete-metal {
-		margin: 0 0 16px;
-	}
-	.introducao-secoes {
-		margin-top: 16px;
-	}
-	.introducao-secao {
-		margin-bottom: 12px;
-	}
-	.introducao-secao h3 {
+	.cartao-vazio h2 {
 		font-size: 19px;
-		margin: 0 0 8px;
 	}
-	.introducao-secao p {
-		margin: 0 0 10px;
+	.cartao-vazio p {
+		margin: 8px auto 0;
+		max-width: 420px;
 		font-size: 15px;
-		line-height: 1.7;
-	}
-	.introducao-espera {
-		margin: 0;
-		padding: 0 16px 16px;
-		font-size: 15px;
-	}
-	/* _CartaoDaFrase sobre TabernaculoCaixaDeCitacao com fundo. */
-	.cartao-da-frase {
-		margin: 0;
-		padding: 14px;
-		background: var(--superficie-alta);
-		border-left: 3px solid var(--metal);
-		border-radius: 10px;
-	}
-	.cartao-da-frase p {
-		margin: 0 0 8px;
-		font-size: 15px;
-		font-style: italic;
 		line-height: 1.6;
-		color: var(--metal-claro);
-	}
-	.cartao-da-frase footer {
-		font-size: 12px;
-		line-height: 1.4;
 		color: var(--texto-suave);
 	}
 
-	/* TabernaculoCartaoDeLeitura / DoInterprete: padding de 20. */
 	.cartao-leitura {
 		padding: 20px;
 	}
@@ -848,6 +769,9 @@
 		color: var(--metal-claro);
 		text-decoration: underline;
 	}
+	span.epigrafe-referencia {
+		text-decoration: none;
+	}
 	.leitura-filete {
 		margin: 14px 0;
 	}
@@ -856,6 +780,20 @@
 	.texto {
 		margin-top: 14px;
 		padding: 4px 4px 4px 10px;
+	}
+	/* Favoritado: fundo mais alto e fio do metal à esquerda; a nota vai
+	   embaixo, em itálico suave (TabernaculoParagrafoDeLivro). */
+	.texto.favoritado {
+		background: var(--superficie-alta);
+		border-left: 3px solid var(--metal-claro);
+		border-radius: 0 10px 10px 0;
+	}
+	.texto .nota-do-texto {
+		margin: 0;
+		font-size: 14px;
+		font-style: italic;
+		line-height: 1.55;
+		color: var(--texto-suave);
 	}
 	.texto p {
 		margin: 0 0 12px;
@@ -890,9 +828,10 @@
 		gap: 8px;
 		margin-top: 8px;
 	}
-	.aviso-compartilhar {
-		font-size: 13px;
-		color: var(--texto-suave);
+	.ler-tudo {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 10px;
 	}
 	.cartao-espera {
 		padding: 20px;
@@ -949,9 +888,6 @@
 	}
 
 	@media (min-width: 720px) {
-		.capa-introducao {
-			height: 146px;
-		}
 		.capa-leitura {
 			height: 182px;
 		}

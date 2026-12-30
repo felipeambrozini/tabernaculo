@@ -416,8 +416,11 @@ vitoriana dele, tratando o leitor por "tu".
   `tools/icones.py --splash` e gerada nas plataformas por
   `flutter_native_splash`. Na web e no PWA o desenho se ergue peça por peça
   enquanto o app carrega, com o nome embaixo (`web/index.html`); no Android e
-  no iOS a tela é parada. No PWA instalado no Android, a tela que o sistema
-  mostra antes nasce vazia, só na cor do tema do ícone escolhido.
+  no iOS a tela é parada. Na web, a folha de ajustes escolhe quando a
+  animação fica até o fim (Sempre, Primeira do dia ou Nunca; o padrão é a
+  primeira do dia, e no Nunca ela nem aparece). No PWA instalado no
+  Android, a tela que o sistema mostra antes nasce vazia, só na cor do tema
+  do ícone escolhido.
 - Instalação do PWA: quem instala pelo app escolhe o ícone, claro ou escuro,
   com prévia dos dois, antes da janela do navegador; a escolha fica salva e
   vale também para instalar pelo menu do Chrome depois.

@@ -1,9 +1,10 @@
 <script lang="ts">
 	// Folha de ajustes inteira (folha_de_ajustes.dart do Flutter), na
 	// mesma ordem: o que se ajusta na leitura (tamanho do texto,
-	// aparência, palavras de Deus em vermelho, comentário junto do
-	// texto, navegação e ouvir em sequência), o filete, o que é do app
-	// inteiro (lembretes, áudio offline, textos offline) e Sobre e
+	// aparência, animação de abertura, palavras de Deus em vermelho,
+	// comentário junto do texto, navegação e ouvir em sequência), o
+	// filete, o que é do app inteiro (lembretes, áudio offline, textos
+	// offline) e Sobre e
 	// ajuda, com Administração só para a conta do dono.
 	import { base } from '#lib/base.ts';
 	import Icone from '#lib/Icone.svelte';
@@ -17,11 +18,19 @@
 		rotulosDeEscala,
 		type Preferencias
 	} from '#lib/preferencias.ts';
-	import { contaConfigurada, lerRecursos, observarUsuario } from '#lib/conta.ts';
+	import {
+		chaveDoModoDaAbertura,
+		modoDaAbertura,
+		modosDaAbertura,
+		type ModoDaAbertura
+	} from '#lib/abertura.ts';
+	import { contaConfigurada, ehConvidado, lerRecursos, observarUsuario } from '#lib/conta.ts';
+	import { conversasForaDoMenu, definirConversasForaDoMenu } from '#lib/estado.ts';
 
 	type ModoDoTema = 'sistema' | 'claro' | 'escuro';
 	let folha: HTMLDialogElement | undefined = $state();
 	let tema = $state<ModoDoTema>('sistema');
+	let abertura = $state<ModoDaAbertura>('primeira-do-dia');
 	let prefs = $state<Preferencias>({
 		escalaDeLeitura: 1.0,
 		letraVermelha: true,
@@ -40,6 +49,8 @@
 	let lembretesAtivos = $state(false);
 	let lembretesAbertos = $state(false);
 	let avisoSetas = $state('');
+	let foraDoMenu = $state(false);
+	let semLimite = $state(false);
 
 	// A preferência gravada pousa no <html> já na montagem, para a
 	// leitura atrás da folha nascer no tamanho e nas cores escolhidos.
@@ -64,6 +75,12 @@
 			let cancelar: (() => void) | undefined;
 			observarUsuario((usuario) => {
 				ehAdmin = usuario?.email?.trim().toLowerCase() === 'felipe.anegrini@gmail.com';
+				semLimite = ehAdmin;
+				if (usuario?.email && !ehAdmin) {
+					ehConvidado(usuario.email)
+						.then((v) => (semLimite = v))
+						.catch(() => {});
+				}
 			})
 				.then((fn) => (cancelar = fn))
 				.catch(() => {});
@@ -74,10 +91,16 @@
 	function abrirAjustes() {
 		const modo = document.documentElement.dataset.modoTema;
 		tema = modo === 'claro' || modo === 'escuro' ? modo : 'sistema';
+		try {
+			abertura = modoDaAbertura(localStorage.getItem(chaveDoModoDaAbertura));
+		} catch {
+			abertura = 'primeira-do-dia';
+		}
 		prefs = lerPreferencias();
 		// Lembretes abertos de saída só com eles ligados, como o
 		// initiallyExpanded do Flutter.
 		lembretesAbertos = lembretesAtivos;
+		foraDoMenu = conversasForaDoMenu();
 		avisoSetas = '';
 		folha?.showModal();
 	}
@@ -96,6 +119,16 @@
 		document
 			.querySelector('meta[name="theme-color"]')
 			?.setAttribute('content', raiz.dataset.theme === 'claro' ? '#F7F1E3' : '#2E1B10');
+	}
+
+	// Como o tema, a abertura é escolha do aparelho, fora das
+	// preferências de leitura: quem a lê é o app.html e o layout, na
+	// próxima abertura do app.
+	function escolherAbertura(modo: ModoDaAbertura) {
+		abertura = modo;
+		try {
+			localStorage.setItem(chaveDoModoDaAbertura, modo);
+		} catch {}
 	}
 
 	function mudarPrefs(mudanca: Partial<Preferencias>) {
@@ -151,6 +184,20 @@
 		<button class="chip" type="button" aria-pressed={tema === 'sistema'} onclick={() => escolherTema('sistema')}>Automático</button>
 		<button class="chip" type="button" aria-pressed={tema === 'claro'} onclick={() => escolherTema('claro')}>Claro</button>
 		<button class="chip" type="button" aria-pressed={tema === 'escuro'} onclick={() => escolherTema('escuro')}>Escuro</button>
+	</div>
+
+	<h2 class="folha-titulo">Animação de abertura</h2>
+	<div class="modos">
+		{#each modosDaAbertura as opcao (opcao.modo)}
+			<button
+				class="chip"
+				type="button"
+				aria-pressed={abertura === opcao.modo}
+				onclick={() => escolherAbertura(opcao.modo)}
+			>
+				{opcao.rotulo}
+			</button>
+		{/each}
 	</div>
 
 	<label class="interruptor">
@@ -253,6 +300,21 @@
 
 	<SecoesOffline {ouvirAtivo} {interpreteAtivo} />
 
+	{#if foraDoMenu && !semLimite}
+		<button
+			class="item-folha item-botao"
+			type="button"
+			onclick={() => {
+				folha?.close();
+				definirConversasForaDoMenu(false);
+				foraDoMenu = false;
+			}}
+		>
+			<span class="item-icone"><Icone nome="comments" tamanho={20} /></span>
+			<span class="item-texto"><span class="item-titulo">Devolver Conversas ao menu</span></span>
+		</button>
+	{/if}
+
 	<h2 class="folha-titulo">Sobre e ajuda</h2>
 	<nav aria-label="Sobre e ajuda">
 		<a class="item-folha" href="{base}/sobre" onclick={() => folha?.close()}>
@@ -301,14 +363,15 @@
 	.icone:focus-visible { background: rgb(from var(--metal) r g b / 0.08); outline: none; }
 	.icone:active { background: rgb(from var(--metal) r g b / 0.16); }
 	/* Folha de baixo (bottomSheetTheme): superfície do cartão, só o
-	   topo arredondado em 14, alça de arraste do Material. Sem teto de
-	   9/16: a folha rola o que não couber, como o SingleChildScrollView
-	   do Flutter. */
+	   topo arredondado em 14, alça de arraste do Material. Teto de
+	   9/16 da tela, como a folha sem isScrollControlled do Flutter: o
+	   conteúdo rola o que não couber em vez de crescer até a tela
+	   inteira no celular. */
 	.folha {
 		position: fixed;
 		inset: auto 0 0;
 		width: min(100%, 720px);
-		max-height: calc(100dvh - 56px);
+		max-height: calc(100dvh * 9 / 16);
 		margin: 0 auto;
 		padding: 8px 20px calc(8px + env(safe-area-inset-bottom));
 		border: 0;
@@ -463,6 +526,14 @@
 		border-radius: 12px;
 		color: var(--texto);
 		text-decoration: none;
+	}
+	.item-botao {
+		width: 100%;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
 	}
 	.item-folha:hover {
 		background: rgb(from var(--metal) r g b / 0.05);

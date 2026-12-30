@@ -51,6 +51,10 @@ class Estado extends ChangeNotifier {
   // precisa ler o tema escolhido para colorir o destaque no Android, mesmo
   // com o app morto (ver `_corDoTema` em lib/dados/lembretes.dart).
   static const chaveModoDoTema = 'modo_do_tema';
+  // Pública pelo mesmo motivo: o script de abertura do `web/index.html`
+  // lê a escolha direto do armazenamento (`flutter.abertura`) antes de
+  // o Flutter carregar, para saber se segura a animação até o fim.
+  static const chaveDaAbertura = 'abertura';
   static const _kAjudaDispensada = 'ajuda_dispensada';
   static const _kConviteDeInstalarDispensado = 'convite_de_instalar_dispensado';
   static const _kConviteDeLembreteDispensado = 'convite_de_lembrete_dispensado';
@@ -148,6 +152,10 @@ class Estado extends ChangeNotifier {
 
   /// Claro, escuro ou o do aparelho. Padrão: o do aparelho.
   ModoDoTema _modoDoTema = ModoDoTema.sistema;
+
+  /// Quando a animação de abertura da web fica até o fim. Padrão: só na
+  /// primeira vez do dia, como era antes de a escolha existir.
+  ModoDaAbertura _modoDaAbertura = ModoDaAbertura.primeiraDoDia;
 
   /// A estante da Biblioteca em blocos (grade de capas) em vez da lista
   /// vertical. Uma escolha só, valendo em Livros, Revistas e Sermões.
@@ -318,6 +326,12 @@ class Estado extends ChangeNotifier {
       orElse: () => ModoDoTema.sistema,
     );
 
+    final abertura = _prefs.getString(chaveDaAbertura);
+    _modoDaAbertura = ModoDaAbertura.values.firstWhere(
+      (m) => m.chave == abertura,
+      orElse: () => ModoDaAbertura.primeiraDoDia,
+    );
+
     _ajudaDispensada = _prefs.getBool(_kAjudaDispensada) ?? false;
     _conviteDeInstalarDispensado =
         _prefs.getBool(_kConviteDeInstalarDispensado) ?? false;
@@ -464,6 +478,18 @@ class Estado extends ChangeNotifier {
     _modoDoTema = novo;
     notifyListeners();
     await _prefs.setString(chaveModoDoTema, novo.chave);
+  }
+
+  ModoDaAbertura get modoDaAbertura => _modoDaAbertura;
+
+  /// Só persiste: quem obedece é o script de abertura do
+  /// `web/index.html`, na próxima abertura. O aviso é para a folha de
+  /// ajustes redesenhar o chip escolhido.
+  Future<void> definirModoDaAbertura(ModoDaAbertura novo) async {
+    if (novo == _modoDaAbertura) return;
+    _modoDaAbertura = novo;
+    notifyListeners();
+    await _prefs.setString(chaveDaAbertura, novo.chave);
   }
 
   bool get bibliotecaEmBlocos => _bibliotecaEmBlocos;

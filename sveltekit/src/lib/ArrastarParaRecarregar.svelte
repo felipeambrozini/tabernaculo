@@ -30,6 +30,21 @@
 		if (document.querySelector('dialog[open]')) return;
 		const alvo = evento.target as HTMLElement | null;
 		if (alvo?.closest('input, textarea, select, [contenteditable]')) return;
+		// Véu que não é <dialog> (consentimento, escolha de plano, folhas
+		// em div): o gesto é da tela de baixo e não pode recarregar por
+		// cima dele.
+		if (alvo?.closest('.veu, [role="alertdialog"], [aria-modal="true"]')) return;
+		// Rolagem interna (lista dentro de folha, régua, carrossel): quem
+		// rola é ela, mesmo com a página no topo.
+		for (let elemento = alvo; elemento && elemento !== document.body; elemento = elemento.parentElement) {
+			const estilo = getComputedStyle(elemento);
+			if (
+				(estilo.overflowY === 'auto' || estilo.overflowY === 'scroll') &&
+				elemento.scrollHeight > elemento.clientHeight
+			) {
+				return;
+			}
+		}
 		inicioX = evento.touches[0].clientX;
 		inicioY = evento.touches[0].clientY;
 		acompanhando = true;

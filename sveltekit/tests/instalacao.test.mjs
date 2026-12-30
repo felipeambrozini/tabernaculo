@@ -68,9 +68,9 @@ test('cartão de instalar da Hoje não depende do convite do navegador', async (
 
 test('cards das Conversas abrem a conversa nova, histórico no botão', async () => {
 	const conversas = await ler('../src/routes/conversas/+page.svelte');
-	// A abertura já é a conversa nova com a caixa de texto; o histórico
-	// fica no botão do chat, no lugar do botão de iniciar conversa.
-	assert.match(conversas, /escolher\(opcao\);\s*comecarNova\(\);/);
+	// A carta é link para a conversa nova da persona (/:persona/conversa);
+	// o histórico fica no botão do chat, no lugar do botão de iniciar.
+	assert.match(conversas, /href="\{base\}\/\{slugDe\(opcao\)\}\/conversa"/);
 	assert.match(conversas, /Histórico de conversas/);
 	assert.match(conversas, /clockRotateLeft/);
 	assert.doesNotMatch(conversas, /title="Nova conversa"/);
@@ -152,8 +152,10 @@ test('folha aberta não arrasta a tela de trás', async () => {
 
 test('amostra do áudio mostra carregando antes de dizer que está lendo', async () => {
 	const player = await ler('../src/lib/Player.svelte');
-	assert.match(player, /Carregando o áudio…/);
-	assert.match(player, /onplaying=/);
+	// Rótulo do Flutter (botao_de_voz.dart): "Preparando a voz…".
+	assert.match(player, /Preparando a voz…/);
+	const voz = await ler('../src/lib/voz.ts');
+	assert.match(voz, /addEventListener\('playing'/);
 	assert.doesNotMatch(player, /onplay=/);
 });
 
@@ -161,13 +163,14 @@ test('barra do Devocional igual à da Bíblia, sem ícone em cima do título', a
 	const barra = await ler('../src/lib/Barra.svelte');
 	// minmax(0, ...) deixa título e lados encolherem: sem isso a barra
 	// estourava a largura e a tela andava para o lado.
-	assert.match(barra, /grid-template-columns: minmax\(0, 1fr\) minmax\(0, auto\) minmax\(0, 1fr\);/);
+	assert.match(barra, /grid-template-columns: auto minmax\(0, 1fr\) auto;/);
 	assert.doesNotMatch(barra, /h1 \{\s*position: absolute;/);
 });
 
 test('cartão de plano com compartilhar igual ao Flutter', async () => {
 	const pagina = await ler('../src/routes/meus-planos/+page.svelte');
-	assert.match(pagina, /title="Compartilhar plano"/);
-	assert.match(pagina, /plano\.id !== 'jesus'/);
+	const cartao = await ler('../src/routes/plano/CartaoDePlano.svelte');
+	assert.match(cartao, /title="Compartilhar plano"/);
+	assert.match(cartao, /ehPlanoFixo\(plano\)/);
 	assert.match(pagina, /Venha ler comigo o plano/);
 });

@@ -104,17 +104,40 @@ export const load: PageServerLoad = async ({ params }) => {
 		'indice.json'
 	);
 	const indice = JSON.parse(await readFile(caminho, 'utf8')) as {
-		capitulos: { titulo: string; arquivo: string; inicio?: string[] }[];
+		capitulos: {
+			titulo: string;
+			arquivo: string;
+			inicio?: string[];
+			numero?: number | null;
+			ano?: number | null;
+			tema?: string | null;
+		}[];
 	};
 	const comFiltro = deSermoes.has(obra.slug);
+	// Revista e púlpitos: busca e filtros por tema/ano (e número, nos
+	// sermões) como no sumário do Flutter. Livro de sermões sem
+	// metadados fica só com o filtro pelos 66 livros.
+	const ehRevista = obra.secao === 'revistas';
+	const comMetadados =
+		comFiltro &&
+		indice.capitulos.some(
+			(c) => c.numero != null || c.ano != null || (c.tema?.trim() ?? '') !== ''
+		);
 
 	return {
 		obra,
 		comFiltro,
+		ehRevista,
+		comMetadados,
 		capitulos: indice.capitulos.map((capitulo, i) => ({
 			numero: i + 1,
 			titulo: capitulo.titulo,
-			livro: comFiltro ? livroDoTextoBase(capitulo.inicio ?? []) : null
+			livro: comFiltro ? livroDoTextoBase(capitulo.inicio ?? []) : null,
+			// Número do sermão, ano e tema do capítulo, quando o índice
+			// os traz (revista e púlpitos em inglês).
+			numeroDoSermao: capitulo.numero ?? null,
+			ano: capitulo.ano ?? null,
+			tema: capitulo.tema?.trim() ? capitulo.tema : null
 		}))
 	};
 };

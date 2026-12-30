@@ -132,7 +132,7 @@ export function normalizar(texto: string): string {
 export function resolverReferencia(
 	entrada: string
 ): { livro: LivroCanon; capitulo: number; versiculo?: number; versiculoFinal?: number } | null {
-	const limpo = normalizar(entrada).replace(/[:.\-–—]/g, ' ');
+	const limpo = normalizar(entrada).replace(/[:.\-–—,;]/g, ' ');
 	const partes = limpo.split(/\s+/).filter(Boolean);
 	if (partes.length === 0) return null;
 
@@ -201,3 +201,92 @@ export function alternarLocal(chave: string): boolean {
 export function estaLocal(chave: string): boolean {
 	return typeof localStorage !== 'undefined' && localStorage.getItem(chave) === '1';
 }
+// Título formal de cada livro (lib/dados/canon.dart), para o cabeçalho da
+// introdução sair como no Flutter: "Introdução ao Livro de Josué".
+// Mora aqui porque o Devocional, o capítulo e a rota da introdução
+// mostram o mesmo cabeçalho.
+const titulosFormaisDasIntroducoes: Record<string, string> = {
+	'genesis': 'O Primeiro Livro de Moisés, chamado Gênesis',
+	'exodo': 'O Segundo Livro de Moisés, chamado Êxodo',
+	'levitico': 'O Terceiro Livro de Moisés, chamado Levítico',
+	'numeros': 'O Quarto Livro de Moisés, chamado Números',
+	'deuteronomio': 'O Quinto Livro de Moisés, chamado Deuteronômio',
+	'josue': 'O Livro de Josué',
+	'juizes': 'O Livro de Juízes',
+	'rute': 'O Livro de Rute',
+	'1samuel': 'O Primeiro Livro de Samuel',
+	'2samuel': 'O Segundo Livro de Samuel',
+	'1reis': 'O Primeiro Livro de Reis',
+	'2reis': 'O Segundo Livro de Reis',
+	'1cronicas': 'O Primeiro Livro das Crônicas',
+	'2cronicas': 'O Segundo Livro das Crônicas',
+	'esdras': 'O Livro de Esdras',
+	'neemias': 'O Livro de Neemias',
+	'ester': 'O Livro de Ester',
+	'jo': 'O Livro de Jó',
+	'salmos': 'O Livro de Salmos',
+	'proverbios': 'O Livro de Provérbios',
+	'eclesiastes': 'O Livro de Eclesiastes',
+	'cantares': 'Cantares de Salomão',
+	'isaias': 'O Livro de Isaías',
+	'jeremias': 'O Livro de Jeremias',
+	'lamentacoes': 'As Lamentações de Jeremias',
+	'ezequiel': 'O Livro de Ezequiel',
+	'daniel': 'O Livro de Daniel',
+	'oseias': 'O Livro de Oseias',
+	'joel': 'O Livro de Joel',
+	'amos': 'O Livro de Amós',
+	'obadias': 'O Livro de Obadias',
+	'jonas': 'O Livro de Jonas',
+	'miqueias': 'O Livro de Miqueias',
+	'naum': 'O Livro de Naum',
+	'habacuque': 'O Livro de Habacuque',
+	'sofonias': 'O Livro de Sofonias',
+	'ageu': 'O Livro de Ageu',
+	'zacarias': 'O Livro de Zacarias',
+	'malaquias': 'O Livro de Malaquias',
+	'mateus': 'O Evangelho Segundo Mateus',
+	'marcos': 'O Evangelho Segundo Marcos',
+	'lucas': 'O Evangelho Segundo Lucas',
+	'joao': 'O Evangelho Segundo João',
+	'atos': 'Os Atos dos Apóstolos',
+	'romanos': 'A Carta do Apóstolo Paulo aos Romanos',
+	'1corintios': 'Primeira Carta do Apóstolo Paulo aos Coríntios',
+	'2corintios': 'A Segunda Carta do Apóstolo Paulo aos Coríntios',
+	'galatas': 'A Carta do Apóstolo Paulo aos Gálatas',
+	'efesios': 'A Carta do Apóstolo Paulo aos Efésios',
+	'filipenses': 'A Carta do Apóstolo Paulo aos Filipenses',
+	'colossenses': 'A Carta do Apóstolo Paulo aos Colossenses',
+	'1tessalonicenses': 'A Primeira Carta do Apóstolo Paulo aos Tessalonicenses',
+	'2tessalonicenses': 'A Segunda Carta do Apóstolo Paulo aos Tessalonicenses',
+	'1timoteo': 'A Primeira Carta do Apóstolo Paulo a Timóteo',
+	'2timoteo': 'A Segunda Carta do Apóstolo Paulo a Timóteo',
+	'tito': 'A Carta de Paulo a Tito',
+	'filemom': 'A Carta de Paulo a Filemom',
+	'hebreus': 'A Carta aos Hebreus',
+	'tiago': 'A Carta de Tiago',
+	'1pedro': 'A Primeira Carta de Pedro',
+	'2pedro': 'A Segunda Carta de Pedro',
+	'1joao': 'A Primeira Carta de João',
+	'2joao': 'A Segunda Carta de João',
+	'3joao': 'A Terceira Carta de João',
+	'judas': 'A Carta de Judas',
+	'apocalipse': 'O Apocalipse de João',
+};
+export function tituloDaIntroducao(livro: LivroCanon): string {
+	const formal = titulosFormaisDasIntroducoes[livro.slug] ?? livro.nome;
+	const contracoes: Record<string, string> = {
+		'O ': 'ao ',
+		'A ': 'à ',
+		'Os ': 'aos ',
+		'As ': 'às '
+	};
+	for (const [artigo, contracao] of Object.entries(contracoes)) {
+		if (formal.startsWith(artigo)) {
+			return `Introdução ${contracao}${formal.slice(artigo.length)}`;
+		}
+	}
+	const semArtigo: Record<string, string> = { cantares: 'aos ', '1corintios': 'à ' };
+	return `Introdução ${semArtigo[livro.slug] ?? ''}${formal}`;
+}
+

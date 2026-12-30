@@ -2,31 +2,64 @@
 	import { base } from '#lib/base.ts';
 	import Icone from '#lib/Icone.svelte';
 	import PortoesDaConta from '#lib/PortoesDaConta.svelte';
+	import Aviso from '#lib/Aviso.svelte';
+	import FolhaDeEntrar from '#lib/FolhaDeEntrar.svelte';
 	import InstalarComoApp from '#lib/InstalarComoApp.svelte';
 	import ArrastarParaRecarregar from '#lib/ArrastarParaRecarregar.svelte';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
-	import { chaveDaAbertura, diaLocal, esperaDaAbertura } from '#lib/abertura.ts';
+	import { conversasForaDoMenu } from '#lib/estado.ts';
+	import { migrarDadosDoFlutter } from '#lib/migracao.ts';
+	import { browser } from '$app/env';
+	import { pararVozAoTrocarDeAba } from '#lib/voz.ts';
+	import { caminhoDoLembrete, cancelarLembretesAoSair, rearmarLembretes } from '#lib/lembretes.ts';
+	import { ehConvidado, observarUsuario } from '#lib/conta.ts';
+	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
+	import {
+		chaveDaAbertura,
+		chaveDoModoDaAbertura,
+		diaLocal,
+		esperaDaAbertura,
+		modoDaAbertura
+	} from '#lib/abertura.ts';
 	import '../app.css';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
 
+	// Dados locais do Flutter web migram para a v2 na abertura, antes de
+	// qualquer tela ler o armazenamento (item 9 do roteiro). O tema
+	// migrado entra já neste quadro, corrigindo o que o app.html leu
+	// antes da migração existir.
+	if (browser && migrarDadosDoFlutter()) {
+		const modo = localStorage.getItem('tabernaculo-tema');
+		if (modo === 'claro' || modo === 'escuro' || modo === 'sistema') {
+			document.documentElement.dataset.modoTema = modo;
+		}
+	}
+
 	// A abertura do app.html sai no primeiro quadro montado, como o
 	// flutter-first-frame tira a do Flutter: esmaece e some, sem o app
-	// esperar a animação dela. Só na primeira vez do dia ela fica até a
-	// animação inteira passar e sai nesse instante, sem respiração nem
-	// esmaecimento depois, porque a v2 monta rápido demais para ela ser
-	// vista; nas próximas, a saída rápida de sempre. O dia só é
-	// gravado quando a abertura completa termina de passar: fechar no
-	// meio não gasta a vez do dia. Sem armazenamento, sai rápido.
+	// esperar a animação dela. Quando ela fica até a animação inteira
+	// passar, quem escolhe é a folha de ajustes (ver lib/abertura.ts):
+	// sempre, só na primeira vez do dia (o padrão) ou nunca. Ficando,
+	// ela sai nesse instante, sem respiração nem esmaecimento depois,
+	// porque a v2 monta rápido demais para ela ser vista; nas saídas
+	// rápidas, a de sempre — e no nunca nem esmaece, some direto (o
+	// app.html já nem a mostra). O dia só é gravado quando a abertura
+	// completa termina de passar: fechar no meio não gasta a vez do
+	// dia, e no nunca nada se grava, para voltar à primeira do dia
+	// ainda valer hoje. Sem armazenamento, sai rápido.
 	$effect(() => {
 		const abertura = document.getElementById('carregando');
 		if (!abertura) return;
 		const hoje = diaLocal(new Date());
+		let modo = modoDaAbertura(null);
 		let espera = 0;
 		try {
+			modo = modoDaAbertura(localStorage.getItem(chaveDoModoDaAbertura));
 			espera = esperaDaAbertura(
+				modo,
 				localStorage.getItem(chaveDaAbertura),
 				hoje,
 				performance.now(),
@@ -37,10 +70,12 @@
 		}
 		let relogio: ReturnType<typeof setTimeout>;
 		const sair = () => {
-			try {
-				localStorage.setItem(chaveDaAbertura, hoje);
-			} catch {}
-			if (espera > 0) {
+			if (modo !== 'nunca') {
+				try {
+					localStorage.setItem(chaveDaAbertura, hoje);
+				} catch {}
+			}
+			if (espera > 0 || modo === 'nunca') {
 				abertura.remove();
 				return;
 			}
@@ -86,19 +121,40 @@
 	let chatAberto = $state(false);
 	let barrasOcultas = $state(false);
 	let recursos = $state<Recursos>({});
+	let foraDoMenu = $state(false);
+	let semLimite = $state(false);
 	$effect(() => observarRecursosDoApp((r) => (recursos = r)));
+	$effect(() => {
+		foraDoMenu = conversasForaDoMenu();
+		const ouvir = () => (foraDoMenu = conversasForaDoMenu());
+		window.addEventListener('tabernaculo:uso-das-conversas', ouvir);
+		// Rearma os lembretes na abertura, se ligados (main.dart).
+		void rearmarLembretes();
+		let cancelar: (() => void) | undefined;
+		let tinhaUsuario = false;
+		observarUsuario((usuario) => {
+			semLimite = usuario?.email?.trim().toLowerCase() === 'felipe.anegrini@gmail.com';
+			if (usuario?.email && !semLimite) {
+				ehConvidado(usuario.email).then((v) => (semLimite = v)).catch(() => {});
+			}
+			// Sair cancela e limpa os lembretes deste aparelho.
+			if (tinhaUsuario && !usuario) void cancelarLembretesAoSair();
+			tinhaUsuario = usuario !== null;
+		})
+			.then((fn) => (cancelar = fn))
+			.catch(() => {});
+		return () => {
+			window.removeEventListener('tabernaculo:uso-das-conversas', ouvir);
+			cancelar?.();
+		};
+	});
 	$effect(() => {
 		const ouvir = (evento: Event) => {
 			chatAberto = Boolean((evento as CustomEvent<boolean>).detail);
 		};
-		const ouvirRolagem = (evento: Event) => {
-			barrasOcultas = Boolean((evento as CustomEvent<boolean>).detail);
-		};
 		window.addEventListener('tabernaculo:chat-aberto', ouvir);
-		window.addEventListener('tabernaculo:barras-ocultas', ouvirRolagem);
 		return () => {
 			window.removeEventListener('tabernaculo:chat-aberto', ouvir);
-			window.removeEventListener('tabernaculo:barras-ocultas', ouvirRolagem);
 		};
 	});
 
@@ -126,7 +182,132 @@
 				sessionStorage.setItem('tabernaculo:rotas-vistas', JSON.stringify([...vistas, caminho]));
 			}
 		} catch {}
-		if (caminho !== '/conversas') chatAberto = false;
+		if (
+			caminho !== '/conversas' &&
+			!caminho.startsWith('/charles-spurgeon') &&
+			!caminho.startsWith('/felipe-ambrozini')
+		)
+			chatAberto = false;
+	});
+
+	// Link direto não fura o desligamento do painel (redirect do
+	// main.dart): livro com a Biblioteca desligada volta para a estante
+	// (que mostra o aviso), persona com Conversas desligadas cai na aba.
+	$effect(() => {
+		if (
+			recursos.bibliotecaAtiva === false &&
+			((caminho.startsWith('/biblioteca/') && caminho !== '/biblioteca') ||
+				caminho.startsWith('/consultar/'))
+		) {
+			void goto(`${base}/biblioteca`, { replaceState: true });
+		} else if (
+			recursos.conversasAtivas === false &&
+			(caminho.startsWith('/charles-spurgeon') || caminho.startsWith('/felipe-ambrozini'))
+		) {
+			void goto(`${base}/conversas`, { replaceState: true });
+		}
+	});
+
+	// Toque no lembrete (?lembrete=manha): abre a leitura respeitando os
+	// interruptores e tira o parâmetro da URL, para o próximo toque
+	// achar a URL limpa (_abrirLeituraDoLembreteDoLink).
+	$effect(() => {
+		const chave = page.url.searchParams.get('lembrete');
+		if (!chave) return;
+		const destino = caminhoDoLembrete(chave);
+		const url = new URL(page.url.href);
+		url.searchParams.delete('lembrete');
+		if (destino) {
+			void goto(`${base}${destino}`, { replaceState: true });
+		} else {
+			history.replaceState(history.state, '', url.href);
+		}
+	});
+
+	// Barras ao rolar (barras_ao_rolar.dart): nas telas de leitura a
+	// barra de cima e a de baixo somem ao rolar para o fim e só voltam
+	// no topo ou no fim; já no fim, um gesto novo para o fim esconde de
+	// novo. Trocar de tela mostra. No trilho largo ele nunca desce
+	// (moldura.dart); só o cabeçalho some.
+	const telasDeBarras = $derived(
+		caminho === '/biblia' ||
+			caminho.startsWith('/biblia/') ||
+			caminho === '/devocional' ||
+			caminho.startsWith('/devocional/') ||
+			caminho === '/biblioteca' ||
+			caminho.startsWith('/biblioteca/')
+	);
+	let mostrarTopo = $state(false);
+	$effect(() => {
+		barrasOcultas = false;
+		let ultimo = window.scrollY;
+		let escondidasNoFim = false;
+		const aoRolar = () => {
+			const atual = window.scrollY;
+			const fim = document.documentElement.scrollHeight - window.innerHeight;
+			mostrarTopo = atual > 900;
+			if (!telasDeBarras || document.querySelector('dialog[open]')) {
+				barrasOcultas = false;
+				ultimo = atual;
+				return;
+			}
+			if (atual <= 1) {
+				escondidasNoFim = false;
+				barrasOcultas = false;
+			} else if (fim - atual <= 1) {
+				if (!escondidasNoFim) barrasOcultas = false;
+				// Gesto novo já no fim: rolagem que tenta passar do fim.
+				if (atual > ultimo + 8 && !barrasOcultas) {
+					escondidasNoFim = true;
+					barrasOcultas = true;
+				}
+			} else if (atual > ultimo + 4 && fim - atual > 140) {
+				barrasOcultas = true;
+			}
+			if (fim - atual > 2) escondidasNoFim = false;
+			ultimo = atual;
+		};
+		aoRolar();
+		window.addEventListener('scroll', aoRolar, { passive: true });
+		return () => window.removeEventListener('scroll', aoRolar);
+	});
+	// Barra oculta não recebe toque, foco nem leitor de tela.
+	$effect(() => {
+		const estreita = window.matchMedia('(max-width: 719px)').matches;
+		for (const elemento of document.querySelectorAll<HTMLElement>(
+			'header.barra, header.barra-capitulo, nav.abas'
+		)) {
+			const ehTrilho = elemento.tagName === 'NAV' && !estreita;
+			const oculta = barrasOcultas && telasDeBarras && !ehTrilho;
+			elemento.toggleAttribute('inert', oculta);
+			if (oculta) elemento.setAttribute('aria-hidden', 'true');
+			else elemento.removeAttribute('aria-hidden');
+		}
+	});
+
+	// Estado e rolagem das abas preservados, no viável do SvelteKit: a
+	// última rota de cada aba fica guardada (voltar para a Biblioteca
+	// reabre o livro) e a rolagem de cada rota volta ao retornar pela
+	// barra. Tocar na aba atual, e sempre na Plano, reseta para a raiz
+	// dela (goBranch initialLocation da moldura).
+	const memoriaDeAba = new Map<string, string>();
+	const rolagemDeRota = new Map<string, number>();
+	beforeNavigate(({ from }) => {
+		if (!from) return;
+		const de = from.url.pathname.replace(base, '') || '/';
+		rolagemDeRota.set(de, window.scrollY);
+		const abaDe = ['/hoje', '/biblia', '/devocional', '/biblioteca', '/plano', '/conversas'].find(
+			(aba) => de === aba || de.startsWith(`${aba}/`) || (aba === '/plano' && de.startsWith('/meus-planos'))
+		);
+		if (abaDe) memoriaDeAba.set(abaDe, de);
+	});
+	afterNavigate(({ to, type }) => {
+		if (!to || type === 'popstate') return;
+		const para = to.url.pathname.replace(base, '') || '/';
+		const rolagem = rolagemDeRota.get(para);
+		if (rolagem != null && rolagem > 0) {
+			requestAnimationFrame(() => window.scrollTo(0, rolagem));
+		}
 	});
 
 	// Mesma ordem, mesmos rótulos e mesmos ícones do Flutter
@@ -176,22 +357,114 @@
 				caminho === '/biblioteca' ||
 				caminho.startsWith('/biblioteca/'))
 	);
+
+	// Abas que somem: Biblioteca e Conversas desligadas no painel saem
+	// da barra, e Conversas sai para quem a tirou do menu, menos
+	// enquanto está aberta e para quem tem convite (_destinosNoMenu).
+	const abasVisiveis = $derived(
+		abas.filter(
+			(aba) =>
+				(aba.href !== '/biblioteca' || recursos.bibliotecaAtiva !== false) &&
+				(aba.href !== '/conversas' ||
+					(recursos.conversasAtivas !== false &&
+						(!foraDoMenu || semLimite || caminho === '/conversas')))
+		)
+	);
+
+	function destinoDaAba(href: string): string {
+		if (ativa(href) || href === '/plano') return href;
+		return memoriaDeAba.get(href) ?? href;
+	}
+
+	// Trocar de aba para a voz (menos pausada) e fecha folhas abertas,
+	// que moram no Navigator da aba no Flutter e reapareceriam ao
+	// voltar para ela (moldura._irParaAba).
+	function aoTrocarDeAba(href: string) {
+		if (ativa(href)) {
+			rolagemDeRota.delete(href);
+			memoriaDeAba.delete(href);
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+			return;
+		}
+		pararVozAoTrocarDeAba();
+		for (const folha of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) {
+			folha.close();
+		}
+		barrasOcultas = false;
+	}
+
+	// Arrastar na horizontal sobre a barra troca de aba, sem dar a
+	// volta nas pontas (_aoArrastarNaBarra: velocidade de 250px/s).
+	let arrastoBarra: { x: number; y: number; em: number } | null = null;
+	// O clique que o navegador dispara ao soltar o dedo depois do
+	// arrasto cairia no destino sob o dedo e desfaria a troca de aba.
+	let ignorarCliqueBarraAte = 0;
+	function aoTocarBarra(evento: TouchEvent) {
+		const toque = evento.touches[0];
+		arrastoBarra = { x: toque.clientX, y: toque.clientY, em: performance.now() };
+	}
+	function aoSoltarBarra(evento: TouchEvent) {
+		if (!arrastoBarra) return;
+		const toque = evento.changedTouches[0];
+		const dx = toque.clientX - arrastoBarra.x;
+		const dy = toque.clientY - arrastoBarra.y;
+		const velocidade = (dx / Math.max(performance.now() - arrastoBarra.em, 1)) * 1000;
+		arrastoBarra = null;
+		if (Math.abs(velocidade) < 250 || Math.abs(dy) * 2.5 > Math.abs(dx)) return;
+		const atual = abasVisiveis.findIndex((aba) => ativa(aba.href));
+		const destino = abasVisiveis[atual + (dx > 0 ? 1 : -1)];
+		if (atual < 0 || !destino) return;
+		ignorarCliqueBarraAte = Date.now() + 700;
+		aoTrocarDeAba(destino.href);
+		void goto(`${base}${destinoDaAba(destino.href)}`);
+	}
 </script>
 
 <PortoesDaConta />
+<Aviso />
+<FolhaDeEntrar />
 <InstalarComoApp />
 <ArrastarParaRecarregar />
-<main class={{ 'sem-abas': !mostrarAbas, 'sem-entrada': jaVista }}>
+<main class={{ 'sem-abas': !mostrarAbas, 'sem-entrada': jaVista, 'barras-ocultas': barrasOcultas && telasDeBarras }}>
 	{@render children()}
 </main>
 
+{#if mostrarAbas && (telasDeBarras || caminho === '/hoje') && mostrarTopo}
+	<button
+		class="voltar-ao-topo"
+		type="button"
+		aria-label="Voltar ao topo"
+		title="Voltar ao topo"
+		onclick={() =>
+			window.scrollTo({
+				top: 0,
+				behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+			})}
+	>
+		<Icone nome="arrowUp" tamanho={18} />
+	</button>
+{/if}
+
 {#if mostrarAbas}
-<nav class={{ abas: true, ocultas: barrasOcultas }} aria-label="Seções do Tabernáculo">
-	{#each abas.filter((aba) => (aba.href !== '/biblioteca' || recursos.bibliotecaAtiva !== false) && (aba.href !== '/conversas' || recursos.conversasAtivas !== false)) as aba (aba.href)}
+<nav
+	class={{ abas: true, ocultas: barrasOcultas && telasDeBarras }}
+	aria-label="Seções do Tabernáculo"
+	style="--abas: {abasVisiveis.length}"
+	ontouchstart={aoTocarBarra}
+	ontouchend={aoSoltarBarra}
+	onclickcapture={(evento) => {
+		if (Date.now() < ignorarCliqueBarraAte) {
+			evento.preventDefault();
+			evento.stopPropagation();
+		}
+	}}
+>
+	{#each abasVisiveis as aba (aba.href)}
 		<a
-			href="{base}{aba.href}"
+			href="{base}{destinoDaAba(aba.href)}"
 			class={{ ativa: ativa(aba.href) }}
 			aria-current={ativa(aba.href) ? 'page' : undefined}
+			onclick={() => aoTrocarDeAba(aba.href)}
 		>
 			<span class="indicador">
 				<Icone nome={ativa(aba.href) ? aba.iconeAtivo : aba.icone} tamanho={24} />
@@ -220,7 +493,7 @@
 		inset: auto 0 0;
 		z-index: 10;
 		display: grid;
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(var(--abas, 6), 1fr);
 		height: calc(80px + env(safe-area-inset-bottom));
 		padding-bottom: env(safe-area-inset-bottom);
 		background: var(--superficie);
@@ -318,5 +591,39 @@
 			transition: none;
 		}
 	}
-.abas { transition: transform .25s ease; } .abas.ocultas { transform: translateY(110%); } @media (prefers-reduced-motion: reduce) { .abas { transition: none; } }
+	.abas { transition: transform .25s ease; } .abas.ocultas { transform: translateY(110%); }
+	/* Cabeçalho some junto, recortado por cima; no trilho largo a barra
+	   de abas fica, só o cabeçalho desce. */
+	main.barras-ocultas :global(header.barra),
+	main.barras-ocultas :global(header.barra-capitulo) {
+		transform: translateY(-110%);
+	}
+	main :global(header.barra),
+	main :global(header.barra-capitulo) {
+		transition: transform .25s ease;
+	}
+	/* TabernaculoVoltarAoTopo: 48px, raio 14, fio do metal a 50%, acima
+	   da barra de baixo. */
+	.voltar-ao-topo {
+		position: fixed;
+		right: 16px;
+		bottom: calc(96px + env(safe-area-inset-bottom));
+		z-index: 11;
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border: 1px solid rgb(from var(--metal) r g b / 0.5);
+		border-radius: 14px;
+		background: var(--superficie-alta);
+		color: var(--metal);
+		cursor: pointer;
+	}
+	@media (min-width: 720px) {
+		.abas.ocultas { transform: none; }
+		.voltar-ao-topo { bottom: 16px; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.abas, main :global(header.barra), main :global(header.barra-capitulo) { transition: none; }
+	}
 </style>

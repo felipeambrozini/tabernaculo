@@ -4,39 +4,61 @@
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
-	import { compartilharPlano, entrar, lerPlanoCompartilhado, observarUsuario } from '#lib/conta.ts';
-	import { livroPorSlug } from '#lib/dados.ts';
-	import { capitulosDoPlano, diasDoPlano } from '#lib/planos.ts';
+	import {
+		compartilharPlano,
+		entrar,
+		entrarNoPlanoCompartilhado,
+		excluirPlanoCompartilhado,
+		lerPlanoCompartilhado,
+		observarUsuario,
+		sairDoPlanoCompartilhado
+	} from '#lib/conta.ts';
+	import {
+		planoDeJesus,
+		planoEstaConcluido,
+		removerPlanoDaCopia,
+		sincronizarConclusao
+	} from '#lib/planos.ts';
+	import { observarRecursosDoApp } from '#lib/recursos.ts';
 	import {
 		copiaPlanosLocal,
 		salvarPlanos,
 		type CopiaPlanos,
 		type PlanoDoUsuario
 	} from '#lib/estado.ts';
+	import CartaoDePlano from '../plano/CartaoDePlano.svelte';
 
-	// A aba Meus Planos do Flutter (aba_dos_meus_planos.dart): só a lista
-	// de cartões. Tocar num cartão abre a tela do plano (/plano/:id,
-	// meu_plano.dart) e Criar plano abre o formulário (/plano/novo,
-	// novo_plano.dart); nenhum dos dois se expande aqui dentro.
+	// A aba Meus Planos do Flutter (aba_dos_meus_planos.dart): o plano
+	// fixo A Vida de Jesus sempre na frente, concluídos fora da lista
+	// (moram no perfil), e o interruptor planoPersonalizado desliga a
+	// aba inteira.
 	let copia = $state<CopiaPlanos>({
 		planos: [],
 		planos_lidos: {},
 		planos_concluidos: {},
 		planos_recomecados: {}
 	});
-	// Sem conta, a aba inteira é o cartão de entrar
-	// (aba_dos_meus_planos.dart); a lista só existe com conta.
 	let logado = $state(false);
 	let uid = $state('');
+	let nome = $state<string | null>(null);
 	let aviso = $state('');
 	let verificandoConta = $state(true);
 	let entrando = $state(false);
 	let erroAoEntrar = $state('');
+	let cronogramaAtivo = $state(true);
+	let planoPersonalizadoAtivo = $state(true);
+	$effect(() =>
+		observarRecursosDoApp((recursos) => {
+			cronogramaAtivo = recursos.cronogramaAtivo !== false;
+			planoPersonalizadoAtivo = recursos.planoPersonalizadoAtivo !== false;
+		})
+	);
 	$effect(() => {
 		let cancelar: (() => void) | undefined;
 		observarUsuario((usuario) => {
 			logado = Boolean(usuario);
 			uid = usuario?.uid ?? '';
+			nome = usuario?.nome ?? null;
 			verificandoConta = false;
 		}).then((fn) => (cancelar = fn));
 		return () => cancelar?.();
@@ -55,23 +77,28 @@
 	}
 
 	$effect(() => {
-		// Sem untrack o efeito assinaria a própria cópia que ele grava e
-		// recarregaria a lista a cada exclusão.
 		untrack(() => carregar());
 	});
 
-	// Só planos da Bíblia: plano da Biblioteca nunca aparece aqui,
-	// como no Flutter (origem do plano separa as duas áreas). Sem
-	// origem gravada é plano da Bíblia, o padrão de sempre.
-	const planosDaBiblia = $derived(
-		copia.planos.filter((plano) => plano.origem !== 'biblioteca')
+	// Só planos da Bíblia, com o fixo na frente (planosParaExibir).
+	// Concluído sai daqui; "Fazer de novo" o traz de volta.
+	const daOrigem = $derived([
+		planoDeJesus,
+		...copia.planos.filter((plano) => plano.origem !== 'biblioteca')
+	]);
+	const planos = $derived(
+		daOrigem.filter((plano) => !planoEstaConcluido(plano, copia.planos_lidos[plano.id]))
 	);
 
 	function carregar() {
 		copia = copiaPlanosLocal();
-		// Link compartilhado antigo (/meus-planos?plano=:id): entra no
-		// plano, grava a cópia local e abre a tela dele, como o link
-		// /plano/:id do Flutter abre direto no plano.
+		// Conclusão em dia com os lidos: quem concluiu em outra tela ou
+		// aparelho ganha a data aqui também.
+		let mudou = sincronizarConclusao(copia, planoDeJesus);
+		for (const plano of copia.planos) {
+			if (sincronizarConclusao(copia, plano)) mudou = true;
+		}
+		if (mudou) salvarPlanos(copia);
 		const id = new URLSearchParams(location.search).get('plano');
 		if (!id) return;
 		if (copia.planos.some((p) => p.id === id)) {
@@ -79,45 +106,60 @@
 			return;
 		}
 		lerPlanoCompartilhado(id)
-			.then((remoto) => {
+			.then(async (remoto) => {
 				if (!remoto) return;
-				const agora = Date.now();
+				// Entrar pelo link grava a própria participação sem zerar
+				// progresso; sem conta ainda, a tela do plano tenta de novo.
+				await entrarNoPlanoCompartilhado(remoto.id).catch(() => {});
 				copia = {
-					...copia,
+					...copiaPlanosLocal(),
 					planos: [
-						...copia.planos,
+						...copiaPlanosLocal().planos.filter((p) => p.id !== remoto.id),
 						{
-							id,
+							id: remoto.id,
 							titulo: remoto.titulo,
 							livros: remoto.livros,
 							dias: remoto.dias,
 							origem: remoto.origem,
-							criadoEm: agora,
-							atualizadoEm: agora,
-							compartilhado: true
-						} as PlanoDoUsuario
+							criadoEm: remoto.criadoEm,
+							atualizadoEm: remoto.criadoEm,
+							compartilhado: true,
+							criadoPor: remoto.criadoPor,
+							incluirDevocionais: remoto.incluirDevocionais,
+							devocionalAntes: remoto.devocionalAntes,
+							outrosParticipantes: remoto.outrosParticipantes,
+							...(remoto.diasProprios ? { diasProprios: remoto.diasProprios } : {}),
+							participantes: remoto.participantes
+						} satisfies PlanoDoUsuario
 					]
 				};
 				salvarPlanos(copia);
-				goto(`${base}/plano/${encodeURIComponent(id)}`, { replaceState: true });
+				goto(`${base}/plano/${encodeURIComponent(remoto.id)}`, { replaceState: true });
 			})
 			.catch(() => {});
 	}
 
-	// Compartilhar igual ao cartão do Flutter (cartao_de_plano.dart e
-	// compartilharPlano): só quem criou, nunca o plano fixo A Vida de
-	// Jesus; o primeiro compartilhar cria o documento na nuvem e abre a
-	// folha com o convite. Sem folha, copia o convite.
+	// Compartilhar igual ao cartão do Flutter: só quem criou, nunca o
+	// plano fixo; o primeiro compartilhar cria o documento na nuvem.
 	async function compartilhar(plano: PlanoDoUsuario) {
 		if (!uid) return;
 		aviso = '';
 		try {
 			if (!plano.compartilhado) {
-				await compartilharPlano(uid, plano);
+				await compartilharPlano(uid, plano, nome);
 				copia = {
 					...copia,
 					planos: copia.planos.map((p) =>
-						p.id === plano.id ? { ...p, compartilhado: true, criadoPor: uid } : p
+						p.id === plano.id
+							? {
+									...p,
+									compartilhado: true,
+									criadoPor: uid,
+									participantes: p.participantes?.length
+										? p.participantes
+										: [{ uid, lidos: copia.planos_lidos[p.id] ?? [] }]
+								}
+							: p
 					)
 				};
 				salvarPlanos(copia);
@@ -136,12 +178,25 @@
 		}
 	}
 
-	function excluir(plano: PlanoDoUsuario) {
-		copia = {
-			...copia,
-			planos: copia.planos.filter((p) => p.id !== plano.id),
-			planos_apagados: { ...copia.planos_apagados, [plano.id]: Date.now() }
-		};
+	// Excluir/sair já confirmados no cartão: a nuvem vem antes do
+	// espelho local (excluirPlano/sairDoPlano do Flutter); se ela
+	// falhar, o plano fica e o aviso diz por quê.
+	async function remover(plano: PlanoDoUsuario, modo: 'excluir' | 'sair') {
+		if (plano.compartilhado) {
+			try {
+				if (modo === 'sair') await sairDoPlanoCompartilhado(plano.id);
+				else await excluirPlanoCompartilhado(plano.id);
+			} catch {
+				aviso =
+					modo === 'sair'
+						? 'Não foi possível sair agora. Verifique a conexão e tente de novo.'
+						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.';
+				return;
+			}
+		}
+		const proxima = { ...copia, planos: [...copia.planos] };
+		removerPlanoDaCopia(proxima, plano.id);
+		copia = proxima;
 		salvarPlanos(copia);
 	}
 </script>
@@ -151,14 +206,20 @@
 	<meta name="description" content="Planos personalizados de leitura do Tabernáculo." />
 </svelte:head>
 
-<!-- AppBar e abas do plano (abas_do_plano.dart): título Plano, sem
-     voltar, porque Meus planos é aba de dentro do Plano. -->
 <Barra titulo="Plano" />
-<nav class="abas" aria-label="Plano">
-	<a class="aba" href="{base}/plano">Cronograma</a>
-	<span class="aba ativa" aria-current="page">Meus planos</span>
-</nav>
-{#if verificandoConta}
+{#if cronogramaAtivo}
+	<nav class="abas" aria-label="Plano">
+		<a class="aba" href="{base}/plano">Cronograma</a>
+		<span class="aba ativa" aria-current="page">Meus planos</span>
+	</nav>
+{/if}
+{#if !planoPersonalizadoAtivo}
+	<div class="aviso-vazio">
+		<Icone nome="calendarPlus" tamanho={40} />
+		<h2>Planos indisponíveis</h2>
+		<p>Os planos de leitura personalizados estão desligados no momento. Tente de novo mais tarde.</p>
+	</div>
+{:else if verificandoConta}
 	<p class="verificando-conta" role="status">
 		<Icone nome="hourglassStart" tamanho={16} />
 		Verificando sua conta
@@ -180,8 +241,6 @@
 	</div>
 {:else}
 	<div class="pagina">
-		<!-- Lista (aba_dos_meus_planos.dart): 16/12/16/32, titleSmall a
-		     esquerda e o primario com plus a direita, vao de 12. -->
 		<div class="cabecalho-lista">
 			<p class="titulo-pequeno">Seus planos</p>
 			<a class="botao botao-primario" href="{base}/plano/novo">
@@ -191,83 +250,24 @@
 		</div>
 
 		{#if aviso}<p class="aviso" role="status">{aviso}</p>{/if}
-		{#if planosDaBiblia.length === 0}
-			<p class="vazio">Nenhum plano ainda: toque em Criar plano para escolher os livros</p>
+		{#if planos.length === 0}
+			<!-- Na Bíblia o fixo está sempre na lista: vazia é porque todos
+			     foram concluídos e moram no perfil. -->
+			<p class="vazio">
+				{daOrigem.length === 0
+					? 'Nenhum plano ainda: toque em Criar plano para escolher os livros'
+					: 'Os planos concluídos ficam no seu perfil'}
+			</p>
 		{/if}
 
-		{#each planosDaBiblia as plano (plano.id)}
-			{@const totalDeDias = diasDoPlano(plano).length}
-			{@const lidos = (copia.planos_lidos[plano.id] ?? []).length}
-			{@const capitulos = capitulosDoPlano(plano).length}
-			<!-- Cartao de plano (cartao_de_plano.dart): tocar abre a tela
-			     do plano; a lixeira fica por cima do link esticado. -->
-			<section class="cartao cartao-plano" aria-label={plano.titulo}>
-				<div class="linha-titulo">
-					<h2>
-						<a
-							class="abrir-plano"
-							href="{base}/plano/{encodeURIComponent(plano.id)}"
-							aria-label="Abrir o plano {plano.titulo}"
-						>
-							{plano.titulo}
-						</a>
-					</h2>
-					{#if plano.compartilhado && plano.outrosParticipantes > 0}
-						<span class="selo-grupo" title="Plano com outros participantes">
-							<Icone nome="userGroup" tamanho={18} />
-						</span>
-					{/if}
-					{#if plano.id !== 'jesus'}
-						{@const souCriador =
-							!plano.compartilhado || !plano.criadoPor || plano.criadoPor === uid}
-						{#if souCriador}
-							<button
-								class="icone-acao"
-								type="button"
-								title="Compartilhar plano"
-								aria-label="Compartilhar plano {plano.titulo}"
-								onclick={() => compartilhar(plano)}
-							>
-								<Icone nome="shareNodes" tamanho={20} />
-							</button>
-							<button
-								class="icone-acao"
-								type="button"
-								title="Excluir plano"
-								aria-label="Excluir plano {plano.titulo}"
-								onclick={() => excluir(plano)}
-							>
-								<Icone nome="trash" tamanho={20} />
-							</button>
-						{:else}
-							<button
-								class="icone-acao"
-								type="button"
-								title="Sair do plano"
-								aria-label="Sair do plano {plano.titulo}"
-								onclick={() => excluir(plano)}
-							>
-								<Icone nome="rightFromBracket" tamanho={20} />
-							</button>
-						{/if}
-					{/if}
-				</div>
-				<p class="livros-do-plano">
-					{plano.livros.map((slug) => livroPorSlug(slug)?.nome ?? slug).join(', ')}
-				</p>
-				<p class="meta">{plano.dias} dias · {capitulos} capítulos</p>
-				<p class="lidos">{lidos} de {totalDeDias} dias lidos</p>
-				<div
-					class="progresso"
-					role="progressbar"
-					aria-label="Progresso de {plano.titulo}"
-					aria-valuemin="0"
-					aria-valuemax="100"
-					aria-valuenow={totalDeDias ? Math.round((lidos / totalDeDias) * 100) : 0}
-				>
-					<span style:width="{totalDeDias ? (lidos / totalDeDias) * 100 : 0}%"></span>
-				</div>
-			</section>
+		{#each planos as plano (plano.id)}
+			<CartaoDePlano
+				{plano}
+				lidos={(copia.planos_lidos[plano.id] ?? []).length}
+				{uid}
+				aoCompartilhar={compartilhar}
+				aoRemover={remover}
+			/>
 		{/each}
 	</div>
 {/if}
@@ -276,8 +276,6 @@
 	.pagina {
 		padding: 12px 16px 112px;
 	}
-
-	/* Barra e abas do plano ficam acima do cartão centrado. */
 	.entrar-centro,
 	.verificando-conta {
 		min-height: calc(100dvh - 104px - env(safe-area-inset-top));
@@ -287,8 +285,25 @@
 		font-size: 14px;
 		color: var(--carmim);
 	}
-
-	/* TabBar no rodapé da AppBar: largura cheia, fora dos 720px. */
+	.aviso-vazio {
+		display: grid;
+		justify-items: center;
+		gap: 10px;
+		padding: 64px 24px;
+		text-align: center;
+		color: var(--metal);
+	}
+	.aviso-vazio h2 {
+		margin: 0;
+		font-size: 20px;
+		color: var(--texto);
+	}
+	.aviso-vazio p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--texto-suave);
+	}
 	.abas {
 		display: flex;
 	}
@@ -313,7 +328,6 @@
 	.aba:active {
 		background: rgb(from var(--metal) r g b / 0.12);
 	}
-
 	.cabecalho-lista {
 		display: flex;
 		align-items: center;
@@ -337,120 +351,5 @@
 		font-size: 15px;
 		line-height: 1.45;
 		color: var(--texto-suave);
-	}
-
-	/* Cartão de plano: padding 14/12/8/12 e vão de 10 entre cartões,
-	   com o hover metal do TabernaculoHoverMetal. */
-	.cartao-plano {
-		position: relative;
-		margin-bottom: 10px;
-		padding: 12px 8px 12px 14px;
-		transition:
-			background-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
-			box-shadow 140ms cubic-bezier(0.33, 1, 0.68, 1);
-	}
-	.cartao-plano:hover {
-		background-image: linear-gradient(
-			rgb(from var(--metal) r g b / 0.05),
-			rgb(from var(--metal) r g b / 0.05)
-		);
-		box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.65);
-	}
-	.cartao-plano:active {
-		background-image: linear-gradient(
-			rgb(from var(--metal) r g b / 0.12),
-			rgb(from var(--metal) r g b / 0.12)
-		);
-		box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.9);
-	}
-	.linha-titulo {
-		display: flex;
-		align-items: flex-start;
-		min-height: 48px;
-	}
-	.linha-titulo h2 {
-		flex: 1;
-		font-size: 18px;
-	}
-	/* O link do título cobre o cartão inteiro (o InkWell do Flutter);
-	   a lixeira e o selo ficam acima dele. */
-	.abrir-plano {
-		color: inherit;
-		text-decoration: none;
-	}
-	.abrir-plano::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: 14px;
-	}
-	.abrir-plano:focus-visible {
-		outline: none;
-	}
-	.abrir-plano:focus-visible::after {
-		box-shadow: inset 0 0 0 2px var(--metal);
-	}
-	.selo-grupo {
-		position: relative;
-		z-index: 1;
-		padding: 2px 0 0 8px;
-		color: var(--metal);
-	}
-	.icone-acao {
-		position: relative;
-		z-index: 1;
-		display: grid;
-		place-items: center;
-		width: 48px;
-		height: 48px;
-		margin-top: -12px;
-		border: 0;
-		border-radius: 12px;
-		background: transparent;
-		color: var(--metal);
-		cursor: pointer;
-	}
-	.icone-acao:hover {
-		background: rgb(from var(--metal) r g b / 0.05);
-	}
-	.icone-acao:active {
-		background: rgb(from var(--metal) r g b / 0.16);
-	}
-	.livros-do-plano {
-		margin: 2px 6px 0 0;
-		font-size: 13px;
-		line-height: 1.45;
-		color: var(--texto-suave);
-	}
-	.meta {
-		margin: 0 6px 0 0;
-		font-size: 12px;
-		line-height: 1.45;
-		color: var(--texto-suave);
-	}
-	.lidos {
-		margin: 10px 6px 0 0;
-		font-size: 12px;
-		line-height: 1.45;
-		color: var(--texto-suave);
-	}
-	/* Progresso fino (progresso_fino.dart): 6px, raio 3. */
-	.progresso {
-		height: 6px;
-		margin: 6px 6px 0 0;
-		border-radius: 3px;
-		background: var(--superficie-alta);
-		overflow: hidden;
-	}
-	.progresso span {
-		display: block;
-		height: 100%;
-		background: var(--metal);
-		transition: width 0.25s ease-out;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.progresso span {
-			transition: none;
-		}
 	}
 </style>

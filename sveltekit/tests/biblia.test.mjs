@@ -61,7 +61,7 @@ test('planos da Bíblia e da Biblioteca nunca cruzam de área', async () => {
 	assert.match(biblioteca, /planos\.filter\(\(plano\) => plano\.origem === 'biblioteca'\)/);
 	assert.match(meusPlanos, /plano\.origem !== 'biblioteca'/);
 	assert.match(biblioteca, /\/plano\/novo\?origem=biblioteca/);
-	assert.match(novo, /origem: daBiblioteca \? 'biblioteca' : 'biblia'/);
+	assert.match(novo, /get\('origem'\) === 'biblioteca' \? 'biblioteca' : 'biblia'/);
 	// Compartilhar guarda a origem real: quem recebe não vê o plano
 	// cair na área errada.
 	assert.doesNotMatch(conta, /origem: 'personalizado'/);

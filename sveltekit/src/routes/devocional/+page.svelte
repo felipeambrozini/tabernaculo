@@ -51,7 +51,10 @@
 
 	function abrir() {
 		const [, mes, dia] = dataEscolhida.split('-').map(Number);
-		if (mes && dia) goto(`${base}/devocional/${mes}-${dia}`);
+		if (!mes || !dia) return;
+		// A data nova leva a leitura e o bloco atuais, como a URL do Flutter.
+		const busca = page.url.search;
+		goto(`${base}/devocional/${mes}-${dia}${busca}`);
 	}
 
 	function escolherData() {
@@ -73,7 +76,7 @@
 		<Icone nome="magnifyingGlass" tamanho={24} />
 	</a>
 	{#if usuario}
-		<a class="icone-barra" href="{base}/notas" aria-label="Favoritos e notas" title="Favoritos e notas">
+		<a class="icone-barra" href="{base}/notas?aba=devocional" aria-label="Favoritos e notas" title="Favoritos e notas">
 			<Icone nome="bookmark" tamanho={24} />
 		</a>
 	{/if}

@@ -1,10 +1,19 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
 	import { entrar, observarUsuario } from '#lib/conta.ts';
-	import { cronogramaDoPlano, livroPorSlug, planoAnualPorChave } from '#lib/dados.ts';
+	import { cronogramaDoPlano, planoAnualPorChave } from '#lib/dados.ts';
 	import { alternarDiaLido, chaveDeLeitura, diaFoiLido, planoAnualDoAno } from '#lib/estado.ts';
+	import {
+		hrefDaFaixa,
+		parametrosDoDiaDoCronograma,
+		rotuloDoTrecho,
+		type ItemDoDia
+	} from '#lib/planos.ts';
+	import { observarRecursosDoApp } from '#lib/recursos.ts';
+	import AvisoComDesfazer from './AvisoComDesfazer.svelte';
 
 	const hoje = new Date();
 	const chaveHoje = `${String(hoje.getDate()).padStart(2, '0')}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
@@ -21,6 +30,21 @@
 	// no aparelho (aba_do_cronograma.dart).
 	let logado = $state(false);
 	let verificandoConta = $state(true);
+	// Interruptores do painel (abas_do_plano.dart): cronograma desligado
+	// deixa só Meus planos, sem régua; os dois desligados, um aviso.
+	let cronogramaAtivo = $state(true);
+	let planoPersonalizadoAtivo = $state(true);
+	$effect(() =>
+		observarRecursosDoApp((recursos) => {
+			cronogramaAtivo = recursos.cronogramaAtivo !== false;
+			planoPersonalizadoAtivo = recursos.planoPersonalizadoAtivo !== false;
+		})
+	);
+	$effect(() => {
+		if (!cronogramaAtivo && planoPersonalizadoAtivo) {
+			goto(`${base}/meus-planos`, { replaceState: true });
+		}
+	});
 	const lidosNoMes = $derived(
 		logado ? diasDoMes.filter((dia) => marcados[dia.date]).length : 0
 	);
@@ -161,41 +185,37 @@
 		};
 	}
 
-	type Faixa = {
-		book: string;
-		fromChapter: number;
-		toChapter: number;
-		fromVerse?: number;
-		toVerse?: number;
-	};
-
 	// Cada capítulo ganha o seu botão; faixa por versículo fica como
-	// está, rotulada com o recorte (Faixa.divididaPorCapitulo e
-	// Faixa.rotulo do Flutter).
+	// está, rotulada com o recorte inteiro e abrindo com o fim dele
+	// destacado (Faixa.divididaPorCapitulo e Faixa.rotulo do Flutter).
+	// O contexto do dia vai na URL para a Bíblia auto-marcar ao fim de
+	// todos os capítulos (DiaDaLeitura.doCronograma).
 	function botoesDoDia(dia: (typeof cronograma)[number]): { rotulo: string; href: string }[] {
-		const botoes: { rotulo: string; href: string }[] = [];
-		for (const faixa of dia.ranges as Faixa[]) {
-			const livro = livroPorSlug(faixa.book);
-			if (!livro) continue;
+		const itens: ItemDoDia[] = [];
+		for (const faixa of dia.ranges) {
 			if (faixa.fromVerse != null && faixa.toVerse != null) {
-				const recorte =
-					faixa.toVerse > faixa.fromVerse
-						? `${faixa.fromVerse} a ${faixa.toVerse}`
-						: `${faixa.fromVerse}`;
-				botoes.push({
-					rotulo: `${livro.nome} ${faixa.fromChapter}:${recorte}`,
-					href: `${base}/biblia/${livro.slug}/${faixa.fromChapter}?v=${faixa.fromVerse}`
+				itens.push({
+					tipo: 'capitulo',
+					livro: faixa.book,
+					capitulo: faixa.fromChapter,
+					deVersiculo: faixa.fromVerse,
+					ateVersiculo: faixa.toVerse
 				});
 			} else {
 				for (let capitulo = faixa.fromChapter; capitulo <= faixa.toChapter; capitulo++) {
-					botoes.push({
-						rotulo: `${livro.nome} ${capitulo}`,
-						href: `${base}/biblia/${livro.slug}/${capitulo}`
-					});
+					itens.push({ tipo: 'capitulo', livro: faixa.book, capitulo });
 				}
 			}
 		}
-		return botoes;
+		const parametros = parametrosDoDiaDoCronograma(
+			chaveDeLeitura(hoje.getFullYear(), dia.date, chavePlanoAnual),
+			itens
+		);
+		return itens.map((item) =>
+			item.tipo === 'capitulo'
+				? { rotulo: rotuloDoTrecho(item), href: hrefDaFaixa(item, parametros) }
+				: { rotulo: '', href: '' }
+		);
 	}
 
 	// Marcar sem conta só convida a entrar (convite_para_marcar.dart):
@@ -206,6 +226,30 @@
 	let entrando = $state(false);
 	let relogioDoConvite: ReturnType<typeof setTimeout> | undefined;
 
+	// Marcar/desmarcar com Desfazer (alternarLidoComDesfazer): um toque
+	// errado num dia lido não custa o registro sem aviso.
+	let avisoDesfazer = $state<{ data: string; texto: string } | null>(null);
+	let relogioDoDesfazer: ReturnType<typeof setTimeout> | undefined;
+	function alternarComDesfazer(data: string) {
+		const estavaLido = marcados[data] ?? false;
+		marcados = {
+			...marcados,
+			[data]: alternarDiaLido(chaveDeLeitura(hoje.getFullYear(), data, chavePlanoAnual))
+		};
+		avisoDesfazer = { data, texto: estavaLido ? 'Dia desmarcado' : 'Dia marcado como lido' };
+		clearTimeout(relogioDoDesfazer);
+		relogioDoDesfazer = setTimeout(() => (avisoDesfazer = null), 8000);
+	}
+	function desfazerAlternancia() {
+		if (!avisoDesfazer) return;
+		const { data } = avisoDesfazer;
+		avisoDesfazer = null;
+		marcados = {
+			...marcados,
+			[data]: alternarDiaLido(chaveDeLeitura(hoje.getFullYear(), data, chavePlanoAnual))
+		};
+	}
+
 	function alternar(data: string, rotulo: string) {
 		if (verificandoConta) return;
 		if (!logado) {
@@ -215,7 +259,7 @@
 			relogioDoConvite = setTimeout(() => (convite = null), 8000);
 			return;
 		}
-		marcados = { ...marcados, [data]: alternarDiaLido(chaveDeLeitura(hoje.getFullYear(), data, chavePlanoAnual)) };
+		alternarComDesfazer(data);
 	}
 
 	async function entrarEMarcar() {
@@ -223,10 +267,9 @@
 		entrando = true;
 		try {
 			await entrar();
-			if (!marcados[convite.data]) {
-				marcados = { ...marcados, [convite.data]: alternarDiaLido(chaveDeLeitura(hoje.getFullYear(), convite.data, chavePlanoAnual)) };
-			}
+			const data = convite.data;
 			convite = null;
+			if (!marcados[data]) alternarComDesfazer(data);
 		} catch {
 			erroDoConvite = 'Não deu para entrar. Confira a conexão e tente de novo.';
 		} finally {
@@ -243,6 +286,20 @@
 </svelte:head>
 
 <Barra titulo="Plano" />
+{#if !cronogramaAtivo && !planoPersonalizadoAtivo}
+	<div class="aviso-vazio">
+		<Icone nome="calendarDays" tamanho={40} />
+		<h2>Plano desativado temporariamente</h2>
+		<p>O cronograma e os planos próprios voltam em breve</p>
+	</div>
+{:else if verificandoConta}
+	<!-- Sem piscar não lido: enquanto a conta restaura, nada de lista
+	     (aba_do_cronograma.dart mostra VerificandoConta). -->
+	<p class="verificando-conta" role="status">
+		<Icone nome="hourglassStart" tamanho={16} />
+		Verificando sua conta
+	</p>
+{:else}
 <!-- Abas do plano (abas_do_plano.dart): TabBar 48, labelLarge 14/600,
      escolhida em secondary com indicador primary de 2px. -->
 <nav class="abas" aria-label="Plano">
@@ -324,6 +381,15 @@
 		{/each}
 	</ol>
 </div>
+{/if}
+
+{#if avisoDesfazer}
+	<AvisoComDesfazer
+		texto={avisoDesfazer.texto}
+		aoAgir={desfazerAlternancia}
+		aoFechar={() => (avisoDesfazer = null)}
+	/>
+{/if}
 
 {#if convite}
 	<!-- Aviso do convite (mostrarAviso): superfície alta, fio do metal
@@ -349,6 +415,24 @@
 	   carrega o padding do Flutter. */
 	.pagina {
 		padding: 0 0 112px;
+	}
+	.aviso-vazio {
+		display: grid;
+		justify-items: center;
+		gap: 10px;
+		padding: 64px 24px;
+		text-align: center;
+		color: var(--metal);
+	}
+	.aviso-vazio h2 {
+		margin: 0;
+		font-size: 20px;
+		color: var(--texto);
+	}
+	.aviso-vazio p {
+		margin: 0;
+		font-size: 15px;
+		color: var(--texto-suave);
 	}
 
 	/* TabBar no rodapé da AppBar: largura cheia, fora dos 720px. */

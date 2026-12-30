@@ -1,24 +1,64 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Candeia from '#lib/Candeia.svelte';
 	import { base } from '#lib/base.ts';
-	import { entrar, lerPlanoCompartilhado, observarUsuario } from '#lib/conta.ts';
-	import { livroPorSlug, obraPorSlug } from '#lib/dados.ts';
-	import { capitulosDoPlano, diasDoPlano } from '#lib/planos.ts';
+	import {
+		alinharRevisaoDoPlano,
+		entrar,
+		entrarNoPlanoCompartilhado,
+		excluirPlanoCompartilhado,
+		gravarDiaDoPlanoCompartilhado,
+		lerPlanoCompartilhado,
+		observarPlanoCompartilhado,
+		observarUsuario,
+		sairDoPlanoCompartilhado,
+		zerarDiasDoPlanoCompartilhado,
+		type PlanoCompartilhado
+	} from '#lib/conta.ts';
+	import {
+		alternarDiaDoPlanoNaCopia,
+		blocosDoPlanoLongo,
+		carregarIndiceDeDevocionais,
+		diasMontadosDoPlano,
+		ehPlanoFixo,
+		hrefDaFaixa,
+		hrefDoDevocional,
+		listaDosLivros,
+		nomeDoSlugDoPlano,
+		origemDoPlano,
+		parametrosDoDiaDoPlano,
+		planoDeJesus,
+		planoPorSemanas,
+		podeEditarPlano,
+		podeExcluirPlano,
+		recomecarPlanoNaCopia,
+		removerPlanoDaCopia,
+		rotuloDoDevocional,
+		rotuloDoTrecho,
+		semanaDoDia,
+		semanasCompletas,
+		sincronizarConclusao,
+		totalDeCapitulosDoPlano,
+		type DiaMontado,
+		type IndiceDeDevocionais
+	} from '#lib/planos.ts';
 	import {
 		copiaPlanosLocal,
 		salvarPlanos,
 		type CopiaPlanos,
 		type PlanoDoUsuario
 	} from '#lib/estado.ts';
+	import AvisoComDesfazer from '../AvisoComDesfazer.svelte';
+	import DialogoDeConfirmacao from '../DialogoDeConfirmacao.svelte';
 
-	// A tela de um plano (meu_plano.dart, rota /plano/:id dentro da aba
-	// Plano): cabeçalho com o progresso e os dias, cada um recolhido no
-	// resumo. A lista de Meus planos mostra só os cartões e navega para
-	// cá; nada do plano se expande na lista.
+	// A tela de um plano (meu_plano.dart): cabeçalho com progresso,
+	// participantes num plano compartilhado, Fazer de novo ao concluir,
+	// menu de opções e os dias (agrupados recolhidos num plano longo,
+	// com cabeçalhos de semana no Carisma).
 	const id = $derived(page.params.id ?? '');
 
 	let copia = $state<CopiaPlanos>({
@@ -29,29 +69,40 @@
 	});
 	let carregandoPlano = $state(true);
 	let diasAbertos = $state<Record<number, boolean>>({});
-
-	const plano = $derived(copia.planos.find((p) => p.id === id));
-	// Plano da Biblioteca lê obra da estante e volta para a Biblioteca;
-	// o da Bíblia lê capítulo e volta para Meus planos. Nunca cruza.
-	const daBiblioteca = $derived(plano?.origem === 'biblioteca');
-	function nomeDoSlug(slug: string): string {
-		return (daBiblioteca ? obraPorSlug(slug)?.titulo : livroPorSlug(slug)?.nome) ?? slug;
-	}
-	const dias = $derived(plano ? diasDoPlano(plano) : []);
-	const lidos = $derived(plano ? (copia.planos_lidos[plano.id] ?? []) : []);
-	const proximoDia = $derived(dias.findIndex((_, indice) => !lidos.includes(indice + 1)) + 1);
-
-	// Sem conta, o cartão de entrar ocupa o lugar do plano
-	// (meu_plano.dart): os planos são da conta, e a rota também abre
-	// pela barra de endereço ou por um link compartilhado.
+	let blocosAbertos = $state<Record<number, boolean>>({});
+	let indice = $state<IndiceDeDevocionais | null>(null);
+	let aviso = $state('');
+	let menuAberto = $state(false);
 	let logado = $state(false);
+	let uid = $state('');
 	let verificandoConta = $state(true);
+	let confirmando = $state<'excluir' | 'sair' | 'refazer' | null>(null);
+
+	const plano = $derived(
+		id === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === id)
+	);
+	const origem = $derived(plano ? origemDoPlano(plano) : 'biblia');
+	const daBiblioteca = $derived(origem === 'biblioteca');
+	const dias = $derived(plano ? diasMontadosDoPlano(plano, indice) : []);
+	const lidos = $derived(plano ? (copia.planos_lidos[plano.id] ?? []) : []);
+	const conjuntoLidos = $derived(new Set(lidos));
+	const proximoDia = $derived(dias.find((dia) => !conjuntoLidos.has(dia.numero))?.numero ?? 0);
+	const concluido = $derived(dias.length > 0 && dias.every((dia) => conjuntoLidos.has(dia.numero)));
+	const porSemanas = $derived(plano ? planoPorSemanas(plano) : false);
+	const blocos = $derived(blocosDoPlanoLongo(dias, porSemanas));
+	const souCriador = $derived(
+		Boolean(plano?.compartilhado && plano.criadoPor && plano.criadoPor === uid)
+	);
+	const temOutros = $derived(Boolean(plano?.compartilhado && plano.outrosParticipantes > 0));
+	const participantes = $derived(plano?.compartilhado ? (plano.participantes ?? []) : []);
+
 	let entrando = $state(false);
 	let erroAoEntrar = $state('');
 	$effect(() => {
 		let cancelar: (() => void) | undefined;
 		observarUsuario((usuario) => {
 			logado = Boolean(usuario);
+			uid = usuario?.uid ?? '';
 			verificandoConta = false;
 		}).then((fn) => (cancelar = fn));
 		return () => cancelar?.();
@@ -77,52 +128,126 @@
 	async function carregar(planoId: string) {
 		carregandoPlano = true;
 		copia = copiaPlanosLocal();
-		if (!copia.planos.some((p) => p.id === planoId)) {
-			// Aberto por link e ainda fora da cópia local: o documento
-			// compartilhado é a fonte, como no meu_plano.dart.
+		if (planoId !== planoDeJesus.id && !copia.planos.some((p) => p.id === planoId)) {
 			try {
 				const remoto = await lerPlanoCompartilhado(planoId);
 				if (remoto && id === planoId) {
-					const agora = Date.now();
+					// Entrar pelo link grava a própria participação sem
+					// zerar progresso (entrar do Flutter).
+					await entrarNoPlanoCompartilhado(remoto.id).catch(() => {});
 					copia = {
 						...copiaPlanosLocal(),
 						planos: [
-							...copiaPlanosLocal().planos,
+							...copiaPlanosLocal().planos.filter((p) => p.id !== remoto.id),
 							{
-								id: planoId,
+								id: remoto.id,
 								titulo: remoto.titulo,
 								livros: remoto.livros,
 								dias: remoto.dias,
 								origem: remoto.origem,
-								criadoEm: agora,
-								atualizadoEm: agora,
-								compartilhado: true
-							} as PlanoDoUsuario
+								criadoEm: remoto.criadoEm,
+								atualizadoEm: remoto.criadoEm,
+								compartilhado: true,
+								criadoPor: remoto.criadoPor,
+								incluirDevocionais: remoto.incluirDevocionais,
+								devocionalAntes: remoto.devocionalAntes,
+								outrosParticipantes: remoto.outrosParticipantes,
+								...(remoto.diasProprios ? { diasProprios: remoto.diasProprios } : {}),
+								participantes: remoto.participantes
+							} satisfies PlanoDoUsuario
 						]
 					};
 					salvarPlanos(copia);
 				}
 			} catch {
-				// Sem rede ou sem o documento: cai no aviso de não
-				// encontrado, com o caminho de volta para a lista.
+				// Sem rede ou sem o documento: cai no aviso de não encontrado.
 			}
 		}
 		if (id !== planoId) return;
-		// O primeiro dia ainda não lido já nasce aberto
-		// (abertoPorPadrao do meu_plano.dart).
-		const atual = copia.planos.find((p) => p.id === planoId);
+		const atual =
+			planoId === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === planoId);
 		if (atual) {
-			const lidosDoPlano = copia.planos_lidos[atual.id] ?? [];
-			const proximo =
-				diasDoPlano(atual).findIndex((_, indice) => !lidosDoPlano.includes(indice + 1)) + 1;
+			// Concluir grava planos_concluidos; desmarcar tira a data.
+			if (sincronizarConclusao(copia, atual)) salvarPlanos(copia);
+			if (atual.incluirDevocionais && origemDoPlano(atual) === 'biblia') {
+				carregarIndiceDeDevocionais()
+					.then((carregado) => (indice = carregado))
+					.catch(() => {});
+			}
+			const marcados = new Set(copia.planos_lidos[atual.id] ?? []);
+			const montados = diasMontadosDoPlano(atual);
+			const proximo = montados.find((dia) => !marcados.has(dia.numero))?.numero ?? 0;
 			diasAbertos = proximo > 0 ? { [proximo]: true } : {};
+			const blocosDoPlano = blocosDoPlanoLongo(montados, planoPorSemanas(atual));
+			const indiceDoProximo = montados.findIndex((dia) => dia.numero === proximo);
+			const blocoAberto =
+				indiceDoProximo >= 0
+					? blocosDoPlano.findIndex((b) => indiceDoProximo >= b.inicio && indiceDoProximo < b.fim)
+					: blocosDoPlano.length - 1;
+			blocosAbertos = blocoAberto >= 0 ? { [blocoAberto]: true } : {};
 		}
 		carregandoPlano = false;
 	}
 
-	// Rola até o próximo dia a 15% da altura, uma vez só, quando a
-	// lista já está na tela (conta resolvida e plano carregado): num
-	// plano de muitos dias, achar onde se parou na mão é cansativo.
+	// Plano compartilhado: assina o documento (deUmPlano do Flutter) e
+	// espelha título, livros, dias, devocionais, participantes e os
+	// próprios dias lidos. Revisão nova do criador zera a própria
+	// entrada na nuvem antes de espelhar (alinharRevisao).
+	let ultimaAlternancia = 0;
+	$effect(() => {
+		const atual = plano;
+		if (!atual?.compartilhado || !logado || !uid) return;
+		let cancelar: (() => void) | undefined;
+		let vivo = true;
+		observarPlanoCompartilhado(atual.id, (remoto) => {
+			if (vivo && remoto) void aplicarDocumento(remoto);
+		})
+			.then((fn) => {
+				if (vivo) cancelar = fn;
+				else fn();
+			})
+			.catch(() => {});
+		return () => {
+			vivo = false;
+			cancelar?.();
+		};
+	});
+
+	async function aplicarDocumento(remoto: PlanoCompartilhado) {
+		const minha = remoto.participantes.find((p) => p.uid === uid);
+		let meusLidos = minha?.lidos ?? [];
+		if (minha && remoto.revisao != null && minha.revisao !== remoto.revisao) {
+			const recomecou = await alinharRevisaoDoPlano(remoto, minha).catch(() => false);
+			meusLidos = [];
+			if (recomecou) aviso = 'O plano mudou e seu progresso recomeçou';
+		}
+		const proxima = copiaPlanosLocal();
+		const indice = proxima.planos.findIndex((p) => p.id === remoto.id);
+		if (indice < 0) return;
+		const local = proxima.planos[indice];
+		proxima.planos[indice] = {
+			...local,
+			titulo: remoto.titulo,
+			livros: remoto.livros,
+			dias: remoto.dias,
+			origem: remoto.origem,
+			criadoPor: remoto.criadoPor,
+			incluirDevocionais: remoto.incluirDevocionais,
+			devocionalAntes: remoto.devocionalAntes,
+			outrosParticipantes: remoto.outrosParticipantes,
+			diasProprios: remoto.diasProprios,
+			participantes: remoto.participantes
+		};
+		// Eco da própria marcação ainda a caminho não desfaz o toque.
+		if (Date.now() - ultimaAlternancia > 1500) {
+			const validos = meusLidos.filter((dia) => dia >= 1 && dia <= remoto.dias);
+			proxima.planos_lidos = { ...proxima.planos_lidos, [remoto.id]: validos };
+		}
+		sincronizarConclusao(proxima, proxima.planos[indice]);
+		copia = proxima;
+		salvarPlanos(copia, false);
+	}
+
 	let jaRolou = false;
 	$effect(() => {
 		if (!plano || !logado || carregandoPlano || jaRolou || proximoDia < 1) return;
@@ -137,16 +262,98 @@
 		});
 	});
 
+	// Marcar/desmarcar com Desfazer, sincronizando a conclusão.
+	let avisoDesfazer = $state<{ dia: number; texto: string } | null>(null);
+	let relogioDoDesfazer: ReturnType<typeof setTimeout> | undefined;
 	function alternarDia(dia: number) {
 		if (!plano) return;
-		const marcados = new Set(copia.planos_lidos[plano.id] ?? []);
-		if (marcados.has(dia)) marcados.delete(dia);
-		else marcados.add(dia);
-		copia = {
-			...copia,
-			planos_lidos: { ...copia.planos_lidos, [plano.id]: [...marcados].sort((a, b) => a - b) }
-		};
+		const proxima = { ...copia };
+		const lido = alternarDiaDoPlanoNaCopia(proxima, plano, dia);
+		copia = proxima;
 		salvarPlanos(copia);
+		ultimaAlternancia = Date.now();
+		if (plano.compartilhado) {
+			// A própria entrada no documento acompanha o toque
+			// (gravarDias do Flutter, arrayUnion/arrayRemove).
+			gravarDiaDoPlanoCompartilhado(plano.id, dia, lido).catch(() => {
+				aviso = 'Não foi possível guardar. Verifique a conexão e tente de novo.';
+			});
+		}
+		avisoDesfazer = { dia, texto: lido ? 'Dia marcado como lido' : 'Dia desmarcado' };
+		clearTimeout(relogioDoDesfazer);
+		relogioDoDesfazer = setTimeout(() => (avisoDesfazer = null), 8000);
+	}
+	function desfazerAlternancia() {
+		if (!plano || !avisoDesfazer) return;
+		const dia = avisoDesfazer.dia;
+		avisoDesfazer = null;
+		const proxima = { ...copia };
+		const lido = alternarDiaDoPlanoNaCopia(proxima, plano, dia);
+		copia = proxima;
+		salvarPlanos(copia);
+		ultimaAlternancia = Date.now();
+		if (plano.compartilhado) {
+			gravarDiaDoPlanoCompartilhado(plano.id, dia, lido).catch(() => {});
+		}
+	}
+
+	async function copiarLink() {
+		if (!plano) return;
+		menuAberto = false;
+		try {
+			await navigator.clipboard.writeText(
+				`${location.origin}${base}/plano/${encodeURIComponent(plano.id)}`
+			);
+			aviso = 'Link copiado';
+		} catch {
+			aviso = 'Não foi possível copiar o link';
+		}
+	}
+
+	// Excluir/sair: a nuvem vem antes do espelho local; se falhar, o
+	// plano fica e o aviso diz por quê (planos_acoes.dart do Flutter).
+	async function remover(modo: 'excluir' | 'sair') {
+		if (!plano) return;
+		if (plano.compartilhado) {
+			try {
+				if (modo === 'sair') await sairDoPlanoCompartilhado(plano.id);
+				else await excluirPlanoCompartilhado(plano.id);
+			} catch {
+				aviso =
+					modo === 'sair'
+						? 'Não foi possível sair agora. Verifique a conexão e tente de novo.'
+						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.';
+				return;
+			}
+		}
+		const proxima = { ...copia, planos: [...copia.planos] };
+		removerPlanoDaCopia(proxima, plano.id);
+		salvarPlanos(proxima);
+		goto(`${base}${daBiblioteca ? '/biblioteca' : '/meus-planos'}`);
+	}
+
+	// Fazer de novo: compartilhado zera só a própria entrada na nuvem,
+	// antes do espelho local, senão o documento devolveria os dias.
+	async function fazerDeNovo() {
+		if (!plano) return;
+		if (plano.compartilhado) {
+			try {
+				await zerarDiasDoPlanoCompartilhado(plano.id);
+			} catch {
+				aviso = 'Não foi possível guardar. Verifique a conexão e tente de novo.';
+				return;
+			}
+		}
+		const proxima = { ...copia };
+		recomecarPlanoNaCopia(proxima, plano.id);
+		copia = proxima;
+		salvarPlanos(copia);
+		diasAbertos = { 1: true };
+		blocosAbertos = blocos.length ? { 0: true } : {};
+	}
+
+	function lidosDoParticipante(lidosDoParticipante: number[]): number {
+		return lidosDoParticipante.filter((dia) => dia >= 1 && dia <= dias.length).length;
 	}
 </script>
 
@@ -155,7 +362,151 @@
 	<meta name="description" content="Plano de leitura do Tabernáculo." />
 </svelte:head>
 
-<Barra titulo={plano?.titulo ?? 'Plano'} voltar={daBiblioteca ? '/biblioteca' : '/meus-planos'} />
+<Barra titulo={plano?.titulo ?? 'Plano'} voltar={daBiblioteca ? '/biblioteca' : '/meus-planos'}>
+	{#if plano && logado && !ehPlanoFixo(plano)}
+		<div class="menu-wrap">
+			<button
+				class="icone-menu"
+				type="button"
+				title="Opções do plano"
+				aria-label="Opções do plano"
+				aria-haspopup="menu"
+				aria-expanded={menuAberto}
+				onclick={() => (menuAberto = !menuAberto)}
+			>
+				<Icone nome="ellipsisVertical" tamanho={20} />
+			</button>
+			{#if menuAberto}
+				<div class="menu" role="menu">
+					{#if plano.compartilhado}
+						<button type="button" role="menuitem" onclick={copiarLink}>
+							<Icone nome="link" tamanho={16} />
+							Copiar link do plano
+						</button>
+					{/if}
+					{#if podeEditarPlano(plano) && (!plano.compartilhado || souCriador)}
+						<a
+							role="menuitem"
+							href="{base}/plano/{encodeURIComponent(plano.id)}/editar"
+							onclick={() => (menuAberto = false)}
+						>
+							<Icone nome="penToSquare" tamanho={16} />
+							Editar plano
+						</a>
+					{/if}
+					{#if plano.compartilhado && !souCriador}
+						<button
+							type="button"
+							role="menuitem"
+							onclick={() => {
+								menuAberto = false;
+								confirmando = 'sair';
+							}}
+						>
+							<Icone nome="rightFromBracket" tamanho={16} />
+							Sair do plano
+						</button>
+					{:else if podeExcluirPlano(plano)}
+						<button
+							type="button"
+							role="menuitem"
+							onclick={() => {
+								menuAberto = false;
+								confirmando = 'excluir';
+							}}
+						>
+							<Icone nome="trash" tamanho={16} />
+							Excluir plano
+						</button>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	{/if}
+</Barra>
+
+{#snippet cartaoDoDia(dia: DiaMontado)}
+	{@const lido = conjuntoLidos.has(dia.numero)}
+	{@const aberto = diasAbertos[dia.numero] ?? false}
+	{@const parametros = plano ? parametrosDoDiaDoPlano(plano.id, dia.numero, dia.itens) : ''}
+	<li id="dia-do-plano-{dia.numero}" class="cartao dia">
+		<button
+			class="resumo"
+			type="button"
+			aria-expanded={aberto}
+			aria-label="Dia {dia.numero}, {dia.titulo ?? dia.rotulo}"
+			onclick={() => (diasAbertos = { ...diasAbertos, [dia.numero]: !aberto })}
+		>
+			<span class={{ numero: true, lido }}>{dia.numero}</span>
+			<span class="textos-do-dia">
+				{#if dia.titulo}<span class={{ 'titulo-do-dia': true, lido }}>{dia.titulo}</span>{/if}
+				<span class={{ rotulo: true, lido }}>{dia.rotulo}</span>
+			</span>
+			<span class={{ chevron: true, aberto }}>
+				<Icone nome="chevronDown" tamanho={16} />
+			</span>
+		</button>
+		{#if aberto}
+			<div class="detalhe">
+				{#if dia.descricao}<p class="descricao-do-dia">{dia.descricao}</p>{/if}
+				<div class="faixas">
+					{#each dia.itens as item, i (i)}
+						{#if item.tipo === 'capitulo'}
+							<a class="botao faixa" href={hrefDaFaixa(item, parametros)}>
+								<Icone nome="bookBible" tamanho={17} />
+								{rotuloDoTrecho(item)}
+							</a>
+						{:else if item.tipo === 'biblioteca'}
+							<a class="botao faixa" href="{base}/biblioteca/{item.livro}/{item.capitulo}">
+								<Icone nome="bookBookmark" tamanho={17} />
+								{nomeDoSlugDoPlano(item.livro, 'biblioteca')} {item.capitulo}
+							</a>
+						{:else}
+							<a class="botao faixa" href={hrefDoDevocional(item)}>
+								<Icone
+									nome={item.devocional === 'promessas'
+										? 'dove'
+										: item.devocional === 'noite' || item.devocional === 'interpreteNoite'
+											? 'moon'
+											: item.devocional === 'manha'
+												? 'sun'
+												: 'bookOpen'}
+									tamanho={17}
+								/>
+								{rotuloDoDevocional(item)}
+							</a>
+						{/if}
+					{/each}
+				</div>
+				<button
+					class="botao-quieto marcar"
+					type="button"
+					aria-pressed={lido}
+					title={lido ? `Desmarcar ${dia.rotulo}` : `Marcar ${dia.rotulo} como lido`}
+					onclick={() => alternarDia(dia.numero)}
+				>
+					<Icone nome={lido ? 'circleCheck' : 'circle'} tamanho={14} />
+					{lido ? 'Dia lido' : 'Marcar como lido'}
+				</button>
+			</div>
+		{/if}
+	</li>
+{/snippet}
+
+{#snippet cabecalhoDaSemana(indice: number)}
+	{@const semana = semanaDoDia(dias[indice].numero)}
+	{@const daSemana = dias.slice(indice, indice + 7)}
+	{@const lidosNaSemana = daSemana.filter((dia) => conjuntoLidos.has(dia.numero)).length}
+	{@const completa = lidosNaSemana >= daSemana.length}
+	<li class="semana" aria-label="Semana {semana}, {completa ? 'lida' : `${lidosNaSemana} de ${daSemana.length} dias lidos`}">
+		<span class={{ 'titulo-semana': true, completa }}>Semana {semana}</span>
+		<span class={{ 'estado-semana': true, completa }}>
+			<Icone nome={completa ? 'circleCheck' : 'circle'} tamanho={16} />
+			{completa ? 'Semana lida' : `${lidosNaSemana} de ${daSemana.length} dias`}
+		</span>
+	</li>
+{/snippet}
+
 {#if verificandoConta || carregandoPlano}
 	<div class="verificando-conta"><Candeia /></div>
 {:else if !logado}
@@ -180,15 +531,24 @@
 	</div>
 {:else}
 	<div class="pagina">
-		<!-- Cabecalho do plano (cabecalho_do_plano.dart): padding 16,
-		     livros em titleMedium, meta e progresso embaixo. O título
-		     do plano já está na barra. -->
+		{#if concluido}
+			<button class="botao fazer-de-novo" type="button" onclick={() => (confirmando = 'refazer')}>
+				<Icone nome="arrowRotateLeft" tamanho={16} />
+				Fazer de novo
+			</button>
+		{/if}
+		{#if aviso}<p class="aviso" role="status">{aviso}</p>{/if}
+
 		<section class="cartao cabecalho" aria-label="Resumo de {plano.titulo}">
-			<p class="livros-do-plano">
-				{plano.livros.map((slug) => nomeDoSlug(slug)).join(', ')}
+			<p class="livros-do-plano">{listaDosLivros(plano.livros, origem)}</p>
+			<p class="meta">
+				{porSemanas ? `${Math.ceil(plano.dias / 7)} semanas · ` : ''}{plano.dias} dias · {totalDeCapitulosDoPlano(plano)} capítulos
 			</p>
-			<p class="meta">{plano.dias} dias · {capitulosDoPlano(plano).length} capítulos</p>
-			<p class="lidos">{lidos.length} de {dias.length} dias lidos</p>
+			<p class="lidos">
+				{lidos.length} de {dias.length} dias lidos{porSemanas
+					? ` · ${semanasCompletas(conjuntoLidos, dias.length)} de ${Math.ceil(dias.length / 7)} semanas lidas`
+					: ''}
+			</p>
 			<div
 				class="progresso"
 				role="progressbar"
@@ -201,55 +561,147 @@
 			</div>
 		</section>
 
-		<!-- Dias do plano (meu_plano.dart): cartoes de dia com vao de 10. -->
-		<ol class="dias">
-			{#each dias as trechos, indice}
-				{@const numero = indice + 1}
-				{@const lido = lidos.includes(numero)}
-				{@const aberto = diasAbertos[numero] ?? false}
-				{@const rotulo = trechos
-					.map((trecho) => `${nomeDoSlug(trecho.livro)} ${trecho.capitulo}`)
-					.join(', ')}
-				<li id="dia-do-plano-{numero}" class="cartao dia">
-					<button
-						class="resumo"
-						type="button"
-						aria-expanded={aberto}
-						aria-label="Dia {numero}, {rotulo}"
-						onclick={() => (diasAbertos = { ...diasAbertos, [numero]: !aberto })}
-					>
-						<span class={{ numero: true, lido }}>{numero}</span>
-						<span class={{ rotulo: true, lido }}>{rotulo}</span>
-						<span class={{ chevron: true, aberto }}>
-							<Icone nome="chevronDown" tamanho={16} />
-						</span>
-					</button>
-					{#if aberto}
-						<div class="detalhe">
-							<div class="faixas">
-								{#each trechos as trecho}
-									<a class="botao faixa" href="{base}/{daBiblioteca ? 'biblioteca' : 'biblia'}/{trecho.livro}/{trecho.capitulo}">
-										<Icone nome="bookBible" tamanho={17} />
-										{nomeDoSlug(trecho.livro)} {trecho.capitulo}
-									</a>
-								{/each}
-							</div>
-							<button
-								class="botao-quieto marcar"
-								type="button"
-								aria-pressed={lido}
-								title={lido ? `Desmarcar ${rotulo}` : `Marcar ${rotulo} como lido`}
-								onclick={() => alternarDia(numero)}
-							>
-								<Icone nome={lido ? 'circleCheck' : 'circle'} tamanho={14} />
-								{lido ? 'Dia lido' : 'Marcar como lido'}
-							</button>
+		{#if participantes.length}
+			<section class="cartao participantes" aria-label="Participantes">
+				<h2>Participantes ({participantes.length})</h2>
+				{#each participantes as participante (participante.uid)}
+					{@const lidosDele =
+						participante.uid === uid ? lidos.length : lidosDoParticipante(participante.lidos)}
+					<div class="participante">
+						<div class="linha-participante">
+							<span class="nome-participante">{participante.nome?.trim() || 'Participante'}</span>
+							{#if participante.uid === plano.criadoPor}<span class="selo-criador">criador</span>{/if}
+							{#if participante.uid === uid}<span class="selo-voce">Você</span>{/if}
+							<span class="contagem-participante">{lidosDele}/{dias.length}</span>
 						</div>
+						<div
+							class="progresso"
+							role="progressbar"
+							aria-label="Progresso de {participante.nome?.trim() || 'Participante'}"
+							aria-valuemin="0"
+							aria-valuemax="100"
+							aria-valuenow={dias.length ? Math.round((lidosDele / dias.length) * 100) : 0}
+						>
+							<span style:width="{dias.length ? (lidosDele / dias.length) * 100 : 0}%"></span>
+						</div>
+					</div>
+				{/each}
+			</section>
+		{/if}
+
+		{#if blocos.length}
+			<div class="blocos">
+				{#each blocos as bloco, indiceDoBloco (bloco.inicio)}
+					{@const aberto = blocosAbertos[indiceDoBloco] ?? false}
+					{@const diasDoBloco = dias.slice(bloco.inicio, bloco.fim)}
+					{@const lidosNoBloco = diasDoBloco.filter((dia) => conjuntoLidos.has(dia.numero)).length}
+					<section class="cartao bloco">
+						<button
+							class="resumo-bloco"
+							type="button"
+							aria-expanded={aberto}
+							onclick={() =>
+								(blocosAbertos = { ...blocosAbertos, [indiceDoBloco]: !aberto })}
+						>
+							<span class="textos-bloco">
+								<span class="titulo-bloco">{bloco.titulo}</span>
+								<span class="subtitulo-bloco">
+									{lidosNoBloco} de {diasDoBloco.length} dias concluídos
+								</span>
+							</span>
+							<span class={{ chevron: true, aberto }}>
+								<Icone nome="chevronDown" tamanho={16} />
+							</span>
+						</button>
+						{#if aberto}
+							<ol class="dias dias-do-bloco">
+								{#each diasDoBloco as dia, j (dia.numero)}
+									{#if porSemanas && (bloco.inicio + j) % 7 === 0}
+										{@render cabecalhoDaSemana(bloco.inicio + j)}
+									{/if}
+									{@render cartaoDoDia(dia)}
+								{/each}
+							</ol>
+						{/if}
+					</section>
+				{/each}
+			</div>
+		{:else}
+			<ol class="dias">
+				{#each dias as dia, i (dia.numero)}
+					{#if porSemanas && i % 7 === 0}
+						{@render cabecalhoDaSemana(i)}
 					{/if}
-				</li>
-			{/each}
-		</ol>
+					{@render cartaoDoDia(dia)}
+				{/each}
+			</ol>
+		{/if}
 	</div>
+{/if}
+
+{#if avisoDesfazer}
+	<AvisoComDesfazer
+		texto={avisoDesfazer.texto}
+		aoAgir={desfazerAlternancia}
+		aoFechar={() => (avisoDesfazer = null)}
+	/>
+{/if}
+
+{#if confirmando === 'refazer'}
+	<DialogoDeConfirmacao
+		aberto
+		titulo="Fazer o plano de novo?"
+		conteudo="Seu progresso volta a zero."
+		rotuloDaAcao="Fazer de novo"
+		aoConfirmar={() => {
+			confirmando = null;
+			fazerDeNovo();
+		}}
+		aoCancelar={() => (confirmando = null)}
+	/>
+{:else if confirmando === 'excluir' && temOutros}
+	<DialogoDeConfirmacao
+		aberto
+		titulo="Excluir plano?"
+		conteudo="Este plano tem outros participantes. Excluir para todos apaga o plano e o progresso de cada um. Essa ação não pode ser desfeita. Sair remove a sua participação e mantém o plano para os outros."
+		rotuloDaAcao="Excluir para todos"
+		rotuloExtra="Sair do plano"
+		aoConfirmar={() => {
+			confirmando = null;
+			remover('excluir');
+		}}
+		aoExtra={() => {
+			confirmando = null;
+			remover('sair');
+		}}
+		aoCancelar={() => (confirmando = null)}
+	/>
+{:else if confirmando === 'excluir' && plano}
+	<DialogoDeConfirmacao
+		aberto
+		titulo="Excluir plano?"
+		conteudo={plano.compartilhado
+			? 'O plano será apagado para todos os participantes, junto com o progresso de cada um. Essa ação não pode ser desfeita.'
+			: 'O plano e o progresso dele serão apagados. Essa ação não pode ser desfeita.'}
+		rotuloDaAcao="Excluir"
+		aoConfirmar={() => {
+			confirmando = null;
+			remover('excluir');
+		}}
+		aoCancelar={() => (confirmando = null)}
+	/>
+{:else if confirmando === 'sair'}
+	<DialogoDeConfirmacao
+		aberto
+		titulo="Sair do plano?"
+		conteudo="Seu progresso deixa de aparecer para os outros; o plano continua para quem permaneceu."
+		rotuloDaAcao="Sair"
+		aoConfirmar={() => {
+			confirmando = null;
+			remover('sair');
+		}}
+		aoCancelar={() => (confirmando = null)}
+	/>
 {/if}
 
 <style>
@@ -261,7 +713,61 @@
 		font-size: 14px;
 		color: var(--carmim);
 	}
-
+	.menu-wrap {
+		position: relative;
+	}
+	.icone-menu {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: var(--metal);
+		cursor: pointer;
+	}
+	.menu {
+		position: absolute;
+		top: calc(100% + 4px);
+		right: 0;
+		z-index: 20;
+		display: grid;
+		min-width: 240px;
+		padding: 8px;
+		border: 1px solid var(--traco);
+		border-radius: 12px;
+		background: var(--superficie-alta);
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+	}
+	.menu button,
+	.menu a {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 48px;
+		padding: 8px 12px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--texto);
+		font-size: 15px;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.menu button:hover,
+	.menu a:hover {
+		background: rgb(from var(--metal) r g b / 0.08);
+	}
+	.fazer-de-novo {
+		margin-bottom: 10px;
+	}
+	.aviso {
+		margin: 0 0 10px;
+		font-size: 14px;
+		color: var(--metal-claro);
+	}
 	.cabecalho {
 		padding: 16px;
 		margin-bottom: 10px;
@@ -285,7 +791,6 @@
 		line-height: 1.45;
 		color: var(--texto-suave);
 	}
-	/* Progresso fino (progresso_fino.dart): 6px, raio 3. */
 	.progresso {
 		height: 6px;
 		margin-top: 6px;
@@ -299,7 +804,79 @@
 		background: var(--metal);
 		transition: width 0.25s ease-out;
 	}
-
+	.participantes {
+		padding: 16px;
+		margin-bottom: 10px;
+	}
+	.participantes h2 {
+		margin: 0 0 8px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--texto-suave);
+	}
+	.participante {
+		margin-bottom: 10px;
+	}
+	.linha-participante {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 15px;
+	}
+	.nome-participante {
+		flex: 1;
+	}
+	.selo-criador {
+		font-size: 11px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--texto-suave);
+	}
+	.selo-voce {
+		padding: 2px 8px;
+		border-radius: 10px;
+		background: rgb(from var(--metal) r g b / 0.12);
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--metal-claro);
+	}
+	.contagem-participante {
+		font-size: 13px;
+		font-weight: 600;
+	}
+	.blocos {
+		display: grid;
+		gap: 10px;
+	}
+	.bloco {
+		padding: 0;
+	}
+	.resumo-bloco {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		min-height: 64px;
+		padding: 10px 14px;
+		border: 0;
+		border-radius: 14px;
+		background: transparent;
+		color: var(--texto);
+		text-align: left;
+		cursor: pointer;
+	}
+	.textos-bloco {
+		flex: 1;
+		display: grid;
+		gap: 2px;
+	}
+	.titulo-bloco {
+		font-size: 16px;
+		font-weight: 600;
+	}
+	.subtitulo-bloco {
+		font-size: 13px;
+		color: var(--texto-suave);
+	}
 	.dias {
 		list-style: none;
 		margin: 0;
@@ -307,26 +884,46 @@
 		display: grid;
 		gap: 10px;
 	}
+	.dias-do-bloco {
+		padding: 0 10px 10px;
+	}
+	.semana {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 14px 4px 2px;
+	}
+	.titulo-semana {
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--metal);
+	}
+	.titulo-semana.completa,
+	.estado-semana.completa {
+		color: var(--metal-claro);
+	}
+	.estado-semana {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--texto-suave);
+	}
 	.dia {
 		padding: 12px 14px 4px;
 		transition:
 			background-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
 			box-shadow 140ms cubic-bezier(0.33, 1, 0.68, 1);
 	}
-	/* Hover metal do cartão de dia tocável (TabernaculoHoverMetal). */
 	.dia:hover {
 		background-image: linear-gradient(
 			rgb(from var(--metal) r g b / 0.05),
 			rgb(from var(--metal) r g b / 0.05)
 		);
 		box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.65);
-	}
-	.dia:active {
-		background-image: linear-gradient(
-			rgb(from var(--metal) r g b / 0.12),
-			rgb(from var(--metal) r g b / 0.12)
-		);
-		box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.9);
 	}
 	.resumo {
 		display: flex;
@@ -353,9 +950,20 @@
 	.numero.lido {
 		color: var(--metal-claro);
 	}
-	/* bodyMedium do dia: desfaz o labelSmall global de .rotulo. */
-	.rotulo {
+	.textos-do-dia {
 		flex: 1;
+		display: grid;
+		gap: 2px;
+	}
+	.titulo-do-dia {
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.45;
+	}
+	.titulo-do-dia.lido {
+		color: var(--texto-suave);
+	}
+	.rotulo {
 		font-size: 15px;
 		font-weight: 400;
 		line-height: 1.45;
@@ -377,6 +985,12 @@
 	}
 	.detalhe {
 		margin: 10px 0 0 42px;
+	}
+	.descricao-do-dia {
+		margin: 0 0 10px;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--texto-suave);
 	}
 	.faixas {
 		display: flex;

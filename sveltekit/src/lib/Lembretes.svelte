@@ -14,6 +14,11 @@
 		pedirPermissaoDeLembretes
 	} from '#lib/conta.ts';
 	import { instalarComoApp, lembretesPedemInstalar } from '#lib/instalacao.ts';
+	import {
+		gravarCadastroDeLembretes,
+		horariosPadrao,
+		lerCadastroDeLembretes
+	} from '#lib/lembretes.ts';
 
 	// Quem monta a seção num expansível (Ajustes) recebe o resumo e o
 	// estado para o cabeçalho, como o ExpansionTile do Flutter.
@@ -26,14 +31,7 @@
 
 	// Padrões do Estado do Flutter: 6h nas leituras da manhã, 18h nas
 	// da noite.
-	const padrao: Horarios = {
-		leitura: 6 * 60,
-		manha: 6 * 60,
-		noite: 18 * 60,
-		promessas: 6 * 60,
-		interpreteManha: 6 * 60,
-		interpreteNoite: 18 * 60
-	};
+	const padrao: Horarios = { ...horariosPadrao };
 	const linhas: { chave: Chave; titulo: string; interprete?: boolean }[] = [
 		{ chave: 'leitura', titulo: 'Leitura do Dia' },
 		{ chave: 'manha', titulo: 'Manhã' },
@@ -64,26 +62,22 @@
 	});
 
 	function gravar() {
-		try {
-			localStorage.setItem('tabernaculo:lembretes', JSON.stringify({ ativo, ...horarios }));
-		} catch {
-			// Sem armazenamento, a escolha vale nesta sessão.
-		}
+		// Com carimbo, para a cópia da conta sincronizar ativo e
+		// horários sem desfazer a mudança mais nova de outro aparelho.
+		gravarCadastroDeLembretes({ ativo, ...horarios });
 	}
 
 	$effect(() => {
-		try {
-			const cru = JSON.parse(localStorage.getItem('tabernaculo:lembretes') ?? '{}') as Partial<
-				Horarios & { ativo: boolean }
-			>;
-			ativo = cru.ativo === true;
-			for (const chave of Object.keys(padrao) as Chave[]) {
-				const valor = cru[chave];
-				if (typeof valor === 'number' && valor >= 0 && valor <= 1439) horarios[chave] = valor;
-			}
-		} catch {
-			// Cadastro torto volta aos padrões.
-		}
+		const cadastro = lerCadastroDeLembretes();
+		ativo = cadastro.ativo;
+		horarios = {
+			leitura: cadastro.leitura,
+			manha: cadastro.manha,
+			noite: cadastro.noite,
+			promessas: cadastro.promessas,
+			interpreteManha: cadastro.interpreteManha,
+			interpreteNoite: cadastro.interpreteNoite
+		};
 		permissao = 'Notification' in window ? Notification.permission : 'indisponivel';
 		// iPhone na aba do navegador: o Safari não entrega push fora do
 		// app instalado (lembretesPedemInstalar do Flutter).

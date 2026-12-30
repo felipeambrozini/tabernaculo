@@ -2,8 +2,21 @@
 	import { base } from '#lib/base.ts';
 	import { catalogo, catalogoExtras, normalizar } from '#lib/dados.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
-	import { observarUsuario } from '#lib/conta.ts';
-	import { copiaPlanosLocal, type PlanoDoUsuario } from '#lib/estado.ts';
+	import {
+		compartilharPlano,
+		excluirPlanoCompartilhado,
+		observarUsuario,
+		sairDoPlanoCompartilhado
+	} from '#lib/conta.ts';
+	import {
+		copiaPlanosLocal,
+		salvarPlanos,
+		type CopiaPlanos,
+		type PlanoDoUsuario
+	} from '#lib/estado.ts';
+	import { planoEstaConcluido, removerPlanoDaCopia, sincronizarConclusao } from '#lib/planos.ts';
+	import CartaoDePlano from '../plano/CartaoDePlano.svelte';
+	import { posicaoDe, quantosLidos } from './leitura.ts';
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
 
@@ -13,7 +26,105 @@
 	let logado = $state(false);
 	let ehDono = $state(false);
 	let extrasLigados = $state(false);
+	// Interruptores da Biblioteca (Recursos do Flutter): desligada some
+	// com abas e busca; sem a dividida é a estante única de sempre.
+	let bibliotecaAtiva = $state(true);
+	let divididaLigada = $state(true);
+	// Progresso dos cartões, só com conta: lidos e se já começou.
+	let progresso = $state<Record<string, { lidos: number; comecou: boolean }>>({});
+	function lerProgresso() {
+		const mapa: Record<string, { lidos: number; comecou: boolean }> = {};
+		for (const obra of [...catalogo, ...catalogoExtras]) {
+			mapa[obra.slug] = { lidos: quantosLidos(obra.slug), comecou: posicaoDe(obra.slug) > 0 };
+		}
+		progresso = mapa;
+	}
 	let planos = $state<PlanoDoUsuario[]>([]);
+	// Meus planos da Biblioteca (aba_dos_meus_planos.dart com origem
+	// biblioteca): cartão completo, concluídos fora, interruptor próprio.
+	let copiaPlanos = $state<CopiaPlanos>({
+		planos: [],
+		planos_lidos: {},
+		planos_concluidos: {},
+		planos_recomecados: {}
+	});
+	let uidPlanos = $state('');
+	let planoPersonalizadoAtivo = $state(true);
+	let avisoPlanos = $state('');
+	const planosVisiveis = $derived(
+		planos.filter((plano) => !planoEstaConcluido(plano, copiaPlanos.planos_lidos[plano.id]))
+	);
+	function carregarPlanos() {
+		// Cópia local: carregarPlanos roda dentro do $effect da
+		// montagem, e ler copiaPlanos logo depois de gravá-lo fazia o
+		// efeito se disparar sem parar, objeto novo a cada volta, até
+		// effect_update_depth_exceeded. Trabalhar na cópia local e só
+		// gravá-la pronta quebra o ciclo, como no Ajustes.
+		const copia = copiaPlanosLocal();
+		let mudou = false;
+		for (const plano of copia.planos) {
+			if (sincronizarConclusao(copia, plano)) mudou = true;
+		}
+		if (mudou) salvarPlanos(copia);
+		copiaPlanos = copia;
+		planos = copia.planos.filter((plano) => plano.origem === 'biblioteca');
+	}
+	async function compartilharPlanoDaBiblioteca(plano: PlanoDoUsuario) {
+		if (!uidPlanos) return;
+		avisoPlanos = '';
+		try {
+			if (!plano.compartilhado) {
+				await compartilharPlano(uidPlanos, plano);
+				copiaPlanos = {
+					...copiaPlanos,
+					planos: copiaPlanos.planos.map((p) =>
+						p.id === plano.id
+							? {
+									...p,
+									compartilhado: true,
+									criadoPor: uidPlanos,
+									participantes: p.participantes?.length
+										? p.participantes
+										: [{ uid: uidPlanos, lidos: copiaPlanos.planos_lidos[p.id] ?? [] }]
+								}
+							: p
+					)
+				};
+				salvarPlanos(copiaPlanos);
+				carregarPlanos();
+			}
+			const link = `${location.origin}${base}/plano/${encodeURIComponent(plano.id)}`;
+			const texto = `Venha ler comigo o plano ${plano.titulo} no Tabernáculo\n${link}`;
+			if (navigator.share) {
+				await navigator.share({ text: texto });
+				return;
+			}
+			await navigator.clipboard.writeText(texto);
+			avisoPlanos = 'Link do plano copiado';
+		} catch (erro) {
+			if (erro instanceof Error && erro.name === 'AbortError') return;
+			avisoPlanos = 'Não foi possível compartilhar';
+		}
+	}
+	// Excluir/sair: a nuvem vem antes do espelho local, como no Flutter.
+	async function removerPlanoDaBiblioteca(plano: PlanoDoUsuario, modo: 'excluir' | 'sair') {
+		if (plano.compartilhado) {
+			try {
+				if (modo === 'sair') await sairDoPlanoCompartilhado(plano.id);
+				else await excluirPlanoCompartilhado(plano.id);
+			} catch {
+				avisoPlanos =
+					modo === 'sair'
+						? 'Não foi possível sair agora. Verifique a conexão e tente de novo.'
+						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.';
+				return;
+			}
+		}
+		const proxima = { ...copiaPlanos, planos: [...copiaPlanos.planos] };
+		removerPlanoDaCopia(proxima, plano.id);
+		salvarPlanos(proxima);
+		carregarPlanos();
+	}
 	let folhaTemas = $state<HTMLDialogElement | null>(null);
 	// Lista vertical ou blocos: uma escolha só, guardada no aparelho,
 	// valendo em Livros, Revistas e Sermões.
@@ -31,25 +142,45 @@
 		let cancelar: (() => void) | undefined;
 		observarUsuario((u) => {
 			logado = u !== null;
+			uidPlanos = u?.uid ?? '';
 			ehDono = u?.email?.trim().toLowerCase() === 'felipe.anegrini@gmail.com';
 		}).then((fn) => (cancelar = fn));
 		// Só planos da Biblioteca: plano da Bíblia nunca aparece aqui,
 		// como no Flutter (origem do plano separa as duas áreas).
-		planos = copiaPlanosLocal().planos.filter((plano) => plano.origem === 'biblioteca');
-		return () => cancelar?.();
+		carregarPlanos();
+		lerProgresso();
+		const aoMudar = () => lerProgresso();
+		window.addEventListener('tabernaculo:estado-pessoal', aoMudar);
+		window.addEventListener('tabernaculo:sincronia-terminou', aoMudar);
+		return () => {
+			cancelar?.();
+			window.removeEventListener('tabernaculo:estado-pessoal', aoMudar);
+			window.removeEventListener('tabernaculo:sincronia-terminou', aoMudar);
+		};
 	});
 	$effect(() =>
-		observarRecursosDoApp((recursos) => (extrasLigados = recursos.recursosExtrasAtivo === true))
+		observarRecursosDoApp((recursos) => {
+			extrasLigados = recursos.recursosExtrasAtivo === true;
+			bibliotecaAtiva = recursos.bibliotecaAtiva !== false;
+			planoPersonalizadoAtivo = recursos.planoPersonalizadoAtivo !== false;
+			divididaLigada = recursos.bibliotecaDivididaAtivo !== false;
+		})
 	);
-	// Recursos extras como no Flutter: o interruptor ou a conta do dono.
+	// Recursos extras e dividida como no Flutter: o interruptor ou a
+	// conta do dono. A revista e os púlpitos só na dividida com extras.
 	const extras = $derived(extrasLigados || ehDono);
+	const dividida = $derived(divididaLigada || ehDono);
 	$effect(() => {
-		if (!extras && secao === 'revistas') secao = 'livros';
+		if ((!extras || !dividida) && secao === 'revistas') secao = 'livros';
+		if (!dividida && secao === 'sermoes') secao = 'livros';
+		// Tema que a folha de agora não oferece (Sermões ao dividir) sai.
+		if (tema !== 'todos' && !temas.includes(tema)) tema = 'todos';
 	});
 
 	// Ordem fixa da folha (TemaDaBiblioteca), sem Sermões: com a Biblioteca
 	// dividida, as obras desse tema moram todas na seção Sermões.
 	const ordemDosTemas = [
+		'Sermões',
 		'Pregação e ministério',
 		'Vida cristã',
 		'Salvação',
@@ -57,15 +188,27 @@
 		'Estudo bíblico',
 		'Puritanos'
 	];
-	const temas = ordemDosTemas.filter((nome) =>
-		catalogo.some((obra) => obra.secao === 'livros' && obra.tema === nome)
+	// Com a dividida, a folha é só da seção Livros e o tema Sermões fica
+	// de fora; na estante única ele entra, como no Flutter.
+	const temas = $derived(
+		ordemDosTemas.filter((nome) =>
+			catalogo.some(
+				(obra) => obra.tema === nome && (!dividida || obra.secao === 'livros')
+			)
+		)
 	);
+	// O funil é da seção Livros (ou da estante única): nas outras seções
+	// ele não aparece nem filtra, mesmo com tema escolhido em Livros.
+	const comFunil = $derived(!dividida || secao === 'livros');
 
-	const estante = $derived(extras ? [...catalogo, ...catalogoExtras] : catalogo);
+	const estante = $derived(
+		dividida && extras ? [...catalogo, ...catalogoExtras] : catalogo
+	);
 	const doTema = $derived(
 		estante.filter(
 			(obra) =>
-				obra.secao === secao && (secao !== 'livros' || tema === 'todos' || obra.tema === tema)
+				(!dividida || obra.secao === secao) &&
+				(!comFunil || tema === 'todos' || obra.tema === tema)
 		)
 	);
 	// A busca da estante procura só no título, dentro do tema escolhido.
@@ -125,29 +268,51 @@
 	>
 		<Icone nome={emBlocos ? 'listUl' : 'tableCellsLarge'} tamanho={24} />
 	</button>
-	<a class="acao-barra" href="{base}/busca?aba=biblioteca&voltar=/biblioteca" aria-label="Buscar" title="Buscar">
-		<Icone nome="magnifyingGlass" tamanho={24} />
-	</a>
+	{#if bibliotecaAtiva}
+		<a class="acao-barra" href="{base}/busca?aba=biblioteca&voltar=/biblioteca" aria-label="Buscar" title="Buscar">
+			<Icone nome="magnifyingGlass" tamanho={24} />
+		</a>
+	{/if}
 	{#if logado}
-		<a class="acao-barra" href="{base}/notas" aria-label="Favoritos e notas" title="Favoritos e notas">
+		<a class="acao-barra" href="{base}/notas?aba=biblioteca" aria-label="Favoritos e notas" title="Favoritos e notas">
 			<Icone nome="bookmark" tamanho={24} />
 		</a>
 	{/if}
 </Barra>
-<nav class="abas-secao" aria-label="Seções da Biblioteca">
-	<button type="button" class={{ ativa: secao === 'livros' }} aria-pressed={secao === 'livros'} onclick={() => (secao = 'livros')}>Livros</button>
-	{#if extras}
-		<button type="button" class={{ ativa: secao === 'revistas' }} aria-pressed={secao === 'revistas'} onclick={() => (secao = 'revistas')}>Revistas</button>
-	{/if}
-	<button type="button" class={{ ativa: secao === 'sermoes' }} aria-pressed={secao === 'sermoes'} onclick={() => (secao = 'sermoes')}>Sermões</button>
-	<button type="button" class={{ ativa: secao === 'planos' }} aria-pressed={secao === 'planos'} onclick={() => (secao = 'planos')}>Meus planos</button>
-</nav>
+{#if bibliotecaAtiva}
+	<nav class="abas-secao" aria-label="Seções da Biblioteca">
+		<button type="button" class={{ ativa: secao === 'livros' }} aria-pressed={secao === 'livros'} onclick={() => (secao = 'livros')}>Livros</button>
+		{#if dividida && extras}
+			<button type="button" class={{ ativa: secao === 'revistas' }} aria-pressed={secao === 'revistas'} onclick={() => (secao = 'revistas')}>Revistas</button>
+		{/if}
+		{#if dividida}
+			<button type="button" class={{ ativa: secao === 'sermoes' }} aria-pressed={secao === 'sermoes'} onclick={() => (secao = 'sermoes')}>Sermões</button>
+		{/if}
+		<button type="button" class={{ ativa: secao === 'planos' }} aria-pressed={secao === 'planos'} onclick={() => (secao = 'planos')}>Meus planos</button>
+	</nav>
+{/if}
 
-{#if secao === 'planos'}
+{#if !bibliotecaAtiva}
+	<div class="pagina">
+		<section class="biblioteca-desativada">
+			<span class="desativada-icone"><Icone nome="bookBookmark" tamanho={44} /></span>
+			<h2>Biblioteca desativada</h2>
+			<p>A Biblioteca está desativada temporariamente</p>
+		</section>
+	</div>
+{:else if secao === 'planos'}
 	<!-- TabernaculoAbaDosMeusPlanos: sem conta, o cartão de entrar ocupa o
 	     lugar da lista; com conta, os planos e o caminho para criar. -->
 	<div class="pagina estante">
-		{#if !logado}
+		{#if !planoPersonalizadoAtivo}
+			<div class="cartao-entrar">
+				<h2>Planos indisponíveis</h2>
+				<p>
+					Os planos de leitura personalizados estão desligados no momento. Tente de novo mais
+					tarde.
+				</p>
+			</div>
+		{:else if !logado}
 			<div class="cartao-entrar">
 				<h2>Entre para ver seus planos</h2>
 				<p>Os planos de leitura ficam guardados na sua conta. Entre para criar os seus.</p>
@@ -161,17 +326,27 @@
 					Criar plano
 				</a>
 			</div>
-			{#if planos.length}
+			{#if avisoPlanos}<p class="sem-planos" role="status">{avisoPlanos}</p>{/if}
+			{#if planosVisiveis.length}
 				<div class="lista-planos">
-					{#each planos as plano (plano.id)}
-						<a class="cartao-plano" href="{base}/plano/{encodeURIComponent(plano.id)}">
-							<strong>{plano.titulo}</strong>
-							<span>{plano.dias} dias</span>
-						</a>
+					{#each planosVisiveis as plano (plano.id)}
+						<CartaoDePlano
+							{plano}
+							lidos={(copiaPlanos.planos_lidos[plano.id] ?? []).length}
+							uid={uidPlanos}
+							aoCompartilhar={compartilharPlanoDaBiblioteca}
+							aoRemover={removerPlanoDaBiblioteca}
+						/>
 					{/each}
 				</div>
 			{:else}
-				<p class="sem-planos">Nenhum plano ainda: toque em Criar plano para escolher os livros</p>
+				<!-- Sem plano fixo aqui: vazia pode ser quem nunca criou, ou
+				     todos concluídos no perfil. -->
+				<p class="sem-planos">
+					{planos.length === 0
+						? 'Nenhum plano ainda: toque em Criar plano para escolher os livros'
+						: 'Os planos concluídos ficam no seu perfil'}
+				</p>
 			{/if}
 		{/if}
 	</div>
@@ -185,8 +360,8 @@
 				<input
 					class="campo"
 					type="search"
-					placeholder={secao === 'sermoes' ? 'Buscar sermão' : secao === 'revistas' ? 'Buscar revista' : 'Buscar livro'}
-					aria-label={secao === 'sermoes' ? 'Buscar sermão' : secao === 'revistas' ? 'Buscar revista' : 'Buscar livro'}
+					placeholder={dividida && secao === 'sermoes' ? 'Buscar sermão' : dividida && secao === 'revistas' ? 'Buscar revista' : 'Buscar livro'}
+					aria-label={dividida && secao === 'sermoes' ? 'Buscar sermão' : dividida && secao === 'revistas' ? 'Buscar revista' : 'Buscar livro'}
 					autocomplete="off"
 					bind:value={busca}
 				/>
@@ -197,7 +372,7 @@
 				{/if}
 			</div>
 
-			{#if secao === 'livros'}
+			{#if comFunil}
 				<button
 					class="botao-filtro"
 					type="button"
@@ -211,7 +386,7 @@
 			{/if}
 		</div>
 
-		{#if secao === 'livros' && tema !== 'todos'}
+		{#if comFunil && tema !== 'todos'}
 			<div class="tema-escolhido">
 				<p aria-live="polite">{tema}, {doTema.length} {doTema.length === 1 ? 'livro' : 'livros'}</p>
 				<button class="botao-quieto" type="button" onclick={() => (tema = 'todos')}>Ver todos</button>
@@ -231,7 +406,16 @@
 							<span class="textos-obra">
 								<strong>{obra.titulo}</strong>
 								<span class="subtitulo-obra">{obra.subtitulo}</span>
-								<span class="legenda-obra">{obra.capitulos} capítulos</span>
+								{#if logado && (progresso[obra.slug]?.lidos ?? 0) > 0}
+									<span class="progresso-fino" role="img" aria-label="{progresso[obra.slug].lidos} de {obra.capitulos} capítulos lidos">
+										<span style="width: {Math.min(100, (progresso[obra.slug].lidos / obra.capitulos) * 100)}%"></span>
+									</span>
+									<span class="legenda-obra legenda-progresso">{progresso[obra.slug].lidos} de {obra.capitulos} capítulos lidos</span>
+								{:else if logado && progresso[obra.slug]?.comecou}
+									<span class="legenda-obra">Leitura começada</span>
+								{:else}
+									<span class="legenda-obra">{obra.capitulos} capítulos</span>
+								{/if}
 							</span>
 						</a>
 						<button
@@ -251,7 +435,7 @@
 			</div>
 		{:else if busca}
 			<p class="sem-resultado" aria-live="polite">
-				Nenhum livro com "{busca.trim()}"{#if secao === 'livros' && tema !== 'todos'} em {tema}{/if}
+				Nenhum livro com "{busca.trim()}"{#if comFunil && tema !== 'todos'} em {tema}{/if}
 			</p>
 		{/if}
 	</div>
@@ -572,6 +756,50 @@
 		.capa { width: 109.2px; height: 145.6px; }
 	}
 
+	/* TabernaculoAvisoVazio da Biblioteca desativada. */
+	.biblioteca-desativada {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		min-height: calc(100dvh - 56px - 80px - 16px);
+		padding: 32px;
+		text-align: center;
+	}
+	.desativada-icone {
+		display: grid;
+		place-items: center;
+		color: var(--traco);
+	}
+	.biblioteca-desativada h2 {
+		margin-top: 16px;
+		font-size: 19px;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	.biblioteca-desativada p {
+		margin: 8px 0 0;
+		font-size: 13px;
+		line-height: 1.45;
+		color: var(--texto-suave);
+	}
+	/* TabernaculoProgressoFino do cartão: trilho fino no metal. */
+	.progresso-fino {
+		display: block;
+		height: 3px;
+		margin-top: 12px;
+		border-radius: 999px;
+		background: rgb(from var(--metal) r g b / 0.22);
+		overflow: hidden;
+	}
+	.progresso-fino > span {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--metal);
+	}
+	.legenda-progresso { margin-top: 6px; }
+	.lista-obras.em-blocos .progresso-fino { width: 100%; }
+
 	.sem-resultado {
 		margin: 8px 0 0;
 		font-size: 15px;
@@ -611,26 +839,6 @@
 		display: grid;
 		gap: 10px;
 		margin-top: 12px;
-	}
-	.cartao-plano {
-		display: grid;
-		gap: 4px;
-		padding: 16px;
-		border: 1px solid var(--borda);
-		border-radius: 14px;
-		background: var(--superficie);
-		color: var(--texto);
-		text-decoration: none;
-	}
-	.cartao-plano strong {
-		font-family: 'Cinzel', serif;
-		font-size: 18px;
-		font-weight: 600;
-		color: var(--metal);
-	}
-	.cartao-plano span {
-		font-size: 12px;
-		color: var(--texto-suave);
 	}
 	.sem-planos {
 		margin: 12px 0 0;

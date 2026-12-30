@@ -246,6 +246,32 @@ void main() {
     });
   });
 
+  group('animacao de abertura', () {
+    test('comeca na primeira do dia e persiste a escolha', () async {
+      final estado = await Estado.abrir();
+      expect(estado.modoDaAbertura, ModoDaAbertura.primeiraDoDia);
+
+      await estado.definirModoDaAbertura(ModoDaAbertura.sempre);
+      expect((await reabrir()).modoDaAbertura, ModoDaAbertura.sempre);
+
+      await estado.definirModoDaAbertura(ModoDaAbertura.nunca);
+      expect((await reabrir()).modoDaAbertura, ModoDaAbertura.nunca);
+
+      // A chave e o valor que o script do web/index.html le antes de o
+      // Flutter carregar, e os mesmos da v2 para a migracao levar.
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(Estado.chaveDaAbertura), 'nunca');
+    });
+
+    test('valor desconhecido volta a primeira do dia', () async {
+      SharedPreferences.setMockInitialValues({'abertura': 'as-vezes'});
+      expect(
+        (await Estado.abrir()).modoDaAbertura,
+        ModoDaAbertura.primeiraDoDia,
+      );
+    });
+  });
+
   group('copia de seguranca', () {
     test('exportar e importar leva favoritos, notas e progresso', () async {
       final origem = await Estado.abrir();

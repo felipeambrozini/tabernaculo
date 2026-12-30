@@ -2,170 +2,128 @@
 	// Pílula de voz do Flutter (lib/widgets/botao_de_voz.dart): comprimido
 	// raio 30 sobre surfaceContainerHighest, retrato de Spurgeon em repouso,
 	// anel do metal tocando ou pausada, velocidade e X dentro da pílula e a
-	// linha fina de progresso na borda de baixo. Os MP3 pré-gerados seguem
-	// nos mesmos caminhos relativos do app (lib/dados/voz.dart); a base vem
-	// do ambiente do deploy e, sem ela, o botão some e a leitura em texto
-	// continua inteira.
+	// linha fina de progresso na borda de baixo. A sessão é global por
+	// chave (lib/voz.ts): o mesmo áudio em duas telas mostra o mesmo
+	// estado, e a pausada sobrevive à navegação. O botão só aparece com o
+	// áudio confirmado (offline em cache ou HEAD remoto); sem rede para
+	// checar, aparece o aviso de tentar de novo, menos onde
+	// mostrarSemRede é falso (um botão por comentário no capítulo).
 	import { base as baseApp } from './base';
 	import Icone from '#lib/Icone.svelte';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
+	import {
+		alternarVoz,
+		disponibilidadeDoAudio,
+		encerrarVoz,
+		observarVoz,
+		proximaVelocidade,
+		urlDoAudio,
+		type EstadoDaVoz
+	} from '#lib/voz.ts';
 
 	let {
 		caminho,
 		titulo,
 		proximo,
-		tocarAoAbrir = false
-	}: { caminho: string; titulo: string; proximo?: string; tocarAoAbrir?: boolean } = $props();
-	const idDaSessao = Math.random().toString(36).slice(2);
+		tocarAoAbrir = false,
+		oQueOuvir,
+		mostrarSemRede = true
+	}: {
+		caminho: string;
+		titulo: string;
+		proximo?: string;
+		tocarAoAbrir?: boolean;
+		oQueOuvir?: string;
+		mostrarSemRede?: boolean;
+	} = $props();
 
-	const baseAudio = (import.meta.env.VITE_AUDIO_BASE_URL as string | undefined)?.replace(/\/$/, '');
-	const url = $derived(baseAudio ? `${baseAudio}/${caminho}` : null);
-	let audio = $state<HTMLAudioElement | null>(null);
-	let tocando = $state(false);
-	let pausado = $state(false);
-	let preparando = $state(false);
-	let erro = $state('');
-	let retratoFalhou = $state(false);
+	const url = $derived(urlDoAudio(caminho));
+	let voz = $state<EstadoDaVoz | null>(null);
 	let ouvirAtivo = $state(true);
+	let disponivel = $state<boolean | null>(null);
+	let semRede = $state(false);
+	let retratoFalhou = $state(false);
+	let conclusaoVista = 0;
+	let avisoConclusao = $state('');
+
 	$effect(() => observarRecursosDoApp((r) => (ouvirAtivo = r.ouvirTextosAtivo)));
-	let encerrando = false;
-	let sessao = 0;
-	let posicao = $state(0);
-	let duracao = $state(0);
-	const velocidades = [1, 1.25, 1.5, 1.75, 2];
-	let indiceVelocidade = $state(0);
-	const velocidade = $derived(velocidades[indiceVelocidade]);
-	const rotuloVelocidade = $derived(
-		`${String(velocidade).replace(/\.0$/, '').replace('.', ',')}x`
+	$effect(() =>
+		observarVoz((estado) => {
+			voz = estado;
+			if (estado.conclusao && estado.conclusao.em !== conclusaoVista) {
+				conclusaoVista = estado.conclusao.em;
+				// O aviso de fim é de quem estava ouvindo esta chave: a
+				// pílula montada na tela mostra, sem repetir em cada uma
+				// das outras que porventura estejam montadas.
+				if (estado.conclusao.texto.endsWith(titulo) || titulo === '') {
+					avisoConclusao = estado.conclusao.texto;
+					setTimeout(() => (avisoConclusao = ''), 6000);
+				}
+			}
+		})
 	);
-	const fracao = $derived(duracao > 0 ? Math.min(1, Math.max(0, posicao / duracao)) : null);
+
+	async function checar() {
+		disponivel = null;
+		semRede = false;
+		const resultado = await disponibilidadeDoAudio(caminho);
+		disponivel = resultado === 'existe';
+		semRede = resultado === 'sem-rede';
+	}
+	$effect(() => {
+		void caminho;
+		void checar();
+	});
+	$effect(() => {
+		if (!tocarAoAbrir) return;
+		const timer = setTimeout(() => {
+			if (disponivel) void alternarVoz(caminho, titulo, proximo);
+		}, 350);
+		return () => clearTimeout(timer);
+	});
+
+	const minha = $derived(voz?.chave === caminho);
+	const tocando = $derived(minha && (voz?.tocando ?? false));
+	const pausado = $derived(minha && (voz?.pausado ?? false));
+	const preparando = $derived(minha && (voz?.preparando ?? false) && !tocando);
 	const repouso = $derived(!tocando && !pausado && !preparando);
-	// Carregando vem antes de tocando: o evento play dispara antes de o
-	// áudio chegar, e na primeira vez a pílula dizia "O pregador está
-	// lendo" sem som nenhum. Só o playing, com som saindo, vira lendo.
+	const ouvir = $derived(oQueOuvir ? `Ouvir ${oQueOuvir}` : 'Ouvir');
 	const visivel = $derived(
 		preparando
-			? 'Carregando o áudio…'
+			? 'Preparando a voz…'
 			: tocando
 				? 'O pregador está lendo…'
 				: pausado
 					? 'Pausado. Toque para retomar.'
-					: 'Ouvir'
+					: ouvir
 	);
 	const rotulo = $derived(
 		preparando
-			? 'Carregando o áudio. Toque para cancelar.'
+			? 'Preparando a voz de Spurgeon. Toque para cancelar.'
 			: tocando
 				? 'O pregador está lendo. Toque para pausar a leitura.'
 				: pausado
 					? 'A leitura foi pausada. Toque para retomar.'
-					: 'Ouvir na voz de Spurgeon'
+					: `${ouvir} na voz de Spurgeon`
 	);
-
-	$effect(() => {
-		const guardada = Number(localStorage.getItem('tabernaculo:velocidade-voz'));
-		const indice = velocidades.indexOf(guardada);
-		if (indice >= 0) indiceVelocidade = indice;
-		const aoOutraVoz = (evento: Event) => {
-			if ((evento as CustomEvent<string>).detail !== idDaSessao && (tocando || pausado || preparando)) encerrar();
-		};
-		window.addEventListener('tabernaculo:voz-ativa', aoOutraVoz);
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		if (tocarAoAbrir) timer = setTimeout(() => void alternar(), 350);
-		return () => {
-			window.removeEventListener('tabernaculo:voz-ativa', aoOutraVoz);
-			if (timer) clearTimeout(timer);
-		};
-	});
-
-	function sino() {
-		try {
-			const ctx = new AudioContext();
-			const osc = ctx.createOscillator(); const ganho = ctx.createGain();
-			osc.frequency.value = 880; ganho.gain.setValueAtTime(0.12, ctx.currentTime);
-			ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
-			osc.connect(ganho).connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.7);
-		} catch {}
-	}
-
-	async function alternar() {
-		if (!audio || !url) return;
-		window.dispatchEvent(new CustomEvent('tabernaculo:voz-ativa', { detail: idDaSessao }));
-		erro = '';
-		try {
-			if (preparando) {
-				encerrar();
-				return;
-			}
-			if (tocando) {
-				audio.pause();
-				return;
-			}
-			if (!audio.src) audio.src = url;
-			audio.playbackRate = velocidade;
-			preparando = !pausado;
-			const minhaSessao = ++sessao;
-			await audio.play();
-			if (minhaSessao !== sessao) { encerrar(); return; }
-			if ('mediaSession' in navigator) {
-				navigator.mediaSession.metadata = new MediaMetadata({
-					title: titulo,
-					artist: 'Tabernáculo',
-					album: 'Leitura em voz alta'
-				});
-				navigator.mediaSession.setActionHandler('play', () => audio?.play());
-				navigator.mediaSession.setActionHandler('pause', () => audio?.pause());
-				if (proximo) {
-					navigator.mediaSession.setActionHandler('nexttrack', () => {
-						window.location.href = proximo.startsWith('/') && !proximo.startsWith(baseApp) ? `${baseApp}${proximo}` : proximo;
-					});
-				}
-			}
-		} catch {
-			erro = 'O áudio não tocou. Confira a conexão e tente de novo.';
-			tocando = false;
-			preparando = false;
-		}
-	}
-
-	function encerrar() {
-		if (!audio) return;
-		sessao++;
-		encerrando = true;
-		audio.pause();
-		audio.currentTime = 0;
-		posicao = 0;
-		tocando = false;
-		pausado = false;
-		preparando = false;
-	}
-
-	function proximaVelocidade() {
-		indiceVelocidade = (indiceVelocidade + 1) % velocidades.length;
-		try { localStorage.setItem('tabernaculo:velocidade-voz', String(velocidades[indiceVelocidade])); } catch {}
-		if (audio) audio.playbackRate = velocidades[indiceVelocidade];
-	}
-
-	function aoTerminar() {
-		tocando = false; pausado = false; preparando = false; posicao = 0;
-		const continua = document.documentElement.dataset.reproducaoContinua === 'true' ||
-			localStorage.getItem('tabernaculo:reproducao-continua') === '1';
-		if (proximo && continua) {
-			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sino();
-			const destino = proximo.startsWith('/') && !proximo.startsWith(baseApp) ? `${baseApp}${proximo}` : proximo;
-			setTimeout(() => { window.location.href = `${destino}?tocar=1`; }, 350);
-		}
-	}
-
+	const rotuloVelocidade = $derived(
+		`${String(voz?.velocidade ?? 1).replace(/\.0$/, '').replace('.', ',')}x`
+	);
+	const fracao = $derived(
+		minha && voz && voz.duracao > 0
+			? Math.min(1, Math.max(0, voz.posicao / voz.duracao))
+			: null
+	);
+	const erro = $derived(minha ? (voz?.erro ?? '') : '');
 </script>
 
-{#if url && ouvirAtivo}
+{#if url && ouvirAtivo && disponivel}
 	<div class={["voz", { ativa: tocando || pausado }]}>
 		<div class="linha">
 			<button
 				class="principal"
 				type="button"
-				onclick={alternar}
+				onclick={() => void alternarVoz(caminho, titulo, proximo)}
 				aria-pressed={tocando}
 				aria-label={rotulo}
 				title={tocando
@@ -174,7 +132,7 @@
 						? 'Retomar a leitura'
 						: preparando
 							? 'Cancelar o preparo'
-							: 'Ouvir na voz de Spurgeon'}
+							: `${ouvir} na voz de Spurgeon`}
 			>
 				{#if repouso}
 					<span class="retrato" aria-hidden="true">
@@ -207,7 +165,7 @@
 				<button
 					class="encerrar"
 					type="button"
-					onclick={encerrar}
+					onclick={encerrarVoz}
 					aria-label={pausado ? 'Encerrar a leitura pausada' : 'Encerrar a leitura'}
 					title={pausado ? 'Encerrar a leitura pausada' : 'Encerrar a leitura'}
 				>
@@ -225,18 +183,26 @@
 			</div>
 		{/if}
 	</div>
-	<!-- Baixar para offline não mora na pílula do Flutter: fica nos ajustes. -->
-	<audio
-		bind:this={audio}
-		preload="none"
-		onended={aoTerminar}
-		onpause={() => { if (encerrando) { encerrando = false; return; } if (tocando) pausado = true; tocando = false; preparando = false; }}
-		onplaying={() => { tocando = true; pausado = false; preparando = false; }}
-		onwaiting={() => { if (tocando || preparando) preparando = true; }}
-		ontimeupdate={() => (posicao = audio?.currentTime ?? 0)}
-		ondurationchange={() => (duracao = audio?.duration ?? 0)}
-	></audio>
-	{#if erro}<p class="erro" aria-live="polite">{erro}</p>{/if}
+	{#if erro}
+		<p class="erro" aria-live="polite">
+			{erro}
+			<button class="tentar" type="button" onclick={() => void alternarVoz(caminho, titulo, proximo)}>
+				Tentar de novo
+			</button>
+		</p>
+	{/if}
+	{#if avisoConclusao}<p class="conclusao" aria-live="polite">{avisoConclusao}</p>{/if}
+{:else if url && ouvirAtivo && semRede && mostrarSemRede}
+	<button
+		class="sem-rede"
+		type="button"
+		onclick={() => void checar()}
+		aria-label="{ouvir} na voz de Spurgeon, indisponível sem conexão. Toque para tentar de novo"
+		title="Sem conexão para checar o áudio. Toque para tentar de novo."
+	>
+		<Icone nome="plugCircleXmark" tamanho={16} />
+		<span>{oQueOuvir ? 'Áudio do comentário sem conexão. Toque para tentar' : 'Sem conexão. Toque para tentar'}</span>
+	</button>
 {/if}
 
 <style>
@@ -372,6 +338,39 @@
 		margin: 8px 0 0;
 		font-size: 14px;
 		color: var(--erro);
+	}
+	.tentar {
+		border: 0;
+		background: transparent;
+		color: var(--metal-claro);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+		padding: 4px;
+	}
+	.conclusao {
+		margin: 8px 0 0;
+		font-size: 14px;
+		color: var(--texto-suave);
+	}
+	/* _botaoSemRede: pílula compacta, fio do traço a 35%, toque tenta
+	   checar de novo. */
+	.sem-rede {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 48px;
+		padding: 8px 14px;
+		border: 1px solid rgb(from var(--traco) r g b / 0.35);
+		border-radius: 30px;
+		background: var(--superficie-alta);
+		color: var(--texto-suave);
+		font: inherit;
+		font-size: 13px;
+		cursor: pointer;
+	}
+	.sem-rede:hover {
+		background: rgb(from var(--metal) r g b / 0.05);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.voz,

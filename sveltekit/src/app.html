@@ -94,6 +94,14 @@
 			});
 		</script>
 		<script>
+			// Animação de abertura desligada na folha de ajustes: nem
+			// aparece, para não piscar antes de o layout montar e tirá-la
+			// (ver lib/abertura.ts). O CSS abaixo esconde pelo atributo.
+			try {
+				if (localStorage.getItem('tabernaculo-abertura') === 'nunca') {
+					document.documentElement.dataset.abertura = 'nunca';
+				}
+			} catch {}
 			// ModoDoTema do Flutter: sem escolha gravada, Automático segue o
 			// sistema já no primeiro quadro, sem piscar o tema errado.
 			try {
@@ -117,11 +125,14 @@
 			/* Abertura igual à do Flutter (web/index.html): o Tabernáculo se
 			   ergue enquanto o app carrega, chão, colunas, viga, telhado,
 			   cortina, chama e nome. O primeiro quadro a corta, sem o app
-			   esperar a animação, menos na primeira vez do dia, em que ela
-			   fica até o fim para dar tempo de ver (ver lib/abertura.ts).
+			   esperar a animação, menos quando a escolha da folha de
+			   ajustes manda ela ficar até o fim para dar tempo de ver
+			   (sempre, ou só na primeira vez do dia; ver lib/abertura.ts).
 			   A cor segue o tema já resolvido pelo script acima, para não
 			   piscar o tema contrário. Quem pede menos movimento vê cada
-			   peça já no lugar. */
+			   peça já no lugar. No modo nunca (folha de ajustes), o script
+			   acima marca o <html> e ela nem aparece. */
+			:root[data-abertura='nunca'] #carregando { display: none; }
 			#carregando {
 				position: fixed;
 				inset: 0;
@@ -131,7 +142,6 @@
 				z-index: 1000;
 				background: #2e1b10;
 				color: #c9a227;
-				pointer-events: none;
 			}
 			:root[data-theme='claro'] #carregando {
 				background: #f7f1e3;
@@ -210,10 +220,11 @@
 		  </div>
 		<script>
 			// Saída de emergência da abertura: quem a tira normalmente é o
-			// layout, no primeiro quadro montado (ou no fim da animação, na
-			// primeira vez do dia). Se a hidratação falhar ou demorar, ela
-			// sai sozinha exatamente quando a animação termina, em vez de
-			// ficar travada cobrindo a página já entregue atrás dela.
+			// layout, no primeiro quadro montado (ou no fim da animação,
+			// quando a escolha é vê-la inteira). Se a hidratação falhar ou
+			// demorar, ela sai sozinha exatamente quando a animação
+			// termina, em vez de ficar travada cobrindo a página já
+			// entregue atrás dela.
 			setTimeout(function () {
 				document.getElementById('carregando')?.remove();
 			}, 1500);

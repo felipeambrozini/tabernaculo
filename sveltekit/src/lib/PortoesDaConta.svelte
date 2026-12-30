@@ -16,10 +16,14 @@
 		temEscolhaDoPlanoAnual
 	} from '#lib/estado.ts';
 	import Icone from '#lib/Icone.svelte';
+	import { goto } from '$app/navigation';
+	import { rearmarLembretes } from '#lib/lembretes.ts';
 
 	let usuario = $state<Usuario | null>(null);
 	let verificando = $state(true);
 	let pedindoConsentimento = $state(false);
+	let mostrandoBoasVindas = $state(false);
+	let noPlanoDoLink = $state(false);
 	let escolhendoPlano = $state(false);
 	let escolhido = $state<ChavePlanoAnual>('tabernaculo');
 	let ocupado = $state(false);
@@ -29,6 +33,7 @@
 		usuario = atual;
 		verificando = false;
 		pedindoConsentimento = false;
+		mostrandoBoasVindas = false;
 		escolhendoPlano = false;
 		if (!atual) return;
 		if (!consentimentoDaNuvem()) {
@@ -37,10 +42,35 @@
 		}
 		await sincronizar(atual.uid, true).catch(() => {});
 		if (usuario?.uid !== atual.uid) return;
+		proximoPortao();
+	}
+
+	// Depois do consentimento: boas-vindas do primeiro login (apresenta
+	// A Vida de Jesus) e só então a escolha do plano anual, como o
+	// _conferirBoasVindas do main.dart. Marca como visto antes de
+	// mostrar: fechar de qualquer jeito não traz de volta.
+	function proximoPortao() {
+		if (localStorage.getItem('tabernaculo:boas-vindas-vistas') !== '1') {
+			localStorage.setItem('tabernaculo:boas-vindas-vistas', '1');
+			const caminho = location.pathname;
+			noPlanoDoLink =
+				caminho.includes('/plano/') && !caminho.endsWith('/plano/jesus');
+			mostrandoBoasVindas = true;
+			return;
+		}
 		if (!temEscolhaDoPlanoAnual(ano)) {
 			escolhido = planoAnualDoAno(ano - 1);
 			escolhendoPlano = true;
 		}
+	}
+
+	function fecharBoasVindas(verPlano: boolean) {
+		mostrandoBoasVindas = false;
+		if (verPlano) {
+			void goto(`${base}/plano/jesus`);
+			return;
+		}
+		proximoPortao();
 	}
 
 	$effect(() => {
@@ -66,10 +96,7 @@
 		} finally {
 			ocupado = false;
 		}
-		if (!temEscolhaDoPlanoAnual(ano)) {
-			escolhido = planoAnualDoAno(ano - 1);
-			escolhendoPlano = true;
-		}
+		proximoPortao();
 	}
 
 	async function recusar() {
@@ -86,6 +113,9 @@
 	function confirmarPlano() {
 		definirPlanoAnual(ano, escolhido);
 		escolhendoPlano = false;
+		// O lembrete de leitura segue o plano anual: reagenda com a
+		// escolha nova (escolha_do_plano_anual.dart).
+		void rearmarLembretes();
 		// Hoje e Plano leem a escolha ao montar; recarregar a rota atual
 		// troca a leitura sem deixar a tela antiga por baixo do diálogo.
 		window.dispatchEvent(new CustomEvent('tabernaculo:plano-anual'));
@@ -117,6 +147,34 @@
 				<button class="botao botao-primario" type="button" disabled={ocupado} onclick={concordar}>
 					Concordar
 				</button>
+			</div>
+		</div>
+	</div>
+{:else if !verificando && mostrandoBoasVindas}
+	<div class="veu" role="presentation">
+		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="boas-vindas-titulo">
+			<h2 id="boas-vindas-titulo">Boas-vindas ao Tabernáculo</h2>
+			<p>
+				Sua conta já vem com o plano "A Vida de Jesus em 30 dias": os quatro evangelhos em
+				harmonia, um trecho por dia.
+			</p>
+			<p>
+				Você o encontra na aba Plano, em Meus Planos. Ele é fixo: não pode ser alterado nem
+				excluído.
+			</p>
+			<div class="acoes">
+				{#if noPlanoDoLink}
+					<button class="botao botao-primario" type="button" onclick={() => fecharBoasVindas(false)}>
+						Entendi
+					</button>
+				{:else}
+					<button class="botao-quieto" type="button" onclick={() => fecharBoasVindas(false)}>
+						Depois
+					</button>
+					<button class="botao botao-primario" type="button" onclick={() => fecharBoasVindas(true)}>
+						Ver o plano
+					</button>
+				{/if}
 			</div>
 		</div>
 	</div>

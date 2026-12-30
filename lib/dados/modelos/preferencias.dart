@@ -71,3 +71,24 @@ enum ModoDoTema {
   final String chave;
   final String rotulo;
 }
+
+/// Quando a animação de abertura da web fica até o fim (1,5s): em toda
+/// abertura, só na primeira do dia ou nunca. O padrão é a primeira do
+/// dia, o comportamento de antes da escolha existir. Quem obedece é o
+/// script do `web/index.html`, que lê a chave gravada antes de o
+/// Flutter carregar; no Android a tela de abertura é a imagem estática
+/// do sistema, sem animação para escolher. Os valores da chave são os
+/// mesmos da v2 (`lib/abertura.ts`), para a migração levar a escolha.
+///
+/// Vive aqui pelo mesmo motivo do [ModoDoTema]: o [Estado] precisa dele
+/// para ler e gravar a preferência.
+enum ModoDaAbertura {
+  sempre('sempre', 'Sempre'),
+  primeiraDoDia('primeira-do-dia', 'Primeira do dia'),
+  nunca('nunca', 'Nunca');
+
+  const ModoDaAbertura(this.chave, this.rotulo);
+
+  final String chave;
+  final String rotulo;
+}

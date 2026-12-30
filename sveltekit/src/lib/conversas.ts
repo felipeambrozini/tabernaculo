@@ -17,6 +17,7 @@ export type ConversaGuardada = {
 type Mapa = Record<string, Record<string, ConversaGuardada>> & {
 	apagadas?: Record<string, number>;
 };
+export type MapaConversas = Mapa;
 
 const CHAVE = 'tabernaculo:conversas';
 export const MAX_MENSAGENS = 120;
@@ -39,14 +40,16 @@ function mensagemCrua(v: unknown): MensagemConversa | null {
 	};
 }
 
-function conversaCrua(v: unknown): ConversaGuardada | null {
+function conversaCrua(v: unknown, idDaChave?: string): ConversaGuardada | null {
 	if (!v || typeof v !== 'object') return null;
 	const c = v as Record<string, unknown>;
 	const mensagens = (Array.isArray(c.mensagens) ? c.mensagens : [])
 		.map(mensagemCrua)
 		.filter((m): m is MensagemConversa => Boolean(m))
 		.slice(-MAX_MENSAGENS);
-	const id = typeof c.id === 'string' ? c.id : '';
+	// A chave do mapa é o id da conversa (serializarConversas do Flutter);
+	// ela resgata uma conversa cujo campo id veio vazio ou ausente.
+	const id = typeof c.id === 'string' && c.id ? c.id : (idDaChave ?? '');
 	if (!id) return null;
 	return {
 		id,
@@ -60,11 +63,38 @@ function conversaCrua(v: unknown): ConversaGuardada | null {
 	};
 }
 
-export function analisarConversas(texto: string | null | undefined): Mapa {
+/**
+ * O mapa cru por trás da entrada, nos formatos que já existiram:
+ * - mapa, como o Flutter grava em usuarios/{uid}.conversas
+ *   (_empurrarCampo faz json.decode antes de gravar, e o firestore.rules
+ *   exige `conversas is map`);
+ * - string JSON, como a v2 antiga tentava gravar e como o aparelho guarda
+ *   em localStorage (inclusive codificada duas vezes, por segurança).
+ * undefined é ausência (nada na conta ainda); null é presente mas
+ * ilegível — quem funde não pode empurrar o local por cima disso.
+ */
+function mapaCruDe(
+	entrada: unknown
+): Record<string, unknown> | null | undefined {
+	if (entrada == null || entrada === '') return undefined;
+	let valor: unknown = entrada;
+	if (typeof valor === 'string') {
+		try {
+			valor = JSON.parse(valor);
+			if (typeof valor === 'string') valor = JSON.parse(valor);
+		} catch {
+			return null;
+		}
+	}
+	if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
+	return valor as Record<string, unknown>;
+}
+
+export function analisarConversas(entrada: unknown): Mapa {
 	const mapa: Mapa = {};
-	if (!texto) return mapa;
+	const cru = mapaCruDe(entrada);
+	if (!cru) return mapa;
 	try {
-		const cru = JSON.parse(texto) as Record<string, unknown>;
 		for (const [chave, valor] of Object.entries(cru)) {
 			if (chave === 'apagadas' && valor && typeof valor === 'object') {
 				mapa.apagadas = {};
@@ -88,8 +118,10 @@ export function analisarConversas(texto: string | null | undefined): Mapa {
 				};
 				(mapa[chave] ??= {})[conversa.id] = conversa;
 			} else if (valor && typeof valor === 'object') {
-				for (const item of Object.values(valor as Record<string, unknown>)) {
-					const conversa = conversaCrua(item);
+				for (const [idDaChave, item] of Object.entries(
+					valor as Record<string, unknown>
+				)) {
+					const conversa = conversaCrua(item, idDaChave);
 					if (conversa) (mapa[chave] ??= {})[conversa.id] = conversa;
 				}
 			}
@@ -209,9 +241,26 @@ export function serializarConversas(): string {
 	return JSON.stringify(lerMapa());
 }
 
-export function fundirConversas(remotoTexto: string | null | undefined): string {
+/**
+ * Funde o histórico da conta com o deste aparelho, por id de conversa e
+ * de mensagem e com as lápides de exclusão, como o fundirConversas do
+ * Flutter (lib/dados/conversas.dart): nada que só existe num dos lados
+ * some, a lápide mais nova que a conversa apaga dos dois lados e a
+ * conversa que continuou depois da exclusão volta inteira.
+ *
+ * O remoto chega como mapa, que é o formato de usuarios/{uid}.conversas
+ * no Firestore; a string JSON da v2 antiga também é aceita na leitura.
+ * O resultado é o mapa que sobe de volta no mesmo campo — nunca string:
+ * o firestore.rules exige `conversas is map`, e a string fazia o setDoc
+ * inteiro da sincronia ser recusado (o histórico antigo nunca descia e
+ * nenhum campo subia). Remoto presente mas ilegível devolve null e não
+ * toca no local: quem chama omite o campo e não empurra nada por cima
+ * de um histórico que esta versão não soube ler.
+ */
+export function fundirConversas(remotoEntrada: unknown): Mapa | null {
+	if (mapaCruDe(remotoEntrada) === null) return null;
 	const local = lerMapa();
-	const remoto = analisarConversas(remotoTexto);
+	const remoto = analisarConversas(remotoEntrada);
 	const lapides: Record<string, number> = { ...(local.apagadas ?? {}) };
 	for (const [id, quando] of Object.entries(remoto.apagadas ?? {})) {
 		lapides[id] = Math.max(lapides[id] ?? 0, quando);
@@ -233,7 +282,10 @@ export function fundirConversas(remotoTexto: string | null | undefined): string 
 			if ((lapides[id] ?? 0) >= maisNova && lapides[id]) continue;
 			delete lapides[id];
 			const porId = new Map<string, MensagemConversa>();
-			for (const m of [...(a?.mensagens ?? []), ...(b?.mensagens ?? [])]) porId.set(m.id, m);
+			// União por id, a cópia local vence a repetida, como no Flutter.
+			for (const m of [...(a?.mensagens ?? []), ...(b?.mensagens ?? [])]) {
+				if (!porId.has(m.id)) porId.set(m.id, m);
+			}
 			const mensagens = [...porId.values()].sort((x, y) => x.momento - y.momento);
 			(resultado[persona] ??= {})[id] = {
 				id,
@@ -246,5 +298,5 @@ export function fundirConversas(remotoTexto: string | null | undefined): string 
 	}
 	if (Object.keys(lapides).length) resultado.apagadas = lapides;
 	gravarMapa(resultado, false);
-	return JSON.stringify(resultado);
+	return resultado;
 }

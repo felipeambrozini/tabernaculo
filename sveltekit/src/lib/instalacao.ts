@@ -159,14 +159,24 @@ export function limparContinuacao() {
  * dentro do app instalado. Fora dele, ligar os lembretes falha, e a
  * única saída é instalar (lembretesPedemInstalar do Flutter).
  */
+// iPadOS se apresenta como Macintosh no UA: o toque (maxTouchPoints)
+// separa o iPad do Mac de verdade, que não tem tela sensível ao toque.
+export function ehIOS(): boolean {
+	if (typeof navigator === 'undefined') return false;
+	return (
+		/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+		(/Macintosh|Mac OS/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+	);
+}
+
 export function lembretesPedemInstalar(): boolean {
-	return instalacaoDisponivel() && /iPhone|iPad|iPod/.test(navigator.userAgent);
+	return instalacaoDisponivel() && ehIOS();
 }
 
 /** O caminho pelo menu do navegador em cada sistema (passosParaInstalar). */
 export function passosParaInstalar(): string[] {
 	const agente = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-	if (/iPhone|iPad|iPod/.test(agente)) {
+	if (ehIOS()) {
 		return [
 			'1. Toque em Compartilhar (o quadrado com a seta para cima). Se ele não estiver na barra do navegador, fica no botão de três pontinhos. Vale no Safari, no Chrome e no Edge.',
 			'2. Role as opções e toque em Adicionar à Tela de Início.',

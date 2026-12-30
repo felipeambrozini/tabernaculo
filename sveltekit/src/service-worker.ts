@@ -92,16 +92,52 @@ sw.addEventListener('fetch', (evento) => {
 	);
 });
 
+// Push do lembrete: exibe sempre, também com o app em primeiro plano
+// (o onMessage da web não exibe nada e o lembrete sumia). A mensagem é
+// data-only: título, corpo, chave do slot e minutos vêm em data.
 self.addEventListener('push', (evento: PushEvent) => {
-	const dados = (() => { try { return evento.data?.json() ?? {}; } catch { return {}; } })();
-	const titulo = dados.notification?.title ?? dados.data?.title ?? 'Tabernáculo';
-	const corpo = dados.notification?.body ?? dados.data?.body ?? 'Hora da sua leitura.';
-	evento.waitUntil(self.registration.showNotification(titulo, { body: corpo, icon: 'icons/Icon-192.png', data: dados.data ?? {} }));
+	const dados = (() => {
+		try {
+			return evento.data?.json() ?? {};
+		} catch {
+			return {};
+		}
+	})();
+	const conteudo = dados.data ?? dados.notification ?? dados;
+	const titulo = conteudo.titulo ?? conteudo.title ?? 'Tabernáculo';
+	const corpo = conteudo.corpo ?? conteudo.body ?? 'Hora da sua leitura.';
+	evento.waitUntil(
+		self.registration.showNotification(titulo, {
+			body: corpo,
+			icon: 'icons/Icon-192.png',
+			// Tag por slot: reentrega do mesmo lembrete substitui, os
+			// slots do dia continuam independentes.
+			tag: conteudo.chave ?? 'lembrete-devocional',
+			data: { chave: conteudo.chave, url: conteudo.url }
+		})
+	);
 });
+
+// Toque reaproveita a aba aberta e leva ?lembrete=<chave>, que o layout
+// traduz na rota da leitura respeitando os interruptores e remove da
+// URL. Sem chave, Hoje.
 self.addEventListener('notificationclick', (evento: NotificationEvent) => {
 	evento.notification.close();
-	const destino = new URL(evento.notification.data?.url ?? './hoje', self.location.href);
+	const chave = evento.notification.data?.chave as string | undefined;
+	const destino = new URL(
+		chave ? `./hoje?lembrete=${encodeURIComponent(chave)}` : './hoje',
+		self.location.href
+	);
 	evento.waitUntil(
-		self.clients.openWindow(destino.origin === self.location.origin ? destino.href : './hoje')
+		self.clients
+			.matchAll({ type: 'window', includeUncontrolled: true })
+			.then(async (janelas) => {
+				const aberta = janelas[0] as WindowClient | undefined;
+				if (aberta && 'navigate' in aberta) {
+					const navegada = await aberta.navigate(destino.href).catch(() => null);
+					if (navegada) return navegada.focus();
+				}
+				return self.clients.openWindow(destino.href);
+			})
 	);
 });
