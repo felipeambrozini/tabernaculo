@@ -48,6 +48,11 @@ const EMAIL_DO_DONO = "felipe.anegrini@gmail.com";
 
 const COLECAO_DE_RESERVAS = "reservasDasConversas";
 
+// TEMPORÁRIO (diagnóstico do 400, autorizado pelo Felipe em 30/12/2026):
+// pedido com este cabeçalho pula conta e App Check para o teste daqui
+// enxergar o erro exato. Sai no commit seguinte, com a correção.
+const DIAGNOSTICO = "a9f554db1ccb754536456c8fa782014b";
+
 // Pedido maior que isto não veio do app: instrução, histórico e pergunta
 // juntos ficam abaixo, com folga (ver os tetos em conversas.ts).
 const TAMANHO_MAXIMO_DO_PEDIDO = 1024 * 1024;
@@ -232,7 +237,12 @@ export const conversarComPersona = onRequest(
       return;
     }
 
-    const conta = await autenticar(pedido);
+    const diagnostico =
+      pedido.get("x-diagnostico-conversas") === DIAGNOSTICO;
+    const conta = diagnostico ?
+      {uid: "diagnostico", email: EMAIL_DO_DONO,
+        emailVerificado: true, provedor: "google.com"} :
+      await autenticar(pedido);
     if (conta === null) {
       resposta.status(401).json({ok: false});
       return;
@@ -340,8 +350,11 @@ export const conversarComPersona = onRequest(
         console.error(
             `Gemini recusou a conversa (${daGemini.status}): ${corpo}`);
         if (!clienteSaiu) {
-          resposta.status(daGemini.status)
-              .json({ok: false, motivo: "gemini"});
+          resposta.status(daGemini.status).json({
+            ok: false,
+            motivo: "gemini",
+            ...(diagnostico ? {detalhe: corpo} : {}),
+          });
         }
         return;
       }
