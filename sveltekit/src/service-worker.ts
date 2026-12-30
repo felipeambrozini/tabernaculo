@@ -65,19 +65,29 @@ sw.addEventListener('fetch', (evento) => {
 	evento.respondWith(
 		(async () => {
 			const cache = await caches.open(CACHE);
-			const guardado = await cache.match(evento.request);
-			if (guardado) return guardado;
-			try {
-				const resposta = await fetch(evento.request);
-				if (resposta.ok) cache.put(evento.request, resposta.clone());
-				return resposta;
-			} catch {
-				if (evento.request.mode === 'navigate') {
+			// Navegação é rede primeiro: o HTML guardado aponta para os
+			// arquivos do build anterior, que o deploy apaga; servi-lo do
+			// cache depois de um deploy faz a página pedir arquivos que
+			// não existem mais, a hidratação nunca acontece e a abertura
+			// fica travada na tela. Sem rede, vale a cópia guardada.
+			if (evento.request.mode === 'navigate') {
+				try {
+					const resposta = await fetch(evento.request);
+					if (resposta.ok) await cache.put(evento.request, resposta.clone());
+					return resposta;
+				} catch {
+					const guardado = await cache.match(evento.request);
+					if (guardado) return guardado;
 					const reserva = await cache.match('200.html');
 					if (reserva) return reserva;
+					throw new Error('Sem conexão e sem cópia guardada desta página.');
 				}
-				throw new Error('Sem conexão e sem cópia guardada desta página.');
 			}
+			const guardado = await cache.match(evento.request);
+			if (guardado) return guardado;
+			const resposta = await fetch(evento.request);
+			if (resposta.ok) cache.put(evento.request, resposta.clone());
+			return resposta;
 		})()
 	);
 });
