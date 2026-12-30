@@ -1,0 +1,11 @@
+node_modules/
+.svelte-kit/
+build/
+static/dados/
+static/capas/
+static/fontes/
+static/icons/
+src/lib/gerado/
+.env.*
+!.env.example
+static/licencas/

@@ -1,0 +1,34 @@
+{
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
+		"@types/node": "^24.0.0",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6"
+	},
+	"name": "tabernaculo-sveltekit",
+	"private": true,
+	"scripts": {
+		"build": "npm run preparar && vite build",
+		"check": "npm run preparar && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p tsconfig.service-worker.json",
+		"dev": "npm run preparar && vite dev",
+		"preparar": "node scripts/preparar-dados.mjs",
+		"preview": "vite preview",
+		"test": "npm run preparar && node --test tests/*.test.mjs"
+	},
+	"type": "module",
+	"version": "0.1.0",
+	"imports": {
+		"#lib": "./src/lib/index.ts",
+		"#lib/*": "./src/lib/*"
+	},
+	"dependencies": {
+		"@fortawesome/free-brands-svg-icons": "^7.3.1",
+		"@fortawesome/free-regular-svg-icons": "^7.3.1",
+		"@fortawesome/free-solid-svg-icons": "^7.3.1",
+		"firebase": "^13.5.1"
+	}
+}

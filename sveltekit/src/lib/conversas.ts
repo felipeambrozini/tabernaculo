@@ -1,0 +1,250 @@
+import { avisarMudancaPessoal } from './estado.ts';
+
+export type MensagemConversa = {
+	id: string;
+	papel: 'user' | 'assistant';
+	texto: string;
+	momento: number;
+	pendente?: boolean;
+};
+export type ConversaGuardada = {
+	id: string;
+	titulo: string;
+	momento: number;
+	cortada: boolean;
+	mensagens: MensagemConversa[];
+};
+type Mapa = Record<string, Record<string, ConversaGuardada>> & {
+	apagadas?: Record<string, number>;
+};
+
+const CHAVE = 'tabernaculo:conversas';
+export const MAX_MENSAGENS = 120;
+const PERSONAS = new Set(['spurgeon', 'felipe']);
+
+function mensagemCrua(v: unknown): MensagemConversa | null {
+	if (!v || typeof v !== 'object') return null;
+	const m = v as Record<string, unknown>;
+	// Formato antigo da v2: { autor, texto, em }.
+	const papel = m.papel === 'user' || m.autor === 'usuario' ? 'user' : 'assistant';
+	const texto = typeof m.texto === 'string' ? m.texto : '';
+	const momento = Number(m.momento ?? m.em ?? 0) || 0;
+	if (!texto) return null;
+	return {
+		id: typeof m.id === 'string' && m.id ? m.id : `m${momento}-${texto.length}`,
+		papel,
+		texto,
+		momento,
+		...(m.pendente === true ? { pendente: true } : {})
+	};
+}
+
+function conversaCrua(v: unknown): ConversaGuardada | null {
+	if (!v || typeof v !== 'object') return null;
+	const c = v as Record<string, unknown>;
+	const mensagens = (Array.isArray(c.mensagens) ? c.mensagens : [])
+		.map(mensagemCrua)
+		.filter((m): m is MensagemConversa => Boolean(m))
+		.slice(-MAX_MENSAGENS);
+	const id = typeof c.id === 'string' ? c.id : '';
+	if (!id) return null;
+	return {
+		id,
+		titulo:
+			typeof c.titulo === 'string' && c.titulo
+				? c.titulo
+				: (mensagens.find((m) => m.papel === 'user')?.texto ?? ''),
+		momento: Number(c.momento ?? mensagens.at(-1)?.momento ?? 0) || 0,
+		cortada: c.cortada === true || (Array.isArray(c.mensagens) && c.mensagens.length > MAX_MENSAGENS),
+		mensagens
+	};
+}
+
+export function analisarConversas(texto: string | null | undefined): Mapa {
+	const mapa: Mapa = {};
+	if (!texto) return mapa;
+	try {
+		const cru = JSON.parse(texto) as Record<string, unknown>;
+		for (const [chave, valor] of Object.entries(cru)) {
+			if (chave === 'apagadas' && valor && typeof valor === 'object') {
+				mapa.apagadas = {};
+				for (const [id, quando] of Object.entries(valor as Record<string, unknown>)) {
+					const lapide = PERSONAS.has(id) ? `conversa-${id}` : id;
+					if (typeof quando === 'number') mapa.apagadas[lapide] = quando;
+				}
+				continue;
+			}
+			if (Array.isArray(valor)) {
+				const mensagens = valor
+					.map(mensagemCrua)
+					.filter((m): m is MensagemConversa => Boolean(m));
+				if (!mensagens.length) continue;
+				const conversa: ConversaGuardada = {
+					id: `conversa-${chave}`,
+					titulo: mensagens.find((m) => m.papel === 'user')?.texto ?? '',
+					momento: mensagens.at(-1)?.momento ?? 0,
+					cortada: mensagens.length > MAX_MENSAGENS,
+					mensagens: mensagens.slice(-MAX_MENSAGENS)
+				};
+				(mapa[chave] ??= {})[conversa.id] = conversa;
+			} else if (valor && typeof valor === 'object') {
+				for (const item of Object.values(valor as Record<string, unknown>)) {
+					const conversa = conversaCrua(item);
+					if (conversa) (mapa[chave] ??= {})[conversa.id] = conversa;
+				}
+			}
+		}
+	} catch {
+		return {};
+	}
+	return mapa;
+}
+
+function lerMapa(): Mapa {
+	if (typeof localStorage === 'undefined') return {};
+	const mapa = analisarConversas(localStorage.getItem(CHAVE));
+	// Migra o formato antigo da v2, uma conversa por persona.
+	for (const persona of PERSONAS) {
+		const antiga = localStorage.getItem(`tabernaculo:conversa:${persona}`);
+		if (!antiga || mapa[persona]) continue;
+		const migrada = analisarConversas(JSON.stringify({ [persona]: JSON.parse(antiga) }));
+		if (migrada[persona]) mapa[persona] = migrada[persona];
+	}
+	return mapa;
+}
+
+function gravarMapa(mapa: Mapa, avisar = true) {
+	localStorage.setItem(CHAVE, JSON.stringify(mapa));
+	if (avisar) avisarMudancaPessoal();
+}
+
+export function conversasDe(persona: string): ConversaGuardada[] {
+	return Object.values(lerMapa()[persona] ?? {}).sort((a, b) => b.momento - a.momento);
+}
+
+export function conversaDe(persona: string, id: string): ConversaGuardada | null {
+	return lerMapa()[persona]?.[id] ?? null;
+}
+
+export function novaConversa(persona: string, titulo: string): ConversaGuardada {
+	const mapa = lerMapa();
+	const conversa: ConversaGuardada = {
+		id: `c${Date.now()}-${Math.floor(Math.random() * 0x7fffffff)}`,
+		titulo,
+		momento: Date.now(),
+		cortada: false,
+		mensagens: []
+	};
+	(mapa[persona] ??= {})[conversa.id] = conversa;
+	gravarMapa(mapa);
+	return conversa;
+}
+
+export function registrarMensagem(
+	persona: string,
+	conversaId: string,
+	mensagem: MensagemConversa
+): ConversaGuardada | null {
+	const mapa = lerMapa();
+	if (mapa.apagadas?.[conversaId]) return null;
+	const atual =
+		mapa[persona]?.[conversaId] ??
+		({
+			id: conversaId,
+			titulo: mensagem.papel === 'user' ? mensagem.texto : '',
+			momento: mensagem.momento,
+			cortada: false,
+			mensagens: []
+		} satisfies ConversaGuardada);
+	const mensagens = [...atual.mensagens.filter((m) => m.id !== mensagem.id), mensagem].sort(
+		(a, b) => a.momento - b.momento
+	);
+	const cortada = atual.cortada || mensagens.length > MAX_MENSAGENS;
+	const conversa: ConversaGuardada = {
+		...atual,
+		titulo: atual.titulo || (mensagem.papel === 'user' ? mensagem.texto : ''),
+		momento: Math.max(atual.momento, mensagem.momento),
+		cortada,
+		mensagens: mensagens.slice(-MAX_MENSAGENS)
+	};
+	(mapa[persona] ??= {})[conversaId] = conversa;
+	gravarMapa(mapa);
+	return conversa;
+}
+
+export function marcarRespondidas(persona: string, conversaId: string) {
+	const mapa = lerMapa();
+	const conversa = mapa[persona]?.[conversaId];
+	if (!conversa) return;
+	conversa.mensagens = conversa.mensagens.map(({ pendente: _p, ...m }) => m);
+	gravarMapa(mapa);
+}
+
+export function apagarConversa(persona: string, conversaId: string) {
+	const mapa = lerMapa();
+	if (mapa[persona]) delete mapa[persona][conversaId];
+	(mapa.apagadas ??= {})[conversaId] = Date.now();
+	gravarMapa(mapa);
+}
+
+export function apagarTodas(persona: string) {
+	const mapa = lerMapa();
+	const agora = Date.now();
+	for (const id of Object.keys(mapa[persona] ?? {})) (mapa.apagadas ??= {})[id] = agora;
+	delete mapa[persona];
+	gravarMapa(mapa);
+}
+
+export function restaurarConversas(persona: string, conversas: ConversaGuardada[]) {
+	const mapa = lerMapa();
+	let momento = Date.now();
+	for (const conversa of [...conversas].reverse()) {
+		if (mapa.apagadas) delete mapa.apagadas[conversa.id];
+		(mapa[persona] ??= {})[conversa.id] = { ...conversa, momento: momento++ };
+	}
+	gravarMapa(mapa);
+}
+
+export function serializarConversas(): string {
+	return JSON.stringify(lerMapa());
+}
+
+export function fundirConversas(remotoTexto: string | null | undefined): string {
+	const local = lerMapa();
+	const remoto = analisarConversas(remotoTexto);
+	const lapides: Record<string, number> = { ...(local.apagadas ?? {}) };
+	for (const [id, quando] of Object.entries(remoto.apagadas ?? {})) {
+		lapides[id] = Math.max(lapides[id] ?? 0, quando);
+	}
+	const resultado: Mapa = {};
+	const personas = new Set([
+		...Object.keys(local).filter((k) => k !== 'apagadas'),
+		...Object.keys(remoto).filter((k) => k !== 'apagadas')
+	]);
+	for (const persona of personas) {
+		const ids = new Set([
+			...Object.keys(local[persona] ?? {}),
+			...Object.keys(remoto[persona] ?? {})
+		]);
+		for (const id of ids) {
+			const a = local[persona]?.[id];
+			const b = remoto[persona]?.[id];
+			const maisNova = Math.max(a?.momento ?? 0, b?.momento ?? 0);
+			if ((lapides[id] ?? 0) >= maisNova && lapides[id]) continue;
+			delete lapides[id];
+			const porId = new Map<string, MensagemConversa>();
+			for (const m of [...(a?.mensagens ?? []), ...(b?.mensagens ?? [])]) porId.set(m.id, m);
+			const mensagens = [...porId.values()].sort((x, y) => x.momento - y.momento);
+			(resultado[persona] ??= {})[id] = {
+				id,
+				titulo: a?.titulo || b?.titulo || '',
+				momento: maisNova,
+				cortada: Boolean(a?.cortada || b?.cortada || mensagens.length > MAX_MENSAGENS),
+				mensagens: mensagens.slice(-MAX_MENSAGENS)
+			};
+		}
+	}
+	if (Object.keys(lapides).length) resultado.apagadas = lapides;
+	gravarMapa(resultado, false);
+	return JSON.stringify(resultado);
+}

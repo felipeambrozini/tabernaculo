@@ -1,0 +1,546 @@
+@font-face {
+	font-family: 'Cinzel';
+	src: url('../../../fontes/Cinzel-Variable.ttf') format('truetype');
+	font-weight: 400 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Montserrat';
+	src: url('../../../fontes/Montserrat-Variable.ttf') format('truetype');
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+/* Tokens do Flutter (lib/estilo/cores.dart e tema.dart), um por um:
+   fundo = surface, superficie = surfaceContainer (cartão),
+   superficie-alta = surfaceContainerHighest, metal = primary,
+   metal-claro = secondary, traco = outline, texto = onSurface,
+   texto-suave = onSurfaceVariant. */
+:root {
+	--fundo: #2e1b10;
+	--superficie: #3d2417;
+	--superficie-alta: #4a2e1d;
+	--texto: #ede0c8;
+	--texto-suave: #c9b99a;
+	--metal: #c9a227;
+	--metal-claro: #e3c567;
+	--traco: #8c6d1f;
+	--borda: rgb(140 109 31 / 0.35);
+	--divisor: rgb(140 109 31 / 0.4);
+	--botao: #c9a227;
+	--sobre-botao: #2e1b10;
+	--carmim: #f2998e;
+	--erro: #e57373;
+	color-scheme: dark;
+}
+
+:root[data-theme='claro'] {
+	--fundo: #f7f1e3;
+	--superficie: #fffbf2;
+	--superficie-alta: #efe4ce;
+	--texto: #3d2417;
+	--texto-suave: #6b5842;
+	--metal: #7a5c12;
+	--metal-claro: #5e4409;
+	--traco: #c2ae86;
+	--borda: rgb(194 174 134 / 0.35);
+	--divisor: rgb(194 174 134 / 0.4);
+	--botao: #7a5c12;
+	--sobre-botao: #fffbf2;
+	--carmim: #a01c1c;
+	--erro: #9b2c2c;
+	color-scheme: light;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+/* Folha aberta trava a tela de trás: arrastar a folha de ajustes (ou
+   qualquer diálogo) não pode arrastar junto o que está embaixo, nem
+   pelo encadeamento da rolagem ao chegar no fim dela. */
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+dialog {
+	overscroll-behavior: contain;
+}
+
+html {
+	scroll-behavior: smooth;
+	/* Fundo do tema também na raiz e sem o brilho azul de overscroll do
+	   Chrome ao arrastar além do fim: no Flutter o canvas pinta o fundo
+	   inteiro e não há arrastar para recarregar. A cor do indicador,
+	   onde o navegador ainda o mostra, vem do theme-color do manifesto
+	   (o metal do tema) e do meta theme-color (o fundo). */
+	background: var(--fundo);
+	overscroll-behavior-y: none;
+}
+
+/* bodyLarge do tema: Montserrat 17. */
+body {
+	margin: 0;
+	background: var(--fundo);
+	color: var(--texto);
+	font-family: 'Montserrat', system-ui, sans-serif;
+	font-size: 17px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--metal-claro);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+
+/* Escala do tema: display 34/28 (700), headline 26/22/19 (600),
+   titleLarge 18 Cinzel 600, todos na cor primary. */
+h1,
+h2,
+h3 {
+	font-family: 'Cinzel', serif;
+	color: var(--metal);
+	line-height: 1.25;
+	margin: 0;
+}
+
+h1 {
+	font-size: 26px;
+	font-weight: 600;
+}
+
+h2 {
+	font-size: 22px;
+	font-weight: 600;
+}
+
+h3 {
+	font-size: 18px;
+	font-weight: 600;
+}
+
+/* Largura de leitura do Flutter: 720px, respiro 16/8/16/32. */
+.pagina {
+	width: min(100%, 720px);
+	margin: 0 auto;
+	padding: 8px 16px 112px;
+}
+
+.pagina-larga {
+	width: min(100%, 72rem);
+}
+
+/* Card do tema: surfaceContainer, raio 14, fio do traço a 35%, sem sombra. */
+.cartao {
+	background: var(--superficie);
+	border: 1px solid var(--borda);
+	border-radius: 14px;
+	padding: 16px;
+}
+
+/* Título de cartão (titleLarge) com acessório à direita, como TabernaculoCartao. */
+.cartao-cabecalho {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.cartao-cabecalho h2,
+.cartao-cabecalho h3 {
+	flex: 1;
+	font-size: 18px;
+}
+
+.cartao-cabecalho svg {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	color: var(--metal);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Cartão de entrar (cartao_de_entrar.dart): centrado na tela que sobra,
+   padding 20, título titleLarge centrado, descrição bodyMedium
+   centrada, vão de 16 até o botão Entrar. É a tela inteira sem conta
+   em Meus planos, Conversas e Perfil. */
+.entrar-centro {
+	display: grid;
+	place-items: center;
+	min-height: calc(100dvh - 56px - env(safe-area-inset-top));
+	padding: 16px;
+}
+
+.cartao-entrar {
+	display: grid;
+	justify-items: center;
+	width: min(100%, 688px);
+	padding: 20px;
+	text-align: center;
+	animation: entrada 220ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.cartao-entrar h2 {
+	font-size: 18px;
+}
+
+.cartao-entrar p {
+	margin: 8px 0 16px;
+	font-size: 15px;
+	line-height: 1.45;
+}
+
+/* Verificando conta (verificando_conta.dart): ampulheta parada e texto
+   de apoio, centrados, enquanto a sessão restaura. */
+.verificando-conta {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: calc(100dvh - 56px - env(safe-area-inset-top));
+	padding: 20px;
+	color: var(--texto-suave);
+	font-size: 15px;
+}
+
+.verificando-conta svg {
+	color: var(--metal);
+}
+
+/* Filete do metal: 48x2, gradiente primary para outline. */
+.filete-metal {
+	width: 48px;
+	height: 2px;
+	border: 0;
+	border-radius: 1px;
+	background: linear-gradient(90deg, var(--metal), var(--traco));
+	margin: 0 0 12px;
+}
+
+/* labelSmall: 11, 600, cor de apoio. */
+.rotulo {
+	color: var(--texto-suave);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.suave {
+	color: var(--texto-suave);
+}
+
+/* Botões do tema: raio 12, labelLarge 14/600, sem sombra. O visual é
+   o de 40 do Material; o alvo continua 48 pelo ::before invisível que
+   cresce 4 para cima e para baixo, como o materialTapTargetSize padded
+   do Flutter. */
+.botao {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 8px 18px;
+	border: 1px solid rgb(from var(--traco) r g b / 0.5);
+	border-radius: 12px;
+	background: transparent;
+	color: var(--metal-claro);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.14s ease-out;
+}
+
+.botao::before,
+.botao-quieto::before {
+	content: '';
+	position: absolute;
+	inset: -4px 0;
+}
+
+.botao:hover {
+	background: rgb(from var(--metal) r g b / 0.05);
+}
+
+.botao:active {
+	background: rgb(from var(--metal) r g b / 0.12);
+}
+
+.botao-primario {
+	background: var(--botao);
+	border-color: var(--botao);
+	color: var(--sobre-botao);
+}
+
+.botao-primario:hover,
+.botao-primario:active {
+	background: var(--botao);
+}
+
+/* Ação quieta ("Ler tudo"): TextButton do tema. */
+.botao-quieto {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 8px 12px;
+	border: 0;
+	border-radius: 12px;
+	background: transparent;
+	color: var(--metal-claro);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.botao-quieto:hover {
+	background: rgb(from var(--metal) r g b / 0.05);
+}
+
+.botao-quieto:active {
+	background: rgb(from var(--metal) r g b / 0.12);
+}
+
+/* Chip do tema: fundo alto, raio 14, escolhido no metal cheio. Visual
+   de 32, o do ChoiceChip; o alvo de 48 vem do ::before que cresce 8
+   para cima e para baixo, sem empurrar a régua de meses. */
+.chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	padding: 4px 16px;
+	border: 1px solid rgb(from var(--traco) r g b / 0.5);
+	border-radius: 14px;
+	background: var(--superficie-alta);
+	color: var(--texto);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.chip::before {
+	content: '';
+	position: absolute;
+	inset: -8px 0;
+}
+
+.chip[aria-pressed='true'],
+.chip[aria-selected='true'],
+.chip.ativo {
+	background: var(--metal);
+	border-color: var(--metal);
+	color: var(--sobre-botao);
+}
+
+/* Campo do tema: preenchido com o cartão, raio 12, borda na cor de apoio. */
+.campo {
+	width: 100%;
+	min-height: 52px;
+	padding: 12px 16px;
+	border: 1px solid var(--texto-suave);
+	border-radius: 12px;
+	background: var(--superficie);
+	color: var(--texto);
+	font-size: 15px;
+}
+
+.campo::placeholder {
+	color: var(--texto-suave);
+}
+
+.campo:focus {
+	outline: 1px solid var(--metal);
+	border-color: var(--metal);
+}
+
+.filete {
+	border: 0;
+	border-top: 1px solid var(--divisor);
+	margin: 24px 0;
+}
+
+.leitura {
+	font-size: 17px;
+	line-height: 1.6;
+}
+
+.leitura p {
+	margin: 0 0 1.1em;
+	text-wrap: pretty;
+}
+
+/* Citação da epígrafe: itálico na cor secondary, referência em caixa-alta. */
+.citacao {
+	margin: 0;
+	border-left: 3px solid var(--metal);
+	padding-left: 16px;
+	font-style: italic;
+	color: var(--metal-claro);
+}
+
+.citacao p {
+	margin: 0 0 6px;
+}
+
+.citacao footer {
+	font-style: normal;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--metal-claro);
+}
+
+.grade-obras {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+	gap: 16px;
+}
+
+.obra {
+	display: block;
+	color: var(--texto);
+	text-decoration: none;
+}
+
+.obra img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
+	border-radius: 10px;
+	border: 1px solid var(--borda);
+	background: var(--superficie-alta);
+}
+
+.obra strong {
+	display: block;
+	margin-top: 10px;
+	font-family: 'Cinzel', serif;
+	font-size: 15px;
+	line-height: 1.35;
+	color: var(--metal);
+}
+
+.obra span {
+	display: block;
+	color: var(--texto-suave);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.capitulos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
+	gap: 10px;
+}
+
+.capitulos a {
+	display: grid;
+	place-items: center;
+	min-height: 48px;
+	border: 1px solid var(--borda);
+	border-radius: 12px;
+	background: var(--superficie);
+	color: var(--texto);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.navegacao-capitulo {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+/* Scrollbar do tema (scrollbarTheme): fina, 6px, raio 3, polegar no
+   primary a 55%, sem trilho. */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(from var(--metal) r g b / 0.55) transparent;
+}
+
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: rgb(from var(--metal) r g b / 0.55);
+	border-radius: 3px;
+}
+
+/* Hover metal (TabernaculoHoverMetal): só cartão tocável ganha o fio do
+   metal a 65% com véu de 5% no hover e 90%/12% pressionado, em 140ms;
+   cartão de leitura não acende. */
+a.cartao,
+button.cartao {
+	transition:
+		background-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+		box-shadow 140ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+a.cartao:hover,
+button.cartao:hover {
+	background-image: linear-gradient(
+		rgb(from var(--metal) r g b / 0.05),
+		rgb(from var(--metal) r g b / 0.05)
+	);
+	box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.65);
+}
+
+a.cartao:active,
+button.cartao:active {
+	background-image: linear-gradient(
+		rgb(from var(--metal) r g b / 0.12),
+		rgb(from var(--metal) r g b / 0.12)
+	);
+	box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.9);
+}
+
+/* Entrada dos cartões, como TabernaculoEntrada: 220ms, subida de 8px,
+   cascata de 35ms por item com teto de 210ms, uma vez por rota na
+   sessão (o layout marca .sem-entrada ao voltar para tela já vista). */
+@keyframes entrada { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pagina > * { animation: entrada 220ms cubic-bezier(0.33, 1, 0.68, 1) both; }
+.pagina > *:nth-child(2) { animation-delay: 35ms; }
+.pagina > *:nth-child(3) { animation-delay: 70ms; }
+.pagina > *:nth-child(4) { animation-delay: 105ms; }
+.pagina > *:nth-child(5) { animation-delay: 140ms; }
+.pagina > *:nth-child(6) { animation-delay: 175ms; }
+.pagina > *:nth-child(n + 7) { animation-delay: 210ms; }
+.sem-entrada .pagina > *,
+.sem-entrada .cartao-entrar { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+	.pagina > *,
+	.cartao-entrar { animation: none; }
+}

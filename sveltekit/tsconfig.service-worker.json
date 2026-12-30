@@ -1,0 +1,1 @@
+{"compilerOptions":{"moduleResolution":"bundler","skipLibCheck":true,"strict":true},"extends":"$app/tsconfig/service-worker","include":["src/service-worker.ts"]}

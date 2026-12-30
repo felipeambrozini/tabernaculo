@@ -1,0 +1,235 @@
+<script lang="ts">
+	import { base } from '#lib/base.ts';
+	import {
+		agendarSincronizacao,
+		consentimentoDaNuvem,
+		observarUsuario,
+		registrarConsentimentoDaNuvem,
+		sair,
+		sincronizar,
+		type Usuario
+	} from '#lib/conta.ts';
+	import { planosAnuais, type ChavePlanoAnual } from '#lib/dados.ts';
+	import {
+		definirPlanoAnual,
+		planoAnualDoAno,
+		temEscolhaDoPlanoAnual
+	} from '#lib/estado.ts';
+	import Icone from '#lib/Icone.svelte';
+
+	let usuario = $state<Usuario | null>(null);
+	let verificando = $state(true);
+	let pedindoConsentimento = $state(false);
+	let escolhendoPlano = $state(false);
+	let escolhido = $state<ChavePlanoAnual>('tabernaculo');
+	let ocupado = $state(false);
+	const ano = new Date().getFullYear();
+
+	async function conferir(atual: Usuario | null) {
+		usuario = atual;
+		verificando = false;
+		pedindoConsentimento = false;
+		escolhendoPlano = false;
+		if (!atual) return;
+		if (!consentimentoDaNuvem()) {
+			pedindoConsentimento = true;
+			return;
+		}
+		await sincronizar(atual.uid, true).catch(() => {});
+		if (usuario?.uid !== atual.uid) return;
+		if (!temEscolhaDoPlanoAnual(ano)) {
+			escolhido = planoAnualDoAno(ano - 1);
+			escolhendoPlano = true;
+		}
+	}
+
+	$effect(() => {
+		let cancelar: (() => void) | undefined;
+		observarUsuario((atual) => void conferir(atual)).then((fn) => (cancelar = fn));
+		const aoMudar = () => agendarSincronizacao();
+		window.addEventListener('tabernaculo:estado-pessoal', aoMudar);
+		return () => {
+			cancelar?.();
+			window.removeEventListener('tabernaculo:estado-pessoal', aoMudar);
+		};
+	});
+
+	async function concordar() {
+		if (!usuario || ocupado) return;
+		ocupado = true;
+		registrarConsentimentoDaNuvem();
+		pedindoConsentimento = false;
+		try {
+			await sincronizar(usuario.uid, true);
+		} catch {
+			// A próxima abertura ou mudança tenta de novo, como no Flutter.
+		} finally {
+			ocupado = false;
+		}
+		if (!temEscolhaDoPlanoAnual(ano)) {
+			escolhido = planoAnualDoAno(ano - 1);
+			escolhendoPlano = true;
+		}
+	}
+
+	async function recusar() {
+		if (ocupado) return;
+		ocupado = true;
+		try {
+			await sair();
+		} finally {
+			ocupado = false;
+			pedindoConsentimento = false;
+		}
+	}
+
+	function confirmarPlano() {
+		definirPlanoAnual(ano, escolhido);
+		escolhendoPlano = false;
+		// Hoje e Plano leem a escolha ao montar; recarregar a rota atual
+		// troca a leitura sem deixar a tela antiga por baixo do diálogo.
+		window.dispatchEvent(new CustomEvent('tabernaculo:plano-anual'));
+	}
+</script>
+
+{#if !verificando && pedindoConsentimento}
+	<div class="veu" role="presentation">
+		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="consentimento-titulo">
+			<h2 id="consentimento-titulo">Seus dados na nuvem</h2>
+			<p>
+				Favoritos, anotações, dias de leitura e conversas do chat falam da sua fé, e a lei os
+				trata como dados pessoais sensíveis.
+			</p>
+			<p>
+				Com a sua conta, eles ficam guardados na nuvem do aplicativo (Firebase, do Google, que
+				pode usar servidores fora do Brasil), só para sincronizar entre os seus aparelhos. Nada
+				disso é vendido nem usado para anúncio. Ao concordar, você consente com esse uso.
+			</p>
+			<p>
+				Você pode retirar o consentimento quando quiser, apagando a cópia da nuvem no seu perfil,
+				aberto pelo seu avatar na Hoje.
+			</p>
+			<a class="link" href="{base}/privacidade">Ler a política de privacidade</a>
+			<div class="acoes">
+				<button class="botao-quieto" type="button" disabled={ocupado} onclick={recusar}>
+					Sair da conta
+				</button>
+				<button class="botao botao-primario" type="button" disabled={ocupado} onclick={concordar}>
+					Concordar
+				</button>
+			</div>
+		</div>
+	</div>
+{:else if !verificando && escolhendoPlano}
+	<div class="veu" role="presentation">
+		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="plano-titulo">
+			<h2 id="plano-titulo">Seu plano de leitura de {ano}</h2>
+			<p>
+				Sua conta vem com três planos para ler a Bíblia inteira em um ano. Escolha o seu: ele
+				aparece na Hoje e na aba Plano e fica valendo até 31 de dezembro.
+			</p>
+			<div class="opcoes">
+				{#each planosAnuais as plano (plano.chave)}
+					<button
+						class={{ opcao: true, selecionada: escolhido === plano.chave }}
+						type="button"
+						aria-pressed={escolhido === plano.chave}
+						onclick={() => (escolhido = plano.chave)}
+					>
+						<Icone nome={escolhido === plano.chave ? 'circleCheck' : 'circle'} tamanho={20} />
+						<span>
+							<strong>{plano.titulo}</strong>
+							<small>{plano.descricao}</small>
+						</span>
+					</button>
+				{/each}
+			</div>
+			<p class="nota">
+				Em 1º de janeiro o app pergunta de novo qual plano você vai fazer no ano que começa.
+			</p>
+			<div class="acoes">
+				<button class="botao botao-primario" type="button" onclick={confirmarPlano}>
+					Escolher este
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<style>
+	.veu {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: grid;
+		place-items: center;
+		padding: 20px;
+		background: rgb(0 0 0 / 0.55);
+	}
+	.dialogo {
+		width: min(100%, 560px);
+		max-height: calc(100dvh - 40px);
+		overflow: auto;
+		padding: 24px;
+		border: 1px solid var(--divisor);
+		border-radius: 20px;
+		background: var(--superficie);
+		color: var(--texto);
+		box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+	}
+	.dialogo h2 {
+		margin: 0 0 16px;
+		font-family: Cinzel, serif;
+		font-size: 24px;
+		line-height: 1.25;
+	}
+	.dialogo p {
+		margin: 0 0 14px;
+		line-height: 1.55;
+	}
+	.link {
+		display: inline-block;
+		margin: 2px 0 8px;
+		color: var(--metal-claro);
+	}
+	.opcoes {
+		display: grid;
+		gap: 10px;
+		margin: 16px 0 12px;
+	}
+	.opcao {
+		display: flex;
+		gap: 12px;
+		align-items: flex-start;
+		width: 100%;
+		padding: 12px;
+		border: 1px solid var(--divisor);
+		border-radius: 12px;
+		background: transparent;
+		color: var(--texto);
+		text-align: left;
+		cursor: pointer;
+	}
+	.opcao.selecionada {
+		border: 2px solid var(--metal);
+		padding: 11px;
+		background: rgb(from var(--metal) r g b / 0.14);
+	}
+	.opcao strong,
+	.opcao small {
+		display: block;
+	}
+	.opcao small,
+	.nota {
+		margin-top: 4px;
+		color: var(--texto-suave);
+		font-size: 13px;
+		line-height: 1.45;
+	}
+	.acoes {
+		display: flex;
+		justify-content: flex-end;
+		gap: 8px;
+		margin-top: 18px;
+	}
+</style>

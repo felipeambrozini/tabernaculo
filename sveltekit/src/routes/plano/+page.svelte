@@ -1,0 +1,561 @@
+<script lang="ts">
+	import Barra from '#lib/Barra.svelte';
+	import Icone from '#lib/Icone.svelte';
+	import { base } from '#lib/base.ts';
+	import { entrar, observarUsuario } from '#lib/conta.ts';
+	import { cronogramaDoPlano, livroPorSlug, planoAnualPorChave } from '#lib/dados.ts';
+	import { alternarDiaLido, chaveDeLeitura, diaFoiLido, planoAnualDoAno } from '#lib/estado.ts';
+
+	const hoje = new Date();
+	const chaveHoje = `${String(hoje.getDate()).padStart(2, '0')}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+	let marcados = $state<Record<string, boolean>>({});
+	let mes = $state(hoje.getMonth() + 1);
+	let abertos = $state<Record<string, boolean>>({ [chaveHoje]: true });
+	// Meses capitalizados, como a lista meses do Flutter.
+	const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+	let chavePlanoAnual = $state(planoAnualDoAno(hoje.getFullYear()));
+	const planoAnual = $derived(planoAnualPorChave(chavePlanoAnual));
+	const cronograma = $derived(cronogramaDoPlano(chavePlanoAnual, hoje.getFullYear()));
+	const diasDoMes = $derived(cronograma.filter((dia) => Number(dia.date.split('-')[1]) === mes));
+	// Sem conta nenhum dia aparece como lido, mesmo com marcas antigas
+	// no aparelho (aba_do_cronograma.dart).
+	let logado = $state(false);
+	let verificandoConta = $state(true);
+	const lidosNoMes = $derived(
+		logado ? diasDoMes.filter((dia) => marcados[dia.date]).length : 0
+	);
+
+	$effect(() => {
+		let cancelar: (() => void) | undefined;
+		observarUsuario((usuario) => {
+			logado = Boolean(usuario);
+			verificandoConta = false;
+			chavePlanoAnual = planoAnualDoAno(hoje.getFullYear());
+			carregarMarcados();
+		}).then((fn) => (cancelar = fn));
+		return () => cancelar?.();
+	});
+
+	function carregarMarcados() {
+		const inicial: Record<string, boolean> = {};
+		for (const dia of cronograma) {
+			inicial[dia.date] = diaFoiLido(
+				chaveDeLeitura(hoje.getFullYear(), dia.date, chavePlanoAnual)
+			);
+		}
+		marcados = inicial;
+	}
+
+	let jaRolou = false;
+	$effect(() => {
+		carregarMarcados();
+		if (jaRolou) return;
+		jaRolou = true;
+		centralizarMes();
+		// Salto até hoje a 15% da altura, como o alignment 0.15 do
+		// Flutter; sem animação, para abrir já no dia.
+		const alvo = document.getElementById(`dia-${chaveHoje}`);
+		if (alvo) {
+			window.scrollTo({
+				top: alvo.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.15
+			});
+		}
+	});
+
+	// A régua rola até o chip do mês escolhido e o centra nela
+	// (_centralizarMes): sem isso, dezembro nascia fora da tela.
+	function centralizarMes() {
+		requestAnimationFrame(() => {
+			const chip = document.getElementById(`mes-${mes}`);
+			const regua = chip?.parentElement;
+			if (!chip || !regua) return;
+			// Só a régua rola, na horizontal; scrollIntoView puxaria a
+			// página junto e desfaria o salto até hoje. A conta é pelos
+			// retângulos na tela: chip.offsetLeft é medido do documento
+			// (a régua não é ancestral posicionado) e em tela larga
+			// somava a margem da coluna centrada e do trilho, jogando a
+			// régua para o fim em qualquer mês da segunda metade.
+			const caixaDoChip = chip.getBoundingClientRect();
+			const caixaDaRegua = regua.getBoundingClientRect();
+			regua.scrollTo({
+				left:
+					regua.scrollLeft +
+					(caixaDoChip.left - caixaDaRegua.left) -
+					(regua.clientWidth - chip.clientWidth) / 2,
+				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+					? 'auto'
+					: 'smooth'
+			});
+		});
+	}
+
+	function escolherMes(novo: number) {
+		mes = novo;
+		centralizarMes();
+	}
+
+	// A régua é um SingleChildScrollView horizontal no Flutter: no
+	// toque e no trackpad o overflow-x já rola, mas com mouse a roda
+	// vertical passava direto e arrastar não fazia nada, então em tela
+	// larga os meses pareciam travados. A roda sobre a régua rola a
+	// régua (nas pontas devolve a rolagem para a página) e arrastar
+	// com o mouse acompanha o dedo, sem disparar o clique do chip.
+	function rolagemHorizontal(regua: HTMLElement) {
+		const naRoda = (evento: WheelEvent) => {
+			if (regua.scrollWidth <= regua.clientWidth) return;
+			let delta =
+				Math.abs(evento.deltaX) > Math.abs(evento.deltaY) ? evento.deltaX : evento.deltaY;
+			if (evento.deltaMode === 1) delta *= 16;
+			if (evento.deltaMode === 2) delta *= regua.clientWidth;
+			if (!delta) return;
+			const noInicio = regua.scrollLeft <= 0 && delta < 0;
+			const noFim = regua.scrollLeft >= regua.scrollWidth - regua.clientWidth - 1 && delta > 0;
+			if (noInicio || noFim) return;
+			evento.preventDefault();
+			regua.scrollLeft += delta;
+		};
+		let arrastando = false;
+		let moveu = false;
+		let xInicial = 0;
+		let rolagemInicial = 0;
+		const aoDescer = (evento: PointerEvent) => {
+			if (evento.pointerType !== 'mouse' || evento.button !== 0) return;
+			arrastando = true;
+			moveu = false;
+			xInicial = evento.clientX;
+			rolagemInicial = regua.scrollLeft;
+		};
+		const aoMover = (evento: PointerEvent) => {
+			if (!arrastando) return;
+			const distancia = evento.clientX - xInicial;
+			if (!moveu && Math.abs(distancia) > 4) {
+				moveu = true;
+				regua.setPointerCapture(evento.pointerId);
+			}
+			if (moveu) regua.scrollLeft = rolagemInicial - distancia;
+		};
+		const aoSoltar = () => {
+			arrastando = false;
+		};
+		const aoClicar = (evento: MouseEvent) => {
+			if (!moveu) return;
+			moveu = false;
+			evento.preventDefault();
+			evento.stopPropagation();
+		};
+		regua.addEventListener('wheel', naRoda, { passive: false });
+		regua.addEventListener('pointerdown', aoDescer);
+		regua.addEventListener('pointermove', aoMover);
+		regua.addEventListener('pointerup', aoSoltar);
+		regua.addEventListener('pointercancel', aoSoltar);
+		regua.addEventListener('click', aoClicar, true);
+		return {
+			destroy() {
+				regua.removeEventListener('wheel', naRoda);
+				regua.removeEventListener('pointerdown', aoDescer);
+				regua.removeEventListener('pointermove', aoMover);
+				regua.removeEventListener('pointerup', aoSoltar);
+				regua.removeEventListener('pointercancel', aoSoltar);
+				regua.removeEventListener('click', aoClicar, true);
+			}
+		};
+	}
+
+	type Faixa = {
+		book: string;
+		fromChapter: number;
+		toChapter: number;
+		fromVerse?: number;
+		toVerse?: number;
+	};
+
+	// Cada capítulo ganha o seu botão; faixa por versículo fica como
+	// está, rotulada com o recorte (Faixa.divididaPorCapitulo e
+	// Faixa.rotulo do Flutter).
+	function botoesDoDia(dia: (typeof cronograma)[number]): { rotulo: string; href: string }[] {
+		const botoes: { rotulo: string; href: string }[] = [];
+		for (const faixa of dia.ranges as Faixa[]) {
+			const livro = livroPorSlug(faixa.book);
+			if (!livro) continue;
+			if (faixa.fromVerse != null && faixa.toVerse != null) {
+				const recorte =
+					faixa.toVerse > faixa.fromVerse
+						? `${faixa.fromVerse} a ${faixa.toVerse}`
+						: `${faixa.fromVerse}`;
+				botoes.push({
+					rotulo: `${livro.nome} ${faixa.fromChapter}:${recorte}`,
+					href: `${base}/biblia/${livro.slug}/${faixa.fromChapter}?v=${faixa.fromVerse}`
+				});
+			} else {
+				for (let capitulo = faixa.fromChapter; capitulo <= faixa.toChapter; capitulo++) {
+					botoes.push({
+						rotulo: `${livro.nome} ${capitulo}`,
+						href: `${base}/biblia/${livro.slug}/${capitulo}`
+					});
+				}
+			}
+		}
+		return botoes;
+	}
+
+	// Marcar sem conta só convida a entrar (convite_para_marcar.dart):
+	// aviso de 8s com a ação Entrar, e o login certo marca o dia que a
+	// pessoa queria marcar.
+	let convite = $state<{ data: string; rotulo: string } | null>(null);
+	let erroDoConvite = $state('');
+	let entrando = $state(false);
+	let relogioDoConvite: ReturnType<typeof setTimeout> | undefined;
+
+	function alternar(data: string, rotulo: string) {
+		if (verificandoConta) return;
+		if (!logado) {
+			convite = { data, rotulo };
+			erroDoConvite = '';
+			clearTimeout(relogioDoConvite);
+			relogioDoConvite = setTimeout(() => (convite = null), 8000);
+			return;
+		}
+		marcados = { ...marcados, [data]: alternarDiaLido(chaveDeLeitura(hoje.getFullYear(), data, chavePlanoAnual)) };
+	}
+
+	async function entrarEMarcar() {
+		if (!convite || entrando) return;
+		entrando = true;
+		try {
+			await entrar();
+			if (!marcados[convite.data]) {
+				marcados = { ...marcados, [convite.data]: alternarDiaLido(chaveDeLeitura(hoje.getFullYear(), convite.data, chavePlanoAnual)) };
+			}
+			convite = null;
+		} catch {
+			erroDoConvite = 'Não deu para entrar. Confira a conexão e tente de novo.';
+		} finally {
+			entrando = false;
+		}
+	}
+
+</script>
+
+<svelte:head>
+	<title>Plano de leitura | Tabernáculo</title>
+	<meta name="description" content="Cronograma de um ano para ler a Bíblia no Tabernáculo." />
+	<meta property="og:title" content="Plano de leitura | Tabernáculo" />
+</svelte:head>
+
+<Barra titulo="Plano" />
+<!-- Abas do plano (abas_do_plano.dart): TabBar 48, labelLarge 14/600,
+     escolhida em secondary com indicador primary de 2px. -->
+<nav class="abas" aria-label="Plano">
+	<span class="aba ativa" aria-current="page">Cronograma</span>
+	<a class="aba" href="{base}/meus-planos">Meus planos</a>
+</nav>
+<!-- Cabecalho e regua fora da largura de leitura, como a Column do
+     aba_do_cronograma.dart: só a lista de dias mora nos 720px. Presos
+     na coluna, a régua nascia cortada em tela larga. -->
+<header class="cabecalho">
+	<p class="titulo-pequeno">{planoAnual.titulo}</p>
+<p class="descricao">{planoAnual.descricao}</p>
+</header>
+
+<!-- Regua de meses: rolagem horizontal, padding 12/8, vao de 8. O
+     escolhido acende no metal cheio pelo aria-selected do chip. -->
+<div class="meses" role="tablist" aria-label="Meses" use:rolagemHorizontal>
+	{#each meses as nome, indice}
+		<button
+			id="mes-{indice + 1}"
+			class="chip"
+			type="button"
+			role="tab"
+			aria-selected={mes === indice + 1}
+			onclick={() => escolherMes(indice + 1)}
+		>
+			{nome}
+		</button>
+	{/each}
+</div>
+
+<div class="pagina">
+	<ol class="dias">
+		<li class="contagem">{lidosNoMes} de {diasDoMes.length} dias concluídos em {meses[mes - 1]}</li>
+		{#each diasDoMes as dia (dia.date)}
+			{@const numero = Number(dia.date.split('-')[0])}
+			{@const lido = logado && (marcados[dia.date] ?? false)}
+			{@const aberto = abertos[dia.date] ?? false}
+			<li id="dia-{dia.date}" class={{ cartao: true, dia: true, hoje: dia.date === chaveHoje }}>
+				<button
+					class="resumo"
+					type="button"
+					aria-expanded={aberto}
+					aria-label="Dia {numero}, {dia.label}"
+					onclick={() => (abertos = { ...abertos, [dia.date]: !aberto })}
+				>
+					<span class={{ numero: true, lido }}>{numero}</span>
+					<span class={{ rotulo: true, lido }}>{dia.label}</span>
+					<span class={{ chevron: true, aberto }}><Icone nome="chevronDown" tamanho={16} /></span>
+				</button>
+				{#if aberto}
+					<div class="detalhe">
+						<div class="faixas">
+							{#each botoesDoDia(dia) as botao (botao.href + botao.rotulo)}
+								<a class="botao faixa" href={botao.href}>
+									<Icone nome="bookBible" tamanho={17} />
+									{botao.rotulo}
+								</a>
+							{/each}
+						</div>
+						<button
+							class="botao-quieto marcar"
+							type="button"
+							aria-pressed={lido}
+							title={lido
+								? `Desmarcar ${dia.label}`
+								: logado
+									? `Marcar ${dia.label} como lido`
+									: `Entre na conta para marcar ${dia.label}`}
+							onclick={() => alternar(dia.date, dia.label)}
+						>
+							<Icone nome={lido ? 'circleCheck' : 'circle'} tamanho={14} />
+							{lido ? 'Dia lido' : 'Marcar como lido'}
+						</button>
+					</div>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+</div>
+
+{#if convite}
+	<!-- Aviso do convite (mostrarAviso): superfície alta, fio do metal
+	     cheio, raio 12, ação Entrar na cor de destaque. -->
+	<aside class="convite" role="status">
+		<p>{erroDoConvite || 'Entre para marcar a leitura'}</p>
+		<button class="botao-quieto" type="button" disabled={entrando} onclick={entrarEMarcar}>
+			Entrar
+		</button>
+		<button
+			class="convite-fechar"
+			type="button"
+			aria-label="Fechar aviso"
+			onclick={() => (convite = null)}
+		>
+			<Icone nome="xmark" tamanho={16} />
+		</button>
+	</aside>
+{/if}
+
+<style>
+	/* A pagina do cronograma nao usa o respiro generico: cada bloco
+	   carrega o padding do Flutter. */
+	.pagina {
+		padding: 0 0 112px;
+	}
+
+	/* TabBar no rodapé da AppBar: largura cheia, fora dos 720px. */
+	.abas {
+		display: flex;
+	}
+	.aba {
+		flex: 1;
+		display: grid;
+		place-items: center;
+		min-height: 48px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--texto-suave);
+		text-decoration: none;
+		border-bottom: 2px solid transparent;
+	}
+	.aba.ativa {
+		color: var(--metal-claro);
+		border-bottom-color: var(--metal);
+	}
+	.aba:hover {
+		background: rgb(from var(--metal) r g b / 0.05);
+	}
+	.aba:active {
+		background: rgb(from var(--metal) r g b / 0.12);
+	}
+
+	.cabecalho {
+		padding: 12px 16px 0;
+	}
+	.titulo-pequeno {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--texto-suave);
+	}
+	.descricao {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.45;
+		color: var(--texto-suave);
+	}
+
+	/* A barra fina fica à vista: escondida, em tela larga nada dizia
+	   que a régua rolava. Arrastar com o mouse também rola
+	   (rolagemHorizontal), daí o cursor de mão. */
+	.meses {
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		padding: 8px 12px;
+		scrollbar-width: thin;
+		cursor: grab;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	.meses:active {
+		cursor: grabbing;
+	}
+	.meses .chip {
+		flex: none;
+	}
+
+	.dias {
+		list-style: none;
+		margin: 0;
+		padding: 12px 16px 32px;
+		display: grid;
+		gap: 10px;
+	}
+	.contagem {
+		padding-bottom: 6px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--texto-suave);
+	}
+
+	/* Cartao de dia (cartao_de_dia.dart): padding 14/12/14/4,
+	   hoje com fio primary cheio de 1.6. */
+	.dia {
+		padding: 12px 14px 4px;
+		transition:
+			background-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+			box-shadow 140ms cubic-bezier(0.33, 1, 0.68, 1);
+	}
+	/* Hover metal do cartão de dia tocável (TabernaculoHoverMetal). */
+	.dia:hover {
+		background-image: linear-gradient(
+			rgb(from var(--metal) r g b / 0.05),
+			rgb(from var(--metal) r g b / 0.05)
+		);
+		box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.65);
+	}
+	.dia:active {
+		background-image: linear-gradient(
+			rgb(from var(--metal) r g b / 0.12),
+			rgb(from var(--metal) r g b / 0.12)
+		);
+		box-shadow: inset 0 0 0 1px rgb(from var(--metal) r g b / 0.9);
+	}
+	.dia.hoje {
+		border: 1.6px solid var(--metal);
+	}
+	.resumo {
+		display: flex;
+		align-items: flex-start;
+		width: 100%;
+		min-height: 48px;
+		padding: 0;
+		border: 0;
+		border-radius: 10px;
+		background: transparent;
+		color: var(--texto);
+		text-align: left;
+		cursor: pointer;
+	}
+	.numero {
+		min-width: 34px;
+		margin-right: 8px;
+		font-family: 'Cinzel', serif;
+		font-size: 19px;
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--metal);
+	}
+	.numero.lido {
+		color: var(--metal-claro);
+	}
+	/* bodyMedium do dia: desfaz o labelSmall global de .rotulo, cuja
+	   caixa-alta vazava para o resumo do dia. */
+	.rotulo {
+		flex: 1;
+		font-size: 15px;
+		font-weight: 400;
+		line-height: 1.45;
+		letter-spacing: normal;
+		text-transform: none;
+		color: var(--texto);
+	}
+	.rotulo.lido {
+		color: var(--texto-suave);
+		text-decoration: line-through;
+	}
+	.chevron {
+		padding: 6px 0 0 8px;
+		color: var(--metal);
+		transition: transform 0.22s ease-out;
+	}
+	.chevron.aberto {
+		transform: rotate(180deg);
+	}
+
+	.detalhe {
+		margin: 10px 0 0 42px;
+	}
+	.faixas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.faixa {
+		text-decoration: none;
+	}
+	.marcar {
+		margin-top: 4px;
+		margin-left: -8px;
+		padding: 8px;
+	}
+	.convite {
+		position: fixed;
+		left: 16px;
+		right: 16px;
+		bottom: calc(96px + env(safe-area-inset-bottom));
+		z-index: 11;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: min(calc(100% - 32px), 688px);
+		margin: 0 auto;
+		padding: 8px 8px 8px 16px;
+		border: 1px solid var(--traco);
+		border-radius: 12px;
+		background: var(--superficie-alta);
+		color: var(--texto);
+		font-size: 14px;
+	}
+	.convite p {
+		flex: 1;
+		margin: 0;
+	}
+	.convite-fechar {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: var(--metal);
+		cursor: pointer;
+	}
+	.convite-fechar:hover {
+		background: rgb(from var(--metal) r g b / 0.05);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.chevron {
+			transition: none;
+		}
+	}
+</style>

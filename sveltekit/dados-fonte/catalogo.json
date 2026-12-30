@@ -1,0 +1,386 @@
+[
+	{
+		"slug": "um_catecismo_puritano",
+		"titulo": "Um Catecismo Puritano",
+		"subtitulo": "A fé cristã em 82 perguntas e respostas",
+		"secao": "livros",
+		"capa": "/capas/capa_um_catecismo_puritano.webp",
+		"tema": "Puritanos"
+	},
+	{
+		"slug": "confissao_de_fe_batista_de_1689",
+		"titulo": "A Confissão de Fé Batista de 1689",
+		"subtitulo": "Os 32 capítulos, com o prefácio de Spurgeon",
+		"secao": "livros",
+		"capa": "/capas/capa_confissao_de_fe_batista_de_1689.webp",
+		"tema": "Puritanos"
+	},
+	{
+		"slug": "o_santo_e_o_seu_salvador",
+		"titulo": "O Santo e o Seu Salvador",
+		"subtitulo": "O progresso da alma no conhecimento de Jesus",
+		"secao": "livros",
+		"capa": "/capas/capa_o_santo_e_o_seu_salvador.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "pedras_lisas_tiradas_de_antigos_riachos",
+		"titulo": "Pedras Lisas Tiradas de Antigos Riachos",
+		"subtitulo": "Sentenças escolhidas das obras de Thomas Brooks",
+		"secao": "livros",
+		"capa": "/capas/capa_pedras_lisas_tiradas_de_antigos_riachos.webp",
+		"tema": "Puritanos"
+	},
+	{
+		"slug": "respigas_entre_os_feixes",
+		"titulo": "Respigas entre os Feixes",
+		"subtitulo": "146 meditações curtas para a vida cristã",
+		"secao": "livros",
+		"capa": "/capas/capa_respigas_entre_os_feixes.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "nosso_proprio_hinario",
+		"titulo": "Nosso Próprio Hinário",
+		"subtitulo": "Os 29 salmos e hinos que Spurgeon escreveu, com o prefácio",
+		"secao": "livros",
+		"capa": "/capas/capa_nosso_proprio_hinario.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "conversas_de_joao_lavrador",
+		"titulo": "Conversas de João Lavrador",
+		"subtitulo": "Conselhos simples para gente simples",
+		"secao": "livros",
+		"capa": "/capas/capa_conversas_de_joao_lavrador.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "tesouro_de_davi",
+		"titulo": "Tesouro de Davi",
+		"subtitulo": "Spurgeon sobre os Salmos, menos o 119, que está no Alfabeto de Ouro",
+		"secao": "livros",
+		"capa": "/capas/capa_tesouro_de_davi.webp",
+		"tema": "Estudo bíblico"
+	},
+	{
+		"slug": "penas_para_flechas",
+		"titulo": "Penas para Flechas",
+		"subtitulo": "Ilustrações para pregadores e mestres, de A a Z",
+		"secao": "livros",
+		"capa": "/capas/capa_penas_para_flechas.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "licoes_aos_meus_alunos",
+		"titulo": "Lições aos Meus Alunos",
+		"subtitulo": "Para ministros e pregadores",
+		"secao": "livros",
+		"capa": "/capas/capa_licoes_aos_meus_alunos.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "tipos_e_emblemas",
+		"titulo": "Tipos e Emblemas",
+		"subtitulo": "Dezesseis sermões sobre figuras da Escritura",
+		"secao": "sermoes",
+		"capa": "/capas/capa_tipos_e_emblemas.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "comentando_e_comentarios",
+		"titulo": "Comentando e Comentários",
+		"subtitulo": "Como expor a Escritura e quais comentários ler",
+		"secao": "livros",
+		"capa": "/capas/capa_comentando_e_comentarios.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "o_tabernaculo_metropolitano_sua_historia_e_obra",
+		"titulo": "O Tabernáculo Metropolitano",
+		"subtitulo": "Sua história e obra, de Keach a Spurgeon",
+		"secao": "livros",
+		"capa": "/capas/capa_o_tabernaculo_metropolitano_sua_historia_e_obra.webp",
+		"tema": "Biografia e história"
+	},
+	{
+		"slug": "as_gloriosas_realizacoes_de_cristo",
+		"titulo": "As Gloriosas Realizações de Cristo",
+		"subtitulo": "O que Cristo realizou por nós",
+		"secao": "sermoes",
+		"capa": "/capas/capa_as_gloriosas_realizacoes_de_cristo.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "a_biblia_e_o_jornal",
+		"titulo": "A Bíblia e o Jornal",
+		"subtitulo": "Notícias de 1878 lidas à luz da Escritura",
+		"secao": "livros",
+		"capa": "/capas/capa_a_biblia_e_o_jornal.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "o_consolador_dos_aflitos",
+		"titulo": "O Consolador dos Aflitos",
+		"subtitulo": "Sete discursos sobre Isaías 61 para os que choram",
+		"secao": "sermoes",
+		"capa": "/capas/capa_o_consolador_dos_aflitos.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "pregadores_excentricos",
+		"titulo": "Pregadores Excêntricos",
+		"subtitulo": "Por que pregadores excêntricos merecem defesa",
+		"secao": "livros",
+		"capa": "/capas/capa_pregadores_excentricos.webp",
+		"tema": "Biografia e história"
+	},
+	{
+		"slug": "a_hora_livre",
+		"titulo": "A Hora Livre",
+		"subtitulo": "Ensaios sobre fé nas situações do dia a dia",
+		"secao": "livros",
+		"capa": "/capas/capa_a_hora_livre.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "retratos_de_joao_lavrador",
+		"titulo": "Retratos de João Lavrador",
+		"subtitulo": "Mais conselhos simples para gente simples",
+		"secao": "livros",
+		"capa": "/capas/capa_retratos_de_joao_lavrador.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "conversas_com_lavradores",
+		"titulo": "Conversas com Lavradores",
+		"subtitulo": "Sermões do campo: arado, semente, ceifa e celeiro",
+		"secao": "sermoes",
+		"capa": "/capas/capa_conversas_com_lavradores.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "flores_de_um_jardim_puritano",
+		"titulo": "Flores de um Jardim Puritano",
+		"subtitulo": "Ilustrações de Thomas Manton, com meditações de Spurgeon",
+		"secao": "livros",
+		"capa": "/capas/capa_flores_de_um_jardim_puritano.webp",
+		"tema": "Puritanos"
+	},
+	{
+		"slug": "esbocos_de_sermoes",
+		"titulo": "Esboços de Sermões",
+		"subtitulo": "264 esboços sobre textos bíblicos",
+		"secao": "sermoes",
+		"capa": "/capas/capa_esbocos_de_sermoes.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "somente_pela_graca",
+		"titulo": "Somente pela Graça",
+		"subtitulo": "Uma palavra sincera a quem busca a salvação pelo Senhor Jesus Cristo",
+		"secao": "livros",
+		"capa": "/capas/capa_somente_pela_graca.webp",
+		"tema": "Salvação"
+	},
+	{
+		"slug": "alfabeto_de_ouro",
+		"titulo": "Alfabeto de Ouro",
+		"subtitulo": "Comentário devocional ao Salmo 119, letra por letra",
+		"secao": "livros",
+		"capa": "/capas/capa_alfabeto_de_ouro.webp",
+		"tema": "Estudo bíblico"
+	},
+	{
+		"slug": "segundo_a_promessa",
+		"titulo": "Segundo a Promessa",
+		"subtitulo": "O modo do Senhor tratar o seu povo escolhido",
+		"secao": "livros",
+		"capa": "/capas/capa_segundo_a_promessa.webp",
+		"tema": "Salvação"
+	},
+	{
+		"slug": "os_saleiros",
+		"titulo": "Os Saleiros",
+		"subtitulo": "Provérbios e sentenças curtas para a vida cristã",
+		"secao": "livros",
+		"capa": "/capas/capa_os_saleiros.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "ao_redor_do_portao_estreito",
+		"titulo": "Ao Redor do Portão Estreito",
+		"subtitulo": "Uma conversa amiga com quem busca a salvação",
+		"secao": "livros",
+		"capa": "/capas/capa_ao_redor_do_portao_estreito.webp",
+		"tema": "Salvação"
+	},
+	{
+		"slug": "sermoes_em_velas",
+		"titulo": "Sermões em Velas",
+		"subtitulo": "Duas conferências sobre as lições de uma vela comum",
+		"secao": "sermoes",
+		"capa": "/capas/capa_sermoes_em_velas.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "memorias_de_stambourne",
+		"titulo": "Memórias de Stambourne",
+		"subtitulo": "A aldeia da infância e a igreja do avô",
+		"secao": "livros",
+		"capa": "/capas/capa_memorias_de_stambourne.webp",
+		"tema": "Biografia e história"
+	},
+	{
+		"slug": "o_maior_combate_do_mundo",
+		"titulo": "O Maior Combate do Mundo",
+		"subtitulo": "A última conferência de Spurgeon aos pastores",
+		"secao": "livros",
+		"capa": "/capas/capa_o_maior_combate_do_mundo.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "mensagens_a_multidao",
+		"titulo": "Mensagens à Multidão",
+		"subtitulo": "Doze sermões escolhidos pelo próprio Spurgeon",
+		"secao": "sermoes",
+		"capa": "/capas/capa_mensagens_a_multidao.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "o_fio_do_labirinto",
+		"titulo": "O Fio do Labirinto",
+		"subtitulo": "Uma voz em favor da fé honesta",
+		"secao": "livros",
+		"capa": "/capas/capa_o_fio_do_labirinto.webp",
+		"tema": "Salvação"
+	},
+	{
+		"slug": "o_evangelho_do_reino",
+		"titulo": "O Evangelho do Reino",
+		"subtitulo": "Uma exposição popular do Evangelho de Mateus",
+		"secao": "livros",
+		"capa": "/capas/capa_o_evangelho_do_reino.webp",
+		"tema": "Estudo bíblico"
+	},
+	{
+		"slug": "o_pastor_em_oracao",
+		"titulo": "O Pastor em Oração",
+		"subtitulo": "Vinte e seis orações públicas, de 1877 a 1887",
+		"secao": "livros",
+		"capa": "/capas/capa_o_pastor_em_oracao.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "a_arte_de_ilustrar",
+		"titulo": "A Arte de Ilustrar",
+		"subtitulo": "Cinco conferências sobre a arte de ilustrar",
+		"secao": "livros",
+		"capa": "/capas/capa_a_arte_de_ilustrar.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "o_ganhador_de_almas",
+		"titulo": "O Ganhador de Almas",
+		"subtitulo": "Como conduzir os pecadores ao Salvador",
+		"secao": "livros",
+		"capa": "/capas/capa_o_ganhador_de_almas.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "ate_que_ele_venha",
+		"titulo": "Até que Ele Venha",
+		"subtitulo": "Meditações e discursos para a Ceia do Senhor",
+		"secao": "sermoes",
+		"capa": "/capas/capa_ate_que_ele_venha.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "conselhos_aos_obreiros_cristaos",
+		"titulo": "Conselhos aos Obreiros Cristãos",
+		"subtitulo": "Dezenove discursos para quem trabalha na seara",
+		"secao": "livros",
+		"capa": "/capas/capa_conselhos_aos_obreiros_cristaos.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "flechas_farpadas",
+		"titulo": "Flechas Farpadas",
+		"subtitulo": "Ilustrações e histórias dos sermões, em ordem alfabética",
+		"secao": "livros",
+		"capa": "/capas/capa_flechas_farpadas.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "nos_nos_esforcamos",
+		"titulo": "Nós nos Esforçamos",
+		"subtitulo": "Palavras aos jovens que servem a Cristo",
+		"secao": "livros",
+		"capa": "/capas/capa_nos_nos_esforcamos.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "autobiografia",
+		"titulo": "Autobiografia",
+		"subtitulo": "Diário, cartas e registros de C. H. Spurgeon",
+		"secao": "livros",
+		"capa": "/capas/capa_autobiografia.webp",
+		"tema": "Biografia e história"
+	},
+	{
+		"slug": "pescadores_de_criancas",
+		"titulo": "Pescadores de Crianças",
+		"subtitulo": "Para pais e mestres",
+		"secao": "livros",
+		"capa": "/capas/capa_pescadores_de_criancas.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "cristo_no_antigo_testamento",
+		"titulo": "Cristo no Antigo Testamento",
+		"subtitulo": "Sessenta sermões sobre os tipos e as profecias do Messias",
+		"secao": "sermoes",
+		"capa": "/capas/capa_cristo_no_antigo_testamento.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "um_ministerio_completo",
+		"titulo": "Um Ministério Completo",
+		"subtitulo": "Doze discursos aos pastores nas conferências do Colégio",
+		"secao": "livros",
+		"capa": "/capas/capa_um_ministerio_completo.webp",
+		"tema": "Pregação e ministério"
+	},
+	{
+		"slug": "apenas_uma_reuniao_de_oracao",
+		"titulo": "Apenas uma Reunião de Oração",
+		"subtitulo": "Quarenta discursos nas reuniões de oração do Tabernáculo",
+		"secao": "sermoes",
+		"capa": "/capas/capa_apenas_uma_reuniao_de_oracao.webp",
+		"tema": "Sermões"
+	},
+	{
+		"slug": "quadros_do_peregrino",
+		"titulo": "Quadros do Peregrino",
+		"subtitulo": "Conferências sobre O Peregrino, de John Bunyan",
+		"secao": "livros",
+		"capa": "/capas/capa_quadros_do_peregrino.webp",
+		"tema": "Puritanos"
+	},
+	{
+		"slug": "oracoes_de_spurgeon",
+		"titulo": "As Orações de C. H. Spurgeon",
+		"subtitulo": "Vinte e seis orações públicas e um sermão sobre a oração",
+		"secao": "livros",
+		"capa": "/capas/capa_oracoes_de_spurgeon.webp",
+		"tema": "Vida cristã"
+	},
+	{
+		"slug": "cartas_de_spurgeon",
+		"titulo": "Cartas de Spurgeon",
+		"subtitulo": "Cartas à família e aos amigos, de 1850 a 1892",
+		"secao": "livros",
+		"capa": "/capas/capa_cartas_de_spurgeon.webp",
+		"tema": "Biografia e história"
+	}
+]
