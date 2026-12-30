@@ -58,6 +58,7 @@ class Estado extends ChangeNotifier {
   static const _kSetasDoRodape = 'setas_do_rodape';
   static const _kTodosOsTextosOffline = 'todos_os_textos_offline';
   static const _kLetraVermelha = 'letra_vermelha';
+  static const _kBibliotecaEmBlocos = 'biblioteca_em_blocos';
   static const _kComentarioNoTexto = 'comentario_no_texto';
   static const _kLembretesAtivos = 'lembretes_ativos';
   static const _kLembretesAlteradosEm = 'lembretes_alterados_em';
@@ -147,6 +148,10 @@ class Estado extends ChangeNotifier {
 
   /// Claro, escuro ou o do aparelho. Padrão: o do aparelho.
   ModoDoTema _modoDoTema = ModoDoTema.sistema;
+
+  /// A estante da Biblioteca em blocos (grade de capas) em vez da lista
+  /// vertical. Uma escolha só, valendo em Livros, Revistas e Sermões.
+  bool _bibliotecaEmBlocos = false;
 
   /// A primeira visita ainda não dispensou o cartão "Como usar" da Hoje.
   bool _ajudaDispensada = false;
@@ -328,6 +333,7 @@ class Estado extends ChangeNotifier {
     _todosOsTextosOffline = _prefs.getBool(_kTodosOsTextosOffline) ?? false;
 
     _letraVermelha = _prefs.getBool(_kLetraVermelha) ?? true;
+    _bibliotecaEmBlocos = _prefs.getBool(_kBibliotecaEmBlocos) ?? false;
 
     _comentarioNoTexto = _prefs.getBool(_kComentarioNoTexto) ?? false;
 
@@ -458,6 +464,15 @@ class Estado extends ChangeNotifier {
     _modoDoTema = novo;
     notifyListeners();
     await _prefs.setString(chaveModoDoTema, novo.chave);
+  }
+
+  bool get bibliotecaEmBlocos => _bibliotecaEmBlocos;
+
+  Future<void> definirBibliotecaEmBlocos(bool novo) async {
+    if (novo == _bibliotecaEmBlocos) return;
+    _bibliotecaEmBlocos = novo;
+    notifyListeners();
+    await _prefs.setBool(_kBibliotecaEmBlocos, novo);
   }
 
   // --- lembretes diários ---------------------------------------------------- //

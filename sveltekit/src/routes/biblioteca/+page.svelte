@@ -15,6 +15,16 @@
 	let extrasLigados = $state(false);
 	let planos = $state<PlanoDoUsuario[]>([]);
 	let folhaTemas = $state<HTMLDialogElement | null>(null);
+	// Lista vertical ou blocos: uma escolha só, guardada no aparelho,
+	// valendo em Livros, Revistas e Sermões.
+	let emBlocos = $state(false);
+	$effect(() => {
+		emBlocos = localStorage.getItem('tabernaculo:biblioteca-em-blocos') === '1';
+	});
+	function alternarBlocos() {
+		emBlocos = !emBlocos;
+		localStorage.setItem('tabernaculo:biblioteca-em-blocos', emBlocos ? '1' : '0');
+	}
 	let copiado = $state('');
 
 	$effect(() => {
@@ -173,6 +183,17 @@
 				{/if}
 			</div>
 
+			<button
+				class="botao-filtro"
+				type="button"
+				aria-pressed={emBlocos}
+				aria-label={emBlocos ? 'Ver em lista' : 'Ver em blocos'}
+				title={emBlocos ? 'Ver em lista' : 'Ver em blocos'}
+				onclick={alternarBlocos}
+			>
+				<Icone nome={emBlocos ? 'listUl' : 'tableCellsLarge'} tamanho={24} />
+			</button>
+
 			{#if secao === 'livros'}
 				<button
 					class="botao-filtro"
@@ -195,7 +216,7 @@
 		{/if}
 
 		{#if obras.length}
-			<div class="lista-obras">
+			<div class={{ "lista-obras": true, "em-blocos": emBlocos }}>
 				{#each obras as obra (obra.slug)}
 					<article class="cartao-obra">
 						<a class="conteudo-obra" href="{base}/biblioteca/{obra.slug}">
@@ -412,6 +433,41 @@
 		display: grid;
 		gap: 12px;
 		margin-top: 8px;
+	}
+	/* Em blocos: grade de capas, duas colunas no celular e mais em tela
+	   larga, capa grande no centro e sem o subtítulo. */
+	.lista-obras.em-blocos {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	}
+	.lista-obras.em-blocos .conteudo-obra {
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding: 16px;
+	}
+	.lista-obras.em-blocos .capa {
+		width: 110px;
+		height: 146px;
+	}
+	.lista-obras.em-blocos .subtitulo-obra {
+		display: none;
+	}
+	.lista-obras.em-blocos .textos-obra {
+		padding-bottom: 0;
+		justify-items: center;
+	}
+	.lista-obras.em-blocos .textos-obra strong {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	.lista-obras.em-blocos .compartilhar {
+		position: absolute;
+		top: 4px;
+		right: 4px;
+		margin: 0;
 	}
 
 	/* TabernaculoCartaoDaObra: Card padding 16, capa 104, vão de 14,

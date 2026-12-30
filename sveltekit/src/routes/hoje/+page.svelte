@@ -305,8 +305,7 @@
 				</div>
 			</div>
 			<!-- Sem conta o progresso não aparece, mas guarda a altura: o
-			     cartão fica do tamanho do de quem tem conta, com os blocos
-			     visíveis espalhados por ela. -->
+			     cartão fica do tamanho do de quem tem conta. -->
 			<div class="progresso" aria-hidden={!usuario} inert={!usuario}>
 				<hr class="filete-metal" />
 				<div class="progresso-linha">
@@ -545,24 +544,12 @@
 		color: var(--metal-claro);
 		font-weight: 600;
 	}
-	/* Sem conta: o progresso invisível define a altura e os blocos
-	   visíveis se espalham por ela, sem vazio morto embaixo. */
+	/* Sem conta: o progresso invisível, no fluxo, guarda a altura do
+	   cartão de quem tem conta. Nada de absoluto aqui: a altura do
+	   cartão era só a do progresso, e os botões da leitura vazavam
+	   por cima dos cartões de baixo. */
 	.leitura-hoje.sem-conta .progresso {
 		visibility: hidden;
-	}
-	.leitura-hoje.sem-conta .leitura-visivel {
-		position: absolute;
-		inset: 20px;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-	}
-	.leitura-hoje.sem-conta .espaco {
-		display: block;
-		flex: 1;
-	}
-	.leitura-hoje.sem-conta .faixas {
-		margin-top: 0;
 	}
 	.leitura-hoje .filete-metal {
 		margin: 0 0 12px;

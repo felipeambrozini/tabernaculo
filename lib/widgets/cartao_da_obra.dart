@@ -19,6 +19,7 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
     this.aoCompartilhar,
     this.compacto = false,
     this.capaQueVoa = false,
+    this.emBlocos = false,
   });
 
   final ObraDaBiblioteca obra;
@@ -37,12 +38,87 @@ class TabernaculoCartaoDaObra extends StatelessWidget {
   /// fora deles a mesma obra pode aparecer duas vezes na árvore.
   final bool capaQueVoa;
 
+  /// Na grade da estante: capa grande no centro, título em até duas
+  /// linhas e a contagem, sem o subtítulo.
+  final bool emBlocos;
+
   @override
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final leitura = EscopoDoEstado.de(context).leituraDeLivros;
     final lidos = leitura.quantosLidos(obra.slug);
+
+    if (emBlocos) {
+      return TabernaculoHoverMetal(
+        child: Card(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: aoAbrir,
+                  child: Padding(
+                    padding: const EdgeInsets.all(
+                      TabernaculoEspacamento.sp16,
+                    ),
+                    child: Column(
+                      children: [
+                        ExcludeSemantics(
+                          child: TabernaculoCapaDeObra(
+                            titulo: obra.titulo,
+                            capa: obra.capa,
+                            alturaBase: 140,
+                            tagHero: capaQueVoa ? 'capa-${obra.slug}' : null,
+                          ),
+                        ),
+                        const SizedBox(height: TabernaculoEspacamento.sp12),
+                        Text(
+                          obra.titulo,
+                          style: tema.titleMedium,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: TabernaculoEspacamento.sp4),
+                        if (obra.totalDeCapitulos > 0)
+                          ListenableBuilder(
+                            listenable: Nuvem.instancia,
+                            builder: (context, _) {
+                              final logado = Nuvem.instancia.logado;
+                              return _Progresso(
+                                lidos: logado ? lidos : 0,
+                                total: obra.totalDeCapitulos,
+                                comecou:
+                                    logado &&
+                                    leitura.posicaoDe(obra.slug) != null,
+                                centrado: true,
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (aoCompartilhar != null)
+                Positioned(
+                  top: TabernaculoEspacamento.sp4,
+                  right: TabernaculoEspacamento.sp4,
+                  child: IconButton(
+                    tooltip: 'Compartilhar ${obra.titulo}',
+                    icon: FaIcon(
+                      FontAwesomeIcons.shareNodes,
+                      color: cor.primary,
+                    ),
+                    onPressed: aoCompartilhar,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
 
     // Hover sóbrio no computador: fio do metal e leve clareada, sem sombra
     // nem elevação.
@@ -130,11 +206,13 @@ class _Progresso extends StatelessWidget {
     required this.lidos,
     required this.total,
     required this.comecou,
+    this.centrado = false,
   });
 
   final int lidos;
   final int total;
   final bool comecou;
+  final bool centrado;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +222,9 @@ class _Progresso extends StatelessWidget {
         ? 'Leitura começada'
         : '$total capítulos';
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: centrado
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         // Trilho vazio num livro não aberto lia como "0% feito": só aparece
         // quando há o que medir.
@@ -152,7 +232,11 @@ class _Progresso extends StatelessWidget {
           TabernaculoProgressoFino(valor: lidos / total),
           const SizedBox(height: TabernaculoEspacamento.sp6),
         ],
-        Text(legenda, style: Theme.of(context).textTheme.labelMedium),
+        Text(
+          legenda,
+          style: Theme.of(context).textTheme.labelMedium,
+          textAlign: centrado ? TextAlign.center : null,
+        ),
       ],
     );
   }

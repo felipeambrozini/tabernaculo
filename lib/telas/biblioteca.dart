@@ -124,6 +124,10 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
     final semResultados = obras.isEmpty && termo.isNotEmpty;
     // A primeira linha da lista diz o tema escolhido, quando há um.
     final cabeca = tema != null ? 1 : 0;
+    // Lista vertical ou blocos: uma escolha só, guardada no Estado,
+    // valendo em Livros, Revistas e Sermões.
+    final estado = EscopoDoEstado.de(context);
+    final emBlocos = estado.bibliotecaEmBlocos;
     final nomeDaBusca = switch (secao) {
       SecaoDaBiblioteca.revistas => 'Buscar revista',
       SecaoDaBiblioteca.sermoes => 'Buscar sermão',
@@ -157,6 +161,18 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                     },
                   ),
                 ),
+                const SizedBox(width: TabernaculoEspacamento.sp4),
+                IconButton(
+                  tooltip: emBlocos ? 'Ver em lista' : 'Ver em blocos',
+                  icon: FaIcon(
+                    emBlocos
+                        ? FontAwesomeIcons.listUl
+                        : FontAwesomeIcons.tableCellsLarge,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  onPressed: () =>
+                      estado.definirBibliotecaEmBlocos(!emBlocos),
+                ),
                 if (comFiltro) ...[
                   const SizedBox(width: TabernaculoEspacamento.sp4),
                   TabernaculoBotaoDeTema(
@@ -172,77 +188,143 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
             // digitar com resultados não refaz a lista nem repete a cascata.
             child: TabernaculoTroca(
               milissegundos: 180,
-              child: ListView.separated(
-                key: ValueKey(
-                  '${secao?.name ?? 'todas'}-'
-                  '${semResultados ? 'estante-vazia' : 'estante-lista'}',
-                ),
-                padding: const EdgeInsets.fromLTRB(
-                  TabernaculoEspacamento.sp16,
-                  TabernaculoEspacamento.sp8,
-                  TabernaculoEspacamento.sp16,
-                  TabernaculoEspacamento.sp32,
-                ),
-                itemCount: obras.length + cabeca + (semResultados ? 1 : 0),
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: TabernaculoEspacamento.sp12),
-                itemBuilder: (context, indice) {
-                  if (tema != null && indice == 0) {
-                    return TabernaculoTemaEscolhido(
-                      tema: tema,
-                      // O total do tema, não o que sobrou da busca: a linha é
-                      // uma região viva, e a contagem filtrada a faria
-                      // reanunciar a cada tecla digitada.
-                      quantos: doTema.length,
-                      aoVerTodos: () => setState(() => _tema = null),
-                    );
-                  }
-                  if (semResultados && indice == cabeca) {
-                    // A busca que zera a estante precisa ser ouvida por quem
-                    // digita, mas o rótulo é fixo: com o termo dentro dele, a
-                    // região viva repetiria a frase a cada letra.
-                    return Semantics(
-                      liveRegion: true,
-                      label: 'Nenhum livro encontrado',
-                      excludeSemantics: true,
-                      child: Text(
-                        tema == null
-                            ? 'Nenhum livro com "$termo"'
-                            : 'Nenhum livro com "$termo" em ${tema.nome}',
-                        style: Theme.of(context).textTheme.bodyMedium,
+              child: emBlocos && obras.isNotEmpty
+                  ? _gradeDeBlocos(context, obras, tema, doTema.length)
+                  : ListView.separated(
+                  key: ValueKey(
+                    '${secao?.name ?? 'todas'}-'
+                    '${semResultados ? 'estante-vazia' : 'estante-lista'}',
+                  ),
+                  padding: const EdgeInsets.fromLTRB(
+                    TabernaculoEspacamento.sp16,
+                    TabernaculoEspacamento.sp8,
+                    TabernaculoEspacamento.sp16,
+                    TabernaculoEspacamento.sp32,
+                  ),
+                  itemCount: obras.length + cabeca + (semResultados ? 1 : 0),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: TabernaculoEspacamento.sp12),
+                  itemBuilder: (context, indice) {
+                    if (tema != null && indice == 0) {
+                      return TabernaculoTemaEscolhido(
+                        tema: tema,
+                        // O total do tema, não o que sobrou da busca: a linha é
+                        // uma região viva, e a contagem filtrada a faria
+                        // reanunciar a cada tecla digitada.
+                        quantos: doTema.length,
+                        aoVerTodos: () => setState(() => _tema = null),
+                      );
+                    }
+                    if (semResultados && indice == cabeca) {
+                      // A busca que zera a estante precisa ser ouvida por quem
+                      // digita, mas o rótulo é fixo: com o termo dentro dele, a
+                      // região viva repetiria a frase a cada letra.
+                      return Semantics(
+                        liveRegion: true,
+                        label: 'Nenhum livro encontrado',
+                        excludeSemantics: true,
+                        child: Text(
+                          tema == null
+                              ? 'Nenhum livro com "$termo"'
+                              : 'Nenhum livro com "$termo" em ${tema.nome}',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      );
+                    }
+                    final posicao = indice - cabeca;
+                    final obra = obras[posicao];
+                    // Obra sem capítulos declarados ocupa a seção sem
+                    // abrir sumário nem compartilhar link que não existe. A
+                    // revista e os púlpitos abrem pelo original em inglês,
+                    // só nesta estante dividida.
+                    final semTexto = obra.totalDeCapitulos == 0;
+                    // Cascata só na primeira aparição de cada cartão, com o
+                    // atraso limitado à primeira tela: voltar, rolar, filtrar e
+                    // buscar não repetem.
+                    return TabernaculoEntrada(
+                      chaveDeEntrada: 'biblioteca-${obra.slug}',
+                      indice: posicao > 6 ? 0 : posicao,
+                      child: TabernaculoCartaoDaObra(
+                        obra: obra,
+                        capaQueVoa: !semTexto,
+                        aoAbrir: semTexto
+                            ? null
+                            : () => context.push('/biblioteca/${obra.slug}'),
+                        aoCompartilhar: semTexto
+                            ? null
+                            : () => compartilharBiblioteca(obra),
                       ),
                     );
-                  }
-                  final posicao = indice - cabeca;
-                  final obra = obras[posicao];
-                  // Obra sem capítulos declarados ocupa a seção sem
-                  // abrir sumário nem compartilhar link que não existe. A
-                  // revista e os púlpitos abrem pelo original em inglês,
-                  // só nesta estante dividida.
-                  final semTexto = obra.totalDeCapitulos == 0;
-                  // Cascata só na primeira aparição de cada cartão, com o
-                  // atraso limitado à primeira tela: voltar, rolar, filtrar e
-                  // buscar não repetem.
-                  return TabernaculoEntrada(
-                    chaveDeEntrada: 'biblioteca-${obra.slug}',
-                    indice: posicao > 6 ? 0 : posicao,
-                    child: TabernaculoCartaoDaObra(
-                      obra: obra,
-                      capaQueVoa: !semTexto,
-                      aoAbrir: semTexto
-                          ? null
-                          : () => context.push('/biblioteca/${obra.slug}'),
-                      aoCompartilhar: semTexto
-                          ? null
-                          : () => compartilharBiblioteca(obra),
-                    ),
-                  );
-                },
-              ),
+                  },
+                ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// A estante em blocos: grade de capas, duas colunas no celular e mais
+  /// em tela larga, com a cabeça do tema acima quando há um escolhido.
+  Widget _gradeDeBlocos(
+    BuildContext context,
+    List<ObraDaBiblioteca> obras,
+    TemaDaBiblioteca? tema,
+    int quantosDoTema,
+  ) {
+    final grade = GridView.builder(
+      key: const ValueKey('estante-blocos'),
+      padding: const EdgeInsets.fromLTRB(
+        TabernaculoEspacamento.sp16,
+        TabernaculoEspacamento.sp8,
+        TabernaculoEspacamento.sp16,
+        TabernaculoEspacamento.sp32,
+      ),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 240,
+        mainAxisExtent: 340,
+        mainAxisSpacing: TabernaculoEspacamento.sp12,
+        crossAxisSpacing: TabernaculoEspacamento.sp12,
+      ),
+      itemCount: obras.length,
+      itemBuilder: (context, posicao) {
+        final obra = obras[posicao];
+        final semTexto = obra.totalDeCapitulos == 0;
+        return TabernaculoEntrada(
+          chaveDeEntrada: 'biblioteca-${obra.slug}',
+          indice: posicao > 6 ? 0 : posicao,
+          child: TabernaculoCartaoDaObra(
+            obra: obra,
+            emBlocos: true,
+            capaQueVoa: !semTexto,
+            aoAbrir: semTexto
+                ? null
+                : () => context.push('/biblioteca/${obra.slug}'),
+            aoCompartilhar: semTexto
+                ? null
+                : () => compartilharBiblioteca(obra),
+          ),
+        );
+      },
+    );
+    if (tema == null) return grade;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TabernaculoEspacamento.sp16,
+            TabernaculoEspacamento.sp8,
+            TabernaculoEspacamento.sp16,
+            0,
+          ),
+          child: TabernaculoTemaEscolhido(
+            tema: tema,
+            quantos: quantosDoTema,
+            aoVerTodos: () => setState(() => _tema = null),
+          ),
+        ),
+        Expanded(child: grade),
+      ],
     );
   }
 

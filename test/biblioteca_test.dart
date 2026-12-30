@@ -613,6 +613,25 @@ void main() {
       );
     });
 
+    testWidgets('o botão ao lado da busca troca lista por blocos em todas', (
+      tester,
+    ) async {
+      final estado = await abrir(tester, '/biblioteca');
+      expect(find.byType(ListView), findsWidgets);
+      expect(estado.bibliotecaEmBlocos, isFalse);
+
+      await tester.tap(find.byTooltip('Ver em blocos').first);
+      await tester.pumpAndSettle();
+      expect(estado.bibliotecaEmBlocos, isTrue);
+      expect(find.byType(GridView), findsWidgets);
+
+      // A escolha vale também em Sermões, sem tocar de novo.
+      await tester.tap(find.text('Sermões'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GridView), findsWidgets);
+      expect(find.byTooltip('Ver em lista'), findsWidgets);
+    });
+
     testWidgets('a busca filtra a estante pelo título enquanto se digita', (
       tester,
     ) async {
