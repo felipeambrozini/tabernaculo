@@ -37,7 +37,7 @@ jobs:
           java-version: "25"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
       - run: npm install --global firebase-tools
       - run: npm --prefix test_regras ci
       - run: npm --prefix test_regras test
@@ -74,7 +74,7 @@ jobs:
       # fixo ele herdava a versão do runner, que muda sem aviso.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
       # O mesmo gate do dart.yml e do distribute-android.yml, antes de
       # publicar: os workflows rodam em paralelo no mesmo push, então sem
       # este passo um erro do analyzer não impedia o deploy do site.
