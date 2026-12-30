@@ -104,10 +104,10 @@ test('rotas dos dois apps sem cache HTTP, assets imutáveis depois vencem', () =
 	const firebase = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8'));
 	const regras = firebase.hosting.headers;
 	const indice = (fonte) => regras.findIndex((regra) => regra.source === fonte);
-	assert.ok(indice('/tabernaculo-v2/**') > -1);
+	assert.ok(indice('/tabernaculo-flutter/**') > -1);
 	assert.ok(indice('/tabernaculo/**') > -1);
 	// A última regra que casa vence: assets com hash continuam imutáveis.
-	assert.ok(indice('**/assets/**') > indice('/tabernaculo-v2/**'));
+	assert.ok(indice('**/assets/**') > indice('/tabernaculo-flutter/**'));
 });
 
 test('layout nunca montar recarrega uma vez, sem laço', () => {

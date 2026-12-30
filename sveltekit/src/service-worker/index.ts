@@ -7,7 +7,7 @@ const CACHE = `tabernaculo-${version}`;
 // cache depois de abertos, que é o offline que o app atual promete.
 // Todo caminho é relativo ao escopo do service worker, como os do
 // $app/manifest: caminho absoluto (/manifest.webmanifest) resolve para a
-// raiz do domínio, dá 404 fora dela (/tabernaculo-v2/), o addAll rejeita
+// raiz do domínio, dá 404 fora dela (/tabernaculo/), o addAll rejeita
 // inteiro e o service worker nunca instala, o que também mata o convite
 // de instalação do Chrome e trava o cadastro dos lembretes.
 const ROTAS_PRINCIPAIS = new Set(['hoje', 'biblia', 'devocional', 'biblioteca', 'plano']);

@@ -1429,8 +1429,9 @@ que está funcionando.
   `notificacao-tema-claro/escuro.png`.
 - **O SDK precisa ouvir onde está o service worker**: `register` recebe
   `serviceWorkerScriptPath: 'firebase-messaging-sw.js'` — relativo, para
-  resolver contra o `<base href="/tabernaculo/">`. Sem esse argumento o SDK
-  registra por conta própria `/firebase-messaging-sw.js` na **raiz** do
+  resolver contra o `<base href="/tabernaculo-flutter/">`. Sem esse
+  argumento o SDK registra por conta própria `/firebase-messaging-sw.js` na
+  **raiz** do
   domínio, onde o Hosting devolve a página 404 em HTML: o registro falha por
   tipo MIME, o `register` lança e nenhum FID web chega ao Firestore — a
   Function fica sem destinatário e a web inteira some do lembrete.
@@ -1485,8 +1486,10 @@ que está funcionando.
   SDK corrigir o prazo.
 - **Cada aba com a própria URL** (09/08/2026) via `go_router` com
   `StatefulShellRoute.indexedStack`. O Firebase Hosting devolve o index.html
-  para qualquer caminho sob `/tabernaculo/` (rewrite em `firebase.json`), então
-  abrir `/tabernaculo/biblia` direto ou dar F5 funciona sem truque de 404.
+  para qualquer caminho sob `/tabernaculo-flutter/` (rewrite em
+  `firebase.json`), então abrir `/tabernaculo-flutter/biblia` direto ou dar
+  F5 funciona sem truque de 404. O endereço principal, `/tabernaculo/`, é do
+  SvelteKit desde a transição de 30/12/2026.
 - **Chat com URL própria** (16/08/2026): as conversas (`/charles-spurgeon`,
   `/felipe-ambrozini`, que hoje abrem o histórico, com cada conversa em
   `/<slug>/conversa/<id>`) são empurradas por `push` por cima das abas, e a
@@ -1676,8 +1679,10 @@ que está funcionando.
   próprio `lib/telas/faq.dart` (a lista `_perguntas`, sem as perguntas do
   chat), com os dados estruturados `FAQPage`; se o formato da lista mudar a
   ponto de o leitor do script não entender, o deploy para. O `firebase.json`
-  reescreve `/tabernaculo/<rota>` para o arquivo (antes do rewrite do app) e
-  manda `no-cache`; o app abre igual, porque o resto do HTML é o mesmo.
+  reescreve `/tabernaculo-flutter/<rota>` para o arquivo (antes do rewrite do
+  app) e manda `no-cache`; o canonical continua apontando para
+  `/tabernaculo/<rota>`, onde o SvelteKit serve a mesma página
+  pré-renderizada.
   `tool/paginas_estaticas.test.mjs` confere o leitor, o sitemap e os
   rewrites, e roda no `deploy-web.yml` antes do build. A inicial ganhou
   título com os termos de busca (King James 1611, Spurgeon), o `main` do
@@ -2062,9 +2067,13 @@ npm --prefix test_regras test
 
 O site mora em
 `www.felipeambrozini.com.br/tabernaculo/` (Firebase Hosting, não GitHub Pages;
-um nível abaixo da raiz do domínio; o build vai para `public/tabernaculo` e o
-rewrite em `firebase.json` cuida do SPA). O build usa `--base-href
-/tabernaculo/` e as chaves de API vêm dos Secrets do repositório (21
+um nível abaixo da raiz do domínio). Desde a transição de 30/12/2026 esse
+endereço é do SvelteKit (pasta `sveltekit/`, build para `public/tabernaculo`,
+rewrite em `firebase.json` para o `200.html` dele) e o Flutter mora em
+`/tabernaculo-flutter/` (build para `public/tabernaculo-flutter`). Os dois
+sobem no mesmo deploy, porque um deploy do Hosting substitui o site inteiro.
+O build do Flutter usa `--base-href
+/tabernaculo-flutter/` e as chaves de API vêm dos Secrets do repositório (21
 `--dart-define`, ver `.env.example.json` e `SECURITY.md §3.1` — entre elas
 `FIREBASE_API_KEY_WEB`, `AUDIO_BASE_URL`). O deploy usa
 `FIREBASE_SERVICE_ACCOUNT` (JSON da conta de serviço do Firebase) e publica
@@ -2094,11 +2103,14 @@ visitado.
 
 Depois do deploy, `node tool/smoke_web.mjs` (com
 `SMOKE_BUILD_ID=${{ github.sha }}`) espera o SHA do commit aparecer no service
-worker publicado e confere o caminho do app: HTML e metadados, o `load()`
-final do bootstrap sem `serviceWorkerSettings`, manifest PWA,
-`precache_manifest.json` com o `main.dart` hasheado e imutável, o worker com
-push e cache, o rewrite
-`/tabernaculo/api/erro` (GET deve responder 405 JSON) e os arquivos da raiz.
+worker do Flutter publicado e confere os dois apps: o SvelteKit em
+`/tabernaculo/` (HTML, manifest, worker com push e cache, páginas
+pré-renderizadas, worker de despedida do Flutter no mesmo endereço) e o
+Flutter em `/tabernaculo-flutter/` (o `load()` final do bootstrap sem
+`serviceWorkerSettings`, `precache_manifest.json` com o `main.dart` hasheado
+e imutável, o worker com push e cache), o rewrite
+`/tabernaculo/api/erro` (GET deve responder 405 JSON), a despedida do
+`/tabernaculo-v2/` e os arquivos da raiz.
 Falha no job, não numa visita dias depois. Para rodar
 localmente contra outro endereço:
 `SMOKE_BASE_URL=http://localhost:5000 node tool/smoke_web.mjs`.
@@ -2124,7 +2136,18 @@ baixado fica, os caches são do domínio inteiro) e leva as janelas abertas
 para o endereço novo. O PWA instalado no endereço antigo não migra sozinho:
 quem tinha instalado precisa instalar de novo.
 
-Além do build em `public/tabernaculo`, o mesmo passo copia `404.html`,
+O endereço de teste do SvelteKit, `/tabernaculo-v2/`, acabou na transição:
+o passo copia `legado/tabernaculo-v2/` para `public/tabernaculo-v2/`, e o
+`firebase.json` reescreve todo `/tabernaculo-v2/**` para a página de lá, que
+leva ao mesmo caminho em `/tabernaculo/`; o `service-worker.js` de despedida
+desregistra o worker do teste. Em `public/tabernaculo` entra ainda o
+`legado/tabernaculo/firebase-messaging-sw.js`: quem tinha o PWA do Flutter
+em `/tabernaculo/` atualiza para esse worker, que apaga o cache offline do
+Flutter, se desregistra e recarrega já no SvelteKit, sem reinstalar o PWA
+(mesmo escopo, id e start_url no manifesto).
+
+Além dos builds em `public/tabernaculo` e `public/tabernaculo-flutter`, o
+mesmo passo copia `404.html`,
 `robots.txt`, `llms.txt` e `sitemap.xml` para a raiz do `public` — o Hosting só
 olha esses
 arquivos na raiz do domínio, nunca num subcaminho.

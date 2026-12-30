@@ -59,14 +59,14 @@ try {
 // (lib/dados/espelho_do_tema.dart) — localStorage não serve, é invisível para
 // o service worker. Sem espelho (primeira visita, storage limpo), cai no
 // ícone fixo de sempre.
-const ICONE_PADRAO = '/tabernaculo/icons/Icon-192.png';
-const ICONE_CLARO = '/tabernaculo/icons/notificacao-tema-claro.png';
-const ICONE_ESCURO = '/tabernaculo/icons/notificacao-tema-escuro.png';
+const ICONE_PADRAO = '/tabernaculo-flutter/icons/Icon-192.png';
+const ICONE_CLARO = '/tabernaculo-flutter/icons/notificacao-tema-claro.png';
+const ICONE_ESCURO = '/tabernaculo-flutter/icons/notificacao-tema-escuro.png';
 
 async function lerTemaEspelhado() {
   try {
     const cache = await caches.open('devocional-preferencias');
-    const resposta = await cache.match('/tabernaculo/__modo-do-tema');
+    const resposta = await cache.match('/tabernaculo-flutter/__modo-do-tema');
     return resposta ? await resposta.text() : null;
   } catch (_) {
     return null;
@@ -122,8 +122,8 @@ self.addEventListener('notificationclick', (evento) => {
   evento.notification.close();
   const chave = evento.notification.data && evento.notification.data.chave;
   const url = chave
-    ? `/tabernaculo/hoje?lembrete=${chave}`
-    : '/tabernaculo/hoje';
+    ? `/tabernaculo-flutter/hoje?lembrete=${chave}`
+    : '/tabernaculo-flutter/hoje';
 
   evento.waitUntil(
     // includeUncontrolled: sem isto, uma aba aberta antes deste service
@@ -289,7 +289,7 @@ self.addEventListener('activate', (evento) => {
         await Promise.all(
           chaves.map((requisicao) => {
             const caminho = new URL(requisicao.url).pathname;
-            // Navegações (`/tabernaculo/hoje`) não estão no manifesto e são
+            // Navegações (`/tabernaculo-flutter/hoje`) não estão no manifesto e são
             // sobrescritas a cada visita online; delas não se limpa nada.
             const doBuild =
               caminho.includes('/assets/') ||

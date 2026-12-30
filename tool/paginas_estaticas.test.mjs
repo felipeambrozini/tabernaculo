@@ -65,7 +65,7 @@ test('cada página troca título, descrição, canonical, Open Graph e o main', 
     assert.equal(html.match(/<main>/g).length, 1);
     // O app continua abrindo: o resto do index.html vem junto.
     assert.ok(html.includes('flutter_bootstrap.js'));
-    assert.ok(html.includes("register('/tabernaculo/firebase-messaging-sw.js'"));
+    assert.ok(html.includes("register('/tabernaculo-flutter/firebase-messaging-sw.js'"));
     for (const bloco of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       JSON.parse(bloco[1].replaceAll('<\\/', '</'));
     }
@@ -83,15 +83,21 @@ test('o sitemap lista a inicial e cada página, e nada além', () => {
 
 test('o firebase.json reescreve cada página antes do rewrite do app', () => {
   const {rewrites, headers} = JSON.parse(ler('firebase.json')).hosting;
-  const doApp = rewrites.findIndex((r) => r.source === '/tabernaculo/**');
-  for (const {rota} of paginas()) {
-    const indice = rewrites.findIndex(
-      (r) =>
-        r.source === `/tabernaculo/${rota}` &&
-        r.destination === `/tabernaculo/${rota}.html`,
-    );
-    assert.ok(indice >= 0, `falta o rewrite de /tabernaculo/${rota}`);
-    assert.ok(indice < doApp, `o rewrite de ${rota} vem depois do do app`);
+  // Nos dois apps: o SvelteKit em /tabernaculo/ serve a página
+  // pré-renderizada e o Flutter em /tabernaculo-flutter/ a gerada aqui,
+  // sempre antes do rewrite geral de cada um.
+  for (const app of ['/tabernaculo', '/tabernaculo-flutter']) {
+    const doApp = rewrites.findIndex((r) => r.source === `${app}/**`);
+    assert.ok(doApp >= 0, `falta o rewrite geral de ${app}`);
+    for (const {rota} of paginas()) {
+      const indice = rewrites.findIndex(
+        (r) =>
+          r.source === `${app}/${rota}` &&
+          r.destination === `${app}/${rota}.html`,
+      );
+      assert.ok(indice >= 0, `falta o rewrite de ${app}/${rota}`);
+      assert.ok(indice < doApp, `o rewrite de ${app}/${rota} vem depois do do app`);
+    }
   }
   const semCache = headers.find((h) => h.source.includes('@(') && h.source.includes('faq'));
   assert.ok(semCache, 'falta o no-cache das páginas');
