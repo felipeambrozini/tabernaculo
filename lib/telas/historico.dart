@@ -16,18 +16,26 @@ import '../widgets/widgets.dart';
 /// da mais recente à mais antiga, com o título (a primeira pergunta) e a data
 /// da última fala.
 ///
-/// É o que a carta da aba Conversas abre, e de onde
-/// se começa uma conversa nova ou se abre uma antiga. Cada conversa tem o
-/// próprio botão de apagar, e o topo tem o de apagar tudo. Depois da mudança
-/// de uma conversa só por persona, esta tela é onde o usuário escolhe com
-/// qual fio quer continuar.
+/// É o que o botão de histórico do chat abre: a abertura da persona já é
+/// a conversa nova com a caixa de texto, e daqui se abre uma antiga. Cada
+/// conversa tem o próprio botão de apagar, e o topo tem o de apagar tudo.
+/// Depois da mudança de uma conversa só por persona, esta tela é onde o
+/// usuário escolhe com qual fio quer continuar.
 class TelaHistorico extends StatelessWidget {
   const TelaHistorico({super.key, required this.persona});
 
   final Persona persona;
 
-  void _abrirNova(BuildContext context) =>
+  /// Sem conversa nenhuma, o convite volta para a abertura (a conversa
+  /// nova com a caixa de texto) em vez de empurrar outra igual por cima.
+  /// Num link direto para o histórico não há volta, e aí empurra.
+  void _abrirNova(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
       context.push('/${persona.slug}/conversa');
+    }
+  }
 
   void _abrirConversa(BuildContext context, Conversa conversa) =>
       context.push('/${persona.slug}/conversa/${conversa.id}');
@@ -127,12 +135,8 @@ class TelaHistorico extends StatelessWidget {
           ],
         ),
         actions: [
-          if (!esgotada)
-            IconButton(
-              tooltip: 'Nova conversa',
-              icon: const FaIcon(FontAwesomeIcons.commentDots),
-              onPressed: () => _abrirNova(context),
-            ),
+          // Sem botão de nova conversa: a abertura da persona já é a
+          // conversa nova, e o histórico é só para abrir uma antiga.
           // O apagar-tudo fica reservado mesmo sem conversas: sem isto, apagar
           // a última da lista troca AppBar e corpo no mesmo quadro.
           ListenableBuilder(

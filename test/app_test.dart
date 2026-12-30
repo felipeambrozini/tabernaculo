@@ -799,12 +799,13 @@ void main() {
     },
   );
 
-  testWidgets('a carta do chat abre o histórico e atualiza a URL', (
+  testWidgets('a carta do chat abre a conversa nova e atualiza a URL', (
     tester,
   ) async {
-    // A carta empurra a TelaHistorico pelo GoRouter (não por um Navigator
-    // cru): além de abrir o conteúdo, a barra de endereço precisa acompanhar
-    // e voltar junto quando o histórico fecha.
+    // A carta empurra a conversa nova pelo GoRouter (não por um Navigator
+    // cru), já com a caixa de texto: além de abrir o conteúdo, a barra de
+    // endereço precisa acompanhar e voltar junto quando o chat fecha. O
+    // histórico fica no botão do chat, no lugar do iniciar conversa.
     await aquecerAssets(tester);
     await tester.pumpWidget(AppTabernaculo(estado: await estadoLimpo()));
     await tester.pumpAndSettle();
@@ -815,10 +816,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Charles Spurgeon'), findsWidgets);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).state.uri.path,
+      '/charles-spurgeon/conversa',
+    );
+
+    // O histórico abre pelo botão do chat e volta para a conversa.
+    await tester.tap(find.byTooltip('Histórico de conversas'));
+    await tester.pumpAndSettle();
     expect(find.text('Conversas'), findsOneWidget);
     expect(
       GoRouter.of(tester.element(find.byType(Scaffold).first)).state.uri.path,
       '/charles-spurgeon',
+    );
+    await tester.tap(find.byIcon(FontAwesomeIcons.arrowLeft.data));
+    await tester.pumpAndSettle();
+    expect(
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).state.uri.path,
+      '/charles-spurgeon/conversa',
     );
 
     // O botão de voltar da AppBar é o IconButton do TabernaculoAppBar, não o
@@ -829,7 +845,7 @@ void main() {
     expect(
       GoRouter.of(tester.element(find.byType(Scaffold).first)).state.uri.path,
       '/conversas',
-      reason: 'fechar o histórico devolve a URL à aba Conversas',
+      reason: 'fechar o chat devolve a URL à aba Conversas',
     );
   });
 
@@ -1127,6 +1143,9 @@ void main() {
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/conversas');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Charles Spurgeon').first);
+    await tester.pumpAndSettle();
+    // A carta abre a conversa nova; o histórico fica no botão do chat.
+    await tester.tap(find.byTooltip('Histórico de conversas'));
     await tester.pumpAndSettle();
   }
 

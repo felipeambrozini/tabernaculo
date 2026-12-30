@@ -8,7 +8,8 @@ import 'movimento.dart';
 import 'retrato_de_persona.dart';
 
 /// Uma carta da aba Conversas: o retrato no anel, o nome em Cinzel e o que
-/// aquela conversa é, tudo como um alvo só que abre o histórico da persona.
+/// aquela conversa é, tudo como um alvo só que abre uma conversa nova com
+/// a persona, já com a caixa de texto. O histórico fica no botão do chat.
 class TabernaculoCartaDeConversa extends StatelessWidget {
   const TabernaculoCartaDeConversa({
     super.key,
@@ -34,7 +35,7 @@ class TabernaculoCartaDeConversa extends StatelessWidget {
       child: Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => context.push('/${persona.slug}'),
+          onTap: () => context.push('/${persona.slug}/conversa'),
           child: Padding(
             padding: const EdgeInsets.all(TabernaculoEspacamento.sp16),
             child: Row(

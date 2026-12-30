@@ -166,8 +166,9 @@
       background: #F7F1E3;
     }
     /* O Tabernáculo se ergue enquanto o Flutter carrega: chão, colunas, viga,
-       telhado, cortina, chama e nome. O app nunca espera a animação: ela roda
-       só no tempo que o carregamento já leva, e o primeiro quadro a corta.
+       telhado, cortina, chama e nome. O primeiro quadro a corta, sem o app
+       esperar a animação, menos na primeira vez do dia, em que ela fica até
+       o fim para dar tempo de ver (ver o script do flutter-first-frame).
        Sem `animation`, cada peça já está no lugar: é o que vê quem pede menos
        movimento. */
     #carregando {
@@ -341,11 +342,43 @@
       });
     })();
 
+    // A abertura sai no primeiro quadro, menos na primeira vez do dia:
+    // aí ela fica até a animação inteira passar (o nome termina aos 1,5s;
+    // 1,75s dá a respiração curta depois dele), porque o carregamento
+    // rápido cortava antes de dar para ver. O dia local só é gravado
+    // quando a abertura completa termina: fechar no meio não gasta a vez
+    // do dia. Quem pede menos movimento nunca espera, e sem
+    // armazenamento a saída é a rápida de sempre. A chave tem o sufixo
+    // do Flutter porque a v2 mora no mesmo domínio e cada uma tem a sua
+    // primeira vez do dia.
     window.addEventListener('flutter-first-frame', function () {
       const abertura = document.getElementById('carregando');
       if (!abertura) return;
-      abertura.classList.add('saindo');
-      setTimeout(function () { abertura.remove(); }, 250);
+      const agora = new Date();
+      const hoje = agora.getFullYear() + '-' +
+        String(agora.getMonth() + 1).padStart(2, '0') + '-' +
+        String(agora.getDate()).padStart(2, '0');
+      let espera = 0;
+      try {
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            window.localStorage.getItem('tabernaculo:abertura-dia:flutter') !== hoje) {
+          espera = Math.max(0, 1750 - performance.now());
+        }
+      } catch (_) {
+        espera = 0;
+      }
+      function sair() {
+        try {
+          window.localStorage.setItem('tabernaculo:abertura-dia:flutter', hoje);
+        } catch (_) {}
+        abertura.classList.add('saindo');
+        setTimeout(function () { abertura.remove(); }, 250);
+      }
+      if (espera > 0) {
+        setTimeout(sair, espera);
+      } else {
+        sair();
+      }
     });
 
     // Service worker: um só, este, para o app inteiro. Ele cuida do cache

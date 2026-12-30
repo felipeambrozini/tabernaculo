@@ -45,9 +45,10 @@ const avisoDeCorte =
 /// resposta da inteligência artificial.
 ///
 /// [conversaId] é a conversa que este chat abre; null abre uma conversa nova,
-/// que só nasce (com o próprio id) na primeira pergunta. A lista de
-/// conversas fica em `lib/telas/historico.dart`, e é de lá que este chat é
-/// empurrado, junto com a URL que o F5 e o link compartilhado reabrem.
+/// que só nasce (com o próprio id) na primeira pergunta. É a abertura da
+/// persona: a carta cai aqui, já com a caixa de texto, e a lista de
+/// conversas fica em `lib/telas/historico.dart`, no botão de histórico da
+/// barra, junto com a URL que o F5 e o link compartilhado reabrem.
 class TelaChat extends StatefulWidget {
   const TelaChat({super.key, required this.persona, this.conversaId});
 
@@ -204,6 +205,14 @@ class _TelaChatState extends State<TelaChat> {
               ],
             ),
             actions: [
+              // O histórico no lugar do botão de iniciar conversa: a
+              // abertura já é a conversa nova com a caixa de texto, e as
+              // conversas antigas ficam atrás deste botão.
+              IconButton(
+                tooltip: 'Histórico de conversas',
+                icon: const FaIcon(FontAwesomeIcons.clockRotateLeft),
+                onPressed: () => context.push('/${widget.persona.slug}'),
+              ),
               // Sem id a conversa ainda não existe (não tem mensagem nenhuma):
               // não há o que apagar. O botão nasce junto com a primeira pergunta.
               if (conversaId != null)

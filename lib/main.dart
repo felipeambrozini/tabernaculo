@@ -363,9 +363,10 @@ final _router = GoRouter(
     // Os chats não são abas: abrem por cima de tudo e merecem URL própria,
     // para sobreviver ao F5 e para um link compartilhado reabrir a conversa.
     // A carta empurra com `push`, não `go`: `go` trocaria a pilha inteira e
-    // o chat ficaria sem o botão de voltar. A raiz abre o histórico da
-    // persona (ver `lib/telas/historico.dart`); cada conversa é um filho,
-    // `conversa` para uma nova e `conversa/:id` para uma específica.
+    // o chat ficaria sem o botão de voltar. A carta abre `conversa`, a
+    // conversa nova já com a caixa de texto; a raiz é o histórico da
+    // persona (ver `lib/telas/historico.dart`), atrás do botão de
+    // histórico do chat, e `conversa/:id` abre uma específica.
     for (final persona in todasAsPersonas)
       GoRoute(
         path: '/${persona.slug}',

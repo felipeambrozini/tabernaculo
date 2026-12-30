@@ -50,7 +50,7 @@ void main() {
     expect(
       GoRouter.optionURLReflectsImperativeAPIs,
       isTrue,
-      reason: 'o push do histórico só chega ao motor com a opção ligada',
+      reason: 'o push da conversa só chega ao motor com a opção ligada',
     );
 
     chamadas.clear();
@@ -62,8 +62,8 @@ void main() {
 
     expect(
       chamadas,
-      contains(('/charles-spurgeon', false)),
-      reason: 'abrir o histórico tem de pedir um pushState ao motor',
+      contains(('/charles-spurgeon/conversa', false)),
+      reason: 'abrir a conversa tem de pedir um pushState ao motor',
     );
 
     await tester.tap(find.byIcon(FontAwesomeIcons.arrowLeft.data));
