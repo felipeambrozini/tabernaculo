@@ -553,6 +553,12 @@ await caso('horário de O Intérprete fora da faixa é recusado',
 await caso('horário de O Intérprete que não é int é recusado',
   assertFails(mesclar(alice, 'alice', {lembretes:
     {...lembretesValidos(), interpreteManha: '390'}})));
+await caso('grava os lembretes com o carimbo da última mudança',
+  assertSucceeds(mesclar(alice, 'alice',
+    {lembretes: {...lembretesValidos(), alteradoEm: 1767000000000}})));
+await caso('carimbo dos lembretes que não é int é recusado',
+  assertFails(mesclar(alice, 'alice',
+    {lembretes: {...lembretesValidos(), alteradoEm: 'ontem'}})));
 await caso('não grava os lembretes do bob',
   assertFails(mesclar(alice, 'bob', {lembretes: lembretesValidos()})));
 
@@ -673,6 +679,24 @@ await caso('lembrete com plano anual desconhecido é recusado',
     {...lembretePorFid, planoAnual: 'outro'})));
 await caso('lista de lembretes é negada',
   assertFails(getDocs(collection(anonimo.firestore(), 'lembretes'))));
+// A mescla do app preserva o proximoEnvio que a Function marcou e apaga os
+// ultimoEnvio*; criar ou trocar esses campos continua proibido.
+await env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'lembretes', fid), {
+    ...lembretePorFid, proximoEnvio: serverTimestamp(),
+    ultimoEnvioManha: '2026-12-29',
+  });
+});
+await caso('mescla que preserva proximoEnvio e apaga ultimoEnvio passa',
+  assertSucceeds(setDoc(lembreteAnonimo(fid),
+    {...lembretePorFid, minutosManha: 400, ultimoEnvioManha: deleteField()},
+    {merge: true})));
+await caso('cliente não troca o proximoEnvio existente',
+  assertFails(setDoc(lembreteAnonimo(fid),
+    {...lembretePorFid, proximoEnvio: 'x'}, {merge: true})));
+await caso('cliente não cria lembrete já com proximoEnvio',
+  assertFails(setDoc(lembreteAnonimo('fid' + 'z'.repeat(20)),
+    {...lembretePorFid, fid: 'fid' + 'z'.repeat(20), proximoEnvio: 'x'})));
 
 // --- Firestore: denúncias de resposta da IA ---------------------------- //
 const denunciaValida = () => ({

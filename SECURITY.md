@@ -122,8 +122,10 @@ lembrete apaga o documento.
     o token FCM). O app grava só `fid` (ou `token`), `minutosManha`,
     `minutosPromessas`, `minutosLeitura`, `minutosNoite` e `fuso`; os campos de
     controle de envio (`ultimoEnvio*`, `proximoEnvio`) são gravados pela Cloud
-    Function via Admin SDK. Qualquer cliente pode criar ou alterar um documento
-    de formato válido e ler ou apagar um documento pelo id (`get`,
+    Function via Admin SDK; o cliente só pode mantê-los intactos ao mesclar
+    o cadastro, ou apagá-los, nunca criar nem trocar o valor. Qualquer
+    cliente pode criar ou alterar um documento de formato válido e ler ou
+    apagar um documento pelo id (`get`,
     `delete: if true`), mas listar a coleção é negado: só quem já conhece o
     identificador alcança o documento, e o pior abuso é reagendar o lembrete
     daquela instalação. Nenhum dado de conta ou de leitura passa por aqui.

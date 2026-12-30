@@ -60,6 +60,7 @@ class Estado extends ChangeNotifier {
   static const _kLetraVermelha = 'letra_vermelha';
   static const _kComentarioNoTexto = 'comentario_no_texto';
   static const _kLembretesAtivos = 'lembretes_ativos';
+  static const _kLembretesAlteradosEm = 'lembretes_alterados_em';
   static const _kMinutosLembreteManha = 'minutos_lembrete_manha';
   static const _kMinutosLembretePromessas = 'minutos_lembrete_promessas';
   static const _kMinutosLembreteLeitura = 'minutos_lembrete_leitura';
@@ -189,6 +190,12 @@ class Estado extends ChangeNotifier {
   /// Se os lembretes diários estão ligados. Padrão false: notificação é
   /// opt-in, nunca ligada sem o usuário pedir.
   bool _lembretesAtivos = false;
+
+  /// Quando os lembretes mudaram neste aparelho (ms desde a época). Viaja
+  /// na cópia da conta para a fusão saber qual lado é mais novo: sem
+  /// carimbo, um `ativo=false` velho da conta vencia o religar local e
+  /// cancelava o cadastro do aparelho na abertura seguinte.
+  int _lembretesAlteradosEm = 0;
 
   int _minutosLembreteManha = minutosPadraoManha;
   int _minutosLembretePromessas = minutosPadraoPromessas;
@@ -325,6 +332,7 @@ class Estado extends ChangeNotifier {
     _comentarioNoTexto = _prefs.getBool(_kComentarioNoTexto) ?? false;
 
     _lembretesAtivos = _prefs.getBool(_kLembretesAtivos) ?? false;
+    _lembretesAlteradosEm = _prefs.getInt(_kLembretesAlteradosEm) ?? 0;
     _minutosLembreteManha = _minutosValidos(
       _prefs.getInt(_kMinutosLembreteManha),
       minutosPadraoManha,
@@ -468,11 +476,17 @@ class Estado extends ChangeNotifier {
   /// Só liga/desliga e persiste; quem agenda de verdade no plugin é a tela que
   /// chama isto, com `Lembretes.instancia` (`estado.dart` não fala com
   /// plataforma nenhuma, só com `SharedPreferences`).
+  Future<void> _tocarLembretes() async {
+    _lembretesAlteradosEm = DateTime.now().millisecondsSinceEpoch;
+    await _prefs.setInt(_kLembretesAlteradosEm, _lembretesAlteradosEm);
+  }
+
   Future<void> definirLembretesAtivos(bool novo) async {
     if (novo == _lembretesAtivos) return;
     _lembretesAtivos = novo;
     notifyListeners();
     await _prefs.setBool(_kLembretesAtivos, novo);
+    await _tocarLembretes();
   }
 
   Future<void> definirHorariosDeLembrete({
@@ -510,6 +524,7 @@ class Estado extends ChangeNotifier {
       _kMinutosLembreteInterpreteNoite,
       minutosInterpreteNoite,
     );
+    await _tocarLembretes();
   }
 
   bool get swipeTooltipDispensado => _swipeTooltipDispensado;
@@ -1516,6 +1531,7 @@ class Estado extends ChangeNotifier {
     'noite': _minutosLembreteNoite,
     'interpreteManha': _minutosLembreteInterpreteManha,
     'interpreteNoite': _minutosLembreteInterpreteNoite,
+    if (_lembretesAlteradosEm > 0) 'alteradoEm': _lembretesAlteradosEm,
   });
 
   /// Funde horários remotos vindos da nuvem. Retorna true se algo mudou
@@ -1523,6 +1539,13 @@ class Estado extends ChangeNotifier {
   Future<bool> fundirLembretes(String remota) async {
     try {
       final mapa = json.decode(remota) as Map<String, dynamic>;
+      // Cópia mais velha que a mudança local não vence: era o religar
+      // perdido no debounce (ou o estado do meio subido por um build
+      // antigo em cache) sendo desfeito na abertura seguinte, com o
+      // cadastro do aparelho cancelado junto. Cópia sem carimbo é de
+      // versão antiga e perde para qualquer mudança local carimbada.
+      final alteradoEm = mapa['alteradoEm'] as int? ?? 0;
+      if (alteradoEm < _lembretesAlteradosEm) return false;
       final ativo = mapa['ativo'] as bool? ?? _lembretesAtivos;
       final manha = _minutosValidos(mapa['manha'] as int?, minutosPadraoManha);
       final promessas = _minutosValidos(
@@ -1544,6 +1567,7 @@ class Estado extends ChangeNotifier {
         minutosPadraoInterpreteNoite,
       );
       final mudou =
+          alteradoEm != _lembretesAlteradosEm ||
           ativo != _lembretesAtivos ||
           manha != _minutosLembreteManha ||
           promessas != _minutosLembretePromessas ||
@@ -1552,6 +1576,7 @@ class Estado extends ChangeNotifier {
           interpreteManha != _minutosLembreteInterpreteManha ||
           interpreteNoite != _minutosLembreteInterpreteNoite;
       if (!mudou) return false;
+      _lembretesAlteradosEm = alteradoEm;
       _lembretesAtivos = ativo;
       _minutosLembreteManha = manha;
       _minutosLembretePromessas = promessas;
@@ -1560,6 +1585,7 @@ class Estado extends ChangeNotifier {
       _minutosLembreteInterpreteManha = interpreteManha;
       _minutosLembreteInterpreteNoite = interpreteNoite;
       notifyListeners();
+      await _prefs.setInt(_kLembretesAlteradosEm, alteradoEm);
       await _prefs.setBool(_kLembretesAtivos, ativo);
       await _prefs.setInt(_kMinutosLembreteManha, manha);
       await _prefs.setInt(_kMinutosLembretePromessas, promessas);
@@ -1838,6 +1864,7 @@ class Estado extends ChangeNotifier {
     _planosApagados = {};
     _participacoes.clear();
     _lembretesAtivos = false;
+    _lembretesAlteradosEm = 0;
     _minutosLembreteManha = minutosPadraoManha;
     _minutosLembretePromessas = minutosPadraoPromessas;
     _minutosLembreteLeitura = minutosPadraoLeitura;

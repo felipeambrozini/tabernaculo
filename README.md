@@ -1311,10 +1311,17 @@ mensagens vencidas em `sendEach` de até 500 e grava `ultimoEnvio*` e o novo
 `proximoEnvio` num `batch()`. `proximoEnvio` é o próximo slot, com teto de 60
 min (marcado com `ponytail:` no código: evita converter fuso para UTC; o preço é
 uma leitura por documento por hora no pior caso). Quem não tem o campo (cadastro
-novo, ou o `.set` completo do app, que o apaga) é marcado pelo gatilho
-`prepararLembrete` (`onDocumentWritten` em `lembretes/{id}`, na região do banco,
-`southamerica-east1`), e a execução seguinte o pega. A varredura a cada 15 min
-que cobria os cadastros antigos (`marcarSemProximoEnvio`) saiu em 08/11/2026,
+novo) é marcado pelo gatilho `prepararLembrete` (`onDocumentWritten` em
+`lembretes/{id}`, na região do banco, `southamerica-east1`), e a execução
+seguinte o pega. O app grava mesclando, preservando o `proximoEnvio` e
+apagando os `ultimoEnvio*` (troca de horário vale reenvio no mesmo dia); se
+abrir e achar o cadastro certo mas sem `proximoEnvio`, recria o documento
+para o gatilho remarcar — sem isso o aparelho ficava ligado na tela e mudo
+para sempre, porque cadastro igual nunca era regravado. `invalid-argument`
+do FCM não apaga mais o cadastro (só `UNREGISTERED` apaga): mensagem
+malformada não pode calar o aparelho. Na web a mensagem leva urgência alta
+e TTL de 1h, para o Chrome não segurar o push do PWA fechado. A varredura a
+cada 15 min que cobria os cadastros antigos (`marcarSemProximoEnvio`) saiu em 08/11/2026,
 quando todos já tinham o campo: custava ~96 leituras por documento por dia. Sem
 ela, um documento cujo gatilho falhe fica fora da consulta até a próxima
 gravação do app; se isso aparecer no log, a varredura volta numa execução
@@ -1373,13 +1380,18 @@ que está funcionando.
   minutosInterpreteNoite, fuso}` (os dois últimos horários são opcionais nas
   regras) escritos pelo app, com o identificador
   igual ao id, mais `ultimoEnvio*` e `proximoEnvio` escritos só pela Function
-  (Admin SDK ignora as regras; o cliente não pode gravar `proximoEnvio`). A
+  (Admin SDK ignora as regras; o cliente pode mantê-los intactos ao mesclar
+  ou apagá-los, nunca criar nem trocar o valor). A
   proteção é o `hasOnly`/formato estrito de `valido()` e a
   proibição de `list`; App Check é opcional nesta coleção (aparelhos sem Play
   Integrity precisam registrar o lembrete).
 - **Identificador é o FID**: o app usa `FirebaseInstallations.getId()` e
-  `onIdChange`, mantém `fid` no documento e, na primeira migração, apaga o
-  documento antigo por token para não receber o push duas vezes. A Function
+  `onIdChange` e mantém `fid` no documento. Nada de `getToken` no app: a
+  limpeza do documento antigo por token chamava a API depreciada logo
+  depois do `register()`, e o guia de migração do Firebase manda não
+  misturar as duas — a chamada desfazia o registro por FID e o push parava
+  de chegar com o interruptor ligado. Documento legado por token que ainda
+  exista recebe pelo token até expirar. A Function
   aceita `fid` (novo) e `token` (legado), preferindo `fid`. No Android, o
   `AndroidManifest.xml` precisa do `<meta-data>`
   `firebase_messaging_installation_id_enabled=true`: sem ele o `register()`
@@ -1411,8 +1423,7 @@ que está funcionando.
   (sem máscara), a página continua espelhando o tema efetivo no Cache
   Storage (`lib/dados/espelho_do_tema.dart`) e o service worker escolhe entre
   `notificacao-tema-claro/escuro.png`.
-- **O SDK precisa ouvir onde está o service worker**: `register` (e o
-  `getToken` da limpeza legada) recebe
+- **O SDK precisa ouvir onde está o service worker**: `register` recebe
   `serviceWorkerScriptPath: 'firebase-messaging-sw.js'` — relativo, para
   resolver contra o `<base href="/tabernaculo/">`. Sem esse argumento o SDK
   registra por conta própria `/firebase-messaging-sw.js` na **raiz** do

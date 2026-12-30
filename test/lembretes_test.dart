@@ -446,8 +446,34 @@ void main() {
         cadastroPrecisaSerGravado(() async => gravado, cadastro);
 
     test('cadastro igual não regrava, mesmo com campos da Function', () async {
-      final gravado = {...cadastro, 'ultimoEnvioManha': '2026-11-04'};
+      final gravado = {
+        ...cadastro,
+        'ultimoEnvioManha': '2026-11-04',
+        'proximoEnvio': '2026-11-05T09:00:00Z',
+      };
       expect(await precisa(gravado), isFalse);
+      expect(decisaoDoCadastro(gravado, cadastro), DecisaoDoCadastro.nada);
+    });
+
+    test(
+      'cadastro igual sem proximoEnvio recria, para o gatilho marcar',
+      () async {
+        // Sem o campo, a consulta da Function nunca enxerga o documento: era
+        // o aparelho ligado na tela e mudo para sempre.
+        final gravado = {...cadastro, 'ultimoEnvioManha': '2026-11-04'};
+        expect(await precisa(gravado), isTrue);
+        expect(decisaoDoCadastro(gravado, cadastro), DecisaoDoCadastro.recriar);
+      },
+    );
+
+    test('cadastro mudado mescla, preservando o proximoEnvio', () {
+      final gravado = {
+        ...cadastro,
+        'minutosManha': 1,
+        'proximoEnvio': '2026-11-05T09:00:00Z',
+      };
+      expect(decisaoDoCadastro(gravado, cadastro), DecisaoDoCadastro.mesclar);
+      expect(decisaoDoCadastro(null, cadastro), DecisaoDoCadastro.mesclar);
     });
 
     test('documento inexistente grava', () async {

@@ -152,7 +152,17 @@ class Sincronia {
   /// abrir reenviar, em vez de esperar uma mudança que talvez nunca venha (e
   /// o navegador pode limpar o armazenamento antes disso). Falhar ao gravar a
   /// marca não derruba nada.
-  Future<void> _marcarPendente(bool pendente) async {
+  /// Fila das marcas: gravar e apagar em sequência não podem pousar fora
+  /// de ordem e deixar a marca errada no disco.
+  Future<void> _filaDaMarca = Future<void>.value();
+
+  Future<void> _marcarPendente(bool pendente) {
+    final resultado = _filaDaMarca.then((_) => _gravarMarca(pendente));
+    _filaDaMarca = resultado.catchError((Object _) {});
+    return resultado;
+  }
+
+  Future<void> _gravarMarca(bool pendente) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       // O Sair pode ter parado a sincronia e apagado as marcas durante o
@@ -252,7 +262,7 @@ class Sincronia {
   void _aoMudar() {
     if (_parada) return;
     final copia = _serializar();
-    if (copia == _ultimaCopia) {
+    if (_ultimaCopia != null && _mesmoConteudo(copia, _ultimaCopia!)) {
       // Voltou ao que a conta já tem (desligar e religar os lembretes dentro
       // do debounce): o envio agendado da ida precisa cair, senão ele sobe
       // sozinho, a conta fica com o estado do meio e a próxima abertura
@@ -260,10 +270,15 @@ class Sincronia {
       _pendente?.cancel();
       _pendente = null;
       _pendenteCopia = null;
+      unawaited(_marcarPendente(false));
       return;
     }
     _pendente?.cancel();
     _pendenteCopia = copia;
+    // A marca nasce junto com o agendamento, não só na falha do envio:
+    // fechar o app dentro do debounce perdia a mudança, e a cópia velha
+    // da conta vencia na abertura seguinte.
+    unawaited(_marcarPendente(true));
     _pendente = Timer(atraso, _enviarPendente);
   }
 
@@ -286,13 +301,13 @@ class Sincronia {
       await _marcarPendente(true);
       return false;
     }
-    if (aEnviar == _ultimaCopia) {
+    if (_ultimaCopia != null && _mesmoConteudo(aEnviar, _ultimaCopia!)) {
       // A conta já tem exatamente isto: nada a reenviar.
       await _marcarPendente(false);
       return true;
     }
     await empurrar(aEnviar);
-    _confirmar(aEnviar);
+    await _confirmar(aEnviar);
     return true;
   }
 
@@ -305,27 +320,30 @@ class Sincronia {
 
   /// O servidor confirmou [copia]: vira a base das duas comparações, e um
   /// pendente com o mesmo conteúdo não precisa mais subir.
-  void _confirmar(String copia) {
-    unawaited(_marcarPendente(false));
+  Future<void> _confirmar(String copia) async {
     _ultimaCopia = copia;
     _confirmada = copia;
-    if (_pendenteCopia == copia) {
+    if (_pendenteCopia != null && _mesmoConteudo(_pendenteCopia, copia)) {
       _pendente?.cancel();
       _pendente = null;
       _pendenteCopia = null;
-    } else if (_pendente == null && !_parada && _serializar() != copia) {
+    } else if (_pendente == null &&
+        !_parada &&
+        !_mesmoConteudo(_serializar(), copia)) {
       // Mudou (e voltou) enquanto o envio voava: na volta, `_aoMudar`
       // comparou com a base antiga e não agendou nada, então sem isto o
       // estado atual nunca subiria e a conta ficaria com o do meio.
       _aoMudar();
     }
+    await _marcarPendente(false);
   }
 
   /// Se o servidor confirmou exatamente o que o aparelho tem agora. O Sair
   /// confere isto logo antes de parar as sincronias: uma mudança feita
   /// durante a espera do [garantirNaNuvem] deixa a sincronia fora de dia, e
   /// limpar nesse estado a apagaria sem subir.
-  bool get emDia => _confirmada != null && _serializar() == _confirmada;
+  bool get emDia =>
+      _confirmada != null && _mesmoConteudo(_serializar(), _confirmada!);
 
   /// Envia agora o que ainda aguardava o debounce, sem esperar o [atraso].
   ///
@@ -397,7 +415,7 @@ class Sincronia {
     _puxou = true;
     final copia = _serializar();
     await empurrar(copia);
-    _confirmar(copia);
+    await _confirmar(copia);
   }
 
   Future<void> _enviar(String copia) async {
@@ -440,9 +458,14 @@ bool _mesmoConteudo(String? remota, String local) {
 
 bool _mesmoValor(dynamic a, dynamic b) {
   if (a is Map && b is Map) {
-    if (a.length != b.length) return false;
-    for (final chave in a.keys) {
-      if (!b.containsKey(chave) || !_mesmoValor(a[chave], b[chave])) {
+    // `alteradoEm` é carimbo de fusão (lembretes), não conteúdo: desligar
+    // e religar dentro do debounce volta ao mesmo estado com carimbo novo,
+    // e isso não pode virar envio do estado do meio.
+    final chavesA = a.keys.where((c) => c != 'alteradoEm').toSet();
+    final chavesB = b.keys.where((c) => c != 'alteradoEm').toSet();
+    if (chavesA.length != chavesB.length) return false;
+    for (final chave in chavesA) {
+      if (!chavesB.contains(chave) || !_mesmoValor(a[chave], b[chave])) {
         return false;
       }
     }

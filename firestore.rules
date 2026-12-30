@@ -233,7 +233,11 @@ service cloud.firestore {
         let l = request.resource.data.lembretes;
         return l is map &&
             l.keys().hasOnly(['ativo', 'manha', 'promessas', 'leitura', 'noite',
-                'interpreteManha', 'interpreteNoite']) &&
+                'interpreteManha', 'interpreteNoite', 'alteradoEm']) &&
+            // Carimbo da última mudança, para a fusão não deixar cópia
+            // velha vencer o religar local. Opcional: versão antiga não tem.
+            (!('alteradoEm' in l) || (l.alteradoEm is int &&
+                l.alteradoEm >= 0)) &&
             l.ativo is bool &&
             l.manha is int && l.manha >= 0 && l.manha < 1440 &&
             l.promessas is int && l.promessas >= 0 && l.promessas < 1440 &&
@@ -635,13 +639,35 @@ service cloud.firestore {
             (dados.keys().hasAny(['token']) && dados.token == id);
       }
 
+      // Campo da Function (`proximoEnvio`, `ultimoEnvio*`): o cliente pode
+      // mantê-lo como está ao mesclar o cadastro, ou apagá-lo, mas nunca
+      // criar nem trocar o valor — quem escreve é a Function, via Admin
+      // SDK. Sem isto a mescla do app era recusada e a gravação completa
+      // apagava o `proximoEnvio`, tirando o documento da consulta.
+      function campoDaFunctionIntacto(campo) {
+        let dados = request.resource.data;
+        return !(campo in dados) ||
+            (resource != null && campo in resource.data &&
+                dados[campo] == resource.data[campo]);
+      }
+
       function valido() {
         let dados = request.resource.data;
         return dados.keys().hasOnly([
           'fid', 'token', 'minutosManha', 'minutosPromessas',
           'minutosLeitura', 'minutosNoite', 'minutosInterpreteManha',
-          'minutosInterpreteNoite', 'planoAnual', 'fuso'
+          'minutosInterpreteNoite', 'planoAnual', 'fuso', 'proximoEnvio',
+          'ultimoEnvioManha', 'ultimoEnvioPromessas', 'ultimoEnvioLeitura',
+          'ultimoEnvioNoite', 'ultimoEnvioInterpreteManha',
+          'ultimoEnvioInterpreteNoite'
         ]) &&
+            campoDaFunctionIntacto('proximoEnvio') &&
+            campoDaFunctionIntacto('ultimoEnvioManha') &&
+            campoDaFunctionIntacto('ultimoEnvioPromessas') &&
+            campoDaFunctionIntacto('ultimoEnvioLeitura') &&
+            campoDaFunctionIntacto('ultimoEnvioNoite') &&
+            campoDaFunctionIntacto('ultimoEnvioInterpreteManha') &&
+            campoDaFunctionIntacto('ultimoEnvioInterpreteNoite') &&
             identificadorConfere() &&
             dados.minutosManha is int &&
             dados.minutosManha >= 0 && dados.minutosManha < 1440 &&

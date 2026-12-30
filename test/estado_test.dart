@@ -532,6 +532,9 @@ void main() {
           'promessas': 6 * 60,
           'leitura': 6 * 60,
           'noite': 18 * 60,
+          // Mais nova que a mudança local, mas sem os campos de
+          // O Intérprete, como gravava a versão antiga.
+          'alteradoEm': DateTime.now().millisecondsSinceEpoch + 1000,
         };
 
         expect(await estado.fundirLembretes(json.encode(antiga)), isTrue);
@@ -540,6 +543,23 @@ void main() {
         expect(estado.minutosLembreteInterpreteNoite, 22 * 60);
       },
     );
+
+    test('cópia velha da conta não desfaz o religar local', () async {
+      final estado = await Estado.abrir();
+      await estado.definirLembretesAtivos(true);
+      final velha = {
+        'ativo': false,
+        'manha': 6 * 60,
+        'promessas': 6 * 60,
+        'leitura': 6 * 60,
+        'noite': 18 * 60,
+        'interpreteManha': 6 * 60,
+        'interpreteNoite': 18 * 60,
+      };
+
+      expect(await estado.fundirLembretes(json.encode(velha)), isFalse);
+      expect(estado.lembretesAtivos, isTrue);
+    });
   });
 
   group('conversas do chat', () {

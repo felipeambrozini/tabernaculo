@@ -131,6 +131,10 @@ function mensagem(
     // Sem `notification`: data-only é o que acorda o handler no Android e
     // entrega ao service worker na web — cada lado exibe por conta própria.
     android: {priority: "high" as const},
+    // Na web, sem urgência alta o Chrome pode segurar o push de um PWA
+    // fechado até sabe-se lá quando; o TTL de 1h casa com a tolerância de
+    // envio — depois disso o aviso já não vale.
+    webpush: {headers: {Urgency: "high", TTL: "3600"}},
     data: {
       chave,
       titulo,
@@ -266,12 +270,13 @@ function registrarRespostas(
     const codigo = r.error?.code ?? 0;
     console.error(`Falha ao enviar ${envio.slot.chave} para ${a.ref.id}:`,
         r.error?.message);
-    // UNREGISTERED/INVALID_ARGUMENT = FID/token apagado/expirado ou
-    // inválido: nada a fazer além de remover o cadastro. Outros códigos
-    // (rede, cota) são passageiros; a próxima rodada tenta de novo.
+    // Só UNREGISTERED apaga o cadastro: é o FID/token que não existe mais.
+    // `invalid-argument` também cobre mensagem malformada e alvo do tipo
+    // errado — apagar o documento por isso calava o aparelho para sempre,
+    // sem nada na tela; mantendo, o próximo slot tenta de novo e o erro
+    // fica no log. Outros códigos (rede, cota) são passageiros.
     if (codigo === "messaging/registration-token-not-registered" ||
-        codigo === "messaging/installation-id-not-registered" ||
-        codigo === "messaging/invalid-argument") {
+        codigo === "messaging/installation-id-not-registered") {
       a.alvoMorto = true;
     }
   });

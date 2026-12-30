@@ -330,6 +330,15 @@ Future<void> _lembreteEmSegundoPlano(RemoteMessage mensagem) async {
   }
 }
 
+const _camposUltimoEnvio = [
+  'ultimoEnvioManha',
+  'ultimoEnvioPromessas',
+  'ultimoEnvioLeitura',
+  'ultimoEnvioNoite',
+  'ultimoEnvioInterpreteManha',
+  'ultimoEnvioInterpreteNoite',
+];
+
 const _camposDoCadastro = [
   'fid',
   'minutosManha',
@@ -344,10 +353,38 @@ const _camposDoCadastro = [
 
 /// Verdadeiro se o documento gravado já tem o mesmo fid, os mesmos
 /// horários e o mesmo fuso do [novo]. Campos extras da Function
-/// (`ultimoEnvio*`, `proximoEnvio`) não contam.
+/// (`ultimoEnvio*`, `proximoEnvio`) não contam para a igualdade.
 bool mesmoCadastro(Map<String, dynamic>? gravado, Map<String, dynamic> novo) =>
     gravado != null &&
     _camposDoCadastro.every((campo) => gravado[campo] == novo[campo]);
+
+/// O que fazer com o cadastro deste aparelho nesta abertura.
+enum DecisaoDoCadastro {
+  /// Já está gravado e a Function sabe quando lê-lo: nada a fazer.
+  nada,
+
+  /// Gravar mesclando: preserva o `proximoEnvio` que a Function marcou e
+  /// apaga os `ultimoEnvio*`, para a troca de horário valer reenvio no
+  /// mesmo dia.
+  mesclar,
+
+  /// O cadastro está certo, mas sem `proximoEnvio` a consulta da Function
+  /// nunca o enxerga. Recriar o documento dispara o gatilho
+  /// `prepararLembrete`, que marca o campo; sem isto o aparelho ficava
+  /// mudo para sempre, porque o cadastro igual nunca era regravado.
+  recriar,
+}
+
+@visibleForTesting
+DecisaoDoCadastro decisaoDoCadastro(
+  Map<String, dynamic>? gravado,
+  Map<String, dynamic> novo,
+) {
+  if (!mesmoCadastro(gravado, novo)) return DecisaoDoCadastro.mesclar;
+  return gravado!['proximoEnvio'] == null
+      ? DecisaoDoCadastro.recriar
+      : DecisaoDoCadastro.nada;
+}
 
 /// Decide se o [novo] cadastro precisa ser gravado. Se a leitura falhar,
 /// grava (comportamento anterior), registrando o erro.
@@ -356,7 +393,8 @@ Future<bool> cadastroPrecisaSerGravado(
   Map<String, dynamic> novo,
 ) async {
   try {
-    return !mesmoCadastro(await lerGravado(), novo);
+    return decisaoDoCadastro(await lerGravado(), novo) !=
+        DecisaoDoCadastro.nada;
   } catch (erro, pilha) {
     Registro.erro('Lembretes.lerCadastro', erro, pilha);
     return true;
@@ -471,7 +509,6 @@ abstract class Lembretes {
 /// em que o push também funciona.
 class LembretesReais implements Lembretes {
   static const _colecao = 'lembretes';
-  static const _chaveMigracaoParaFid = 'lembretes_migrados_para_fid';
 
   final _mensageria = FirebaseMessaging.instance;
   final _instalacoes = FirebaseInstallations.instance;
@@ -491,6 +528,18 @@ class LembretesReais implements Lembretes {
   /// Ouvinte de `onRegistered`, ligado no primeiro cadastro e mantido pela
   /// vida do app (ver [registrarNoFcm]).
   StreamSubscription<String>? _ouvinteDoRegistro;
+
+  /// Fila que serializa [agendar] e [cancelar]. Desligar e religar rápido
+  /// no interruptor disparava os dois ao mesmo tempo: o apagar do
+  /// `cancelar` podia pousar depois do gravar do `agendar` e o aparelho
+  /// ficava ligado na tela, sem cadastro no servidor e sem aviso nenhum.
+  Future<void> _fila = Future<void>.value();
+
+  Future<void> _enfileirar(Future<void> Function() operacao) {
+    final resultado = _fila.then((_) => operacao());
+    _fila = resultado.catchError((Object _) {});
+    return resultado;
+  }
 
   String? _vapidKeyOuNulo() =>
       kIsWeb && _vapidKey.isNotEmpty ? _vapidKey : null;
@@ -628,6 +677,26 @@ class LembretesReais implements Lembretes {
     required TimeOfDay interpreteManha,
     required TimeOfDay interpreteNoite,
     required String planoAnual,
+  }) => _enfileirar(
+    () => _agendar(
+      manha: manha,
+      promessas: promessas,
+      leitura: leitura,
+      noite: noite,
+      interpreteManha: interpreteManha,
+      interpreteNoite: interpreteNoite,
+      planoAnual: planoAnual,
+    ),
+  );
+
+  Future<void> _agendar({
+    required TimeOfDay manha,
+    required TimeOfDay promessas,
+    required TimeOfDay leitura,
+    required TimeOfDay noite,
+    required TimeOfDay interpreteManha,
+    required TimeOfDay interpreteNoite,
+    required String planoAnual,
   }) async {
     if (!lembretesSuportados) return;
     final horarios = (
@@ -650,17 +719,20 @@ class LembretesReais implements Lembretes {
     if (fid == null) return;
     try {
       await _gravar(fid, horarios, planoAnual);
-      await _limparCadastroLegado(fid);
     } catch (erro, pilha) {
       Registro.erro('Lembretes.gravar', erro, pilha);
     }
   }
 
-  /// Grava o cadastro que a Function consulta, só se ele mudou. O `.set()`
-  /// substitui tudo, inclusive `ultimoEnvio*` e `proximoEnvio` da Function:
-  /// quando o horário ou o fuso muda isso é desejado (reagendar vale um
-  /// reenvio no mesmo dia), mas a cada abertura do app faria a Function
-  /// reenviar o aviso já entregue.
+  /// Grava o cadastro que a Function consulta, só se ele mudou — ou se
+  /// está sem `proximoEnvio`, caso em que recria o documento para o
+  /// gatilho marcar o campo (ver [DecisaoDoCadastro.recriar]). A gravação
+  /// mescla em vez de substituir: o `.set()` completo apagava o
+  /// `proximoEnvio` da Function a cada troca de horário ou de plano, e
+  /// até o gatilho remarcá-lo o documento ficava invisível para a
+  /// consulta do minuto. Os `ultimoEnvio*` saem na mescla, para a troca
+  /// valer reenvio no mesmo dia; as regras só aceitam os campos da
+  /// Function intactos ou ausentes, nunca com valor novo do cliente.
   Future<void> _gravar(
     String fid,
     _Horarios horarios,
@@ -682,11 +754,24 @@ class LembretesReais implements Lembretes {
       'fuso': _ultimoFuso,
     };
     final documento = FirebaseFirestore.instance.collection(_colecao).doc(fid);
-    final precisaGravar = await cadastroPrecisaSerGravado(
-      () async => (await documento.get()).data(),
-      cadastro,
-    );
-    if (precisaGravar) await documento.set(cadastro);
+    Map<String, dynamic>? gravado;
+    try {
+      gravado = (await documento.get()).data();
+    } catch (erro, pilha) {
+      Registro.erro('Lembretes.lerCadastro', erro, pilha);
+    }
+    switch (decisaoDoCadastro(gravado, cadastro)) {
+      case DecisaoDoCadastro.nada:
+        return;
+      case DecisaoDoCadastro.recriar:
+        await documento.delete();
+        await documento.set(cadastro);
+      case DecisaoDoCadastro.mesclar:
+        await documento.set({
+          ...cadastro,
+          for (final campo in _camposUltimoEnvio) campo: FieldValue.delete(),
+        }, SetOptions(merge: true));
+    }
   }
 
   /// Arma o lembrete local recorrente de reserva nos slots escolhidos, + 5
@@ -796,7 +881,9 @@ class LembretesReais implements Lembretes {
   }
 
   @override
-  Future<void> cancelar() async {
+  Future<void> cancelar() => _enfileirar(_cancelar);
+
+  Future<void> _cancelar() async {
     if (!lembretesSuportados) return;
     _ultimosHorarios = null;
     if (_ehAndroid) {
@@ -820,7 +907,6 @@ class LembretesReais implements Lembretes {
     }
     final fid = _ultimoFid ?? await _fidOuNulo();
     if (fid != null) await _apagarDocumento(fid);
-    await _limparCadastroLegado(fid);
   }
 
   @override
@@ -871,31 +957,13 @@ class LembretesReais implements Lembretes {
     return _fidOuNulo();
   }
 
-  /// Migração única dos cadastros antigos por token FCM: o documento novo
-  /// passa a ser o FID, e o antigo precisa sair para o aparelho não receber
-  /// o mesmo push duas vezes. A flag no `SharedPreferences` evita repetir o
-  /// `getToken` (depreciado) a cada abertura do app; se a limpeza falhar,
-  /// tenta de novo na próxima.
-  Future<void> _limparCadastroLegado(String? fid) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_chaveMigracaoParaFid) ?? false) return;
-      // ignore: deprecated_member_use
-      final token = await _mensageria.getToken(
-        vapidKey: _vapidKeyOuNulo(),
-        serviceWorkerScriptPath: _servicoWebOuNulo(),
-      );
-      if (token != null && token != fid) {
-        await FirebaseFirestore.instance
-            .collection(_colecao)
-            .doc(token)
-            .delete();
-      }
-      await prefs.setBool(_chaveMigracaoParaFid, true);
-    } catch (erro, pilha) {
-      Registro.erro('Lembretes.migracao', erro, pilha);
-    }
-  }
+  // Sem limpeza do cadastro legado por token: ela chamava o `getToken`
+  // depreciado logo depois do `register()`, e o guia de migração do
+  // Firebase manda não misturar as duas APIs no mesmo app — a chamada
+  // desfazia o registro por FID e o push parava de chegar, sem o
+  // interruptor nem a permissão mostrarem nada errado. Documento antigo
+  // por token que ainda exista continua recebendo pelo token até expirar;
+  // duplicar por um tempo é melhor do que calar o aparelho.
 
   Future<void> _apagarDocumento(String id) async {
     try {

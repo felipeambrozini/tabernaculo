@@ -869,7 +869,10 @@ void main() {
     test('conta com lembretes desligados cancela o lembrete local', () async {
       final estado = await Estado.abrir();
       await estado.definirLembretesAtivos(true);
-      final remota = json.encode({'ativo': false});
+      final remota = json.encode({
+        'ativo': false,
+        'alteradoEm': DateTime.now().millisecondsSinceEpoch + 1000,
+      });
 
       await fundirLembretesDaConta(estado, remota);
 
@@ -881,7 +884,11 @@ void main() {
       'desligado que já estava desligado aqui não cancela de novo',
       () async {
         final estado = await Estado.abrir();
-        final remota = json.encode({'ativo': false, 'manha': 7 * 60 + 1});
+        final remota = json.encode({
+          'ativo': false,
+          'manha': 7 * 60 + 1,
+          'alteradoEm': DateTime.now().millisecondsSinceEpoch + 1000,
+        });
 
         await fundirLembretesDaConta(estado, remota);
 
