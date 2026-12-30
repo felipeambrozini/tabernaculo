@@ -195,7 +195,9 @@ void main() {
           expect(semanas[1].semana, 2);
           expect(semanas[1].diasLidos, 1);
           expect(semanas[1].completa, isFalse);
-          expect(semanas.last.semana, 38);
+          // Só o bloco aberto monta as semanas dele; os demais ficam recolhidos.
+          expect(semanas, hasLength(4));
+          expect(semanas.last.semana, 4);
 
           final semantica = tester.ensureSemantics();
           try {

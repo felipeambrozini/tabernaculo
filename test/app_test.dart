@@ -252,7 +252,10 @@ void main() {
     // e o cartão estaria montado mas fora da tela. Aqui ele precisa estar visível.
     final tela = tester.getRect(find.byType(TelaPlano));
     final cartao = tester.getRect(
-      find.ancestor(of: find.text('25'), matching: find.byType(Card)),
+      find.ancestor(
+        of: find.text('25'),
+        matching: find.byType(TabernaculoCartaoDeDia),
+      ),
     );
     expect(cartao.top, greaterThanOrEqualTo(tela.top));
     expect(cartao.bottom, lessThanOrEqualTo(tela.bottom));
@@ -282,16 +285,28 @@ void main() {
     await tester.pumpWidget(tela(DateTime(2028, 1, 1)));
     await tester.pumpAndSettle();
 
-    // O mês aberto fica centralizado na régua (dezembro, no segundo frame);
-    // rolar o chip de volta para a tela antes de tocar, como um dedo faria.
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Fevereiro'));
+    // Fevereiro nasce recolhido; rolar até ele antes de tocar, como um
+    // dedo faria, e abrir a seção.
+    // A lista ficou rolada até o fim de dezembro; volta ao topo de janeiro.
+    await tester.drag(find.byType(ListView), const Offset(0, 5000));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Fevereiro'));
+    await tester.scrollUntilVisible(
+      find.text('Fevereiro'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fevereiro'));
     await tester.pumpAndSettle();
 
     // 29 dias e não 28: prova que carregou o cronograma bissexto de 2028, não
     // o de 2027 que a tela tinha aberto com. Presa em 2027, a contagem diria
-    // 28 (fevereiro comum) mesmo com o chip de fevereiro selecionado.
+    // 28 (fevereiro comum) mesmo com fevereiro aberto.
     expect(
       find.textContaining('de 29 dias concluídos em Fevereiro'),
       findsOneWidget,
@@ -2592,13 +2607,11 @@ void main() {
     expect(find.text('Como usar'), findsNothing);
   });
 
-  testWidgets('o chip do mês escolhido fica à vista na régua do Plano', (
+  testWidgets('o Plano abre com o mês corrente aberto e os outros recolhidos', (
     tester,
   ) async {
     // O cronograma e a leitura do dia só existem com conta.
     Nuvem.instancia.logadoForcado = true;
-    // Em agosto, o chip de agosto começava fora da tela (a régua abria em
-    // janeiro) enquanto a lista já mostrava agosto.
     await tester.runAsync(() => Conteudo.instancia.plano(bissexto: false));
     await tester.pumpWidget(
       MaterialApp(
@@ -2610,22 +2623,25 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final agosto = tester.getRect(find.widgetWithText(ChoiceChip, 'Agosto'));
-    expect(agosto.left, greaterThanOrEqualTo(0));
-    expect(agosto.right, lessThanOrEqualTo(800));
+    // Agosto aberto: os 31 resumos dele, e nenhum dia de outro mês.
+    expect(find.byType(TabernaculoCartaoDeDia), findsNWidgets(31));
+    expect(find.text('0 de 31 dias concluídos em Agosto'), findsOneWidget);
 
-    // E o mês escolhido à mão também volta para dentro da tela: a régua
-    // centraliza o chip escolhido, e rolar até ele antes do toque é o que um
-    // dedo de verdade faria.
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Dezembro'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Dezembro'));
-    await tester.pumpAndSettle();
-    final dezembro = tester.getRect(
-      find.widgetWithText(ChoiceChip, 'Dezembro'),
+    // Dezembro recolhido abre ao toque, com os dias dele.
+    await tester.scrollUntilVisible(
+      find.text('Dezembro'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
-    expect(dezembro.left, greaterThanOrEqualTo(0));
-    expect(dezembro.right, lessThanOrEqualTo(800));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dezembro'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 de 31 dias concluídos em Dezembro'), findsOneWidget);
   });
 
   testWidgets('a Hoje não mostra mais o cartão Continuar', (tester) async {

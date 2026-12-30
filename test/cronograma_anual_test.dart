@@ -280,6 +280,11 @@ void main() {
 
       expect(find.text('2 de 31 dias concluídos em Janeiro'), findsOneWidget);
 
+      await tester.scrollUntilVisible(
+        find.text('Fevereiro'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Fevereiro'));
       await tester.pump();
       await tester.pump();

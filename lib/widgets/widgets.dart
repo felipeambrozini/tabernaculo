@@ -105,6 +105,7 @@ export 'secao_de_emails.dart';
 export 'secao_de_participantes.dart';
 export 'secao_de_texto.dart';
 export 'secao_expansivel.dart';
+export 'secao_recolhida_do_plano.dart';
 export 'seletor_de_livro.dart';
 export 'seletor_de_livros_do_plano.dart';
 export 'sem_conversas.dart';

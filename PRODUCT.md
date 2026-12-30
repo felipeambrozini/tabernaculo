@@ -42,7 +42,11 @@ vitoriana dele, tratando o leitor por "tu".
   devocional de qualquer data.
 - Cronograma anual: três planos de ler a Bíblia inteira em um ano, 365 dias
   (366 em bissexto, com versão própria de cada um), os 1.189 capítulos,
-  agrupado por mês, com marcação de lido e progresso do ano. Quem faz login
+  agrupado por mês, com marcação de lido e progresso do ano. A lista abre
+  com os meses recolhidos, só o mês corrente aberto, e cada dia recolhido
+  no resumo: os capítulos aparecem ao abrir o dia, e o dia de hoje já nasce
+  aberto. Em Meus Planos, um plano longo segue o mesmo desenho em blocos do
+  tamanho de um mês, com o bloco do próximo dia aberto. Quem faz login
   ganha os dois planos novos, "Bíblia Em Ordem Cronológica" (Jó entre os
   patriarcas, salmos na vida de Davi e Salomão, profetas junto aos reis,
   evangelhos em harmonia, cartas dentro de Atos) e "Gênesis a Apocalipse em
