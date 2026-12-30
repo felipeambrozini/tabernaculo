@@ -18,8 +18,13 @@ test('manifestos claro e escuro iguais aos do Flutter, mesmo id e escopo', async
 		for (const icone of manifesto.icons) {
 			// Os ícones do manifesto existem em icones/ e são copiados
 			// para static/icons no preparar: ícone faltando mata o
-			// convite de instalação do Chrome.
-			await access(new URL(`../icones/${icone.src.replace('icons/', '')}`, import.meta.url));
+			// convite de instalação do Chrome. A consulta na URL do
+			// ícone vazio (?splash=vazia) força o Chrome a regenerar o
+			// WebAPK de quem instalou antes da splash vazia, quando a
+			// tela do sistema ainda nascia com o logo.
+			await access(
+				new URL(`../icones/${icone.src.replace('icons/', '').split('?')[0]}`, import.meta.url)
+			);
 		}
 	}
 	assert.equal(claro.background_color, '#F7F1E3');
@@ -121,9 +126,9 @@ test('splash vazia na cor do tema escolhido, como no Flutter', async () => {
 	// e o único ícone grande é o vazio sólido. O logo só aparece depois,
 	// sendo montado na abertura do app.
 	for (const [arquivo, fundo, vazio] of [
-		['manifest-claro.webmanifest', '#F7F1E3', 'icons/Icon-vazio-claro-512.png'],
-		['manifest-escuro.webmanifest', '#2E1B10', 'icons/Icon-vazio-512.png'],
-		['manifest.webmanifest', '#2E1B10', 'icons/Icon-vazio-512.png']
+		['manifest-claro.webmanifest', '#F7F1E3', 'icons/Icon-vazio-claro-512.png?splash=vazia'],
+		['manifest-escuro.webmanifest', '#2E1B10', 'icons/Icon-vazio-512.png?splash=vazia'],
+		['manifest.webmanifest', '#2E1B10', 'icons/Icon-vazio-512.png?splash=vazia']
 	]) {
 		const manifesto = JSON.parse(await ler(`../static/${arquivo}`));
 		assert.equal(manifesto.name, ' ');
@@ -154,7 +159,9 @@ test('amostra do áudio mostra carregando antes de dizer que está lendo', async
 
 test('barra do Devocional igual à da Bíblia, sem ícone em cima do título', async () => {
 	const barra = await ler('../src/lib/Barra.svelte');
-	assert.match(barra, /grid-template-columns: 1fr auto 1fr;/);
+	// minmax(0, ...) deixa título e lados encolherem: sem isso a barra
+	// estourava a largura e a tela andava para o lado.
+	assert.match(barra, /grid-template-columns: minmax\(0, 1fr\) minmax\(0, auto\) minmax\(0, 1fr\);/);
 	assert.doesNotMatch(barra, /h1 \{\s*position: absolute;/);
 });
 

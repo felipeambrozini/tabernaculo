@@ -69,6 +69,12 @@ dialog {
 
 html {
 	scroll-behavior: smooth;
+	/* Sem arrastar a tela para o lado: título longo com muitas ações
+	   (a barra da Bíblia) estourava a largura e a página inteira
+	   andava na horizontal, diferente do PWA do Flutter. clip, e não
+	   hidden, para as barras sticky continuarem grudando. */
+	overflow-x: clip;
+	overscroll-behavior-x: none;
 	/* Fundo do tema também na raiz e sem o brilho azul de overscroll do
 	   Chrome ao arrastar além do fim: no Flutter o canvas pinta o fundo
 	   inteiro e não há arrastar para recarregar. A cor do indicador,
@@ -81,6 +87,7 @@ html {
 /* bodyLarge do tema: Montserrat 17. */
 body {
 	margin: 0;
+	overflow-x: clip;
 	background: var(--fundo);
 	color: var(--texto);
 	font-family: 'Montserrat', system-ui, sans-serif;

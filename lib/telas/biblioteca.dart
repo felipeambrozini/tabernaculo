@@ -161,18 +161,6 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                     },
                   ),
                 ),
-                const SizedBox(width: TabernaculoEspacamento.sp4),
-                IconButton(
-                  tooltip: emBlocos ? 'Ver em lista' : 'Ver em blocos',
-                  icon: FaIcon(
-                    emBlocos
-                        ? FontAwesomeIcons.listUl
-                        : FontAwesomeIcons.tableCellsLarge,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  onPressed: () =>
-                      estado.definirBibliotecaEmBlocos(!emBlocos),
-                ),
                 if (comFiltro) ...[
                   const SizedBox(width: TabernaculoEspacamento.sp4),
                   TabernaculoBotaoDeTema(
@@ -331,6 +319,7 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
   @override
   Widget build(BuildContext context) {
     final estado = EscopoDoEstado.de(context);
+    final emBlocos = estado.bibliotecaEmBlocos;
 
     return ListenableBuilder(
       listenable: ConfigAdmin.instancia,
@@ -354,6 +343,20 @@ class _TelaBibliotecaState extends State<TelaBiblioteca> {
                 child: Text('Biblioteca'),
               ),
               actions: [
+                // Lista ou blocos mora no topo, ao lado da lupa, e vale
+                // para todas as seções da Biblioteca: na linha da busca
+                // da estante ele parecia valer só para aquela seção.
+                IconButton(
+                  tooltip: emBlocos ? 'Ver em lista' : 'Ver em blocos',
+                  icon: FaIcon(
+                    emBlocos
+                        ? FontAwesomeIcons.listUl
+                        : FontAwesomeIcons.tableCellsLarge,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  onPressed: () =>
+                      estado.definirBibliotecaEmBlocos(!emBlocos),
+                ),
                 if (Recursos.biblioteca) ...[
                   // Procura no texto dos livros; o campo da estante, no
                   // título.

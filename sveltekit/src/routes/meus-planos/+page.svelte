@@ -60,6 +60,13 @@
 		untrack(() => carregar());
 	});
 
+	// Só planos da Bíblia: plano da Biblioteca nunca aparece aqui,
+	// como no Flutter (origem do plano separa as duas áreas). Sem
+	// origem gravada é plano da Bíblia, o padrão de sempre.
+	const planosDaBiblia = $derived(
+		copia.planos.filter((plano) => plano.origem !== 'biblioteca')
+	);
+
 	function carregar() {
 		copia = copiaPlanosLocal();
 		// Link compartilhado antigo (/meus-planos?plano=:id): entra no
@@ -84,6 +91,7 @@
 							titulo: remoto.titulo,
 							livros: remoto.livros,
 							dias: remoto.dias,
+							origem: remoto.origem,
 							criadoEm: agora,
 							atualizadoEm: agora,
 							compartilhado: true
@@ -183,11 +191,11 @@
 		</div>
 
 		{#if aviso}<p class="aviso" role="status">{aviso}</p>{/if}
-		{#if copia.planos.length === 0}
+		{#if planosDaBiblia.length === 0}
 			<p class="vazio">Nenhum plano ainda: toque em Criar plano para escolher os livros</p>
 		{/if}
 
-		{#each copia.planos as plano (plano.id)}
+		{#each planosDaBiblia as plano (plano.id)}
 			{@const totalDeDias = diasDoPlano(plano).length}
 			{@const lidos = (copia.planos_lidos[plano.id] ?? []).length}
 			{@const capitulos = capitulosDoPlano(plano).length}

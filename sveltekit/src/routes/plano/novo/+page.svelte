@@ -4,13 +4,27 @@
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
 	import { entrar, observarUsuario } from '#lib/conta.ts';
-	import { canon, livroPorSlug } from '#lib/dados.ts';
+	import { canon, catalogo, livroPorSlug, obraPorSlug } from '#lib/dados.ts';
 	import { copiaPlanosLocal, salvarPlanos, type PlanoDoUsuario } from '#lib/estado.ts';
 
 	// Formulário de um novo plano (novo_plano.dart, rota /plano/novo
 	// dentro da aba Plano): nome opcional, os livros e em quantos dias.
 	// Criar grava e abre a tela do plano, como o _abrirNovoPlano do
 	// Flutter empilha /plano/:id logo depois do formulário.
+	// ?origem=biblioteca cria plano da Biblioteca (obras da estante);
+	// sem isso, plano da Bíblia. As duas áreas nunca se misturam.
+	let daBiblioteca = $state(false);
+	$effect(() => {
+		daBiblioteca = new URLSearchParams(location.search).get('origem') === 'biblioteca';
+	});
+	const opcoes = $derived(
+		daBiblioteca
+			? catalogo.map((obra) => ({ slug: obra.slug, nome: obra.titulo, capitulos: obra.capitulos }))
+			: canon.map((livro) => ({ slug: livro.slug, nome: livro.nome, capitulos: livro.capitulos }))
+	);
+	function nomeDoSlug(slug: string): string | undefined {
+		return daBiblioteca ? obraPorSlug(slug)?.titulo : livroPorSlug(slug)?.nome;
+	}
 	let titulo = $state('');
 	let dias = $state(30);
 	let livrosEscolhidos = $state<string[]>([]);
@@ -43,7 +57,11 @@
 	}
 
 	const capitulosEscolhidos = $derived(
-		livrosEscolhidos.reduce((total, slug) => total + (livroPorSlug(slug)?.capitulos ?? 0), 0)
+		livrosEscolhidos.reduce(
+			(total, slug) =>
+				total + (opcoes.find((opcao) => opcao.slug === slug)?.capitulos ?? 0),
+			0
+		)
 	);
 
 	function criar() {
@@ -51,7 +69,7 @@
 		const agora = Date.now();
 		const plano: PlanoDoUsuario = {
 			id: `plano-${agora}-${Math.random().toString(36).slice(2, 10)}`,
-			titulo: titulo.trim() || livrosEscolhidos.map((slug) => livroPorSlug(slug)?.nome).join(', '),
+			titulo: titulo.trim() || livrosEscolhidos.map((slug) => nomeDoSlug(slug)).join(', '),
 			livros: [...livrosEscolhidos],
 			dias: Math.max(1, dias),
 			criadoEm: agora,
@@ -61,7 +79,7 @@
 			incluirDevocionais: false,
 			devocionalAntes: true,
 			outrosParticipantes: 0,
-			origem: 'biblia'
+			origem: daBiblioteca ? 'biblioteca' : 'biblia'
 		};
 		const copia = copiaPlanosLocal();
 		salvarPlanos({ ...copia, planos: [plano, ...copia.planos] });
@@ -74,7 +92,7 @@
 	<meta name="description" content="Crie um plano personalizado de leitura do Tabernáculo." />
 </svelte:head>
 
-<Barra titulo="Novo plano de leitura" voltar="/meus-planos" />
+<Barra titulo="Novo plano de leitura" voltar={daBiblioteca ? '/biblioteca' : '/meus-planos'} />
 {#if verificandoConta}
 	<p class="verificando-conta" role="status">
 		<Icone nome="hourglassStart" tamanho={16} />
@@ -99,12 +117,12 @@
 		<section class="novo" aria-label="Novo plano">
 			<label class="campo-rotulo">
 				Nome do plano (opcional)
-				<input class="campo" type="text" placeholder="Ex.: Ler os Evangelhos" bind:value={titulo} />
+				<input class="campo" type="text" placeholder={daBiblioteca ? 'Ex.: Ler Somente pela Graça' : 'Ex.: Ler os Evangelhos'} bind:value={titulo} />
 			</label>
 			<fieldset>
 				<legend>Quais livros?</legend>
 				<div class="livros">
-					{#each canon as livro}
+					{#each opcoes as livro}
 						<label class="livro">
 							<input type="checkbox" value={livro.slug} bind:group={livrosEscolhidos} />
 							{livro.nome}

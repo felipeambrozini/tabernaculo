@@ -8,7 +8,18 @@ const biblioteca = readFileSync(
 );
 const hoje = readFileSync(new URL('../src/routes/hoje/+page.svelte', import.meta.url), 'utf8');
 
-test('botão ao lado da busca alterna lista e blocos, guardando a escolha', () => {
+test('botão no topo, ao lado da lupa, alterna lista e blocos em todas', () => {
+	// Na barra de cima, antes da lupa: na linha da busca da estante
+	// parecia valer só para aquela seção.
+	assert.ok(
+		biblioteca.indexOf("aria-label={emBlocos ? 'Ver em lista' : 'Ver em blocos'}") <
+			biblioteca.indexOf('aria-label="Buscar"'),
+		'botão de blocos antes da lupa, no topo'
+	);
+	assert.equal(
+		biblioteca.match(/aria-label=\{emBlocos \? 'Ver em lista' : 'Ver em blocos'\}/g).length,
+		1
+	);
 	assert.match(biblioteca, /aria-label=\{emBlocos \? 'Ver em lista' : 'Ver em blocos'\}/);
 	assert.match(biblioteca, /tabernaculo:biblioteca-em-blocos/);
 	assert.match(biblioteca, /"em-blocos": emBlocos/);

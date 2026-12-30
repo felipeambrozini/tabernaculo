@@ -281,6 +281,50 @@ void main() {
     expect(destino, '/biblioteca/somente_pela_graca/3');
   });
 
+
+  testWidgets('plano da Bíblia nunca na Biblioteca e vice-versa', (
+    tester,
+  ) async {
+    final estado = await _estado();
+    await estado.criarPlano(
+      titulo: 'Plano só da Bíblia',
+      livros: const ['joao'],
+      dias: 7,
+    );
+    await estado.criarPlano(
+      titulo: 'Plano só da Biblioteca',
+      livros: const ['somente_pela_graca'],
+      dias: 4,
+      origem: OrigemDoPlano.biblioteca,
+    );
+
+    await tester.pumpWidget(
+      _app(
+        Brightness.light,
+        estado,
+        const Scaffold(
+          body: TabernaculoAbaDosMeusPlanos(
+            origem: OrigemDoPlano.biblioteca,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Plano só da Biblioteca'), findsOneWidget);
+    expect(find.text('Plano só da Bíblia'), findsNothing);
+
+    await tester.pumpWidget(
+      _app(
+        Brightness.light,
+        estado,
+        const Scaffold(body: TabernaculoAbaDosMeusPlanos()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Plano só da Bíblia'), findsOneWidget);
+    expect(find.text('Plano só da Biblioteca'), findsNothing);
+  });
+
   for (final entrada in _temas.entries) {
     testWidgets('Biblioteca atende acessibilidade no tema ${entrada.key}', (
       tester,

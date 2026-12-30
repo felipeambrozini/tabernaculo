@@ -3,7 +3,7 @@
 // plano (/plano/:id) lista os mesmos dias. Antes cada tela montava a
 // sua cópia dentro do próprio +page.svelte.
 
-import { livroPorSlug } from '#lib/dados.ts';
+import { livroPorSlug, obraPorSlug } from '#lib/dados.ts';
 import type { PlanoDoUsuario } from '#lib/estado.ts';
 
 export type TrechoDoDia = { livro: string; capitulo: number };
@@ -11,9 +11,14 @@ export type TrechoDoDia = { livro: string; capitulo: number };
 export function capitulosDoPlano(plano: PlanoDoUsuario): TrechoDoDia[] {
 	const todos: TrechoDoDia[] = [];
 	for (const slug of plano.livros) {
-		const livro = livroPorSlug(slug);
-		if (!livro) continue;
-		for (let capitulo = 1; capitulo <= livro.capitulos; capitulo++) {
+		// Plano da Biblioteca conta os capítulos da obra; o da Bíblia,
+		// os do livro. As duas áreas não se misturam nem aqui.
+		const total =
+			plano.origem === 'biblioteca'
+				? obraPorSlug(slug)?.capitulos
+				: livroPorSlug(slug)?.capitulos;
+		if (!total) continue;
+		for (let capitulo = 1; capitulo <= total; capitulo++) {
 			todos.push({ livro: slug, capitulo });
 		}
 	}

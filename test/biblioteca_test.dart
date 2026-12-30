@@ -613,7 +613,7 @@ void main() {
       );
     });
 
-    testWidgets('o botão ao lado da busca troca lista por blocos em todas', (
+    testWidgets('o botão no topo, ao lado da lupa, troca lista por blocos em todas', (
       tester,
     ) async {
       final estado = await abrir(tester, '/biblioteca');

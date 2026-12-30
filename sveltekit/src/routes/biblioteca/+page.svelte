@@ -33,7 +33,9 @@
 			logado = u !== null;
 			ehDono = u?.email?.trim().toLowerCase() === 'felipe.anegrini@gmail.com';
 		}).then((fn) => (cancelar = fn));
-		planos = copiaPlanosLocal().planos;
+		// Só planos da Biblioteca: plano da Bíblia nunca aparece aqui,
+		// como no Flutter (origem do plano separa as duas áreas).
+		planos = copiaPlanosLocal().planos.filter((plano) => plano.origem === 'biblioteca');
 		return () => cancelar?.();
 	});
 	$effect(() =>
@@ -111,6 +113,18 @@
      ajustes; a TabBar mora no rodapé da barra, centrada, com
      labelPadding de 16: Livros, Sermões e Meus planos como aba. -->
 <Barra titulo="Biblioteca">
+	<!-- Lista ou blocos no topo, ao lado da lupa, valendo para todas
+	     as seções: na linha da busca parecia valer só para uma. -->
+	<button
+		class="acao-barra"
+		type="button"
+		aria-pressed={emBlocos}
+		aria-label={emBlocos ? 'Ver em lista' : 'Ver em blocos'}
+		title={emBlocos ? 'Ver em lista' : 'Ver em blocos'}
+		onclick={alternarBlocos}
+	>
+		<Icone nome={emBlocos ? 'listUl' : 'tableCellsLarge'} tamanho={24} />
+	</button>
 	<a class="acao-barra" href="{base}/busca?aba=biblioteca&voltar=/biblioteca" aria-label="Buscar" title="Buscar">
 		<Icone nome="magnifyingGlass" tamanho={24} />
 	</a>
@@ -142,7 +156,7 @@
 		{:else}
 			<div class="cabeca-planos">
 				<h2>Seus planos</h2>
-				<a class="botao botao-primario" href="{base}/meus-planos">
+				<a class="botao botao-primario" href="{base}/plano/novo?origem=biblioteca">
 					<Icone nome="plus" tamanho={16} />
 					Criar plano
 				</a>
@@ -150,7 +164,7 @@
 			{#if planos.length}
 				<div class="lista-planos">
 					{#each planos as plano (plano.id)}
-						<a class="cartao-plano" href="{base}/meus-planos">
+						<a class="cartao-plano" href="{base}/plano/{encodeURIComponent(plano.id)}">
 							<strong>{plano.titulo}</strong>
 							<span>{plano.dias} dias</span>
 						</a>
@@ -182,17 +196,6 @@
 					</button>
 				{/if}
 			</div>
-
-			<button
-				class="botao-filtro"
-				type="button"
-				aria-pressed={emBlocos}
-				aria-label={emBlocos ? 'Ver em lista' : 'Ver em blocos'}
-				title={emBlocos ? 'Ver em lista' : 'Ver em blocos'}
-				onclick={alternarBlocos}
-			>
-				<Icone nome={emBlocos ? 'listUl' : 'tableCellsLarge'} tamanho={24} />
-			</button>
 
 			{#if secao === 'livros'}
 				<button
@@ -276,6 +279,9 @@
 
 <style>
 	.acao-barra {
+		border: 0;
+		background: transparent;
+		cursor: pointer;
 		display: grid;
 		place-items: center;
 		width: 48px;

@@ -39,7 +39,7 @@
 		top: 0;
 		z-index: 9;
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
 		align-items: center;
 		height: calc(56px + env(safe-area-inset-top));
 		padding: env(safe-area-inset-top) 4px 0;
@@ -59,6 +59,7 @@
 
 	/* leadingWidth de 56 com o IconButton de 48 centrado nele. */
 	.lado {
+		min-width: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;

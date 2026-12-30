@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const ler = (caminho) => readFile(new URL(caminho, import.meta.url), 'utf8');
+const capitulo = await ler('../src/routes/biblia/[livro]/[capitulo]/+page.svelte');
+
+test('tocar no texto do versículo abre a folha de ações, como no Flutter', () => {
+	// A linha inteira é o alvo (InkWell no Flutter): antes só o número
+	// respondia e tocar no texto não fazia nada.
+	assert.match(capitulo, /role="button"[\s\S]*?onclick=\{\(\) => selecionar\(numero\)\}/);
+	assert.match(capitulo, /folhaAberta = true;/);
+	assert.match(capitulo, /<AcoesDeLeitura\s+bind:aberto=\{folhaAberta\}/);
+	assert.doesNotMatch(capitulo, /<button\s+class="numero"/);
+});
+
+test('toque longo abre a multi-seleção e o clique ao soltar não desfaz', () => {
+	assert.match(capitulo, /onpointerdown=\{\(evento\) => comecarLongo\(numero, evento\)\}/);
+	assert.match(capitulo, /onpointermove=\{moverLongo\}/);
+	assert.match(capitulo, /selecionados = new Set\(\[Number\(numero\)\]\)/);
+	// Sem ignorar o clique que vem ao soltar, a seleção abria e o
+	// próprio clique desmarcava o versículo: multi-seleção não existia.
+	assert.match(capitulo, /ignorarCliqueAte = Date\.now\(\) \+ 700;/);
+	assert.match(capitulo, /if \(Date\.now\(\) < ignorarCliqueAte\) return;/);
+	// Dentro da seleção, toque simples marca e desmarca.
+	assert.match(capitulo, /if \(selecionados\.size\) \{[\s\S]*?proximos\.delete\(versiculo\)/);
+});
+
+test('barra da seleção igual à do Flutter, com referência em faixa', async () => {
+	assert.match(capitulo, /aria-label="Cancelar seleção"/);
+	assert.match(capitulo, /'1 versículo' : `\$\{selecionados\.size\} versículos`/);
+	assert.match(capitulo, /aria-label="Copiar"/);
+	assert.match(capitulo, /aria-label="Compartilhar"/);
+	// Vizinhos viram faixa e o texto sai citado, com o link do primeiro.
+	assert.match(capitulo, /function referenciaSelecionada/);
+	assert.match(capitulo, /function textoCitadoDaSelecao/);
+	const css = capitulo.slice(capitulo.indexOf('.barra-selecao {'));
+	assert.match(css, /left: 0; right: 0;/);
+	assert.match(css, /bottom: calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
+});
+
+test('aba Bíblia não anda para o lado', async () => {
+	// Título longo com três ações estourava a grade e a página inteira
+	// arrastava na horizontal, só nesta aba.
+	assert.match(
+		capitulo,
+		/grid-template-columns: minmax\(0, 1fr\) minmax\(0, auto\) minmax\(0, 1fr\);/
+	);
+	assert.match(capitulo, /\.titulo-seletor \{\s*min-width: 0;/);
+	assert.match(capitulo, /\.titulo-texto \{\s*min-width: 0;/);
+	const css = await ler('../src/app.css');
+	assert.match(css, /overflow-x: clip;/);
+	assert.match(css, /overscroll-behavior-x: none;/);
+});
+
+test('planos da Bíblia e da Biblioteca nunca cruzam de área', async () => {
+	const biblioteca = await ler('../src/routes/biblioteca/+page.svelte');
+	const meusPlanos = await ler('../src/routes/meus-planos/+page.svelte');
+	const novo = await ler('../src/routes/plano/novo/+page.svelte');
+	const conta = await ler('../src/lib/conta.ts');
+	assert.match(biblioteca, /planos\.filter\(\(plano\) => plano\.origem === 'biblioteca'\)/);
+	assert.match(meusPlanos, /plano\.origem !== 'biblioteca'/);
+	assert.match(biblioteca, /\/plano\/novo\?origem=biblioteca/);
+	assert.match(novo, /origem: daBiblioteca \? 'biblioteca' : 'biblia'/);
+	// Compartilhar guarda a origem real: quem recebe não vê o plano
+	// cair na área errada.
+	assert.doesNotMatch(conta, /origem: 'personalizado'/);
+	assert.match(conta, /origem: plano\.origem === 'biblioteca' \? 'biblioteca' : 'biblia'/);
+	assert.match(conta, /origem: d\.origem === 'biblioteca' \? 'biblioteca' : 'biblia'/);
+});

@@ -18,6 +18,12 @@
 	let selecionados = $state<Set<number>>(new Set());
 	let folhaAberta = $state(false);
 	let relogioLongo: ReturnType<typeof setTimeout> | undefined;
+	// O clique que o navegador dispara ao soltar depois do toque longo
+	// não pode desfazer a seleção que o toque longo acabou de abrir.
+	let ignorarCliqueAte = 0;
+	let toqueLongoX = 0;
+	let toqueLongoY = 0;
+	let avisoSelecao = $state('');
 	let nota = $state('');
 	let marcados = $state<Set<number>>(new Set());
 	let logado = $state(false);
@@ -91,6 +97,7 @@
 		);
 	}
 	function selecionar(numero: string) {
+		if (Date.now() < ignorarCliqueAte) return;
 		const versiculo = Number(numero);
 		if (selecionados.size) {
 			const proximos = new Set(selecionados);
@@ -106,22 +113,62 @@
 			)?.nota ?? '';
 		folhaAberta = true;
 	}
-	function comecarLongo(numero: string) {
+	// Toque longo em qualquer ponto do versículo abre a multi-seleção,
+	// como o onLongPress da linha inteira no Flutter; dentro dela, o
+	// toque simples marca e desmarca. Arrastar cancela: rolagem e
+	// deslize de capítulo não viram seleção.
+	function comecarLongo(numero: string, evento: PointerEvent) {
+		if (selecionados.size) return;
 		clearTimeout(relogioLongo);
+		toqueLongoX = evento.clientX;
+		toqueLongoY = evento.clientY;
 		relogioLongo = setTimeout(() => {
 			selecionados = new Set([Number(numero)]);
 			folhaAberta = false;
+			ignorarCliqueAte = Date.now() + 700;
 		}, 550);
 	}
+	function moverLongo(evento: PointerEvent) {
+		if (Math.hypot(evento.clientX - toqueLongoX, evento.clientY - toqueLongoY) > 12)
+			clearTimeout(relogioLongo);
+	}
 	function cancelarLongo() { clearTimeout(relogioLongo); }
+	function menuLongo(numero: string, evento: Event) {
+		// Botão direito no computador é o toque longo dele.
+		evento.preventDefault();
+		if (!selecionados.size) selecionados = new Set([Number(numero)]);
+		ignorarCliqueAte = Date.now() + 700;
+	}
+	function teclaVersiculo(numero: string, evento: KeyboardEvent) {
+		if (evento.key !== 'Enter' && evento.key !== ' ') return;
+		evento.preventDefault();
+		selecionar(numero);
+	}
+	// Referência juntando vizinhos em faixa, como referenciaDeVersiculos
+	// do Flutter: 16, 17, 18 e 20 viram "João 3:16-18, 20".
+	function referenciaSelecionada(numeros: number[]): string {
+		const trechos: string[] = [];
+		for (let i = 0; i < numeros.length; i++) {
+			let fim = i;
+			while (fim + 1 < numeros.length && numeros[fim + 1] === numeros[fim] + 1) fim++;
+			trechos.push(fim > i ? `${numeros[i]}-${numeros[fim]}` : `${numeros[i]}`);
+			i = fim;
+		}
+		return `${data.livro.nome} ${data.capitulo}:${trechos.join(', ')}`;
+	}
 	function textoSelecionado(): string {
 		const numeros = selecionados.size
 			? [...selecionados].sort((a, b) => a - b)
 			: versiculoSelecionado ? [versiculoSelecionado] : [];
-		const referencia = numeros.length > 1
-			? `${data.livro.nome} ${data.capitulo}:${numeros[0]}-${numeros[numeros.length - 1]}`
-			: `${data.livro.nome} ${data.capitulo}:${numeros[0] ?? ''}`;
-		return `${referencia}\n${numeros.map((n) => data.versiculos[String(n)] ?? '').join(' ')}`;
+		return `${referenciaSelecionada(numeros)}\n${numeros.map((n) => data.versiculos[String(n)] ?? '').join(' ')}`;
+	}
+	// O que Copiar e Compartilhar da barra levam, como textoCitado do
+	// Flutter: citação entre aspas, referência e link do primeiro.
+	function textoCitadoDaSelecao(): string {
+		const numeros = [...selecionados].sort((a, b) => a - b);
+		const texto = numeros.map((n) => data.versiculos[String(n)] ?? '').join(' ');
+		const link = `${location.origin}${base}/ler/${data.livro.slug}/${data.capitulo}?versiculos=${numeros[0]}`;
+		return `"${texto}"\n${referenciaSelecionada(numeros)}\n${link}`;
 	}
 	function favoritarSelecionado() {
 		if (!versiculoSelecionado) return;
@@ -138,14 +185,31 @@
 		if (!existente || existente.nota !== textoNota) favoritarSelecionado();
 	}
 	async function copiarSelecionados() {
-		try { await navigator.clipboard.writeText(textoSelecionado()); } catch {}
+		try {
+			await navigator.clipboard.writeText(textoCitadoDaSelecao());
+			selecionados = new Set();
+			avisoSelecao = 'Versículos copiados';
+		} catch {
+			avisoSelecao = 'Não foi possível copiar';
+		}
+		setTimeout(() => (avisoSelecao = ''), 2500);
 	}
 	async function compartilharSelecionados() {
-		const texto = textoSelecionado();
+		const texto = textoCitadoDaSelecao();
 		try {
-			if (navigator.share) await navigator.share({ title: `${data.livro.nome} ${data.capitulo}`, text: texto });
-			else await navigator.clipboard.writeText(texto);
-		} catch {}
+			if (navigator.share)
+				await navigator.share({ title: `${data.livro.nome} ${data.capitulo}`, text: texto });
+			else {
+				await navigator.clipboard.writeText(texto);
+				avisoSelecao = 'Versículos copiados';
+				setTimeout(() => (avisoSelecao = ''), 2500);
+			}
+			selecionados = new Set();
+		} catch (erro) {
+			if (!(erro instanceof Error && erro.name === 'AbortError'))
+				avisoSelecao = 'Não foi possível compartilhar';
+			setTimeout(() => (avisoSelecao = ''), 2500);
+		}
 	}
 
 	function segmentos(numero: string, texto: string): { texto: string; divina: boolean }[] {
@@ -481,6 +545,10 @@
 
 	<div class="versiculos">
 		{#each Object.entries(data.versiculos) as [numero, texto] (numero)}
+			<!-- A linha inteira é o alvo, como o InkWell do Flutter: tocar
+			     no texto abre a folha de ações; toque longo abre a
+			     multi-seleção e, dentro dela, o toque marca e desmarca.
+			     Antes só o número respondia, e o texto não fazia nada. -->
 			<p
 				id="v{numero}"
 				class={{
@@ -488,17 +556,22 @@
 					marcado: logado && marcados.has(Number(numero)),
 					selecionado: selecionados.has(Number(numero))
 				}}
+				role="button"
+				tabindex="0"
+				aria-pressed={selecionados.size ? selecionados.has(Number(numero)) : undefined}
+				aria-label="{data.livro.nome} {data.capitulo}:{numero}{selecionados.size
+					? '. Toque para marcar ou desmarcar'
+					: '. Toque para as ações; toque longo para selecionar vários'}"
+				onclick={() => selecionar(numero)}
+				onkeydown={(evento) => teclaVersiculo(numero, evento)}
+				onpointerdown={(evento) => comecarLongo(numero, evento)}
+				onpointermove={moverLongo}
+				onpointerup={cancelarLongo}
+				onpointercancel={cancelarLongo}
+				onpointerleave={cancelarLongo}
+				oncontextmenu={(evento) => menuLongo(numero, evento)}
 			>
-				<button
-					class="numero"
-					type="button"
-					aria-label="Ações de {data.livro.nome} {data.capitulo}:{numero}"
-					onclick={() => selecionar(numero)}
-					onpointerdown={() => comecarLongo(numero)}
-					onpointerup={cancelarLongo}
-					onpointerleave={cancelarLongo}
-					oncontextmenu={(evento) => { evento.preventDefault(); selecionados = new Set([Number(numero)]); }}>{numero}</button
-				>{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
+				<span class="numero" aria-hidden="true">{numero}</span>{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
 						><Icone nome="solidBookmark" tamanho={11} /></span
 					>{/if}{#each segmentos(numero, texto) as parte}{#if parte.divina}<span class="fala-divina"
 							>{parte.texto}</span
@@ -528,15 +601,35 @@
 		aoAnotar={anotarSelecionado}
 	/>
 	{#if selecionados.size}
+		<!-- Barra da seleção do Flutter: cancelar, quantos versículos,
+		     copiar e compartilhar, encostada embaixo sobre a barra das
+		     abas, largura inteira. -->
 		<div class="barra-selecao" role="toolbar" aria-label="Versículos selecionados">
-			<span>{selecionados.size} selecionado{selecionados.size === 1 ? '' : 's'}</span>
-			<button type="button" onclick={copiarSelecionados}>Copiar</button>
-			<button type="button" onclick={compartilharSelecionados}>Compartilhar</button>
-			<button type="button" aria-label="Limpar seleção" onclick={() => (selecionados = new Set())}>
-				<Icone nome="xmark" tamanho={18} />
+			<button
+				type="button"
+				aria-label="Cancelar seleção"
+				title="Cancelar seleção"
+				onclick={() => (selecionados = new Set())}
+			>
+				<Icone nome="xmark" tamanho={24} />
+			</button>
+			<span class="contagem" aria-live="polite">
+				{selecionados.size === 1 ? '1 versículo' : `${selecionados.size} versículos`}
+			</span>
+			<button type="button" aria-label="Copiar" title="Copiar" onclick={copiarSelecionados}>
+				<Icone nome="copy" tamanho={24} />
+			</button>
+			<button
+				type="button"
+				aria-label="Compartilhar"
+				title="Compartilhar"
+				onclick={compartilharSelecionados}
+			>
+				<Icone nome="arrowUpFromBracket" tamanho={24} />
 			</button>
 		</div>
 	{/if}
+	{#if avisoSelecao}<p class="aviso-selecao" role="status">{avisoSelecao}</p>{/if}
 
 	{#if data.proximo}
 		<p class="proximo">
@@ -586,19 +679,37 @@
 </article>
 
 <style>
+	/* TabernaculoBarraDaSelecao: tom mais alto, fio em cima, sem sombra,
+	   acima da barra das abas (64) e da área segura. */
 	.barra-selecao {
-		position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
-		transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
-		padding: 8px 12px; border: 1px solid var(--divisor); border-radius: 999px;
-		background: var(--superficie); box-shadow: 0 10px 30px rgb(0 0 0 / .3); white-space: nowrap;
+		position: fixed; left: 0; right: 0;
+		bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 30;
+		display: flex; align-items: center; gap: 4px;
+		padding: 4px 8px;
+		border-top: 1px solid var(--traco);
+		background: var(--superficie-alta);
 	}
-	.barra-selecao button { border:0; background:transparent; color:var(--metal-claro); font:inherit; cursor:pointer; }
+	.barra-selecao .contagem { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+	.barra-selecao button {
+		display: grid; place-items: center; width: 48px; height: 48px; flex: none;
+		border: 0; border-radius: 999px; background: transparent;
+		color: var(--metal); font: inherit; cursor: pointer;
+	}
+	.barra-selecao button:hover { background: rgb(from var(--metal) r g b / 0.05); }
+	.barra-selecao button:active { background: rgb(from var(--metal) r g b / 0.16); }
+	.aviso-selecao {
+		position: fixed; left: 50%; transform: translateX(-50%);
+		bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 31;
+		margin: 0; padding: 10px 16px; border-radius: 999px;
+		background: var(--superficie-alta); color: var(--texto);
+		border: 1px solid var(--traco); white-space: nowrap;
+	}
 	.barra-capitulo {
 		position: sticky;
 		top: 0;
 		z-index: 9;
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
 		align-items: center;
 		min-height: 56px;
 		padding: 0 8px;
@@ -609,6 +720,8 @@
 		justify-content: flex-end;
 	}
 	.titulo-seletor {
+		min-width: 0;
+		max-width: 100%;
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -623,6 +736,7 @@
 	.titulo-seletor:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.titulo-seletor:active { background: rgb(from var(--metal) r g b / 0.12); }
 	.titulo-texto {
+		min-width: 0;
 		font-family: 'Cinzel', serif;
 		font-size: 20px;
 		font-weight: 600;
@@ -906,7 +1020,16 @@
 		border-radius: 12px;
 		font-size: 17px;
 		line-height: 1.6;
+		cursor: pointer;
+		/* Sem seleção de palavras nem balão do sistema: o toque longo é
+		   a multi-seleção de versículos, como no Flutter. */
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
 	}
+	.versiculos p:focus-visible { outline: 2px solid var(--metal); outline-offset: -2px; }
 	.versiculos p:hover { background: rgb(from var(--metal) r g b / 0.04); }
 	.versiculos p.marcado { background: rgb(from var(--traco) r g b / 0.18); }
 	.versiculos p.destaque { background: rgb(from var(--metal) r g b / 0.16); }
@@ -924,7 +1047,6 @@
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.6;
-		cursor: pointer;
 	}
 	.marca {
 		display: inline-block;

@@ -528,25 +528,27 @@ export async function ehConvidado(email: string): Promise<boolean> {
 	return foto.exists();
 }
 
-export async function compartilharPlano(uid: string, plano: { id: string; titulo: string; livros: string[]; dias: number }): Promise<string> {
+export async function compartilharPlano(uid: string, plano: { id: string; titulo: string; livros: string[]; dias: number; origem?: string }): Promise<string> {
 	const { db } = await carregar();
 	const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
 	await setDoc(doc(db, 'planos', plano.id), {
 		titulo: plano.titulo, livros: plano.livros, dias: plano.dias,
-		origem: 'personalizado', incluirDevocionais: false, devocionalAntes: false,
+		// A origem separa as áreas: plano da Biblioteca compartilhado
+		// continua da Biblioteca em quem recebe, e o da Bíblia idem.
+		origem: plano.origem === 'biblioteca' ? 'biblioteca' : 'biblia', incluirDevocionais: false, devocionalAntes: false,
 		criadoPor: uid, criadoEm: serverTimestamp(),
 		participantes: { [uid]: { diasLidos: [] } }
 	});
 	return `${location.origin}${location.pathname.replace(/\/meus-planos.*$/, '')}/meus-planos?plano=${plano.id}`;
 }
 
-export async function lerPlanoCompartilhado(id: string): Promise<{ titulo: string; livros: string[]; dias: number } | null> {
+export async function lerPlanoCompartilhado(id: string): Promise<{ titulo: string; livros: string[]; dias: number; origem: string } | null> {
 	const { db } = await carregar();
 	const { doc, getDoc } = await import('firebase/firestore');
 	const foto = await getDoc(doc(db, 'planos', id.split('-').pop() ?? id));
 	if (!foto.exists()) return null;
 	const d = foto.data();
-	return { titulo: String(d.titulo ?? 'Plano compartilhado'), livros: (d.livros as string[]) ?? [], dias: Number(d.dias ?? 30) };
+	return { titulo: String(d.titulo ?? 'Plano compartilhado'), livros: (d.livros as string[]) ?? [], dias: Number(d.dias ?? 30), origem: d.origem === 'biblioteca' ? 'biblioteca' : 'biblia' };
 }
 
 // Tokens que o proxy das Conversas exige: o da conta logada e o do App

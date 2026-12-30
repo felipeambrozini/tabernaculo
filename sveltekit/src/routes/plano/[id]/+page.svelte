@@ -6,7 +6,7 @@
 	import Candeia from '#lib/Candeia.svelte';
 	import { base } from '#lib/base.ts';
 	import { entrar, lerPlanoCompartilhado, observarUsuario } from '#lib/conta.ts';
-	import { livroPorSlug } from '#lib/dados.ts';
+	import { livroPorSlug, obraPorSlug } from '#lib/dados.ts';
 	import { capitulosDoPlano, diasDoPlano } from '#lib/planos.ts';
 	import {
 		copiaPlanosLocal,
@@ -31,6 +31,12 @@
 	let diasAbertos = $state<Record<number, boolean>>({});
 
 	const plano = $derived(copia.planos.find((p) => p.id === id));
+	// Plano da Biblioteca lê obra da estante e volta para a Biblioteca;
+	// o da Bíblia lê capítulo e volta para Meus planos. Nunca cruza.
+	const daBiblioteca = $derived(plano?.origem === 'biblioteca');
+	function nomeDoSlug(slug: string): string {
+		return (daBiblioteca ? obraPorSlug(slug)?.titulo : livroPorSlug(slug)?.nome) ?? slug;
+	}
 	const dias = $derived(plano ? diasDoPlano(plano) : []);
 	const lidos = $derived(plano ? (copia.planos_lidos[plano.id] ?? []) : []);
 	const proximoDia = $derived(dias.findIndex((_, indice) => !lidos.includes(indice + 1)) + 1);
@@ -87,6 +93,7 @@
 								titulo: remoto.titulo,
 								livros: remoto.livros,
 								dias: remoto.dias,
+								origem: remoto.origem,
 								criadoEm: agora,
 								atualizadoEm: agora,
 								compartilhado: true
@@ -148,7 +155,7 @@
 	<meta name="description" content="Plano de leitura do Tabernáculo." />
 </svelte:head>
 
-<Barra titulo={plano?.titulo ?? 'Plano'} voltar="/meus-planos" />
+<Barra titulo={plano?.titulo ?? 'Plano'} voltar={daBiblioteca ? '/biblioteca' : '/meus-planos'} />
 {#if verificandoConta || carregandoPlano}
 	<div class="verificando-conta"><Candeia /></div>
 {:else if !logado}
@@ -178,7 +185,7 @@
 		     do plano já está na barra. -->
 		<section class="cartao cabecalho" aria-label="Resumo de {plano.titulo}">
 			<p class="livros-do-plano">
-				{plano.livros.map((slug) => livroPorSlug(slug)?.nome ?? slug).join(', ')}
+				{plano.livros.map((slug) => nomeDoSlug(slug)).join(', ')}
 			</p>
 			<p class="meta">{plano.dias} dias · {capitulosDoPlano(plano).length} capítulos</p>
 			<p class="lidos">{lidos.length} de {dias.length} dias lidos</p>
@@ -201,7 +208,7 @@
 				{@const lido = lidos.includes(numero)}
 				{@const aberto = diasAbertos[numero] ?? false}
 				{@const rotulo = trechos
-					.map((trecho) => `${livroPorSlug(trecho.livro)?.nome} ${trecho.capitulo}`)
+					.map((trecho) => `${nomeDoSlug(trecho.livro)} ${trecho.capitulo}`)
 					.join(', ')}
 				<li id="dia-do-plano-{numero}" class="cartao dia">
 					<button
@@ -221,9 +228,9 @@
 						<div class="detalhe">
 							<div class="faixas">
 								{#each trechos as trecho}
-									<a class="botao faixa" href="{base}/biblia/{trecho.livro}/{trecho.capitulo}">
+									<a class="botao faixa" href="{base}/{daBiblioteca ? 'biblioteca' : 'biblia'}/{trecho.livro}/{trecho.capitulo}">
 										<Icone nome="bookBible" tamanho={17} />
-										{livroPorSlug(trecho.livro)?.nome} {trecho.capitulo}
+										{nomeDoSlug(trecho.livro)} {trecho.capitulo}
 									</a>
 								{/each}
 							</div>
