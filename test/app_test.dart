@@ -133,6 +133,7 @@ void main() {
   });
   tearDown(() {
     Nuvem.instancia.logadoForcado = null;
+    Nuvem.instancia.copiaDaContaBaixadaForcada = null;
     Recursos.conversasForcado = null;
     Voz.baseUrlForTest = null;
     AudioOffline.temOfflineParaTeste = null;
@@ -441,6 +442,36 @@ void main() {
     rota.go('/hoje');
     await tester.pumpAndSettle();
     semantica.dispose();
+  });
+
+  testWidgets('a escolha do plano anual espera a cópia da conta baixar', (
+    tester,
+  ) async {
+    // Escolheu no PWA e abriu no Chrome: a escolha está na conta, mas
+    // ainda não baixou neste aparelho. Perguntar antes de a cópia chegar
+    // repetia a pergunta; o diálogo só abre depois da primeira sincronia.
+    SharedPreferences.setMockInitialValues({
+      'maior_de_idade': true,
+      'boas_vindas_vistas': true,
+      'consentimento_da_nuvem': true,
+    });
+    Nuvem.instancia.logadoForcado = true;
+    Nuvem.instancia.copiaDaContaBaixadaForcada = false;
+    await aquecerAssets(tester);
+    final estado = await estadoLimpo();
+    await tester.pumpWidget(AppTabernaculo(estado: estado));
+    await tester.pumpAndSettle();
+    expect(find.text('Escolher este'), findsNothing);
+
+    // A cópia baixou e não tinha escolha: agora pergunta. O aviso do
+    // Estado faz a conferência rodar de novo, como o da Nuvem faz.
+    Nuvem.instancia.copiaDaContaBaixadaForcada = true;
+    await estado.alternarFavorito('joao', 3, 16);
+    await tester.pumpAndSettle();
+    expect(find.text('Escolher este'), findsOneWidget);
+    await tester.tap(find.text('Escolher este'));
+    await tester.pumpAndSettle();
+    expect(estado.temEscolhaDoPlanoAnual(DateTime.now().year), isTrue);
   });
 
   testWidgets('Sobre não tem mais Apagar conta', (tester) async {

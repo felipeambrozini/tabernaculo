@@ -115,6 +115,12 @@ class Sincronia {
   /// num navegador novo, sem cache persistente.
   bool _puxou = false;
 
+  /// Se o primeiro puxar+fundir já deu certo: o aparelho já absorveu o que
+  /// a conta tinha. Quem pergunta algo cuja resposta pode estar na conta
+  /// (a escolha do plano anual) espera isto, senão pergunta de novo num
+  /// aparelho novo o que a pessoa já respondeu em outro.
+  bool get puxouDaConta => _puxou;
+
   /// A cópia que o [_pendente] ainda não enviou. Vive fora da closure do
   /// `Timer` para que [despejar] saiba o que enviar no logout.
   String? _pendenteCopia;
@@ -217,7 +223,12 @@ class Sincronia {
       // diferença e nada subia: um plano criado antes de entrar na conta
       // ficava preso no aparelho, e a web, na mesma conta, nunca o via.
       if (!_mesmoConteudo(remota, _serializar())) _ultimaCopia = null;
-      _puxou = true;
+      if (!_puxou) {
+        _puxou = true;
+        // Quem esperava a cópia da conta baixar (a escolha do plano anual
+        // em main.dart) confere de novo agora.
+        aoMudarSituacao?.call();
+      }
     } catch (erro, pilha) {
       Registro.erro('Nuvem.puxar', erro, pilha);
     }
@@ -927,6 +938,17 @@ class Nuvem extends ChangeNotifier {
   /// Se [iniciar] já terminou (Firebase + App Check prontos) — o que libera
   /// o Firestore, não a identidade (ver [_sessaoConhecida]).
   bool get pronta => _pronta;
+
+  /// Se a cópia da conta já baixou e foi fundida neste aparelho, na sessão
+  /// atual. Antes disso, uma escolha já feita em outro aparelho (a do plano
+  /// anual) ainda não chegou aqui, e perguntar de novo seria repetir a
+  /// pergunta. Sem sincronia ligada (sem conta, sem consentimento), false.
+  bool get copiaDaContaBaixada =>
+      copiaDaContaBaixadaForcada ?? (_sincronia?.puxouDaConta ?? false);
+
+  /// Só para testes de widget: força [copiaDaContaBaixada].
+  @visibleForTesting
+  bool? copiaDaContaBaixadaForcada;
 
   /// A sessão salva ainda não voltou: sem override de teste e sem o primeiro
   /// evento do Auth. Antes disso [logado] vale false por falta de resposta,

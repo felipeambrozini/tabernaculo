@@ -851,6 +851,12 @@ class _AppDevocionalState extends State<AppTabernaculo>
     final contexto = navigatorKey.currentContext;
     if (!Nuvem.instancia.logado || contexto == null) return;
     if (!estado.consentimentoDaNuvem || !estado.boasVindasVistas) return;
+    // A escolha pode já estar na conta, feita em outro aparelho: só pergunta
+    // depois que a cópia baixou e foi fundida. Sem isto, abrir no Chrome
+    // depois de escolher no PWA pedia a escolha de novo, porque o diálogo
+    // abria antes de a sincronia trazer a resposta. Quando a cópia baixa, a
+    // Nuvem avisa e esta conferência roda outra vez.
+    if (!Nuvem.instancia.copiaDaContaBaixada) return;
     if (_mostrandoBoasVindas || _pedindoEscolhaDoPlanoAnual) return;
     if (estado.temEscolhaDoPlanoAnual(DateTime.now().year)) return;
     _pedindoEscolhaDoPlanoAnual = true;
