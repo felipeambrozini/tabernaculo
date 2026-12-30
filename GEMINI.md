@@ -8,11 +8,44 @@ Para traduzir livros da Biblioteca, as regras ficam em
 [tools/biblioteca/TRADUCAO.md](tools/biblioteca/TRADUCAO.md) e o roteiro da
 leva em curso em `tools/biblioteca/LEVA_*.md`. Leia os dois antes de começar.
 
+## Qual app alterar: só o SvelteKit
+
+Transição de 30/12/2026, decisão do Felipe: o Tabernáculo em produção é
+o SvelteKit (pasta `sveltekit/`), em `/tabernaculo/`. O Flutter mora em
+`/tabernaculo-flutter/` congelado, como reserva para voltar atrás, e o
+endereço de teste `/tabernaculo-v2/` acabou. Detalhes em
+[sveltekit/FIREBASE.md](sveltekit/FIREBASE.md).
+
+- Toda funcionalidade, correção e ajuste de tela, texto ou comportamento
+  entra **só no SvelteKit**. Não replique no Flutter, não faça paridade
+  entre os dois e não gaste teste do Flutter com mudança que não tocou
+  nele: é trabalho duplo, proibido pelo Felipe.
+- Não altere o código do Flutter (`lib/`, `test/`, `web/`, `android/`,
+  `ios/`, `pubspec.yaml`) salvo pedido expresso do Felipe, correção
+  mínima para o build dele continuar passando no deploy, ou emergência
+  de segurança. Nesses casos, avise no relato que tocou no Flutter e
+  por quê.
+- O que continua compartilhado e pode mudar normalmente: os textos de
+  `assets/`, `functions/`, `firestore.rules`, `storage.rules`,
+  `firebase.json`, `legado/` e a documentação. Mudança nesses lugares
+  não pede espelho em nenhum dos dois apps.
+- Contrato compartilhado (formato gravado no Firestore, no aparelho ou
+  no Storage) precisa continuar legível pelo Flutter congelado, para a
+  reserva e a volta atrás funcionarem. Se a mudança quebrar essa
+  leitura, pare e pergunte ao Felipe antes.
+- Verificação da mudança no SvelteKit, dentro de `sveltekit/`:
+  `npm run check`, `npm test` e `npm run build`. As regras abaixo que
+  falam de `lib/telas/`, `lib/widgets/`, `fvm flutter test` e afins só
+  valem quando a tarefa tocar de fato no Flutter, na exceção acima.
+- Bug relatado sem dizer o app é bug do SvelteKit. Só trate como
+  Flutter se o Felipe disser que viu em `/tabernaculo-flutter/`.
+
 - Sempre que implementar algo (feature, fix, refactor), após codificar, atualize
   a documentação relevante (README.md, PRODUCT.md, etc.) se a mudança afetar o
   que está documentado.
-- Sempre que implementar algo, após codificar, rode
-  `fvm flutter analyze && fvm flutter test` para verificar se está tudo ok.
+- Sempre que implementar algo **no Flutter** (exceção da seção acima),
+  após codificar, rode `fvm flutter analyze && fvm flutter test` para
+  verificar se está tudo ok.
 - Feature flags são controladas no Firestore (`config/recursos`, ver
   [lib/dados/config_admin.dart](lib/dados/config_admin.dart)) — interruptores
   booleanos, mais os convidados do chat em `convidados/{email}` — lidas por
