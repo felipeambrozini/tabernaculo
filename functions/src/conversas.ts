@@ -45,6 +45,23 @@ function textoDe(valor: unknown): string | null {
   return typeof valor === "string" && valor.length > 0 ? valor : null;
 }
 
+/**
+ * A chave do segredo, limpa do que a colagem à mão no terminal pode trazer:
+ * espaço e quebra de linha em volta ou no meio e aspas copiadas junto do
+ * `.env.json`. Qualquer um deles invalida a chave na Gemini (400
+ * API_KEY_INVALID) mesmo com a chave certa, e o segredo não pode ser lido
+ * de volta para conferir.
+ */
+export function limparChaveGemini(valor: string): string {
+  let chave = valor.replace(/\s+/g, "");
+  while (chave.length >= 2 &&
+      ((chave.startsWith("\"") && chave.endsWith("\"")) ||
+       (chave.startsWith("'") && chave.endsWith("'")))) {
+    chave = chave.slice(1, -1).replace(/\s+/g, "");
+  }
+  return chave;
+}
+
 /** O pedido validado, ou null fora do contrato. */
 export function validarPedidoDeConversa(
     corpo: unknown,
@@ -102,21 +119,30 @@ export function validarPedidoDeConversa(
     if (!texto || texto.length > MAX_CARACTERES_DA_FALA) {
       return recusar("fala vazia ou acima do teto");
     }
-    // Pergunta nova fundida com a anterior que falhou dobra o teto do
-    // campo; além disso é entrada fora do app.
-    if (fala.role === "user" &&
-        texto.length > limites.maxCaracteresDaPergunta * 2 + 2) {
-      return recusar("pergunta acima do teto da persona");
-    }
     total += texto.length;
-    if (total > MAX_CARACTERES_DO_PEDIDO) {
-      return recusar("pedido acima do teto total");
-    }
     conteudos.push({role: fala.role, parts: [{text: texto}]});
     papelAnterior = fala.role;
   }
   if (papelAnterior !== "user") {
     return recusar("conversa não termina no usuário");
+  }
+  // O teto da pergunta vale para a fala nova, a última: fundida com a
+  // anterior que falhou, ela dobra o teto do campo; além disso é entrada
+  // fora do app. Fala antiga do histórico não recusa a conversa inteira.
+  const pergunta = conteudos[conteudos.length - 1].parts[0].text;
+  if (pergunta.length > limites.maxCaracteresDaPergunta * 2 + 2) {
+    return recusar("pergunta acima do teto da persona");
+  }
+  // Conversa longa guardada (sermões do Felipe no histórico) passa do teto
+  // total sem ser abuso: caem as falas mais antigas, em pares, e a
+  // conversa segue, como na chamada direta de antes do proxy.
+  while (total > MAX_CARACTERES_DO_PEDIDO && conteudos.length > 2) {
+    const [antiga, respostaAntiga] = conteudos.splice(0, 2);
+    total -= antiga.parts[0].text.length +
+      respostaAntiga.parts[0].text.length;
+  }
+  if (total > MAX_CARACTERES_DO_PEDIDO) {
+    return recusar("pedido acima do teto total");
   }
 
   return {

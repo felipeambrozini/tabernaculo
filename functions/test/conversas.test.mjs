@@ -4,6 +4,7 @@ import {
   conversaSemLimite,
   decisaoDaCota,
   eventoDaGemini,
+  limparChaveGemini,
   validarPedidoDeConversa,
 } from "../lib/conversas.js";
 
@@ -147,4 +148,29 @@ test("validarPedidoDeConversa diz o motivo da recusa e aceita fala longa", () =>
     ],
   });
   assert.equal(pedido.conteudos.length, 3);
+});
+
+test("limparChaveGemini tira espaço, quebra e aspas da colagem", () => {
+  assert.equal(limparChaveGemini("  AIzaExemplo\n"), "AIzaExemplo");
+  assert.equal(limparChaveGemini("\"AIzaExemplo\""), "AIzaExemplo");
+  assert.equal(limparChaveGemini("' AIza Exemplo '"), "AIzaExemplo");
+  assert.equal(limparChaveGemini("AIzaExemplo"), "AIzaExemplo");
+});
+
+test("histórico longo cai pelo começo em vez de recusar a conversa", () => {
+  const falas = [];
+  for (let i = 0; i < 8; i++) {
+    falas.push({role: "user", parts: [{text: "pergunta " + i}]});
+    falas.push({role: "model", parts: [{text: "a".repeat(90000)}]});
+  }
+  falas.push({role: "user", parts: [{text: "E agora?"}]});
+  const pedido = validarPedidoDeConversa({
+    ...pedidoValido, persona: "felipe", contents: falas,
+  });
+  assert.notEqual(pedido, null);
+  assert.equal(pedido.conteudos[0].role, "user");
+  assert.equal(
+      pedido.conteudos[pedido.conteudos.length - 1].parts[0].text,
+      "E agora?");
+  assert.ok(pedido.conteudos.length < falas.length);
 });
