@@ -168,16 +168,16 @@ h3 {
 	font-size: 18px;
 }
 
+/* O acessório é um ícone Font Awesome, pintado como no Flutter
+   (FaIcon na cor primary): preenchido, sem contorno. O fill: none de
+   antes era de ícone de traço e deixava sol, lua e pomba só no
+   contorno apagado sobre o cartão. */
 .cartao-cabecalho svg {
 	width: 20px;
 	height: 20px;
 	flex: none;
 	color: var(--metal);
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.7;
-	stroke-linecap: round;
-	stroke-linejoin: round;
+	fill: currentColor;
 }
 
 /* Cartão de entrar (cartao_de_entrar.dart): centrado na tela que sobra,

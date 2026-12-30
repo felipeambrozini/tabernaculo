@@ -239,9 +239,9 @@
 		noite: 'Devocional da noite',
 		promessas: 'Promessas de Deus'
 	};
-	const icones: Record<Escolha, 'sun' | 'moon' | 'dove'> = {
-		manha: 'sun',
-		noite: 'moon',
+	const icones: Record<Escolha, 'solidSun' | 'solidMoon' | 'dove'> = {
+		manha: 'solidSun',
+		noite: 'solidMoon',
 		promessas: 'dove'
 	};
 
@@ -611,7 +611,7 @@
 	     própria espera e erro. -->
 	<div class="bloco">
 		<button class="bloco-cabecalho" type="button" aria-expanded={blocosAbertos.manhaENoite} onclick={() => alternarBloco('manhaENoite')}>
-			<span class="bloco-icone"><Icone nome="sun" tamanho={24} /></span>
+			<span class="bloco-icone"><Icone nome="solidSun" tamanho={24} /></span>
 			<span class="bloco-titulo">Manhã e Noite</span>
 			<span class={["chevron", { aberta: blocosAbertos.manhaENoite }]}>
 				<Icone nome="chevronDown" tamanho={24} />
