@@ -10,9 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Meses recolhidos nos planos longos: a lista abre com os meses fechados,
-/// só o mês corrente aberto, e cada dia recolhido no resumo. Os capítulos
-/// com faixa e botão só entram ao abrir o dia.
+/// Planos longos sem pesar: no cronograma anual, a régua de meses troca de
+/// mês num toque e cada dia fica recolhido no resumo; em Meus Planos, os
+/// blocos recolhidos fazem o mesmo papel. Os capítulos com faixa e botão só
+/// entram ao abrir o dia.
 void main() {
   setUpAll(() => TestWidgetsFlutterBinding.ensureInitialized());
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -52,14 +53,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('anual abre só o mês corrente, dias recolhidos no resumo', (
+  testWidgets('anual abre no mês corrente, dias recolhidos no resumo', (
     tester,
   ) async {
     await montarCronograma(tester);
 
-    // Janeiro aberto: 31 resumos. Fevereiro fechado: nenhum dia dele.
-    expect(find.text('Janeiro'), findsOneWidget);
-    expect(find.byType(TabernaculoCartaoDeDia), findsNWidgets(31));
+    // Régua de meses com janeiro escolhido: 31 resumos, nenhum de fevereiro.
+    final janeiro = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Janeiro'),
+    );
+    expect(janeiro.selected, isTrue);
+    expect(
+      find.byType(TabernaculoCartaoDeDia, skipOffstage: false),
+      findsNWidgets(31),
+    );
 
     // Só o dia de hoje nasce aberto, com os capítulos dele.
     expect(find.text('Marcar como lido'), findsOneWidget);
@@ -68,8 +75,10 @@ void main() {
     final quantos = tester.widgetList(capitulosDeHoje).length;
 
     // Abrir outro dia traz os capítulos dele.
-    final resumo = find.byType(TabernaculoCartaoDeDia).at(15);
-    await tester.ensureVisible(resumo);
+    final resumo = find
+        .byType(TabernaculoCartaoDeDia, skipOffstage: false)
+        .at(15);
+    await Scrollable.ensureVisible(tester.element(resumo), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(resumo);
     await tester.pumpAndSettle();
@@ -80,24 +89,22 @@ void main() {
     );
   });
 
-  testWidgets('anual abre um mês fechado ao tocar nele', (tester) async {
+  testWidgets('anual troca de mês num toque na régua', (tester) async {
     await montarCronograma(tester);
 
-    final fevereiro = find.text('Fevereiro');
-    await tester.scrollUntilVisible(
-      fevereiro,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    final fevereiro = find.widgetWithText(ChoiceChip, 'Fevereiro');
+    await tester.ensureVisible(fevereiro);
     await tester.pumpAndSettle();
     await tester.tap(fevereiro);
     await tester.pumpAndSettle();
 
     expect(find.text('0 de 28 dias concluídos em Fevereiro'), findsOneWidget);
     expect(
-      tester.widgetList(find.byType(TabernaculoCartaoDeDia)).length,
-      greaterThan(31),
+      find.byType(TabernaculoCartaoDeDia, skipOffstage: false),
+      findsNWidgets(28),
     );
+    // Nenhum dia de fevereiro é hoje: todos recolhidos.
+    expect(find.text('Marcar como lido'), findsNothing);
   });
 
   testWidgets('plano longo em Meus Planos abre só o bloco do próximo dia', (

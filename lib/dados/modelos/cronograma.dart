@@ -12,8 +12,9 @@ enum PlanoAnual {
     chave: 'tabernaculo',
     titulo: 'Cronograma do Tabernáculo',
     descricao:
-        'Começa por Marcos e João, passa pelo Antigo Testamento e '
-        'termina em Apocalipse',
+        'Começa por Marcos, João e Lucas, segue por Atos com as cartas '
+        'lidas em paralelo aos relatos, passa pelo Antigo Testamento e '
+        'termina com Mateus, Hebreus e Apocalipse',
     arquivo: 'cronograma.json',
     arquivoBissexto: 'cronograma_bissexto.json',
   ),

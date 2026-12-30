@@ -2607,7 +2607,7 @@ void main() {
     expect(find.text('Como usar'), findsNothing);
   });
 
-  testWidgets('o Plano abre com o mês corrente aberto e os outros recolhidos', (
+  testWidgets('o Plano abre no mês corrente e troca de mês na régua', (
     tester,
   ) async {
     // O cronograma e a leitura do dia só existem com conta.
@@ -2623,25 +2623,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Agosto aberto: os 31 resumos dele, e nenhum dia de outro mês.
-    expect(find.byType(TabernaculoCartaoDeDia), findsNWidgets(31));
-    expect(find.text('0 de 31 dias concluídos em Agosto'), findsOneWidget);
-
-    // Dezembro recolhido abre ao toque, com os dias dele.
-    await tester.scrollUntilVisible(
-      find.text('Dezembro'),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+    // Agosto escolhido na régua: os 31 resumos dele, nenhum de outro mês.
+    final agosto = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Agosto'),
     );
+    expect(agosto.selected, isTrue);
+    expect(
+      find.byType(TabernaculoCartaoDeDia, skipOffstage: false),
+      findsNWidgets(31),
+    );
+    expect(
+      find.text('0 de 31 dias concluídos em Agosto', skipOffstage: false),
+      findsOneWidget,
+    );
+
+    // Dezembro entra num toque no chip dele.
+    final dezembro = find.widgetWithText(ChoiceChip, 'Dezembro');
+    await tester.ensureVisible(dezembro);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dezembro'));
+    await tester.tap(dezembro);
     await tester.pumpAndSettle();
-    expect(find.text('0 de 31 dias concluídos em Dezembro'), findsOneWidget);
+    expect(
+      find.text('0 de 31 dias concluídos em Dezembro', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a Hoje não mostra mais o cartão Continuar', (tester) async {
