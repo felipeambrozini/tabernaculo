@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
 	import { livroFechando } from '#lib/sons.ts';
-	import { encolherParaCaber } from '#lib/encolher-texto.ts';
+	import { centrarTituloNaBarra, encolherParaCaber } from '#lib/encolher-texto.ts';
 	import { buscarJson, canon, normalizar, planoDoDia, type ChavePlanoAnual, type LivroCanon } from '#lib/dados.ts';
 	import {
 		alternarMarcacao,
@@ -498,16 +498,17 @@
 
 <!-- AppBar da TelaBiblia: título-seletor Cinzel 20 com chevronDown de 20
      a 8px, ações busca, favoritos/notas (só com conta) e ajustes. -->
-<header class="barra-capitulo">
+<header class="barra-capitulo" {@attach centrarTituloNaBarra}>
 	<span class="lado"></span>
 	<button
 		class="titulo-seletor"
+		data-titulo-barra
 		type="button"
 		title="Escolher livro e capítulo"
 		aria-haspopup="dialog"
 		onclick={abrirSeletor}
 	>
-		<span class="titulo-texto" {@attach encolherParaCaber}>{data.livro.nome} {data.capitulo}</span>
+		<span class="titulo-texto" data-titulo-texto {@attach encolherParaCaber}>{data.livro.nome} {data.capitulo}</span>
 		<Icone nome="chevronDown" tamanho={20} />
 	</button>
 	<span class="lado acoes">
@@ -870,9 +871,10 @@
 	}
 	.barra-selecao button:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.barra-selecao button:active { background: rgb(from var(--metal) r g b / 0.16); }
-	/* Lados na largura do conteúdo e título no meio encolhendo, igual
-	   à Barra: com 1fr dos dois lados, a coluna das ações encolhia
-	   abaixo dos ícones e busca e marcador invadiam o título. */
+	/* Lados na largura do conteúdo e título na coluna do meio, igual
+	   à Barra. Centrar na barra inteira é do centrarTituloNaBarra
+	   (centerTitle do Flutter): centrado só na coluna, Cantares de
+	   Salomão 1 ficava deslocado contra os três ícones da direita. */
 	.barra-capitulo {
 		position: sticky;
 		top: 0;
@@ -889,7 +891,7 @@
 		justify-content: flex-end;
 	}
 	.titulo-seletor {
-		justify-self: center;
+		justify-self: start;
 		min-width: 0;
 		max-width: 100%;
 		display: flex;

@@ -47,3 +47,18 @@ test('voltar do sistema fecha o livro no sumário, sem cair na Hoje', () => {
 	assert.match(capitulo, /if \(type !== 'popstate' \|\| consulta\) return;/);
 	assert.match(capitulo, /goto\(`\$\{base\}\/biblioteca\/\$\{slug\}`, \{ replaceState: true \}\)/);
 });
+
+test('seções da Biblioteca sobem juntas quando a barra some ao rolar', () => {
+	// Grudadas a 56px com a barra oculta, o conteúdo vazava por cima
+	// das seções e parecia que o arrasto as arrastava junto.
+	const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
+	const layout = ler('../src/routes/+layout.svelte');
+	assert.match(
+		layout,
+		/main\.barras-ocultas :global\(\.abas-secao\) \{\s*transform: translateY\(calc\(-56px - env\(safe-area-inset-top\)\)\);/
+	);
+	assert.match(
+		biblioteca,
+		/\.abas-secao \{[^}]*top: calc\(56px \+ env\(safe-area-inset-top\)\);[^}]*transition: transform 0\.25s ease;/
+	);
+});

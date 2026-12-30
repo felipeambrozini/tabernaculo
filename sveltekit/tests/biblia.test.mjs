@@ -94,3 +94,20 @@ test('deslize troca o capítulo sem mexer na página, como na Biblioteca', () =>
 	assert.match(capitulo, /onpointerdown=\{comecarDeslize\}/);
 	assert.match(capitulo, /onpointerup=\{terminarDeslize\}/);
 });
+
+test('título da barra centra na barra inteira, como o centerTitle do Flutter', async () => {
+	// Centrado só na coluna do meio, título curto ficava deslocado
+	// contra as ações da direita. O centrarTituloNaBarra centra na
+	// barra inteira e encosta no lado quando não cabe, sem invadir
+	// os ícones. Vale para a Barra de todas as telas e para a barra
+	// do capítulo da Bíblia.
+	const barra = await ler('../src/lib/Barra.svelte');
+	const encolher = await ler('../src/lib/encolher-texto.ts');
+	assert.match(barra, /\{@attach centrarTituloNaBarra\}/);
+	assert.match(barra, /data-titulo-barra/);
+	assert.match(capitulo, /\{@attach centrarTituloNaBarra\}/);
+	assert.match(capitulo, /data-titulo-barra/);
+	assert.match(capitulo, /data-titulo-texto/);
+	assert.match(encolher, /export function centrarTituloNaBarra/);
+	assert.match(encolher, /const centrado = \(largura - larguraTitulo\) \/ 2;/);
+});

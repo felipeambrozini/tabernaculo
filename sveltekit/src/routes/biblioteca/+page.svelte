@@ -481,7 +481,8 @@
 	   metal, divisor embaixo, abas centradas com padding de 16. */
 	.abas-secao {
 		position: sticky;
-		top: 56px;
+		top: calc(56px + env(safe-area-inset-top));
+		transition: transform 0.25s ease;
 		z-index: 9;
 		display: flex;
 		justify-content: center;
@@ -843,5 +844,8 @@
 		font-size: 15px;
 		line-height: 1.5;
 		color: var(--texto-suave);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.abas-secao { transition: none; }
 	}
 </style>

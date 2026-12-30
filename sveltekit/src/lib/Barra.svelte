@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import { voltarOuReserva } from '#lib/voltar.ts';
-	import { encolherParaCaber } from '#lib/encolher-texto.ts';
+	import { centrarTituloNaBarra, encolherParaCaber } from '#lib/encolher-texto.ts';
 	import type { Snippet } from 'svelte';
 
 	let { titulo, voltar, children }: { titulo: string; voltar?: string; children?: Snippet } = $props();
@@ -47,7 +47,7 @@
      (centerTitle), voltar em arrowLeft e ações em IconButton de 48px
      com ícone de 24 no metal. O botão da direita é o sliders dos
      ajustes (TabernaculoBotaoDeAjustes), abrindo a folha de ajustes. -->
-<header class="barra">
+<header class="barra" {@attach centrarTituloNaBarra}>
 	<span class="lado">
 		{#if voltar}
 			<a
@@ -60,7 +60,7 @@
 			</a>
 		{/if}
 	</span>
-	<h1 title={titulo} {@attach encolherParaCaber}>{titulo}</h1>
+	<h1 title={titulo} data-titulo-barra {@attach encolherParaCaber}>{titulo}</h1>
 	<span class="lado acoes">
 		{#if caminho.startsWith('/biblia/') || caminho.startsWith('/biblioteca/') || caminho === '/devocional' || caminho.startsWith('/devocional/')}
 			<IndicadorDeVoz />
@@ -71,12 +71,10 @@
 </header>
 
 <style>
-	/* Grade igual à barra da Bíblia (barra-capitulo): o título mora no
-	   fluxo, entre os lados, e encolhe com reticências em vez de os
-	   ícones ficarem em cima do texto, como acontecia no Devocional
-	   com o título absoluto centrado e quatro ações. Os lados têm a
-	   largura do conteúdo (auto): com 1fr dos dois lados, a coluna das
-	   ações encolhia abaixo dos ícones e eles invadiam o título. */
+	/* Grade igual à barra da Bíblia (barra-capitulo): lados na largura
+	   do conteúdo e título na coluna do meio. Centrar na barra inteira
+	   é do centrarTituloNaBarra (centerTitle do Flutter): centrado só
+	   na coluna, título curto ficava deslocado contra as ações. */
 	.barra {
 		position: sticky;
 		top: 0;
@@ -90,6 +88,7 @@
 	}
 
 	h1 {
+		justify-self: start;
 		min-width: 0;
 		font-size: 20px;
 		font-weight: 600;

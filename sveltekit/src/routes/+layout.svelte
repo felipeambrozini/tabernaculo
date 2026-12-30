@@ -600,6 +600,12 @@
 	main.barras-ocultas :global(header.barra-capitulo) {
 		transform: translateY(-110%);
 	}
+	/* As seções da Biblioteca grudam embaixo da barra: com ela oculta,
+	   sobem juntas para o topo. Paradas a 56px, o conteúdo vazava por
+	   cima delas e parecia que o arrasto as arrastava junto. */
+	main.barras-ocultas :global(.abas-secao) {
+		transform: translateY(calc(-56px - env(safe-area-inset-top)));
+	}
 	main :global(header.barra),
 	main :global(header.barra-capitulo) {
 		transition: transform .25s ease;
@@ -626,6 +632,6 @@
 		.voltar-ao-topo { bottom: 16px; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.abas, main :global(header.barra), main :global(header.barra-capitulo) { transition: none; }
+		.abas, main :global(header.barra), main :global(header.barra-capitulo), main :global(.abas-secao) { transition: none; }
 	}
 </style>
