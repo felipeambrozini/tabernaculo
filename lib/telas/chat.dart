@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
@@ -508,83 +509,100 @@ class _TelaChatState extends State<TelaChat> {
                                                   ),
                                                 ),
                                         ),
-                                        TextField(
-                                          controller: _controller.controle,
-                                          minLines: 1,
-                                          maxLines: 4,
-                                          maxLength: widget
-                                              .persona
-                                              .maxCaracteresDaPergunta,
-                                          // Sem contador até bater no teto: aí o aviso
-                                          // aparece e o leitor de tela o anuncia, em vez de
-                                          // o campo parar de aceitar texto em silêncio.
-                                          buildCounter:
-                                              (
-                                                context, {
-                                                required currentLength,
-                                                required isFocused,
-                                                required maxLength,
-                                              }) =>
-                                                  currentLength <
-                                                      widget
-                                                          .persona
-                                                          .maxCaracteresDaPergunta
-                                                  ? null
-                                                  : Semantics(
-                                                      liveRegion: true,
-                                                      // Um texto colado acima do teto é
-                                                      // cortado: o aviso diz que o resto
-                                                      // não entrou, senão a transcrição
-                                                      // segue incompleta sem ninguém saber.
-                                                      child: Text(
-                                                        'Limite de '
-                                                        '${_comMilhar(widget.persona.maxCaracteresDaPergunta)} '
-                                                        'caracteres atingido. O texto além '
-                                                        'disso não entrou.',
-                                                        style: tema.labelMedium,
+                                        // Enter manda a mensagem, como no SvelteKit: o campo
+                                        // é multilinha, então sem o atalho o Enter só quebrava
+                                        // a linha. Shift+Enter continua quebrando a linha.
+                                        CallbackShortcuts(
+                                          bindings: {
+                                            const SingleActivator(
+                                              LogicalKeyboardKey.enter,
+                                              includeRepeats: false,
+                                            ): _controller.enviar,
+                                            const SingleActivator(
+                                              LogicalKeyboardKey.numpadEnter,
+                                              includeRepeats: false,
+                                            ): _controller.enviar,
+                                          },
+                                          child: TextField(
+                                            controller: _controller.controle,
+                                            minLines: 1,
+                                            maxLines: 4,
+                                            maxLength: widget
+                                                .persona
+                                                .maxCaracteresDaPergunta,
+                                            // Sem contador até bater no teto: aí o aviso
+                                            // aparece e o leitor de tela o anuncia, em vez de
+                                            // o campo parar de aceitar texto em silêncio.
+                                            buildCounter:
+                                                (
+                                                  context, {
+                                                  required currentLength,
+                                                  required isFocused,
+                                                  required maxLength,
+                                                }) =>
+                                                    currentLength <
+                                                        widget
+                                                            .persona
+                                                            .maxCaracteresDaPergunta
+                                                    ? null
+                                                    : Semantics(
+                                                        liveRegion: true,
+                                                        // Um texto colado acima do teto é
+                                                        // cortado: o aviso diz que o resto
+                                                        // não entrou, senão a transcrição
+                                                        // segue incompleta sem ninguém saber.
+                                                        child: Text(
+                                                          'Limite de '
+                                                          '${_comMilhar(widget.persona.maxCaracteresDaPergunta)} '
+                                                          'caracteres atingido. O texto além '
+                                                          'disso não entrou.',
+                                                          style:
+                                                              tema.labelMedium,
+                                                        ),
                                                       ),
-                                                    ),
-                                          textInputAction: TextInputAction.send,
-                                          onSubmitted: (_) =>
-                                              _controller.enviar(),
-                                          decoration: InputDecoration(
-                                            // Enquanto a resposta vem, o campo diz o estado em vez de
-                                            // engolir o envio em silêncio; o rascunho continua lá.
-                                            labelText:
-                                                'Mensagem para ${widget.persona.nome}',
-                                            hintText: respondendo
-                                                ? 'aguarde a resposta...'
-                                                : 'Escreva para ${widget.persona.nome}...',
-                                            // Parar no meio da geração: sem isto, a espera
-                                            // (paga, por resposta) não tem saída, e o toque
-                                            // ansioso reenvia ou abandona a tela. A pergunta
-                                            // fica pendente para o "Tentar de novo". Um
-                                            // botão só nos dois estados — o que cruza é o
-                                            // ícone, para o alvo e o rótulo não duplicarem
-                                            // durante a troca.
-                                            suffixIcon: IconButton(
-                                              tooltip: respondendo
-                                                  ? 'Parar resposta'
-                                                  : 'Enviar',
-                                              icon: TabernaculoTroca(
-                                                milissegundos: 150,
-                                                deslocamento: Offset.zero,
-                                                child: FaIcon(
-                                                  respondendo
-                                                      ? FontAwesomeIcons.stop
-                                                      : FontAwesomeIcons
-                                                            .paperPlane,
-                                                  key: ValueKey(
+                                            textInputAction:
+                                                TextInputAction.send,
+                                            onSubmitted: (_) =>
+                                                _controller.enviar(),
+                                            decoration: InputDecoration(
+                                              // Enquanto a resposta vem, o campo diz o estado em vez de
+                                              // engolir o envio em silêncio; o rascunho continua lá.
+                                              labelText:
+                                                  'Mensagem para ${widget.persona.nome}',
+                                              hintText: respondendo
+                                                  ? 'aguarde a resposta...'
+                                                  : 'Escreva para ${widget.persona.nome}...',
+                                              // Parar no meio da geração: sem isto, a espera
+                                              // (paga, por resposta) não tem saída, e o toque
+                                              // ansioso reenvia ou abandona a tela. A pergunta
+                                              // fica pendente para o "Tentar de novo". Um
+                                              // botão só nos dois estados — o que cruza é o
+                                              // ícone, para o alvo e o rótulo não duplicarem
+                                              // durante a troca.
+                                              suffixIcon: IconButton(
+                                                tooltip: respondendo
+                                                    ? 'Parar resposta'
+                                                    : 'Enviar',
+                                                icon: TabernaculoTroca(
+                                                  milissegundos: 150,
+                                                  deslocamento: Offset.zero,
+                                                  child: FaIcon(
                                                     respondendo
-                                                        ? 'parar'
-                                                        : 'enviar',
+                                                        ? FontAwesomeIcons.stop
+                                                        : FontAwesomeIcons
+                                                              .paperPlane,
+                                                    key: ValueKey(
+                                                      respondendo
+                                                          ? 'parar'
+                                                          : 'enviar',
+                                                    ),
+                                                    color: cor.primary,
                                                   ),
-                                                  color: cor.primary,
                                                 ),
+                                                onPressed: respondendo
+                                                    ? _controller.interromper
+                                                    : _controller.enviar,
                                               ),
-                                              onPressed: respondendo
-                                                  ? _controller.interromper
-                                                  : _controller.enviar,
                                             ),
                                           ),
                                         ),

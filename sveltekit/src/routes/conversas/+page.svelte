@@ -595,12 +595,21 @@
 			{/if}
 			<div class="campo-mensagem">
 				<label class="sr" for="pergunta">Mensagem para {persona.nome}</label>
+				<!-- Enter manda a mensagem, como no Flutter: o campo é
+				     multilinha, então sem isto o Enter só quebrava a linha.
+				     Shift+Enter continua quebrando a linha. -->
 				<textarea
 					id="pergunta"
 					rows="1"
 					maxlength={persona.maxCaracteres}
 					bind:value={pergunta}
 					placeholder={respondendo ? 'aguarde a resposta...' : `Escreva para ${persona.nome}...`}
+					onkeydown={(evento) => {
+						if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) {
+							evento.preventDefault();
+							enviar();
+						}
+					}}
 				></textarea>
 				<button
 					class="enviar"

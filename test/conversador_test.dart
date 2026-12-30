@@ -554,4 +554,13 @@ void main() {
       },
     );
   });
+
+  test('persona Felipe responde direto, sem pedir dados de entrada', () {
+    final sistema = personaFelipe.sistema;
+    expect(sistema, contains('Responder direto, sem pedir entrada'));
+    expect(sistema, contains('"devocional para hoje"'));
+    expect(sistema, isNot(contains('peça que o texto seja colado')));
+    expect(sistema, isNot(contains('peça que cole na conversa')));
+    expect(sistema, isNot(contains('confirme quais são Versículos Base')));
+  });
 }
