@@ -147,10 +147,18 @@
 						{/if}
 					</span>
 				{/if}
-				<span class="icone">
-					<Icone nome={preparando ? 'hourglassStart' : tocando ? 'pause' : 'play'} tamanho={20} />
-				</span>
-				<span class={["rotulo", { aceso: tocando || pausado }]}>{visivel}</span>
+				{#if preparando}
+					<span class="ampulheta" aria-hidden="true">
+						<span class="areia areia-inicio"><Icone nome="hourglassStart" tamanho={20} /></span>
+						<span class="areia areia-meio"><Icone nome="hourglassHalf" tamanho={20} /></span>
+						<span class="areia areia-fim"><Icone nome="hourglassEnd" tamanho={20} /></span>
+					</span>
+				{:else}
+					<span class="icone">
+						<Icone nome={tocando ? 'pause' : 'play'} tamanho={20} />
+					</span>
+				{/if}
+				<span class={["rotulo", { aceso: tocando || pausado, repouso }]}>{visivel}</span>
 			</button>
 			{#if tocando || pausado}
 				<button
@@ -229,6 +237,7 @@
 	}
 	.principal {
 		display: flex;
+		flex: 0 1 auto;
 		align-items: center;
 		min-width: 0;
 		min-height: 48px;
@@ -275,6 +284,43 @@
 		place-items: center;
 		color: var(--metal);
 	}
+	/* Ampulheta do preparo: a areia cai (início, meio, fim) e no fim do
+	   ciclo ela vira de cabeça para baixo e recomeça, como a do Flutter. */
+	.ampulheta {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		color: var(--metal);
+		animation: ampulheta-virar 1.8s ease-in-out infinite;
+	}
+	.ampulheta .areia {
+		grid-area: 1 / 1;
+		display: grid;
+		place-items: center;
+		opacity: 0;
+	}
+	.ampulheta .areia-inicio { animation: areia-inicio 1.8s linear infinite; }
+	.ampulheta .areia-meio { animation: areia-meio 1.8s linear infinite; }
+	.ampulheta .areia-fim { animation: areia-fim 1.8s linear infinite; }
+	@keyframes areia-inicio {
+		0%, 37% { opacity: 1; }
+		38%, 100% { opacity: 0; }
+	}
+	@keyframes areia-meio {
+		0%, 37% { opacity: 0; }
+		38%, 71% { opacity: 1; }
+		72%, 100% { opacity: 0; }
+	}
+	@keyframes areia-fim {
+		0%, 71% { opacity: 0; }
+		72%, 100% { opacity: 1; }
+	}
+	@keyframes ampulheta-virar {
+		0%, 82% { transform: rotate(0deg); }
+		100% { transform: rotate(180deg); }
+	}
 	/* labelLarge na cor de apoio em repouso, no metal com a sessão viva. */
 	.rotulo {
 		margin-left: 6px;
@@ -288,6 +334,15 @@
 	}
 	.rotulo.aceso {
 		color: var(--metal);
+	}
+	/* Em repouso o rótulo quebra em até duas linhas em vez de cortar,
+	   como o Text do Flutter; com a sessão viva, uma linha e reticências. */
+	.rotulo.repouso {
+		white-space: normal;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
 	}
 	.velocidade,
 	.encerrar {
@@ -379,6 +434,13 @@
 		}
 		.fio.indeterminado {
 			animation: none;
+		}
+		.ampulheta,
+		.ampulheta .areia {
+			animation: none;
+		}
+		.ampulheta .areia-inicio {
+			opacity: 1;
 		}
 	}
 </style>

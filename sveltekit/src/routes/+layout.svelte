@@ -51,6 +51,8 @@
 	// dia, e no nunca nada se grava, para voltar à primeira do dia
 	// ainda valer hoje. Sem armazenamento, sai rápido.
 	$effect(() => {
+		// Marca para o vigia do app.html: montou, não precisa recarregar.
+		(window as unknown as { tabernaculoMontado?: boolean }).tabernaculoMontado = true;
 		const abertura = document.getElementById('carregando');
 		if (!abertura) return;
 		const hoje = diaLocal(new Date());

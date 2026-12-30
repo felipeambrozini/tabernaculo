@@ -228,6 +228,23 @@
 			setTimeout(function () {
 				document.getElementById('carregando')?.remove();
 			}, 1500);
+			// Se o layout nunca montar (arquivo do build anterior apagado
+			// pelo deploy, hidratação morta), recarrega uma vez sozinho
+			// em vez de deixar a página travada na abertura até limpar os
+			// dados do site. A trava na sessão impede o laço: recarregou
+			// há pouco e não montou, fica como está. Sem rede não
+			// recarrega, porque a cópia guardada é o que há.
+			setTimeout(function () {
+				if (window.tabernaculoMontado || !navigator.onLine) return;
+				try {
+					var ultima = Number(sessionStorage.getItem('tabernaculo:recarga-abertura') || 0);
+					if (Date.now() - ultima < 60000) return;
+					sessionStorage.setItem('tabernaculo:recarga-abertura', String(Date.now()));
+				} catch (erro) {
+					return;
+				}
+				window.location.reload();
+			}, 8000);
 		</script>
 		<noscript><style>#carregando { display: none; }</style></noscript>
 		<div style="display: contents">%sveltekit.body%</div>

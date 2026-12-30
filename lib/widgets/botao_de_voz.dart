@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show pi;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -334,22 +335,22 @@ class _BotaoDeVozState extends State<TabernaculoBotaoDeVoz> {
                                 TabernaculoTroca(
                                   milissegundos: 150,
                                   deslocamento: Offset.zero,
-                                  child: FaIcon(
-                                    ativo
-                                        ? FontAwesomeIcons.pause
-                                        : preparando
-                                        ? FontAwesomeIcons.hourglassStart
-                                        : FontAwesomeIcons.play,
-                                    key: ValueKey(
-                                      ativo
-                                          ? 'pausar'
-                                          : preparando
-                                          ? 'preparando'
-                                          : 'ouvir',
-                                    ),
-                                    size: 20,
-                                    color: cor.primary,
-                                  ),
+                                  child: preparando
+                                      ? TabernaculoAmpulhetaAnimada(
+                                          key: const ValueKey('preparando'),
+                                          tamanho: 20,
+                                          cor: cor.primary,
+                                        )
+                                      : FaIcon(
+                                          ativo
+                                              ? FontAwesomeIcons.pause
+                                              : FontAwesomeIcons.play,
+                                          key: ValueKey(
+                                            ativo ? 'pausar' : 'ouvir',
+                                          ),
+                                          size: 20,
+                                          color: cor.primary,
+                                        ),
                                 ),
                                 const SizedBox(
                                   width: TabernaculoEspacamento.sp6,
@@ -782,21 +783,21 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
                                     TabernaculoTroca(
                                       milissegundos: 150,
                                       deslocamento: Offset.zero,
-                                      child: FaIcon(
-                                        preparando
-                                            ? FontAwesomeIcons.hourglassStart
-                                            : retomar
-                                            ? FontAwesomeIcons.circlePlay
-                                            : FontAwesomeIcons.circlePause,
-                                        key: ValueKey(
-                                          preparando
-                                              ? 'preparando'
-                                              : retomar
-                                              ? 'retomar'
-                                              : 'pausar',
-                                        ),
-                                        size: 18,
-                                      ),
+                                      child: preparando
+                                          ? const TabernaculoAmpulhetaAnimada(
+                                              key: ValueKey('preparando'),
+                                              tamanho: 18,
+                                            )
+                                          : FaIcon(
+                                              retomar
+                                                  ? FontAwesomeIcons.circlePlay
+                                                  : FontAwesomeIcons
+                                                        .circlePause,
+                                              key: ValueKey(
+                                                retomar ? 'retomar' : 'pausar',
+                                              ),
+                                              size: 18,
+                                            ),
                                     ),
                                   ],
                                 ),
@@ -840,6 +841,67 @@ class TabernaculoIndicadorDeVozNaBarra extends StatelessWidget {
                     ],
                   ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// A ampulheta do preparo: a areia cai (início, meio, fim) e no fim do
+/// ciclo ela vira de cabeça para baixo e recomeça. Quem pede menos
+/// movimento vê a ampulheta parada no início.
+class TabernaculoAmpulhetaAnimada extends StatefulWidget {
+  const TabernaculoAmpulhetaAnimada({super.key, this.tamanho = 20, this.cor});
+
+  final double tamanho;
+  final Color? cor;
+
+  @override
+  State<TabernaculoAmpulhetaAnimada> createState() =>
+      _AmpulhetaAnimadaState();
+}
+
+class _AmpulhetaAnimadaState extends State<TabernaculoAmpulhetaAnimada>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _relogio = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _relogio.stop();
+      _relogio.value = 0;
+    } else if (!_relogio.isAnimating) {
+      _relogio.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _relogio.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _relogio,
+      builder: (context, _) {
+        final t = _relogio.value;
+        final icone = t < 0.38
+            ? FontAwesomeIcons.hourglassStart
+            : t < 0.72
+            ? FontAwesomeIcons.hourglassHalf
+            : FontAwesomeIcons.hourglassEnd;
+        final virada = t < 0.82
+            ? 0.0
+            : Curves.easeInOut.transform((t - 0.82) / 0.18) * pi;
+        return Transform.rotate(
+          angle: virada,
+          child: FaIcon(icone, size: widget.tamanho, color: widget.cor),
         );
       },
     );

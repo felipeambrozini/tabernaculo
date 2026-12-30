@@ -1,3 +1,5 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tabernaculo/dados/voz.dart';
 import 'package:tabernaculo/widgets/botao_de_voz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,6 +138,38 @@ void main() {
       voz.aoMudarVelocidade = (v) async => guardadas.add(v);
       await voz.proximaVelocidade();
       expect(guardadas, [1.25]);
+    });
+  });
+
+  group('ampulheta do preparo', () {
+    testWidgets('areia cai e ela vira no fim do ciclo', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: TabernaculoAmpulhetaAnimada())),
+      );
+      FaIcon icone() => tester.widget<FaIcon>(find.byType(FaIcon));
+      expect(icone().icon, FontAwesomeIcons.hourglassStart);
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(icone().icon, FontAwesomeIcons.hourglassHalf);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(icone().icon, FontAwesomeIcons.hourglassEnd);
+      await tester.pump(const Duration(milliseconds: 300));
+      final virada = tester.widget<Transform>(find.byType(Transform).last);
+      expect(virada.transform.storage[0], lessThan(0));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('menos movimento deixa a ampulheta parada', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(body: TabernaculoAmpulhetaAnimada()),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      final icone = tester.widget<FaIcon>(find.byType(FaIcon));
+      expect(icone.icon, FontAwesomeIcons.hourglassStart);
     });
   });
 

@@ -52,6 +52,17 @@ function publicar(mudanca: Partial<EstadoDaVoz>) {
 	for (const ouvir of ouvintes) ouvir(estado);
 }
 
+// Pausa pedida pelo próprio app (encerrar, trocar de áudio): o evento
+// pause que ela gera não é pausa do usuário e não pode virar sessão
+// pausada. A bandeira só arma se o áudio estava tocando: pausar quem já
+// está pausado não gera evento, e a bandeira armada engolia a pausa
+// seguinte do usuário, que ficava com a pílula dizendo "está lendo"
+// sobre um áudio parado, sem voltar nunca.
+function pausarPeloApp(elemento: HTMLAudioElement) {
+	encerrando = !elemento.paused;
+	elemento.pause();
+}
+
 export function observarVoz(ouvir: (estado: EstadoDaVoz) => void): () => void {
 	ouvintes.add(ouvir);
 	ouvir(estado);
@@ -81,7 +92,10 @@ function garantirAudio(): HTMLAudioElement {
 			encerrando = false;
 			return;
 		}
-		if (estado.chave && (estado.tocando || estado.preparando)) {
+		// Pausa de fora (tela de bloqueio, fone, interrupção do sistema)
+		// também é pausa: a sessão fica pausada e retomável, qualquer
+		// que fosse o estado publicado antes dela.
+		if (estado.chave && !audio?.ended) {
 			publicar({ tocando: false, pausado: true, preparando: false });
 		}
 	});
@@ -90,9 +104,11 @@ function garantirAudio(): HTMLAudioElement {
 	audio.addEventListener('ended', () => void aoTerminar());
 	audio.addEventListener('error', () => {
 		if (!estado.chave) return;
+		// Erro no meio não mata a sessão: fica pausada onde parou, e o
+		// toque retoma recarregando a fonte (ver retomar).
 		publicar({
 			tocando: false,
-			pausado: false,
+			pausado: true,
 			preparando: false,
 			erro: 'Não foi possível tocar o áudio. Tente de novo em instantes.'
 		});
@@ -152,6 +168,7 @@ function sino() {
 }
 
 async function aoTerminar() {
+	encerrando = false;
 	const chave = estado.chave;
 	const titulo = estado.titulo;
 	const proximo = proximoDaSessao;
@@ -202,6 +219,34 @@ async function aoTerminar() {
 	});
 }
 
+/** Retoma a sessão pausada de onde parou, recarregando a fonte se ela caiu. */
+async function retomar(elemento: HTMLAudioElement): Promise<void> {
+	publicar({ erro: '', preparando: true });
+	try {
+		if (elemento.error || elemento.readyState === 0) {
+			const posicao = estado.posicao;
+			elemento.load();
+			if (posicao > 0) {
+				elemento.addEventListener(
+					'loadedmetadata',
+					() => {
+						elemento.currentTime = posicao;
+					},
+					{ once: true }
+				);
+			}
+		}
+		await elemento.play();
+	} catch {
+		publicar({
+			tocando: false,
+			pausado: true,
+			preparando: false,
+			erro: 'Não foi possível tocar o áudio. Tente de novo em instantes.'
+		});
+	}
+}
+
 /** Alterna a sessão da chave: toca, pausa, retoma ou cancela o preparo. */
 export async function alternarVoz(
 	caminho: string,
@@ -217,23 +262,20 @@ export async function alternarVoz(
 			return;
 		}
 		if (estado.tocando) {
-			elemento.pause();
+			// Parado por baixo do estado (rede caiu, sistema interrompeu
+			// sem evento): o toque retoma, não pausa o nada.
+			if (elemento.paused) await retomar(elemento);
+			else elemento.pause();
 			return;
 		}
 		if (estado.pausado) {
-			publicar({ erro: '' });
-			try {
-				await elemento.play();
-			} catch {
-				publicar({ erro: 'Não foi possível tocar o áudio. Tente de novo em instantes.' });
-			}
+			await retomar(elemento);
 			return;
 		}
 	}
 	const minha = ++versao;
 	proximoDaSessao = proximo;
-	encerrando = true;
-	elemento.pause();
+	pausarPeloApp(elemento);
 	elemento.src = url;
 	elemento.playbackRate = estado.velocidade;
 	publicar({
@@ -255,7 +297,7 @@ export async function alternarVoz(
 				artist: 'Tabernáculo',
 				album: 'Leitura em voz alta'
 			});
-			navigator.mediaSession.setActionHandler('play', () => void elemento.play());
+			navigator.mediaSession.setActionHandler('play', () => void retomar(elemento));
 			navigator.mediaSession.setActionHandler('pause', () => elemento.pause());
 		}
 	} catch {
@@ -271,9 +313,10 @@ export async function alternarVoz(
 export function encerrarVoz() {
 	if (!audio || !estado.chave) return;
 	versao++;
-	encerrando = true;
-	audio.pause();
-	audio.currentTime = 0;
+	pausarPeloApp(audio);
+	try {
+		audio.currentTime = 0;
+	} catch {}
 	proximoDaSessao = undefined;
 	publicar({ chave: null, tocando: false, pausado: false, preparando: false, posicao: 0 });
 }

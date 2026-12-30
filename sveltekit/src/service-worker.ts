@@ -36,7 +36,15 @@ sw.addEventListener('install', (evento) => {
 	evento.waitUntil(
 		caches
 			.open(CACHE)
-			.then((cache) => cache.addAll(PRECACHE))
+			// cache: 'reload' fura o cache HTTP do navegador: sem isso, o
+			// precache da versão nova pode guardar o HTML da anterior
+			// (a rota /hoje não é .html e o Hosting a serve com o
+			// max-age padrão de uma hora), e esse HTML aponta para
+			// arquivos que o deploy apagou. Era o que travava a abertura
+			// depois de um deploy, até limpar os dados do site.
+			.then((cache) =>
+				cache.addAll(PRECACHE.map((caminho) => new Request(caminho, { cache: 'reload' })))
+			)
 			.then(() => sw.skipWaiting())
 	);
 });
@@ -45,15 +53,26 @@ sw.addEventListener('activate', (evento) => {
 	evento.waitUntil(
 		caches
 			.keys()
-			.then((chaves) =>
-				Promise.all(
-					// Cache Storage é da origem: só apaga os próprios antigos,
-					// nunca os do app Flutter nem os áudios baixados.
-					chaves
-						.filter((chave) => chave.startsWith('tabernaculo-') && chave !== CACHE && chave !== 'tabernaculo-audios')
-						.map((chave) => caches.delete(chave))
-				)
-			)
+			.then((chaves) => {
+				// Cache Storage é da origem: só apaga os próprios antigos,
+				// nunca os do app Flutter nem os áudios baixados. A
+				// geração anterior do shell fica mais um ciclo: uma aba
+				// ainda aberta na versão velha pede os arquivos dela ao
+				// service worker novo, e sem essa reserva o pedido cai
+				// na rede, onde o deploy já apagou esses arquivos.
+				const geracoes = chaves
+					.filter(
+						(chave) =>
+							chave.startsWith('tabernaculo-') &&
+							chave !== 'tabernaculo-audios' &&
+							chave !== 'tabernaculo-textos'
+					)
+					.sort();
+				const manter = new Set([CACHE, geracoes.at(-2)].filter(Boolean));
+				return Promise.all(
+					geracoes.filter((chave) => !manter.has(chave)).map((chave) => caches.delete(chave))
+				);
+			})
 			.then(() => sw.clients.claim())
 	);
 });
@@ -64,26 +83,55 @@ sw.addEventListener('fetch', (evento) => {
 
 	evento.respondWith(
 		(async () => {
-			const cache = await caches.open(CACHE);
-			// Navegação é rede primeiro: o HTML guardado aponta para os
-			// arquivos do build anterior, que o deploy apaga; servi-lo do
-			// cache depois de um deploy faz a página pedir arquivos que
-			// não existem mais, a hidratação nunca acontece e a abertura
-			// fica travada na tela. Sem rede, vale a cópia guardada.
+			// Textos e capas moram num cache próprio, que sobrevive às
+			// gerações do shell: são o offline já lido, não o build.
+			const ehTexto = /\/(dados|capas)\//.test(url.pathname);
+			const cache = await caches.open(ehTexto ? 'tabernaculo-textos' : CACHE);
+			// Navegação é rede primeiro, sem cache HTTP: o HTML guardado
+			// aponta para os arquivos do build anterior, que o deploy
+			// apaga; servi-lo depois de um deploy faz a página pedir
+			// arquivos que não existem mais, a hidratação nunca acontece
+			// e a abertura fica travada na tela. O fetch comum ainda
+			// passava pelo cache HTTP do navegador (a rota não é .html e
+			// vinha com max-age de uma hora), então o HTML velho voltava
+			// mesmo com a rede primeiro. Sem rede, vale a cópia guardada.
 			if (evento.request.mode === 'navigate') {
 				try {
-					const resposta = await fetch(evento.request);
+					const resposta = await fetch(evento.request.url, {
+						cache: 'no-store',
+						credentials: 'same-origin',
+						headers: evento.request.headers
+					});
 					if (resposta.ok) await cache.put(evento.request, resposta.clone());
 					return resposta;
 				} catch {
-					const guardado = await cache.match(evento.request);
+					const guardado = await caches.match(evento.request);
 					if (guardado) return guardado;
 					const reserva = await cache.match('200.html');
 					if (reserva) return reserva;
 					throw new Error('Sem conexão e sem cópia guardada desta página.');
 				}
 			}
-			const guardado = await cache.match(evento.request);
+			// version.json e manifestos dizem qual é a versão atual: do
+			// cache, eles esconderiam o deploy novo da própria checagem
+			// de atualização. Rede primeiro, cache só sem conexão.
+			const ehVersao =
+				url.pathname.endsWith('/version.json') || /\/manifest[^/]*\.webmanifest$/.test(url.pathname);
+			if (ehVersao) {
+				try {
+					const resposta = await fetch(evento.request, { cache: 'no-store' });
+					if (resposta.ok) await cache.put(evento.request, resposta.clone());
+					return resposta;
+				} catch {
+					const guardado = await caches.match(evento.request);
+					if (guardado) return guardado;
+					throw new Error('Sem conexão e sem cópia guardada deste arquivo.');
+				}
+			}
+			// caches.match procura em todas as gerações: arquivo do build
+			// anterior, pedido por uma aba ainda aberta nele, sai da
+			// reserva em vez de bater na rede onde ele não existe mais.
+			const guardado = (await cache.match(evento.request)) ?? (await caches.match(evento.request));
 			if (guardado) return guardado;
 			const resposta = await fetch(evento.request);
 			if (resposta.ok) cache.put(evento.request, resposta.clone());
