@@ -50,6 +50,23 @@ export function registrarConsentimentoDaNuvem(): void {
 	localStorage.setItem(chaveConsentimento, '1');
 }
 
+// Conta antiga em aparelho limpo: o consentimento já registrado no
+// documento da conta vale, sem pedir de novo a quem já consentiu
+// (31/12/2026: login resetado trouxe boas-vindas e portões de volta).
+export async function consentimentoJaNaConta(uid: string): Promise<boolean> {
+	try {
+		const { db } = await carregar();
+		const { doc, getDoc } = await import('firebase/firestore');
+		const documento = await getDoc(doc(db, 'usuarios', uid));
+		if (documento.data()?.consentimento) {
+			registrarConsentimentoDaNuvem();
+			localStorage.setItem('tabernaculo:boas-vindas-vistas', '1');
+			return true;
+		}
+	} catch {}
+	return false;
+}
+
 type Modulos = {
 	auth: import('firebase/auth').Auth;
 	db: import('firebase/firestore').Firestore;
@@ -144,6 +161,7 @@ function limparDadosPessoaisDoAparelho(): void {
 					'tabernaculo:velocidade-voz',
 					'tabernaculo:lembretes',
 					'tabernaculo:lembrete-token',
+					'tabernaculo:boas-vindas-vistas',
 					// A marca da migração fica: sem ela, o Sair limparia a
 					// v2 e a abertura seguinte ressuscitaria os dados do
 					// Flutter da conta que saiu.

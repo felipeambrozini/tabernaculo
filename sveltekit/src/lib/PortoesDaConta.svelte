@@ -3,6 +3,7 @@
 	import {
 		agendarSincronizacao,
 		consentimentoDaNuvem,
+		consentimentoJaNaConta,
 		observarUsuario,
 		registrarConsentimentoDaNuvem,
 		sair,
@@ -37,7 +38,8 @@
 		mostrandoBoasVindas = false;
 		escolhendoPlano = false;
 		if (!atual) return;
-		if (!consentimentoDaNuvem()) {
+		if (!consentimentoDaNuvem() && !(await consentimentoJaNaConta(atual.uid))) {
+			if (usuario?.uid !== atual.uid) return;
 			pedindoConsentimento = true;
 			return;
 		}
