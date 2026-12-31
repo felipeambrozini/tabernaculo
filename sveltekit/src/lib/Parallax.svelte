@@ -42,9 +42,6 @@
 </div>
 
 <style>
-	.parallax {
-		will-change: transform;
-	}
 	@media (prefers-reduced-motion: reduce) {
 		.parallax {
 			transform: none !important;

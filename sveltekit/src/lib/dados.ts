@@ -142,7 +142,11 @@ export function resolverReferencia(
 			(item) =>
 				normalizar(item.nome) === nome ||
 				normalizar(item.abrev) === nome ||
-				normalizar(item.slug) === nome.replace(/\s/g, '')
+				normalizar(item.slug) === nome.replace(/\s/g, '') ||
+				// "Salmo 73:24" no singular, como os devocionais citam:
+				// sem isto 450 referências não resolviam e a epígrafe
+				// ficava sem link (31-12 de Promessas, 2026-12-31).
+				(item.slug === 'salmos' && nome === 'salmo')
 		);
 		if (!livro) continue;
 		const numeros = partes.slice(corte).map(Number);
