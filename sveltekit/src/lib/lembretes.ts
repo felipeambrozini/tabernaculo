@@ -2,6 +2,9 @@
 // aparelho, o rearmar na abertura e na troca do plano anual, e a rota
 // que o toque na notificação abre (lembretes_acoes.dart do Flutter).
 import { ativarLembretes, desativarLembretes } from '#lib/conta.ts';
+import { planoDoDia } from '#lib/dados.ts';
+import { chaveDeLeitura, planoAnualDoAno } from '#lib/estado.ts';
+import { parametrosDoDiaDoCronograma, type ItemDoDia } from '#lib/planos.ts';
 import { recursosAtuais } from '#lib/recursos.ts';
 
 export type HorariosDeLembrete = {
@@ -79,7 +82,48 @@ export async function cancelarLembretesAoSair(): Promise<void> {
  */
 export function caminhoDoLembrete(chaveDoLembrete: string): string | null {
 	const recursos = recursosAtuais();
-	if (chaveDoLembrete === 'leitura') return recursos.cronogramaAtivo !== false ? '/plano' : '/hoje';
+	if (chaveDoLembrete === 'leitura') {
+		if (recursos.cronogramaAtivo === false) return '/hoje';
+		// Um capítulo só: direto nele na Bíblia, com o contexto do dia
+		// para marcar ao chegar ao fim. Dois ou mais: Cronograma no dia
+		// certo, aberto e rolado até ele, para a pessoa ver o conjunto
+		// antes de começar (decisão de Felipe, 2026-12-31).
+		const hoje = new Date();
+		const plano = planoAnualDoAno(hoje.getFullYear());
+		const dia = planoDoDia(hoje, plano);
+		if (!dia) return '/plano';
+		const itens: ItemDoDia[] = [];
+		for (const faixa of dia.ranges) {
+			if (faixa.fromVerse != null && faixa.toVerse != null) {
+				itens.push({
+					tipo: 'capitulo',
+					livro: faixa.book,
+					capitulo: faixa.fromChapter,
+					deVersiculo: faixa.fromVerse,
+					ateVersiculo: faixa.toVerse
+				});
+			} else {
+				for (let capitulo = faixa.fromChapter; capitulo <= faixa.toChapter; capitulo++) {
+					itens.push({ tipo: 'capitulo', livro: faixa.book, capitulo });
+				}
+			}
+		}
+		const primeiro = itens[0];
+		if (!primeiro || primeiro.tipo !== 'capitulo') return '/plano';
+		if (itens.length > 1) return `/plano?dia=${dia.date}`;
+		const parametros = parametrosDoDiaDoCronograma(
+			chaveDeLeitura(hoje.getFullYear(), dia.date, plano),
+			itens
+		);
+		const recorte =
+			primeiro.deVersiculo != null && primeiro.ateVersiculo != null
+				? primeiro.ateVersiculo > primeiro.deVersiculo
+					? `v=${primeiro.deVersiculo}-${primeiro.ateVersiculo}`
+					: `v=${primeiro.deVersiculo}`
+				: '';
+		const consulta = [recorte, parametros].filter(Boolean).join('&');
+		return `/biblia/${primeiro.livro}/${primeiro.capitulo}${consulta ? `?${consulta}` : ''}`;
+	}
 	const interprete =
 		chaveDoLembrete === 'interprete_manha' || chaveDoLembrete === 'interprete_noite';
 	const leitura = interprete

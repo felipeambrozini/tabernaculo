@@ -22,8 +22,16 @@
 	const hoje = new Date();
 	const chaveHoje = `${String(hoje.getDate()).padStart(2, '0')}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
 	let marcados = $state<Record<string, boolean>>({});
-	let mes = $state(hoje.getMonth() + 1);
-	let abertos = $state<Record<string, boolean>>({ [chaveHoje]: true });
+	// Dia pedido na URL (?dia=31-12, toque no lembrete de leitura):
+	// abre nesse mês, com o dia expandido e rolado até ele.
+	const diaPedido =
+		typeof location !== 'undefined'
+			? new URLSearchParams(location.search).get('dia')
+			: null;
+	const diaAlvo =
+		diaPedido && /^\d{2}-\d{2}$/.test(diaPedido) ? diaPedido : chaveHoje;
+	let mes = $state(Number(diaAlvo.split('-')[1]));
+	let abertos = $state<Record<string, boolean>>({ [diaAlvo]: true });
 	// Meses capitalizados, como a lista meses do Flutter.
 	const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 	let chavePlanoAnual = $state(planoAnualDoAno(hoje.getFullYear()));
@@ -80,14 +88,21 @@
 		if (jaRolou) return;
 		jaRolou = true;
 		centralizarMes();
-		// Salto até hoje a 15% da altura, como o alignment 0.15 do
-		// Flutter; sem animação, para abrir já no dia.
-		const alvo = document.getElementById(`dia-${chaveHoje}`);
-		if (alvo) {
-			window.scrollTo({
-				top: alvo.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.15
-			});
-		}
+		// Salto até o dia a 15% da altura, como o alignment 0.15 do
+		// Flutter; sem animação, para abrir já no dia. Repete no quadro
+		// seguinte e pouco depois: chegando pelo toque na notificação, a
+		// transição de rota ainda pode desfazer a primeira rolagem.
+		const descerAteODia = () => {
+			const alvo = document.getElementById(`dia-${diaAlvo}`);
+			if (alvo) {
+				window.scrollTo({
+					top: alvo.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.15
+				});
+			}
+		};
+		descerAteODia();
+		requestAnimationFrame(descerAteODia);
+		setTimeout(descerAteODia, 350);
 	});
 
 	// A régua rola até o chip do mês escolhido e o centra nela
