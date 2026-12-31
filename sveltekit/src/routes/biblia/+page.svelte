@@ -32,8 +32,11 @@
 	<meta property="og:title" content="Bíblia | Tabernáculo" />
 </svelte:head>
 
-<!-- Sem JavaScript, o caminho continua existindo. -->
-<p class="abrindo"><a href="{base}/biblia/genesis/1">Abrir a Bíblia em Gênesis 1</a></p>
+<!-- Sem JavaScript, o caminho continua existindo, mas com JavaScript
+     ele não pisca na tela antes do redirecionamento. -->
+<noscript>
+	<p class="abrindo"><a href="{base}/biblia/genesis/1">Abrir a Bíblia em Gênesis 1</a></p>
+</noscript>
 
 <style>
 	.abrindo {
