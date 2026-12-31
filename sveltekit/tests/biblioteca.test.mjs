@@ -62,3 +62,14 @@ test('seções da Biblioteca sobem juntas quando a barra some ao rolar', () => {
 		/\.abas-secao \{[^}]*top: calc\(56px \+ env\(safe-area-inset-top\)\);[^}]*transition: transform 0\.25s ease;/
 	);
 });
+
+test('voltar de uma obra cai na seção em que estava, não em Livros', () => {
+	// A seção é estado da página e a página remonta ao voltar da
+	// obra: sem guardar na sessão, Sermões virava Livros.
+	assert.match(biblioteca, /sessionStorage\.setItem\('tabernaculo:biblioteca-secao', nova\)/);
+	assert.match(biblioteca, /sessionStorage\.getItem\('tabernaculo:biblioteca-secao'\)/);
+	assert.match(biblioteca, /onclick=\{\(\) => escolherSecao\('sermoes'\)\}/);
+	// A guarda espera conta e recursos, senão Revistas restaurada
+	// cai em Livros antes de o dono ser conhecido.
+	assert.match(biblioteca, /if \(!usuarioConhecido \|\| !recursosConhecidos\) return;/);
+});

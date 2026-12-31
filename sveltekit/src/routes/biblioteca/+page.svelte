@@ -21,10 +21,25 @@
 	import Icone from '#lib/Icone.svelte';
 
 	let busca = $state('');
-	let secao = $state<'livros' | 'revistas' | 'sermoes' | 'planos'>('livros');
+	// A seção fica na sessão: abrir uma obra em Sermões e voltar cai
+	// em Sermões, não em Livros, como a aba guardada do Flutter.
+	type Secao = 'livros' | 'revistas' | 'sermoes' | 'planos';
+	let secao = $state<Secao>('livros');
+	function escolherSecao(nova: Secao) {
+		secao = nova;
+		try {
+			sessionStorage.setItem('tabernaculo:biblioteca-secao', nova);
+		} catch {
+			// Sem sessão guardada, a seção vale só nesta montagem.
+		}
+	}
 	let tema = $state('todos');
 	let logado = $state(false);
 	let ehDono = $state(false);
+	// A guarda da seção espera conta e recursos: restaurada em
+	// Revistas, ela cairia em Livros antes de o dono ser conhecido.
+	let usuarioConhecido = $state(false);
+	let recursosConhecidos = $state(false);
 	let extrasLigados = $state(false);
 	// Interruptores da Biblioteca (Recursos do Flutter): desligada some
 	// com abas e busca; sem a dividida é a estante única de sempre.
@@ -131,6 +146,19 @@
 	let emBlocos = $state(false);
 	$effect(() => {
 		emBlocos = localStorage.getItem('tabernaculo:biblioteca-em-blocos') === '1';
+		try {
+			const guardada = sessionStorage.getItem('tabernaculo:biblioteca-secao');
+			if (
+				guardada === 'livros' ||
+				guardada === 'revistas' ||
+				guardada === 'sermoes' ||
+				guardada === 'planos'
+			) {
+				secao = guardada;
+			}
+		} catch {
+			// Sem sessão guardada, abre em Livros.
+		}
 	});
 	function alternarBlocos() {
 		emBlocos = !emBlocos;
@@ -141,6 +169,7 @@
 	$effect(() => {
 		let cancelar: (() => void) | undefined;
 		observarUsuario((u) => {
+			usuarioConhecido = true;
 			logado = u !== null;
 			uidPlanos = u?.uid ?? '';
 			ehDono = u?.email?.trim().toLowerCase() === 'felipe.anegrini@gmail.com';
@@ -160,6 +189,7 @@
 	});
 	$effect(() =>
 		observarRecursosDoApp((recursos) => {
+			recursosConhecidos = true;
 			extrasLigados = recursos.recursosExtrasAtivo === true;
 			bibliotecaAtiva = recursos.bibliotecaAtiva !== false;
 			planoPersonalizadoAtivo = recursos.planoPersonalizadoAtivo !== false;
@@ -171,8 +201,9 @@
 	const extras = $derived(extrasLigados || ehDono);
 	const dividida = $derived(divididaLigada || ehDono);
 	$effect(() => {
-		if ((!extras || !dividida) && secao === 'revistas') secao = 'livros';
-		if (!dividida && secao === 'sermoes') secao = 'livros';
+		if (!usuarioConhecido || !recursosConhecidos) return;
+		if ((!extras || !dividida) && secao === 'revistas') escolherSecao('livros');
+		if (!dividida && secao === 'sermoes') escolherSecao('livros');
 		// Tema que a folha de agora não oferece (Sermões ao dividir) sai.
 		if (tema !== 'todos' && !temas.includes(tema)) tema = 'todos';
 	});
@@ -281,14 +312,14 @@
 </Barra>
 {#if bibliotecaAtiva}
 	<nav class="abas-secao" aria-label="Seções da Biblioteca">
-		<button type="button" class={{ ativa: secao === 'livros' }} aria-pressed={secao === 'livros'} onclick={() => (secao = 'livros')}>Livros</button>
+		<button type="button" class={{ ativa: secao === 'livros' }} aria-pressed={secao === 'livros'} onclick={() => escolherSecao('livros')}>Livros</button>
 		{#if dividida && extras}
-			<button type="button" class={{ ativa: secao === 'revistas' }} aria-pressed={secao === 'revistas'} onclick={() => (secao = 'revistas')}>Revistas</button>
+			<button type="button" class={{ ativa: secao === 'revistas' }} aria-pressed={secao === 'revistas'} onclick={() => escolherSecao('revistas')}>Revistas</button>
 		{/if}
 		{#if dividida}
-			<button type="button" class={{ ativa: secao === 'sermoes' }} aria-pressed={secao === 'sermoes'} onclick={() => (secao = 'sermoes')}>Sermões</button>
+			<button type="button" class={{ ativa: secao === 'sermoes' }} aria-pressed={secao === 'sermoes'} onclick={() => escolherSecao('sermoes')}>Sermões</button>
 		{/if}
-		<button type="button" class={{ ativa: secao === 'planos' }} aria-pressed={secao === 'planos'} onclick={() => (secao = 'planos')}>Meus planos</button>
+		<button type="button" class={{ ativa: secao === 'planos' }} aria-pressed={secao === 'planos'} onclick={() => escolherSecao('planos')}>Meus planos</button>
 	</nav>
 {/if}
 
