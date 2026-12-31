@@ -363,6 +363,9 @@ export async function alternarTrecho(
 		erro: ''
 	});
 	try {
+		// preload none: sem load() os metadados nunca chegam e o
+		// primeiro toque ficava esperando para sempre.
+		if (elemento.readyState === 0) elemento.load();
 		if (elemento.readyState === 0) {
 			await new Promise<void>((resolver) =>
 				elemento.addEventListener('loadedmetadata', () => resolver(), { once: true })
