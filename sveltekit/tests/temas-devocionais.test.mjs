@@ -33,3 +33,11 @@ test('chip Manhã e Noite filtra o livro inteiro, como O Intérprete', async () 
 	assert.match(busca, /rotulo: 'Manhã e Noite'/);
 	assert.match(busca, /filtroLeitura === 'manha_noite'/);
 });
+
+test('um filtro por devocional, sem chips Manhã e Noite separados', async () => {
+	const busca = await ler('../src/routes/busca/+page.svelte');
+	assert.doesNotMatch(busca, /rotulo: 'Manhã',|rotulo: 'Noite',/);
+	assert.match(busca, /rotulo: 'Manhã e Noite'/);
+	assert.match(busca, /rotulo: 'Promessas de Deus'/);
+	assert.match(busca, /rotulo: 'O Intérprete'/);
+});

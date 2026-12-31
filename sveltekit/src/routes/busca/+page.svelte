@@ -334,9 +334,7 @@
 	const chipsDev = [
 		{ valor: null, rotulo: 'Todas' },
 		{ valor: 'manha_noite', rotulo: 'Manhã e Noite' },
-		{ valor: 'manha', rotulo: 'Manhã' },
 		{ valor: 'promessas', rotulo: 'Promessas de Deus' },
-		{ valor: 'noite', rotulo: 'Noite' },
 		{ valor: 'interprete', rotulo: 'O Intérprete' }
 	] as const;
 </script>
