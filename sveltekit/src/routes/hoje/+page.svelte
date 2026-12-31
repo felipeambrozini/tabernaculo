@@ -59,6 +59,13 @@
 	import Icone from '#lib/Icone.svelte';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
+	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
+	import Capa from '#lib/Capa.svelte';
+	import Parallax from '#lib/Parallax.svelte';
+	import { troca } from '#lib/movimento.ts';
 
 	type Leitura = { referencia: string; versiculo: string; devocional: string; titulo?: string };
 	type ManhaNoite = { manha: Leitura; noite: Leitura };
@@ -536,10 +543,10 @@
 				{/if}
 			</a>
 		{/if}
-		<div class="saudacao">
+		<Parallax classe="saudacao">
 			<h1>{primeiroNome ? `${saudacao}, ${primeiroNome}` : saudacao}</h1>
 			<p class="data">{dataLonga}</p>
-		</div>
+		</Parallax>
 		{#if !usuario}
 			<button class="botao entrar" type="button" onclick={() => abrirFolhaDeEntrar()}>
 				<Icone nome="rightToBracket" tamanho={16} />
@@ -600,6 +607,7 @@
 		<!-- TabernaculoCartaoLeituraProgresso: filete, título, rótulo do dia,
 		     um botão secundário por capítulo (faixa por versículo inteira)
 		     e o progresso do ano. -->
+		<Celebracao disparo={usuario && diaLido ? lidos : null}>
 		<section class={["cartao", "leitura-hoje", { "sem-conta": !usuario }]} aria-labelledby="leitura">
 			<div class="leitura-visivel">
 				<hr class="filete-metal" />
@@ -627,7 +635,7 @@
 							: 'Entre para marcar a leitura'}
 						onclick={marcarDia}
 					>
-						<Icone nome={usuario && diaLido ? 'circleCheck' : 'circle'} tamanho={14} />
+						<MarcaDeLido lido={!!usuario && diaLido} />
 						{usuario && diaLido ? 'Dia lido' : 'Marcar como lido'}
 					</button>
 				</div>
@@ -638,13 +646,12 @@
 				<hr class="filete-metal" />
 				<div class="progresso-linha">
 					<p class="progresso-rotulo">Progresso do ano</p>
-					<p class="progresso-conta"><strong>{lidos}</strong> <span>de {totalDias} dias</span></p>
+					<p class="progresso-conta"><strong><NumeroQueConta valor={lidos} /></strong> <span>de {totalDias} dias</span></p>
 				</div>
-				<div class="trilho" role="progressbar" aria-label="Progresso do ano" aria-valuenow={Math.round((lidos / totalDias) * 100)} aria-valuemin="0" aria-valuemax="100">
-					<div class="preenchido" style="width: {Math.round((lidos / totalDias) * 100)}%"></div>
-				</div>
+				<ProgressoFino fracao={totalDias ? lidos / totalDias : 0} rotulo="Progresso do ano" altura={8} />
 			</div>
 		</section>
+		</Celebracao>
 	{/if}
 
 	{#if usuario && recursos.planoPersonalizadoAtivo !== false && planosEmAndamento.length}
@@ -652,6 +659,7 @@
 		     cartões de 320 com a barra visível. -->
 		{#snippet cartaoDoPlano(entrada: (typeof planosEmAndamento)[number])}
 			{let parametros = $derived(parametrosDoDiaDoPlano(entrada.plano.id, entrada.proximo.numero, entrada.proximo.itens))}
+			<Celebracao disparo={entrada.lidos}>
 			<section class="cartao leitura-hoje cartao-plano" aria-label={entrada.plano.titulo}>
 				<hr class="filete-metal" />
 				<h2>{entrada.plano.titulo}</h2>
@@ -692,7 +700,7 @@
 						title="Marcar {entrada.proximo.rotulo} como lido"
 						onclick={() => alternarDiaDoPlano(entrada.plano, entrada.proximo.numero)}
 					>
-						<Icone nome="circle" tamanho={14} />
+						<MarcaDeLido lido={false} />
 						Marcar como lido
 					</button>
 				</div>
@@ -700,13 +708,12 @@
 					<hr class="filete-metal" />
 					<div class="progresso-linha">
 						<p class="progresso-rotulo">Progresso do plano</p>
-						<p class="progresso-conta"><strong>{entrada.lidos}</strong> <span>de {entrada.dias.length} dias</span></p>
+						<p class="progresso-conta"><strong><NumeroQueConta valor={entrada.lidos} /></strong> <span>de {entrada.dias.length} dias</span></p>
 					</div>
-					<div class="trilho" role="progressbar" aria-label="Progresso do plano" aria-valuenow={Math.round((entrada.lidos / entrada.dias.length) * 100)} aria-valuemin="0" aria-valuemax="100">
-						<div class="preenchido" style="width: {Math.round((entrada.lidos / entrada.dias.length) * 100)}%"></div>
-					</div>
+					<ProgressoFino fracao={entrada.dias.length ? entrada.lidos / entrada.dias.length : 0} rotulo="Progresso do plano" altura={8} />
 				</div>
 			</section>
+			</Celebracao>
 		{/snippet}
 		{#if planosEmAndamento.length === 1}
 			{@render cartaoDoPlano(planosEmAndamento[0])}
@@ -731,7 +738,7 @@
 			<hr class="filete-metal" />
 			{#if leituraDestaque}
 				{@render epigrafe(paresDestaque)}
-				<p class="trecho">{textoCorrido(leituraDestaque.devocional)}</p>
+				<p class="trecho" in:troca>{textoCorrido(leituraDestaque.devocional)}</p>
 				<div class="ler-tudo">
 					<a class="botao-quieto" href="{base}/devocional?leitura={periodoDestaque}">
 						<Icone nome="arrowRight" tamanho={16} />
@@ -753,7 +760,7 @@
 				<span class="acessorio"><Icone nome={periodoDaHora === 'manha' ? 'solidSun' : 'solidMoon'} tamanho={20} /></span>
 			</div>
 			{#if interprete}
-				<p class="titulo-leitura">{interprete[periodoDaHora].titulo}</p>
+				<p class="titulo-leitura" in:troca>{interprete[periodoDaHora].titulo}</p>
 				<p class="referencia-interprete">
 					{#each trechosDaReferencia(interprete[periodoDaHora].referencia) as passagem, indice}
 						{#if indice > 0}<br />{/if}<a
@@ -785,9 +792,9 @@
 				<span class="acessorio"><Icone nome="dove" tamanho={20} /></span>
 			</div>
 			{#if promessa}
-				<p class="titulo-leitura">{promessa.titulo}</p>
+				<p class="titulo-leitura" in:troca>{promessa.titulo}</p>
 				{@render epigrafe(paresPromessa)}
-				<p class="trecho">{textoCorrido(promessa.devocional)}</p>
+				<p class="trecho" in:troca>{textoCorrido(promessa.devocional)}</p>
 				<div class="ler-tudo">
 					<a class="botao-quieto" href="{base}/devocional?leitura=promessas">
 						<Icone nome="arrowRight" tamanho={16} />
@@ -808,7 +815,7 @@
 		{#snippet cartaoDoLivro(livro: LivroEmLeitura, compacto: boolean)}
 			<a class="cartao cartao-livro" href="{base}/biblioteca/{livro.slug}/{livro.capitulo}">
 				{#if livro.capa}
-					<img class="capa-livro" src="{base}{livro.capa}" alt="" />
+					<Capa classe="capa-livro" src="{base}{livro.capa}" slug={livro.slug} raio={6} />
 				{/if}
 				<span class="livro-textos">
 					<span class={['livro-titulo', { compacto }]}>{livro.titulo}</span>
@@ -816,10 +823,8 @@
 						<span class="livro-subtitulo">{livro.subtitulo}</span>
 					{/if}
 					{#if livro.lidos > 0}
-						<span class="trilho trilho-livro" role="progressbar" aria-label="Progresso de {livro.titulo}" aria-valuenow={Math.round((livro.lidos / livro.capitulos) * 100)} aria-valuemin="0" aria-valuemax="100">
-							<span class="preenchido" style="width: {Math.round((livro.lidos / livro.capitulos) * 100)}%"></span>
-						</span>
-						<span class="livro-progresso">{livro.lidos} de {livro.capitulos} capítulos lidos</span>
+						<ProgressoFino fracao={livro.capitulos ? livro.lidos / livro.capitulos : 0} rotulo="Progresso de {livro.titulo}" />
+						<span class="livro-progresso"><NumeroQueConta valor={livro.lidos} formato={(n) => `${n} de ${livro.capitulos} capítulos lidos`} /></span>
 					{:else}
 						<span class="livro-progresso">Leitura começada</span>
 					{/if}
@@ -849,7 +854,7 @@
 		align-items: center;
 		margin-bottom: 20px;
 	}
-	.saudacao {
+	:global(.saudacao) {
 		flex: 1;
 		min-width: 0;
 	}
@@ -970,9 +975,6 @@
 		gap: 8px;
 		margin-top: 12px;
 	}
-	.progresso {
-		margin-top: 14px;
-	}
 	.progresso .filete-metal {
 		margin: 0 0 14px;
 	}
@@ -1005,20 +1007,6 @@
 		color: var(--texto-suave);
 	}
 	/* TabernaculoProgressoFino: trilho alto, fio do metal, raio de 3. */
-	.trilho {
-		display: block;
-		height: 6px;
-		margin-top: 8px;
-		border-radius: 3px;
-		background: var(--superficie-alta);
-		overflow: hidden;
-	}
-	.preenchido {
-		display: block;
-		height: 100%;
-		background: var(--metal);
-		transition: width 0.25s ease-out;
-	}
 
 	/* Listas horizontais de planos e livros: cartões lado a lado com a
 	   barra visível, respiro de 8, altura acompanhando o maior. */
@@ -1057,7 +1045,7 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	.capa-livro {
+	:global(.capa-livro) {
 		flex: none;
 		height: 104px;
 		aspect-ratio: 3 / 4;
@@ -1088,9 +1076,6 @@
 		font-size: 13px;
 		line-height: 1.45;
 		color: var(--texto-suave);
-	}
-	.trilho-livro {
-		margin-top: 4px;
 	}
 	.livro-progresso {
 		font-size: 12px;
@@ -1166,8 +1151,5 @@
 		font-size: 15px;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.preenchido {
-			transition: none;
-		}
 	}
 </style>

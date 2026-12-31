@@ -8,6 +8,7 @@
  */
 export function livroFechando() {
 	try {
+		if (typeof window === 'undefined') return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const ctx = new AudioContext();
 		const duracao = 0.5;
@@ -37,5 +38,48 @@ export function livroFechando() {
 		fonte.start();
 	} catch {
 		// Sem áudio, o livro fecha em silêncio: o som é enfeite do gesto.
+	}
+}
+
+
+/**
+ * O sino curto de conclusão ao fechar a leitura de um dia, semana,
+ * livro ou plano (Sons.conclusao do Flutter): duas batidas suaves
+ * subindo, mi e lá, a segunda 180 ms depois da primeira, volume baixo
+ * e decaimento longo por baixo do próximo toque. Com animações
+ * reduzidas não toca, como a celebração visual.
+ */
+export function sinoDeConclusao() {
+	try {
+		if (typeof window === 'undefined') return;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const ctx = new AudioContext();
+		const ganho = ctx.createGain();
+		ganho.gain.value = 0.35;
+		ganho.connect(ctx.destination);
+		const batidas = [
+			{ inicio: 0, frequencia: 659.25, forca: 0.55 },
+			{ inicio: 0.18, frequencia: 880, forca: 0.75 }
+		];
+		for (const batida of batidas) {
+			const comeco = ctx.currentTime + batida.inicio;
+			for (const [multiplo, peso] of [
+				[1, 1],
+				[2, 0.45],
+				[3, 0.18]
+			] as const) {
+				const oscilador = ctx.createOscillator();
+				const envelope = ctx.createGain();
+				oscilador.frequency.value = batida.frequencia * multiplo;
+				envelope.gain.setValueAtTime(batida.forca * peso * 0.5, comeco);
+				envelope.gain.exponentialRampToValueAtTime(0.0001, comeco + 1.1);
+				oscilador.connect(envelope).connect(ganho);
+				oscilador.start(comeco);
+				oscilador.stop(comeco + 1.1);
+			}
+		}
+		setTimeout(() => void ctx.close().catch(() => {}), 1400);
+	} catch {
+		// Sem áudio, a conclusão fica em silêncio: o som é enfeite da ação.
 	}
 }

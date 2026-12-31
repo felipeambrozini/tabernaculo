@@ -8,6 +8,7 @@ export const duracaoDeErro = 8000;
 export const duracaoDeAvisoAutomatico = 8000;
 
 export type Aviso = {
+	id: number;
 	texto: string;
 	rotuloDeAcao?: string;
 	aoAgir?: () => void;
@@ -21,7 +22,7 @@ export function mostrarAviso(
 	if (typeof window === 'undefined') return;
 	window.dispatchEvent(
 		new CustomEvent<Aviso>('tabernaculo:aviso', {
-			detail: { texto, duracao: duracaoDeAviso, ...opcoes }
+			detail: { id: Date.now() + Math.random(), texto, duracao: duracaoDeAviso, ...opcoes }
 		})
 	);
 }

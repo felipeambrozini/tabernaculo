@@ -4,6 +4,8 @@
 	// áudio disponível, com o Ouvir desligado ou sem Cache Storage. Os
 	// arquivos moram no mesmo cache tabernaculo-audios do resto do app.
 	import Icone from '#lib/Icone.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
 	import type { LivroCanon } from '#lib/dados.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
 
@@ -107,18 +109,9 @@
 		{#if baixando}
 			<span class="estado">
 				<Icone nome="download" tamanho={16} />
-				Baixando o áudio ({baixados} de {livro.capitulos})
+				Baixando o áudio (<NumeroQueConta valor={baixados} formato={(n) => `${n} de ${livro.capitulos}`} />)
 			</span>
-			<span
-				class="trilho"
-				role="progressbar"
-				aria-label="Download do áudio de {livro.nome}"
-				aria-valuemin="0"
-				aria-valuemax="100"
-				aria-valuenow={Math.round((baixados / livro.capitulos) * 100)}
-			>
-				<span class="preenchido" style="width: {(baixados / livro.capitulos) * 100}%"></span>
-			</span>
+			<ProgressoFino fracao={livro.capitulos ? baixados / livro.capitulos : 0} rotulo="Download do áudio de {livro.nome}" />
 			<button class="botao-quieto" type="button" onclick={() => (parar = true)}>Parar</button>
 		{:else if pronto}
 			<span class="estado">
@@ -174,20 +167,6 @@
 		font-size: 14px;
 		color: var(--texto-suave);
 	}
-	.trilho {
-		display: block;
-		width: 160px;
-		height: 6px;
-		border-radius: 3px;
-		background: var(--superficie-alta);
-		overflow: hidden;
-	}
-	.preenchido {
-		display: block;
-		height: 100%;
-		background: var(--metal);
-		transition: width 0.25s ease-out;
-	}
 	.erro {
 		flex-basis: 100%;
 		margin: 0;
@@ -221,8 +200,5 @@
 		margin-top: 16px;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.preenchido {
-			transition: none;
-		}
 	}
 </style>

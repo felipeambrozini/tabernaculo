@@ -225,9 +225,15 @@
 			// demorar, ela sai sozinha exatamente quando a animação
 			// termina, em vez de ficar travada cobrindo a página já
 			// entregue atrás dela.
-			setTimeout(function () {
-				document.getElementById('carregando')?.remove();
-			}, 1500);
+			// O relógio da animação começa no primeiro quadro pintado,
+			// não na leitura do HTML: contar da navegação cortava a
+			// abertura antes dos 1,5s do gif quando a pintura demorava.
+			requestAnimationFrame(function () {
+				window.tabernaculoAberturaInicio = performance.now();
+				setTimeout(function () {
+					document.getElementById('carregando')?.remove();
+				}, 1500);
+			});
 			// Se o layout nunca montar (arquivo do build anterior apagado
 			// pelo deploy, hidratação morta), recarrega uma vez sozinho
 			// em vez de deixar a página travada na abertura até limpar os

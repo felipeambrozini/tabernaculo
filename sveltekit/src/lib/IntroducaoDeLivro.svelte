@@ -15,6 +15,8 @@
 	import { trechosComCitacoes } from '#lib/citacoes.ts';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
 	import Icone from '#lib/Icone.svelte';
+	import Capa from '#lib/Capa.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
 	import Player from '#lib/Player.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
 
@@ -114,8 +116,8 @@
 
 <section class="cartao introducao" aria-label={tituloDaIntroducao(livro)}>
 	{#snippet cabecalho()}
-		<img class="capa-introducao capa-escura" src="{base}/capas/capa_biblia_spurgeon_dark.webp" alt="" />
-		<img class="capa-introducao capa-clara" src="{base}/capas/capa_biblia_spurgeon_light.webp" alt="" />
+		<Capa classe="capa-introducao capa-escura" src="{base}/capas/capa_biblia_spurgeon_dark.webp" raio={3} />
+		<Capa classe="capa-introducao capa-clara" src="{base}/capas/capa_biblia_spurgeon_light.webp" raio={3} />
 		<span class="introducao-textos">
 			<span class="introducao-titulo">{tituloDaIntroducao(livro)}</span>
 			<span class="introducao-obra">Bíblia de Estudo Charles Haddon Spurgeon</span>
@@ -141,7 +143,7 @@
 	{/if}
 	{#if aberta}
 		{#if introducao}
-			<div class="introducao-corpo">
+			<div class="introducao-corpo" transition:altura={{ milissegundos: sempreAberta ? 0 : 200 }}>
 				<hr class="filete-metal" />
 				<Player caminho="biblia/introducoes/{livro.slug}.mp3" titulo="Introdução de {livro.nome}" />
 				<div class="introducao-secoes">
@@ -218,20 +220,20 @@
 		background: rgb(from var(--metal) r g b / 0.05);
 	}
 	/* alturaCapa: 104, e 1,4x a partir de 720 de largura. */
-	.capa-introducao {
+	:global(.capa-introducao) {
 		flex: none;
 		height: 104px;
 		aspect-ratio: 3 / 4;
 		object-fit: cover;
 		border-radius: 3px;
 	}
-	.capa-clara {
+	:global(.capa-clara) {
 		display: none;
 	}
-	:global(:root[data-theme='claro']) .capa-clara {
+	:global(:root[data-theme='claro']) :global(.capa-clara) {
 		display: block;
 	}
-	:global(:root[data-theme='claro']) .capa-escura {
+	:global(:root[data-theme='claro'] .capa-escura) {
 		display: none;
 	}
 	.introducao-textos {
@@ -334,7 +336,7 @@
 		color: var(--texto-suave);
 	}
 	@media (min-width: 720px) {
-		.capa-introducao {
+		:global(.capa-introducao) {
 			height: 146px;
 		}
 	}

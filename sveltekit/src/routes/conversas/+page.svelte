@@ -3,6 +3,7 @@
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Entrar from '#lib/Entrar.svelte';
+	import { altura, duracaoDoTypewriter, reduzMovimento, troca } from '#lib/movimento.ts';
 	import { mostrarAviso as avisar, mostrarErro } from '#lib/aviso.ts';
 	import { buscarJson, catalogo, normalizar, obraPorSlug, type Obra } from '#lib/dados.ts';
 	import { base } from '#lib/base.ts';
@@ -64,6 +65,30 @@
 	let pergunta = $state('');
 	let respondendo = $state(false);
 	let parcial = $state('');
+	// Resposta que chega sem streaming se revela como máquina de
+	// escrever (TabernaculoTypewriter): tocar completa na hora, o
+	// histórico nasce pronto e o leitor de tela recebe o texto inteiro.
+	let revelandoId = $state('');
+	let revelados = $state(0);
+	const montadoEm = Date.now();
+	$effect(() => {
+		if (!revelandoId) return;
+		const alvo = mensagens.find((m) => m.id === revelandoId);
+		if (!alvo || reduzMovimento()) {
+			revelandoId = '';
+			return;
+		}
+		const total = alvo.texto.length;
+		const passo = Math.max(1, Math.round((total / duracaoDoTypewriter(total)) * 30));
+		const relogio = setInterval(() => {
+			revelados += passo;
+			if (revelados >= total) {
+				clearInterval(relogio);
+				revelandoId = '';
+			}
+		}, 30);
+		return () => clearInterval(relogio);
+	});
 	// Erro da resposta na fala da persona (erro_de_resposta.dart): some
 	// sozinho em 2s, como o duracaoDoErro do Conversador.
 	let erroResposta = $state('');
@@ -704,6 +729,7 @@
 			const decodificador = new TextDecoder();
 			let resto = '';
 			let textoResposta = '';
+			let trechosRecebidos = 0;
 			let motivoDoFim = '';
 			const bloqueios = ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII', 'RECITATION', 'IMAGE_SAFETY'];
 			const observar = (trecho: string) => {
@@ -732,8 +758,9 @@
 					const candidato = evento.candidates?.[0];
 					if (candidato?.finishReason) motivoDoFim = candidato.finishReason;
 					for (const parte of candidato?.content?.parts ?? []) {
-						if (parte.thought !== true && typeof parte.text === 'string') {
+						if (parte.thought !== true && typeof parte.text === 'string' && parte.text) {
 							textoResposta += parte.text;
+							trechosRecebidos++;
 						}
 					}
 					if (minhaGeracao === geracao) parcial = textoResposta;
@@ -775,6 +802,10 @@
 			};
 			mensagens = mensagens.map((m) => ({ ...m, pendente: false }));
 			mensagens = [...mensagens, respostaGuardada];
+			if (trechosRecebidos <= 1 && !reduzMovimento()) {
+				revelados = 0;
+				revelandoId = respostaGuardada.id;
+			}
 			marcarRespondidas(persona.id, conversaId);
 			gravarMensagem(respostaGuardada);
 			// A resposta chegou: a mensagem grátis está gasta. Falha não
@@ -869,7 +900,7 @@
 
 {#snippet falaGratisUsada(opcao: Persona)}
 	<!-- A última fala da persona no lugar do campo (mensagem_gratis_usada.dart). -->
-	<div class="fala" role="status">
+	<div class="fala" role="status" in:altura>
 		{@render retrato(opcao, 'retrato-fala')}
 		<div class="citacao-caixa">
 			<p>
@@ -1092,14 +1123,32 @@
 						{#if cortada}<p class="aviso-corte">{avisoDeCorte}</p>{/if}
 						{#each mensagens as mensagem, indice (mensagem.id)}
 							{#if mensagem.autor === 'usuario'}
-								<article class="balcao usuario">
+								<article class="balcao usuario" in:troca={{ milissegundos: mensagem.em > montadoEm ? 200 : 0 }}>
 									{#each mensagem.texto.split(/\n{2,}/) as paragrafo}<p>{paragrafo}</p>{/each}
 								</article>
 							{:else}
-								<div class="fala-linha">
+								<div class="fala-linha" in:troca={{ milissegundos: mensagem.em > montadoEm ? 200 : 0 }}>
 									<article class="fala">
 										{@render retrato(persona, 'retrato-fala')}
-										<div class="citacao-caixa">
+										<!-- svelte-ignore a11y_no_noninteractive_tabindex: só é botão enquanto revela, para completar ao tocar -->
+									<div
+									class="citacao-caixa"
+									role={revelandoId === mensagem.id ? 'button' : undefined}
+									tabindex={revelandoId === mensagem.id ? 0 : undefined}
+									aria-label={revelandoId === mensagem.id ? mensagem.texto : undefined}
+									onclick={() => {
+										if (revelandoId === mensagem.id) revelandoId = '';
+									}}
+									onkeydown={(evento) => {
+										if (revelandoId === mensagem.id && (evento.key === 'Enter' || evento.key === ' ')) {
+											evento.preventDefault();
+											revelandoId = '';
+										}
+									}}
+								>
+									{#if revelandoId === mensagem.id}
+										{#each mensagem.texto.slice(0, revelados).split(/\n{2,}/) as paragrafo}<p aria-hidden="true">{paragrafo}</p>{/each}
+									{:else}
 											{#each mensagem.texto.split(/\n{2,}/) as paragrafo}
 												<p>
 													{#each pedacosDaResposta(paragrafo) as pedaco}
@@ -1114,12 +1163,15 @@
 													{/each}
 												</p>
 											{/each}
+										{/if}
 										</div>
 									</article>
+									{#if revelandoId !== mensagem.id}
 									<button class="denunciar" type="button" onclick={() => abrirDenuncia(indice)}>
 										<Icone nome="flag" tamanho={12} />
 										Denunciar resposta
 									</button>
+								{/if}
 								</div>
 							{/if}
 						{/each}
@@ -1131,7 +1183,7 @@
 								</div>
 							</article>
 						{:else if respondendo}
-							<div class="fala" role="status" aria-label="{persona.nome} está respondendo">
+							<div class="fala" role="status" in:altura aria-label="{persona.nome} está respondendo">
 								{@render retrato(persona, 'retrato-fala')}
 								<div class="citacao-caixa pensando" aria-hidden="true">
 									<span></span><span></span><span></span>
@@ -1143,7 +1195,7 @@
 			</div>
 
 			{#if crise}
-				<aside class="cartao crise">
+				<aside class="cartao crise" in:altura>
 					<h3>Você não está sozinho</h3>
 					<div class="crise-acoes">
 						<a class="botao botao-primario" href="tel:188">
@@ -1163,7 +1215,7 @@
 			{/if}
 
 			{#if erroResposta && !esgotada}
-				<div class="erro-resposta" role="alert">
+				<div class="erro-resposta" role="alert" in:altura>
 					<article class="fala">
 						{@render retrato(persona, 'retrato-fala')}
 						<div class="citacao-caixa">
@@ -1622,31 +1674,21 @@
 		padding: 12px 14px;
 	}
 	.pensando span {
-		width: 6px;
-		height: 6px;
+		width: 7px;
+		height: 7px;
 		border-radius: 50%;
-		background: var(--metal-claro);
-		animation: pontinho 1.2s ease-in-out infinite;
+		background: var(--metal);
+		animation: pontinho 900ms cubic-bezier(0.33, 1, 0.68, 1) infinite;
 	}
-	.pensando span:nth-child(2) {
-		animation-delay: 0.15s;
-	}
-	.pensando span:nth-child(3) {
-		animation-delay: 0.3s;
-	}
+	.pensando span:nth-child(2) { animation-delay: 150ms; }
+	.pensando span:nth-child(3) { animation-delay: 300ms; }
 	@keyframes pontinho {
-		0%,
-		100% {
-			opacity: 0.3;
-		}
-		50% {
-			opacity: 1;
-		}
+		0%, 100% { opacity: 0.45; transform: translateY(0); }
+		35% { opacity: 1; transform: translateY(-4px); }
+		70% { opacity: 0.45; transform: translateY(0); }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.pensando span {
-			animation: none;
-		}
+		.pensando span { animation: none; }
 	}
 
 	.crise {

@@ -5,6 +5,7 @@
 	// depender da ação. Fica acima da barra de abas.
 	import Icone from '#lib/Icone.svelte';
 	import type { Aviso } from '#lib/aviso.ts';
+	import { troca } from '#lib/movimento.ts';
 
 	let aviso = $state<Aviso | null>(null);
 	let relogio: ReturnType<typeof setTimeout> | undefined;
@@ -31,7 +32,14 @@
 </script>
 
 {#if aviso}
-	<div class="aviso" role="status" aria-live="polite">
+	{#key aviso.id}
+	<div
+		class="aviso"
+		role="status"
+		aria-live="polite"
+		in:troca={{ milissegundos: 200, base: 'translateX(-50%)' }}
+		out:troca={{ milissegundos: 180, base: 'translateX(-50%)' }}
+	>
 		<span class="texto">{aviso.texto}</span>
 		{#if aviso.rotuloDeAcao}
 			<button class="acao" type="button" onclick={agir}>{aviso.rotuloDeAcao}</button>
@@ -40,6 +48,7 @@
 			<Icone nome="xmark" tamanho={16} />
 		</button>
 	</div>
+	{/key}
 {/if}
 
 <style>
@@ -61,7 +70,6 @@
 		color: var(--texto);
 		font-size: 14px;
 		line-height: 1.45;
-		animation: aviso-entra 200ms cubic-bezier(0.33, 1, 0.68, 1) both;
 	}
 	@keyframes aviso-entra {
 		from { opacity: 0; transform: translate(-50%, 8px); }

@@ -12,6 +12,21 @@
 	font-display: swap;
 }
 
+/* Tema claro/escuro troca com fade, como o AnimatedTheme do Flutter:
+   registrar cada cor deixa o navegador interpolar as variáveis. */
+@property --fundo { syntax: '<color>'; inherits: true; initial-value: #2e1b10; }
+@property --superficie { syntax: '<color>'; inherits: true; initial-value: #3d2417; }
+@property --superficie-alta { syntax: '<color>'; inherits: true; initial-value: #4a2e1d; }
+@property --texto { syntax: '<color>'; inherits: true; initial-value: #ede0c8; }
+@property --texto-suave { syntax: '<color>'; inherits: true; initial-value: #c9b99a; }
+@property --metal { syntax: '<color>'; inherits: true; initial-value: #c9a227; }
+@property --metal-claro { syntax: '<color>'; inherits: true; initial-value: #e3c567; }
+@property --traco { syntax: '<color>'; inherits: true; initial-value: #8c6d1f; }
+@property --botao { syntax: '<color>'; inherits: true; initial-value: #c9a227; }
+@property --sobre-botao { syntax: '<color>'; inherits: true; initial-value: #2e1b10; }
+@property --carmim { syntax: '<color>'; inherits: true; initial-value: #f2998e; }
+@property --erro { syntax: '<color>'; inherits: true; initial-value: #e57373; }
+
 /* Tokens do Flutter (lib/estilo/cores.dart e tema.dart), um por um:
    fundo = surface, superficie = surfaceContainer (cartão),
    superficie-alta = surfaceContainerHighest, metal = primary,
@@ -33,6 +48,19 @@
 	--carmim: #f2998e;
 	--erro: #e57373;
 	color-scheme: dark;
+	transition:
+		--fundo 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--superficie 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--superficie-alta 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--texto 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--texto-suave 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--metal 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--metal-claro 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--traco 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--botao 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--sobre-botao 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--carmim 250ms cubic-bezier(0.33, 1, 0.68, 1),
+		--erro 250ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 :root[data-theme='claro'] {
@@ -270,7 +298,10 @@ h3 {
 	font-weight: 600;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 0.14s ease-out;
+	transition:
+		background-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+		border-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+		color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .botao::before,
@@ -315,6 +346,7 @@ h3 {
 	font-weight: 600;
 	text-decoration: none;
 	cursor: pointer;
+	transition: background-color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .botao-quieto:hover {
@@ -341,6 +373,10 @@ h3 {
 	color: var(--texto);
 	font-size: 13px;
 	cursor: pointer;
+	transition:
+		background-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+		border-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+		color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .chip::before {
@@ -367,6 +403,9 @@ h3 {
 	background: var(--superficie);
 	color: var(--texto);
 	font-size: 15px;
+	transition:
+		border-color 140ms cubic-bezier(0.33, 1, 0.68, 1),
+		background-color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .campo::placeholder {
@@ -550,4 +589,158 @@ button.cartao:active {
 @media (prefers-reduced-motion: reduce) {
 	.pagina > *,
 	.cartao-entrar { animation: none; }
+}
+
+
+/* Movimento (DESIGN.md): folhas, diálogos, menus e véus entram e saem
+   na mesma gramática do Material do Flutter, 200 ms para entrar e
+   180 ms para sair, easeOutCubic. A saída é marcada pelo layout com
+   .saindo antes de fechar de verdade. */
+@keyframes dialogo-entra {
+	from { opacity: 0; transform: translateY(8px) scale(0.98); }
+	to { opacity: 1; transform: none; }
+}
+@keyframes dialogo-sai {
+	from { opacity: 1; transform: none; }
+	to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+@keyframes folha-entra {
+	from { opacity: 0; transform: translateY(28px); }
+	to { opacity: 1; transform: none; }
+}
+@keyframes folha-sai {
+	from { opacity: 1; transform: none; }
+	to { opacity: 0; transform: translateY(28px); }
+}
+@keyframes veu-entra {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+@keyframes veu-sai {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+dialog[open] {
+	animation: dialogo-entra 200ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+dialog[open][class*='folha'] {
+	animation-name: folha-entra;
+}
+dialog[open].saindo {
+	animation: dialogo-sai 180ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+dialog[open][class*='folha'].saindo {
+	animation-name: folha-sai;
+}
+dialog::backdrop {
+	animation: veu-entra 200ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+dialog.saindo::backdrop {
+	animation: veu-sai 180ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.veu {
+	animation: veu-entra 200ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.veu > .folha {
+	animation: folha-entra 200ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.veu > .dialogo {
+	animation: dialogo-entra 200ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.menu {
+	transform-origin: top right;
+	animation: dialogo-entra 160ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/* Rota e aba com fade direcional, e a capa voando da estante ao
+   sumário: o layout marca o sentido e liga o nome da capa só nesse
+   caminho. Capítulo virando não passa por aqui. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 240ms;
+	animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+html[data-sentido='ida']::view-transition-old(root) {
+	animation-name: rota-sai-ida;
+}
+html[data-sentido='ida']::view-transition-new(root) {
+	animation-name: rota-entra-ida;
+}
+html[data-sentido='volta']::view-transition-old(root) {
+	animation-name: rota-sai-volta;
+}
+html[data-sentido='volta']::view-transition-new(root) {
+	animation-name: rota-entra-volta;
+}
+@keyframes rota-entra-ida {
+	from { opacity: 0; transform: translateX(24px); }
+	to { opacity: 1; transform: none; }
+}
+@keyframes rota-sai-ida {
+	from { opacity: 1; transform: none; }
+	to { opacity: 0; transform: translateX(-16px); }
+}
+@keyframes rota-entra-volta {
+	from { opacity: 0; transform: translateX(-24px); }
+	to { opacity: 1; transform: none; }
+}
+@keyframes rota-sai-volta {
+	from { opacity: 1; transform: none; }
+	to { opacity: 0; transform: translateX(16px); }
+}
+::view-transition-group(*) {
+	animation-duration: 300ms;
+	animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Pulso único da referência de destino: acende no metal e assenta no
+   destaque normal do versículo ou do parágrafo. */
+@keyframes pulso-referencia {
+	0% { background-color: rgb(from var(--metal) r g b / 0.42); }
+	100% { background-color: rgb(from var(--metal) r g b / 0.16); }
+}
+.pulso-referencia {
+	animation: pulso-referencia 350ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/* Fio de progresso anda até o valor novo em toda tela, não só em
+   algumas: os nomes antigos do fio ganham a mesma transição. */
+.progresso-fino > span,
+.preenchido,
+.progresso-fio {
+	transition: width 300ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Cascata de itens dentro de uma lista, quando a tela nasce: cada item
+   espera um pouco mais que o anterior, com o mesmo teto da página. */
+.cascata > * {
+	animation: entrada 220ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.cascata > *:nth-child(2) { animation-delay: 35ms; }
+.cascata > *:nth-child(3) { animation-delay: 70ms; }
+.cascata > *:nth-child(4) { animation-delay: 105ms; }
+.cascata > *:nth-child(5) { animation-delay: 140ms; }
+.cascata > *:nth-child(6) { animation-delay: 175ms; }
+.cascata > *:nth-child(n + 7) { animation-delay: 210ms; }
+
+/* Animações reduzidas alcançam tudo, inclusive o que o navegador anima
+   por baixo: troca na hora, chama parada, sem rolagem suave. */
+@media (prefers-reduced-motion: reduce) {
+	/* A abertura fica fora: as peças dela só animam sem a preferência
+	   (app.html), e acelerar o que já está parado só encurtava a espera. */
+	*:not(#carregando):not(#carregando *),
+	*:not(#carregando)::before,
+	*:not(#carregando)::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0ms !important;
+		scroll-behavior: auto !important;
+	}
+	::view-transition-old(root),
+	::view-transition-new(root),
+	::view-transition-group(*) {
+		animation: none !important;
+	}
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Barra from '#lib/Barra.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
 	import Icone from '#lib/Icone.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
 	import { base } from '#lib/base.ts';
@@ -348,7 +349,7 @@
 				oninput={aoDigitar}
 			/>
 			{#if termo}
-				<button class="sufixo" type="button" aria-label="Limpar busca" title="Limpar busca" onclick={limpar}>
+				<button class="sufixo" type="button" in:troca={{ x: 8, y: 0 }} aria-label="Limpar busca" title="Limpar busca" onclick={limpar}>
 					<Icone nome="xmark" tamanho={24} />
 				</button>
 			{/if}
@@ -403,7 +404,7 @@
 			{/each}
 		</div>
 		{#if devFiltrados.length}
-			<ol class="resultados">
+			<ol class="resultados" in:troca>
 				{#each devFiltrados as item (item.href + item.titulo)}
 					<li>
 						<a href={item.href}>
@@ -450,7 +451,7 @@
 				<button class="botao-quieto" type="button" onclick={() => { termoNaBiblioteca = ''; achadosBiblio = []; buscarNaBiblioteca(); }}>Tentar de novo</button>
 			</p>
 		{/if}
-		<ol class="resultados">
+		<ol class="resultados" in:troca>
 			{#if aba === 'biblia' && referencia}
 				<li>
 					<a
@@ -511,6 +512,7 @@
 		border-bottom: 1px solid var(--divisor);
 	}
 	.abas-busca button {
+		transition: background-color 140ms cubic-bezier(0.33, 1, 0.68, 1), color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 		min-height: 48px;
 		padding: 0 16px;
 		border: 0;

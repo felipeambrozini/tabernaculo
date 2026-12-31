@@ -1,5 +1,8 @@
 <script lang="ts">
 	import Icone from '#lib/Icone.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
 	import { base } from '#lib/base.ts';
 	import type { PlanoDoUsuario } from '#lib/estado.ts';
 	import {
@@ -95,17 +98,10 @@
 	</div>
 	<p class="livros-do-plano">{listaDosLivros(plano.livros, origem)}</p>
 	<p class="meta">{plano.dias} dias · {capitulos} capítulos</p>
-	<p class="lidos">{lidos} de {totalDeDias} dias lidos</p>
-	<div
-		class="progresso"
-		role="progressbar"
-		aria-label="Progresso de {plano.titulo}"
-		aria-valuemin="0"
-		aria-valuemax="100"
-		aria-valuenow={totalDeDias ? Math.round((lidos / totalDeDias) * 100) : 0}
-	>
-		<span style:width="{totalDeDias ? (lidos / totalDeDias) * 100 : 0}%"></span>
-	</div>
+	<p class="lidos"><NumeroQueConta valor={lidos} formato={(n) => `${n} de ${totalDeDias} dias lidos`} /></p>
+	<Celebracao disparo={lidos}>
+		<ProgressoFino fracao={totalDeDias ? lidos / totalDeDias : 0} rotulo="Progresso de {plano.titulo}" altura={8} />
+	</Celebracao>
 </section>
 
 {#if confirmando === 'excluir' && temOutros}
@@ -247,22 +243,6 @@
 		line-height: 1.45;
 		color: var(--texto-suave);
 	}
-	.progresso {
-		height: 6px;
-		margin: 6px 6px 0 0;
-		border-radius: 3px;
-		background: var(--superficie-alta);
-		overflow: hidden;
-	}
-	.progresso span {
-		display: block;
-		height: 100%;
-		background: var(--metal);
-		transition: width 0.25s ease-out;
-	}
 	@media (prefers-reduced-motion: reduce) {
-		.progresso span {
-			transition: none;
-		}
 	}
 </style>

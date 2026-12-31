@@ -1,5 +1,10 @@
 <script lang="ts">
 	import Barra from '#lib/Barra.svelte';
+	import Capa from '#lib/Capa.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
+	import { troca } from '#lib/movimento.ts';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
 	import { canon, normalizar } from '#lib/dados.ts';
@@ -338,7 +343,7 @@
 	<div class="pagina sumario">
 		<div class="cartao-obra">
 			{#if data.obra.capa}
-				<img class="capa" src="{base}{data.obra.capa}" alt="" />
+				<Capa classe="capa" src="{base}{data.obra.capa}" slug={data.obra.slug} />
 			{:else}
 				<span class="capa capa-tipografica">{data.obra.titulo}</span>
 			{/if}
@@ -346,10 +351,10 @@
 				<h1>{data.obra.titulo}</h1>
 				<p class="subtitulo-obra">{data.obra.subtitulo}</p>
 				{#if quantosLidos > 0}
-					<span class="progresso-fino" role="img" aria-label="{quantosLidos} de {data.capitulos.length} capítulos lidos">
-						<span style="width: {Math.min(100, (quantosLidos / data.capitulos.length) * 100)}%"></span>
-					</span>
-					<p class="legenda-obra legenda-progresso">{quantosLidos} de {data.capitulos.length} capítulos lidos</p>
+					<Celebracao disparo={quantosLidos}>
+						<ProgressoFino fracao={data.capitulos.length ? quantosLidos / data.capitulos.length : 0} rotulo="{quantosLidos} de {data.capitulos.length} capítulos lidos" />
+					</Celebracao>
+					<p class="legenda-obra legenda-progresso"><NumeroQueConta valor={quantosLidos} formato={(n) => `${n} de ${data.capitulos.length} capítulos lidos`} /></p>
 				{:else if emLeitura}
 					<p class="legenda-obra">Leitura começada</p>
 				{:else}
@@ -387,9 +392,7 @@
 					<div class="baixando-linha">
 						<div class="baixando-texto">
 							<p>Baixando o áudio</p>
-							<span class="progresso-fino" role="progressbar" aria-label="Baixando o áudio de {data.obra.titulo}" aria-valuemin="0" aria-valuemax={totalAudio} aria-valuenow={baixados}>
-								<span style="width: {totalAudio ? (baixados / totalAudio) * 100 : 0}%"></span>
-							</span>
+							<ProgressoFino fracao={totalAudio ? baixados / totalAudio : 0} rotulo="Baixando o áudio de {data.obra.titulo}" />
 						</div>
 						<button class="botao-quieto" type="button" onclick={() => pararBaixar?.abort()}>Parar</button>
 					</div>
@@ -470,7 +473,8 @@
 		{/if}
 
 		{#if capitulosVisiveis.length}
-			<ol class="lista">
+			{#key capitulosVisiveis.length}
+			<ol class="lista" in:troca>
 				{#each capitulosNaTela as capitulo (capitulo.numero)}
 					{const lido = $derived(logado && lidos.has(capitulo.numero))}
 					{const parouAqui = $derived(continuar === capitulo.numero)}
@@ -496,6 +500,7 @@
 					</li>
 				{/each}
 			</ol>
+			{/key}
 			{#if capitulosNaTela.length < capitulosVisiveis.length}
 				<p class="mostrar-mais">
 					<button class="botao" type="button" onclick={() => (mostrarAte += 400)}>
@@ -714,7 +719,7 @@
 		border-radius: 14px;
 		background: var(--superficie);
 	}
-	.capa {
+	:global(.capa) {
 		width: 78px;
 		height: 104px;
 		border-radius: 4px;
@@ -751,20 +756,6 @@
 		line-height: 1.4;
 		color: var(--texto-suave);
 	}
-	.progresso-fino {
-		display: block;
-		height: 3px;
-		margin-top: 12px;
-		border-radius: 999px;
-		background: rgb(from var(--metal) r g b / 0.22);
-		overflow: hidden;
-	}
-	.progresso-fino > span {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background: var(--metal);
-	}
 	.legenda-progresso { margin-top: 6px; }
 	.compartilhar {
 		display: grid;
@@ -782,7 +773,7 @@
 	.compartilhar:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.compartilhar:active { background: rgb(from var(--metal) r g b / 0.16); }
 	@media (min-width: 720px) {
-		.capa { width: 109.2px; height: 145.6px; }
+		:global(.capa) { width: 109.2px; height: 145.6px; }
 	}
 
 	.acoes {
@@ -813,7 +804,6 @@
 		line-height: 1.5;
 	}
 	.baixando-texto p { margin: 0; }
-	.baixando-texto .progresso-fino { margin-top: 6px; }
 	.pronto-icone {
 		display: grid;
 		place-items: center;

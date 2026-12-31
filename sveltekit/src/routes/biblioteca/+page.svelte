@@ -19,6 +19,10 @@
 	import { posicaoDe, quantosLidos } from './leitura.ts';
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
+	import Capa from '#lib/Capa.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
+	import { troca } from '#lib/movimento.ts';
 
 	let busca = $state('');
 	// A seção fica na sessão: abrir uma obra em Sermões e voltar cai
@@ -397,7 +401,7 @@
 					bind:value={busca}
 				/>
 				{#if busca}
-					<button class="sufixo" type="button" aria-label="Limpar busca" title="Limpar busca" onclick={() => (busca = '')}>
+					<button class="sufixo" type="button" in:troca={{ x: 8, y: 0 }} aria-label="Limpar busca" title="Limpar busca" onclick={() => (busca = '')}>
 						<Icone nome="xmark" tamanho={24} />
 					</button>
 				{/if}
@@ -425,12 +429,13 @@
 		{/if}
 
 		{#if obras.length}
-			<div class={{ "lista-obras": true, "em-blocos": emBlocos }}>
+			{#key secao}
+			<div class={{ "lista-obras": true, "em-blocos": emBlocos }} in:troca>
 				{#each obras as obra (obra.slug)}
 					<article class="cartao-obra">
 						<a class="conteudo-obra" href="{base}/biblioteca/{obra.slug}">
 							{#if obra.capa}
-								<img class="capa" src="{base}{obra.capa}" alt="" loading="lazy" />
+								<Capa classe="capa" src="{base}{obra.capa}" slug={obra.slug} carregamento="lazy" />
 							{:else}
 								<span class="capa capa-tipografica">{obra.titulo}</span>
 							{/if}
@@ -438,10 +443,8 @@
 								<strong>{obra.titulo}</strong>
 								<span class="subtitulo-obra">{obra.subtitulo}</span>
 								{#if logado && (progresso[obra.slug]?.lidos ?? 0) > 0}
-									<span class="progresso-fino" role="img" aria-label="{progresso[obra.slug].lidos} de {obra.capitulos} capítulos lidos">
-										<span style="width: {Math.min(100, (progresso[obra.slug].lidos / obra.capitulos) * 100)}%"></span>
-									</span>
-									<span class="legenda-obra legenda-progresso">{progresso[obra.slug].lidos} de {obra.capitulos} capítulos lidos</span>
+									<ProgressoFino fracao={obra.capitulos ? progresso[obra.slug].lidos / obra.capitulos : 0} rotulo="{progresso[obra.slug].lidos} de {obra.capitulos} capítulos lidos" />
+									<span class="legenda-obra legenda-progresso"><NumeroQueConta valor={progresso[obra.slug].lidos} formato={(n) => `${n} de ${obra.capitulos} capítulos lidos`} /></span>
 								{:else if logado && progresso[obra.slug]?.comecou}
 									<span class="legenda-obra">Leitura começada</span>
 								{:else}
@@ -464,6 +467,7 @@
 					</article>
 				{/each}
 			</div>
+			{/key}
 		{:else if busca}
 			<p class="sem-resultado" aria-live="polite">
 				Nenhum livro com "{busca.trim()}"{#if comFunil && tema !== 'todos'} em {tema}{/if}
@@ -522,6 +526,7 @@
 		border-bottom: 1px solid var(--divisor);
 	}
 	.abas-secao button {
+		transition: background-color 140ms cubic-bezier(0.33, 1, 0.68, 1), color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 		min-height: 48px;
 		padding: 0 16px;
 		border: 0;
@@ -667,7 +672,7 @@
 		text-align: center;
 		padding: 16px;
 	}
-	.lista-obras.em-blocos .capa {
+	.lista-obras.em-blocos :global(.capa) {
 		width: 110px;
 		height: 146px;
 	}
@@ -737,7 +742,7 @@
 		font-size: 12px;
 		color: var(--texto-suave);
 	}
-	.capa {
+	:global(.capa) {
 		width: 78px;
 		height: 104px;
 		border-radius: 4px;
@@ -783,7 +788,7 @@
 		color: var(--texto-suave);
 	}
 	@media (min-width: 720px) {
-		.capa { width: 109.2px; height: 145.6px; }
+		:global(.capa) { width: 109.2px; height: 145.6px; }
 	}
 
 	/* TabernaculoAvisoVazio da Biblioteca desativada. */
@@ -813,22 +818,7 @@
 		color: var(--texto-suave);
 	}
 	/* TabernaculoProgressoFino do cartão: trilho fino no metal. */
-	.progresso-fino {
-		display: block;
-		height: 3px;
-		margin-top: 12px;
-		border-radius: 999px;
-		background: rgb(from var(--metal) r g b / 0.22);
-		overflow: hidden;
-	}
-	.progresso-fino > span {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background: var(--metal);
-	}
 	.legenda-progresso { margin-top: 6px; }
-	.lista-obras.em-blocos .progresso-fino { width: 100%; }
 
 	.sem-resultado {
 		margin: 8px 0 0;

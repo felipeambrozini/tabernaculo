@@ -71,10 +71,9 @@
 </header>
 
 <style>
-	/* Grade igual à barra da Bíblia (barra-capitulo): lados na largura
-	   do conteúdo e título na coluna do meio. Centrar na barra inteira
-	   é do centrarTituloNaBarra (centerTitle do Flutter): centrado só
-	   na coluna, título curto ficava deslocado contra as ações. */
+	/* Lados na largura do conteúdo e título na coluna do meio. Centrar
+	   na barra inteira é do centrarTituloNaBarra (centerTitle do
+	   Flutter), sem realimentar os observadores. */
 	.barra {
 		position: sticky;
 		top: 0;

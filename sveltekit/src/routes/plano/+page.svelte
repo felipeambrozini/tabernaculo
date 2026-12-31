@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Barra from '#lib/Barra.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
+	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
 	import { entrar, observarUsuario } from '#lib/conta.ts';
@@ -331,13 +335,15 @@
 </div>
 
 <div class="pagina">
-	<ol class="dias">
-		<li class="contagem">{lidosNoMes} de {diasDoMes.length} dias concluídos em {meses[mes - 1]}</li>
+	{#key mes}
+	<ol class="dias" in:troca>
+		<li class="contagem"><NumeroQueConta valor={lidosNoMes} formato={(n) => `${n} de ${diasDoMes.length} dias concluídos em ${meses[mes - 1]}`} /></li>
 		{#each diasDoMes as dia (dia.date)}
 			{const numero = $derived(Number(dia.date.split('-')[0]))}
 			{const lido = $derived(logado && (marcados[dia.date] ?? false))}
 			{const aberto = $derived(abertos[dia.date] ?? false)}
 			<li id="dia-{dia.date}" class={{ cartao: true, dia: true, hoje: dia.date === chaveHoje }}>
+				<Celebracao disparo={lido}>
 				<button
 					class="resumo"
 					type="button"
@@ -350,7 +356,7 @@
 					<span class={{ chevron: true, aberto }}><Icone nome="chevronDown" tamanho={16} /></span>
 				</button>
 				{#if aberto}
-					<div class="detalhe">
+					<div class="detalhe" transition:altura>
 						<div class="faixas">
 							{#each botoesDoDia(dia) as botao (botao.href + botao.rotulo)}
 								<a class="botao faixa" href={botao.href}>
@@ -370,14 +376,16 @@
 									: `Entre na conta para marcar ${dia.label}`}
 							onclick={() => alternar(dia.date, dia.label)}
 						>
-							<Icone nome={lido ? 'circleCheck' : 'circle'} tamanho={14} />
+							<MarcaDeLido {lido} />
 							{lido ? 'Dia lido' : 'Marcar como lido'}
 						</button>
 					</div>
 				{/if}
+				</Celebracao>
 			</li>
 		{/each}
 	</ol>
+	{/key}
 </div>
 {/if}
 
@@ -551,6 +559,7 @@
 		cursor: pointer;
 	}
 	.numero {
+		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1), color 200ms cubic-bezier(0.33, 1, 0.68, 1);
 		min-width: 34px;
 		margin-right: 8px;
 		font-family: 'Cinzel', serif;
@@ -565,6 +574,7 @@
 	/* bodyMedium do dia: desfaz o labelSmall global de .rotulo, cuja
 	   caixa-alta vazava para o resumo do dia. */
 	.rotulo {
+		transition: color 200ms cubic-bezier(0.33, 1, 0.68, 1);
 		flex: 1;
 		font-size: 15px;
 		font-weight: 400;

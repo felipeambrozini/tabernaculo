@@ -5,6 +5,9 @@
 	import Icone from '#lib/Icone.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
+	import Capa from '#lib/Capa.svelte';
+	import Parallax from '#lib/Parallax.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
 	import IntroducaoDeLivro from '#lib/IntroducaoDeLivro.svelte';
 	import { observarUsuario } from '#lib/conta.ts';
 	import { alternarDestaque, definirNotaDestaque, destaqueDe } from '#lib/estado.ts';
@@ -407,8 +410,8 @@
 )}
 	{let destaque = $derived(destaqueAtual(`devocional_${leitura}`))}
 	<section class="cartao cartao-leitura" aria-label={tituloCartao}>
-		<div class="leitura-topo">
-			<img class="capa-leitura" src="{base}/capas/{capa}" alt="" />
+		<Parallax classe="leitura-topo">
+			<Capa classe="capa-leitura" src="{base}/capas/{capa}" />
 			<div class="leitura-cabecalho">
 				<h2>{tituloCartao}</h2>
 				{#each pares[leitura] ?? [] as par}
@@ -423,7 +426,7 @@
 					</p>
 				{/each}
 			</div>
-		</div>
+		</Parallax>
 		<hr class="filete-metal leitura-filete" />
 		<Player caminho={caminhoAudio} titulo={tituloAudio} />
 		<div
@@ -443,7 +446,7 @@
 				<p class={{ estrofe: bloco.estrofe }}>{bloco.texto}</p>
 			{/each}
 			{#if destaque?.nota}
-				<p class="nota-do-texto">{destaque.nota}</p>
+				<p class="nota-do-texto" in:altura>{destaque.nota}</p>
 			{/if}
 		</div>
 		{@render assinatura()}
@@ -470,8 +473,8 @@
 	{#if interprete}
 		{let leitura = $derived(interprete[periodo])}
 		<section class="cartao cartao-leitura" aria-label={leitura.titulo}>
-			<div class="leitura-topo">
-				<img class="capa-leitura" src="{base}/capas/capa_o_interprete.webp" alt="" />
+			<Parallax classe="leitura-topo">
+				<Capa classe="capa-leitura" src="{base}/capas/capa_o_interprete.webp" />
 				<div class="leitura-cabecalho">
 					<h2>{leitura.titulo}</h2>
 					<p class="passagens">
@@ -485,7 +488,7 @@
 						{/each}
 					</p>
 				</div>
-			</div>
+			</Parallax>
 			<hr class="filete-metal leitura-filete" />
 			<Player caminho="devocionais/o_interprete/{periodo}/{chave}.mp3" titulo="O Intérprete, {periodo === 'manha' ? 'manhã' : 'noite'}" />
 			<div class="blocos-interprete">
@@ -574,6 +577,8 @@
 	</div>
 {/if}
 
+{#key escolha}
+<div in:troca>
 {#if !ativa(escolha)}
 	<!-- Leitura desativada: aviso vazio, as outras continuam no alternador. -->
 	<section class="cartao cartao-vazio" aria-label={nomes[escolha]}>
@@ -618,12 +623,14 @@
 			</span>
 		</button>
 		{#if blocosAbertos.manhaENoite}
+			<div transition:altura>
 			{#if manhaNoite}
 				{@render introducoes(livrosDaLeitura)}
 				{@render leituraManhaNoite(escolha)}
 			{:else}
 				{@render esperaOuErro(erroManhaNoite, () => tentativaManhaNoite++)}
 			{/if}
+			</div>
 		{/if}
 	</div>
 
@@ -636,15 +643,19 @@
 			</span>
 		</button>
 		{#if blocosAbertos.interprete}
+			<div transition:altura>
 			{#if interprete}
 				{@render introducoes(livrosDoInterprete)}
 				{@render leituraInterprete(escolha)}
 			{:else}
 				{@render esperaOuErro(erroInterprete, () => tentativaInterprete++)}
 			{/if}
+			</div>
 		{/if}
 	</div>
 {/if}
+</div>
+{/key}
 
 <style>
 	/* TabernaculoAlternadorDeLeitura: Wrap centrado, respiro de 8, 16 até o
@@ -727,12 +738,12 @@
 	.cartao-leitura {
 		padding: 20px;
 	}
-	.leitura-topo {
+	:global(.leitura-topo) {
 		display: flex;
 		align-items: flex-start;
 		gap: 14px;
 	}
-	.capa-leitura {
+	:global(.capa-leitura) {
 		flex: none;
 		height: 130px;
 		aspect-ratio: 3 / 4;
@@ -888,7 +899,7 @@
 	}
 
 	@media (min-width: 720px) {
-		.capa-leitura {
+		:global(.capa-leitura) {
 			height: 182px;
 		}
 	}
@@ -897,5 +908,6 @@
 			transition: none;
 		}
 	}
-	.texto-acionavel { cursor: pointer; }
+	.texto-acionavel {
+		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1), box-shadow 200ms cubic-bezier(0.33, 1, 0.68, 1); cursor: pointer; }
 </style>

@@ -3,6 +3,7 @@
 // plano_anual, campo planos com planos e planos_lidos. Assim a conta é a
 // mesma nas duas versões e nada se perde na troca.
 import type { ChavePlanoAnual } from '#lib/dados.ts';
+import { sinoDeConclusao } from '#lib/sons.ts';
 
 export type Marcacao = {
 	livro: string;
@@ -186,6 +187,7 @@ export function alternarDiaLido(chave: string): boolean {
 	if (lido) gravarDiaLido(canonica);
 	else apagarDiaLido(canonica);
 	avisarMudancaPessoal();
+	if (lido) sinoDeConclusao();
 	return lido;
 }
 
@@ -196,6 +198,7 @@ export function definirDiaLido(chave: string, lido: boolean): void {
 	if (lido) gravarDiaLido(canonica);
 	else apagarDiaLido(canonica);
 	avisarMudancaPessoal();
+	if (lido) sinoDeConclusao();
 }
 
 const chaveProgressoDosDias = 'tabernaculo:progresso-dos-dias';

@@ -8,6 +8,7 @@
 	// Na Bíblia, o comentário de Spurgeon mora na folha: título, voz e
 	// texto em itálico, e copiar/compartilhar pergunta a parte.
 	import Icone from '#lib/Icone.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
 	import Player from '#lib/Player.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
 	import { mostrarAviso, mostrarErro, duracaoDeAvisoAutomatico } from '#lib/aviso.ts';
@@ -199,7 +200,7 @@
 				{#if comentario.carregando}
 					<div class="comentario-espera"><Esqueleto linhas={3} /></div>
 				{:else if comentario.texto}
-					<div class="comentario">
+					<div class="comentario" in:troca>
 						<h3>Comentário no estilo de Spurgeon</h3>
 						{#if comentario.caminhoAudio}
 							<Player

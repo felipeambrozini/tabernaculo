@@ -47,7 +47,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.giro {
-			animation-duration: 2s;
+			animation: none;
 		}
 	}
 </style>

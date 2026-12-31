@@ -33,6 +33,7 @@
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
+	import { altura, pulsoDaReferencia, troca } from '#lib/movimento.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
 	import { lerPreferencias } from '#lib/preferencias.ts';
 	import { goto } from '$app/navigation';
@@ -697,6 +698,7 @@
 					marcado: logado && marcados.has(Number(numero)),
 					selecionado: selecionados.has(Number(numero))
 				}}
+				{@attach pulsoDaReferencia(versiculoDestaque > 0 && Number(numero) >= versiculoDestaque && Number(numero) <= versiculoFinalDestaque ? `${versiculoDestaque}-${versiculoFinalDestaque}` : null)}
 				role="button"
 				tabindex="0"
 				aria-pressed={selecionados.size ? selecionados.has(Number(numero)) : undefined}
@@ -720,7 +722,7 @@
 							>{:else}{parte.texto}{/if}{/each}
 				</p>
 				{#if logado && notas[Number(numero)]}
-					<p class="nota-versiculo">
+					<p class="nota-versiculo" in:altura>
 						<span class="nota-icone" aria-hidden="true"><Icone nome="penToSquare" tamanho={15} /></span>
 						<span>{notas[Number(numero)]}</span>
 					</p>
@@ -776,7 +778,7 @@
 		<!-- Barra da seleção do Flutter: cancelar, quantos versículos,
 		     copiar e compartilhar, encostada embaixo sobre a barra das
 		     abas, largura inteira. -->
-		<div class="barra-selecao" role="toolbar" aria-label="Versículos selecionados">
+		<div class="barra-selecao" role="toolbar" in:troca={{ y: 16 }} out:troca={{ y: 16, milissegundos: 180 }} aria-label="Versículos selecionados">
 			<button
 				type="button"
 				aria-label="Cancelar seleção"
@@ -871,10 +873,8 @@
 	}
 	.barra-selecao button:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.barra-selecao button:active { background: rgb(from var(--metal) r g b / 0.16); }
-	/* Lados na largura do conteúdo e título na coluna do meio, igual
-	   à Barra. Centrar na barra inteira é do centrarTituloNaBarra
-	   (centerTitle do Flutter): centrado só na coluna, Cantares de
-	   Salomão 1 ficava deslocado contra os três ícones da direita. */
+	/* Igual à Barra: lados na largura do conteúdo, título-seletor
+	   centrado na barra inteira pelo centrarTituloNaBarra. */
 	.barra-capitulo {
 		position: sticky;
 		top: 0;
@@ -1048,7 +1048,8 @@
 		font-weight: 600;
 	}
 
-	.leitor { padding-inline: 20px; touch-action: pan-y; }
+	.leitor { padding-inline: 20px; touch-action: pan-y;
+		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1), color 200ms cubic-bezier(0.33, 1, 0.68, 1), box-shadow 200ms cubic-bezier(0.33, 1, 0.68, 1); }
 
 	/* Título formal só no capítulo 1: bodySmall itálico, sp4 abaixo. */
 	.titulo-formal {
@@ -1167,7 +1168,7 @@
 			color: rgb(from var(--metal) r g b / 0.22);
 			background: linear-gradient(to right, rgb(from var(--metal) r g b / 0.06), transparent);
 			pointer-events: none;
-			transition: color 200ms ease-out, background 200ms ease-out;
+			transition: color 200ms cubic-bezier(0.33, 1, 0.68, 1), background 200ms cubic-bezier(0.33, 1, 0.68, 1);
 		}
 		.alca-de-deslize.primeira-vez {
 			color: rgb(from var(--metal) r g b / 0.5);

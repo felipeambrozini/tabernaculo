@@ -13,6 +13,8 @@
 // "Seus livros" na Hoje, como livrosEmLeitura do Flutter ordena pelo
 // `em` da posição. Livro sem carimbo (posição de versão antiga) vale 0
 // e fica depois dos carimbados, sem sumir da lista.
+import { sinoDeConclusao } from '#lib/sons.ts';
+
 const chavePosicao = (slug: string) => `tabernaculo:livro:${slug}`;
 const chaveFracao = (slug: string) => `tabernaculo:livro-fracao:${slug}`;
 const chaveLidos = (slug: string) => `tabernaculo:livro-lidos:${slug}`;
@@ -109,14 +111,17 @@ export function alternarLido(slug: string, capitulo: number): boolean {
 	if (marcar) lidos.add(capitulo);
 	else lidos.delete(capitulo);
 	gravarLidos(slug, lidos);
+	if (marcar) sinoDeConclusao();
 	return marcar;
 }
 
 export function definirLido(slug: string, capitulo: number, lido: boolean): void {
 	const lidos = lidosDe(slug);
+	const novo = lido && !lidos.has(capitulo);
 	if (lido) lidos.add(capitulo);
 	else lidos.delete(capitulo);
 	gravarLidos(slug, lidos);
+	if (novo) sinoDeConclusao();
 }
 
 export function concluidasDe(slug: string): number {
@@ -135,6 +140,7 @@ export function concluirLeitura(slug: string): void {
 	localStorage.removeItem(chaveLidos(slug));
 	localStorage.removeItem(chaveEm(slug));
 	localStorage.setItem(chaveConcluidas(slug), String(concluidasDe(slug) + 1));
+	sinoDeConclusao();
 }
 
 /** Slugs com qualquer progresso local (posição, lidos ou voltas). */

@@ -13,7 +13,8 @@
 	import { pararVozAoTrocarDeAba } from '#lib/voz.ts';
 	import { caminhoDoLembrete, cancelarLembretesAoSair, rearmarLembretes } from '#lib/lembretes.ts';
 	import { ehConvidado, observarUsuario } from '#lib/conta.ts';
-	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
+	import { ehViradaDeCapitulo, reduzMovimento, sentidoDaRota } from '#lib/movimento.ts';
 	import {
 		chaveDaAbertura,
 		chaveDoModoDaAbertura,
@@ -64,7 +65,9 @@
 				modo,
 				localStorage.getItem(chaveDaAbertura),
 				hoje,
-				performance.now(),
+				performance.now() -
+					((window as unknown as { tabernaculoAberturaInicio?: number })
+						.tabernaculoAberturaInicio ?? 0),
 				window.matchMedia('(prefers-reduced-motion: reduce)').matches
 			);
 		} catch {
@@ -115,6 +118,108 @@
 		aplicar();
 		consulta.addEventListener('change', aplicar);
 		return () => consulta.removeEventListener('change', aplicar);
+	});
+
+	// Movimento das folhas, diálogos e expansões (DESIGN.md): entrar já
+	// anima pelo CSS global; sair precisa de um instante com a classe
+	// .saindo antes de fechar de verdade, como o reverseDuration do
+	// Material. O fechamento nativo é interceptado uma vez, aqui, para
+	// toda folha e diálogo do app sair igual, inclusive no Esc. Com
+	// animações reduzidas fecha na hora.
+	$effect(() => {
+		const fecharNativo = HTMLDialogElement.prototype.close;
+		HTMLDialogElement.prototype.close = function (retorno?: string) {
+			if (!this.open || reduzMovimento() || this.classList.contains('saindo')) {
+				fecharNativo.call(this, retorno);
+				return;
+			}
+			this.classList.add('saindo');
+			setTimeout(() => {
+				this.classList.remove('saindo');
+				if (this.open) fecharNativo.call(this, retorno);
+			}, 180);
+		};
+		const aoCancelar = (evento: Event) => {
+			const dialogo = evento.target as HTMLDialogElement;
+			if (reduzMovimento()) return;
+			evento.preventDefault();
+			dialogo.close();
+		};
+		document.addEventListener('cancel', aoCancelar, true);
+		return () => {
+			HTMLDialogElement.prototype.close = fecharNativo;
+			document.removeEventListener('cancel', aoCancelar, true);
+		};
+	});
+
+	// Expansão com altura animada (TabernaculoAltura) para todo
+	// details/summary: o conteúdo não empurra o texto de uma vez.
+	$effect(() => {
+		const aoClicar = (evento: MouseEvent) => {
+			const resumo = (evento.target as HTMLElement).closest('summary');
+			const detalhes = resumo?.parentElement as HTMLDetailsElement | null;
+			if (!resumo || !detalhes || detalhes.tagName !== 'DETAILS') return;
+			if (reduzMovimento()) return;
+			evento.preventDefault();
+			const abrindo = !detalhes.open;
+			const alturaFechado = detalhes.offsetHeight;
+			if (abrindo) detalhes.open = true;
+			const alturaAberto = detalhes.offsetHeight;
+			const de = abrindo ? alturaFechado : alturaAberto;
+			const para = abrindo ? alturaAberto : alturaFechado;
+			detalhes.style.overflow = 'hidden';
+			const animacao = detalhes.animate(
+				[{ height: `${de}px` }, { height: `${para}px` }],
+				{ duration: 200, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' }
+			);
+			animacao.onfinish = () => {
+				if (!abrindo) detalhes.open = false;
+				detalhes.style.overflow = '';
+			};
+		};
+		document.addEventListener('click', aoClicar);
+		return () => document.removeEventListener('click', aoClicar);
+	});
+
+	// Rota e aba com fade direcional (DESIGN.md), inclusive no voltar
+	// do navegador, e a capa voando da estante para o sumário e de
+	// volta, só a capa. Link direto nasce pronto, sem transição, e
+	// capítulo virando fica parado sob o dedo, sem deslize de rota.
+	onNavigate((navegacao) => {
+		if (!navegacao.from || !navegacao.to) return;
+		const de = navegacao.from.url.pathname.replace(base, '') || '/';
+		const para = navegacao.to.url.pathname.replace(base, '') || '/';
+		if (de === para || ehViradaDeCapitulo(de, para)) return;
+		if (reduzMovimento() || !document.startViewTransition) return;
+		document.documentElement.dataset.sentido = sentidoDaRota(de, para, navegacao.type);
+		const slugDoSumario = para.match(/^\/biblioteca\/([^/]+)\/?$/)?.[1];
+		const slugDaVolta = de.match(/^\/biblioteca\/([^/]+)\/?$/)?.[1];
+		const slugQueVoa =
+			de === '/biblioteca' && slugDoSumario
+				? slugDoSumario
+				: para === '/biblioteca' && slugDaVolta
+					? slugDaVolta
+					: null;
+		for (const capa of document.querySelectorAll<HTMLElement>('[data-capa-voando]')) {
+			const slug = capa.dataset.capaVoando;
+			capa.style.viewTransitionName =
+				slugQueVoa && slug === slugQueVoa ? `capa-${slug}` : '';
+		}
+		return new Promise<void>((resolver) => {
+			document.startViewTransition(async () => {
+				resolver();
+				await navegacao.complete;
+				// A capa do destino recebe o mesmo nome para o voo pousar.
+				if (slugQueVoa) {
+					for (const capa of document.querySelectorAll<HTMLElement>(
+						'[data-capa-voando]'
+					)) {
+						capa.style.viewTransitionName =
+							capa.dataset.capaVoando === slugQueVoa ? `capa-${slugQueVoa}` : '';
+					}
+				}
+			});
+		});
 	});
 
 	// O chat aberto dentro de Conversas é tela por cima do shell no
@@ -385,7 +490,7 @@
 		if (ativa(href)) {
 			rolagemDeRota.delete(href);
 			memoriaDeAba.delete(href);
-			window.scrollTo({ top: 0, behavior: 'smooth' });
+			window.scrollTo({ top: 0, behavior: reduzMovimento() ? 'auto' : 'smooth' });
 			return;
 		}
 		pararVozAoTrocarDeAba();
@@ -431,9 +536,11 @@
 	{@render children()}
 </main>
 
-{#if mostrarAbas && (telasDeBarras || caminho === '/hoje') && mostrarTopo}
+{#if mostrarAbas && (telasDeBarras || caminho === '/hoje')}
 	<button
-		class="voltar-ao-topo"
+		class={{ 'voltar-ao-topo': true, visivel: mostrarTopo }}
+		aria-hidden={!mostrarTopo}
+		tabindex={mostrarTopo ? 0 : -1}
 		type="button"
 		aria-label="Voltar ao topo"
 		title="Voltar ao topo"
@@ -593,7 +700,7 @@
 			transition: none;
 		}
 	}
-	.abas { transition: transform .25s ease; } .abas.ocultas { transform: translateY(110%); }
+	.abas { transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1); } .abas.ocultas { transform: translateY(110%); }
 	/* Cabeçalho some junto, recortado por cima; no trilho largo a barra
 	   de abas fica, só o cabeçalho desce. */
 	main.barras-ocultas :global(header.barra),
@@ -608,11 +715,18 @@
 	}
 	main :global(header.barra),
 	main :global(header.barra-capitulo) {
-		transition: transform .25s ease;
+		transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1);
 	}
 	/* TabernaculoVoltarAoTopo: 48px, raio 14, fio do metal a 50%, acima
 	   da barra de baixo. */
 	.voltar-ao-topo {
+		opacity: 0;
+		transform: translateY(17px);
+		pointer-events: none;
+		transition:
+			opacity 200ms cubic-bezier(0.33, 1, 0.68, 1),
+			transform 200ms cubic-bezier(0.33, 1, 0.68, 1),
+			background-color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 		position: fixed;
 		right: 16px;
 		bottom: calc(96px + env(safe-area-inset-bottom));
@@ -626,6 +740,14 @@
 		background: var(--superficie-alta);
 		color: var(--metal);
 		cursor: pointer;
+	}
+	.voltar-ao-topo.visivel {
+		opacity: 1;
+		transform: none;
+		pointer-events: auto;
+	}
+	.voltar-ao-topo:hover {
+		background: rgb(from var(--metal) r g b / 0.08);
 	}
 	@media (min-width: 720px) {
 		.abas.ocultas { transform: none; }

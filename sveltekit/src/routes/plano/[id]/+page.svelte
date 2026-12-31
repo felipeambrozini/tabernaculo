@@ -3,6 +3,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Barra from '#lib/Barra.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
+	import { altura } from '#lib/movimento.ts';
+	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Candeia from '#lib/Candeia.svelte';
 	import { base } from '#lib/base.ts';
@@ -485,7 +490,7 @@
 					title={lido ? `Desmarcar ${dia.rotulo}` : `Marcar ${dia.rotulo} como lido`}
 					onclick={() => alternarDia(dia.numero)}
 				>
-					<Icone nome={lido ? 'circleCheck' : 'circle'} tamanho={14} />
+					<MarcaDeLido {lido} />
 					{lido ? 'Dia lido' : 'Marcar como lido'}
 				</button>
 			</div>
@@ -500,10 +505,10 @@
 	{const completa = $derived(lidosNaSemana >= daSemana.length)}
 	<li class="semana" aria-label="Semana {semana}, {completa ? 'lida' : `${lidosNaSemana} de ${daSemana.length} dias lidos`}">
 		<span class={{ 'titulo-semana': true, completa }}>Semana {semana}</span>
-		<span class={{ 'estado-semana': true, completa }}>
-			<Icone nome={completa ? 'circleCheck' : 'circle'} tamanho={16} />
-			{completa ? 'Semana lida' : `${lidosNaSemana} de ${daSemana.length} dias`}
-		</span>
+		<Celebracao disparo={completa}><span class={{ 'estado-semana': true, completa }}>
+			<MarcaDeLido lido={completa} tamanho={16} />
+			{#if completa}Semana lida{:else}<NumeroQueConta valor={lidosNaSemana} formato={(n) => `${n} de ${daSemana.length} dias`} />{/if}
+		</span></Celebracao>
 	</li>
 {/snippet}
 
@@ -545,20 +550,13 @@
 				{porSemanas ? `${Math.ceil(plano.dias / 7)} semanas · ` : ''}{plano.dias} dias · {totalDeCapitulosDoPlano(plano)} capítulos
 			</p>
 			<p class="lidos">
-				{lidos.length} de {dias.length} dias lidos{porSemanas
+				<NumeroQueConta valor={lidos.length} formato={(n) => `${n} de ${dias.length} dias lidos`} />{porSemanas
 					? ` · ${semanasCompletas(conjuntoLidos, dias.length)} de ${Math.ceil(dias.length / 7)} semanas lidas`
 					: ''}
 			</p>
-			<div
-				class="progresso"
-				role="progressbar"
-				aria-label="Progresso de {plano.titulo}"
-				aria-valuemin="0"
-				aria-valuemax="100"
-				aria-valuenow={dias.length ? Math.round((lidos.length / dias.length) * 100) : 0}
-			>
-				<span style:width="{dias.length ? (lidos.length / dias.length) * 100 : 0}%"></span>
-			</div>
+			<Celebracao disparo={lidos.length}>
+				<ProgressoFino fracao={dias.length ? lidos.length / dias.length : 0} rotulo="Progresso de {plano.titulo}" altura={8} />
+			</Celebracao>
 		</section>
 
 		{#if participantes.length}
@@ -573,18 +571,9 @@
 							<span class="nome-participante">{participante.nome?.trim() || 'Participante'}</span>
 							{#if participante.uid === plano.criadoPor}<span class="selo-criador">criador</span>{/if}
 							{#if participante.uid === uid}<span class="selo-voce">Você</span>{/if}
-							<span class="contagem-participante">{lidosDele}/{dias.length}</span>
+							<span class="contagem-participante"><NumeroQueConta valor={lidosDele} formato={(n) => `${n}/${dias.length}`} /></span>
 						</div>
-						<div
-							class="progresso"
-							role="progressbar"
-							aria-label="Progresso de {participante.nome?.trim() || 'Participante'}"
-							aria-valuemin="0"
-							aria-valuemax="100"
-							aria-valuenow={dias.length ? Math.round((lidosDele / dias.length) * 100) : 0}
-						>
-							<span style:width="{dias.length ? (lidosDele / dias.length) * 100 : 0}%"></span>
-						</div>
+						<ProgressoFino fracao={dias.length ? lidosDele / dias.length : 0} rotulo="Progresso de {participante.nome?.trim() || 'Participante'}" altura={8} />
 					</div>
 				{/each}
 			</section>
@@ -607,7 +596,7 @@
 							<span class="textos-bloco">
 								<span class="titulo-bloco">{bloco.titulo}</span>
 								<span class="subtitulo-bloco">
-									{lidosNoBloco} de {diasDoBloco.length} dias concluídos
+									<NumeroQueConta valor={lidosNoBloco} formato={(n) => `${n} de ${diasDoBloco.length} dias concluídos`} />
 								</span>
 							</span>
 							<span class={{ chevron: true, aberto }}>
@@ -615,7 +604,7 @@
 							</span>
 						</button>
 						{#if aberto}
-							<ol class="dias dias-do-bloco">
+							<ol class="dias dias-do-bloco" transition:altura>
 								{#each diasDoBloco as dia, j (dia.numero)}
 									{#if porSemanas && (bloco.inicio + j) % 7 === 0}
 										{@render cabecalhoDaSemana(bloco.inicio + j)}
@@ -792,19 +781,6 @@
 		line-height: 1.45;
 		color: var(--texto-suave);
 	}
-	.progresso {
-		height: 6px;
-		margin-top: 6px;
-		border-radius: 3px;
-		background: var(--superficie-alta);
-		overflow: hidden;
-	}
-	.progresso span {
-		display: block;
-		height: 100%;
-		background: var(--metal);
-		transition: width 0.25s ease-out;
-	}
 	.participantes {
 		padding: 16px;
 		margin-bottom: 10px;
@@ -906,6 +882,7 @@
 		color: var(--metal-claro);
 	}
 	.estado-semana {
+		transition: color 200ms cubic-bezier(0.33, 1, 0.68, 1);
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
@@ -1007,8 +984,7 @@
 		padding: 8px;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.chevron,
-		.progresso span {
+		.chevron {
 			transition: none;
 		}
 	}

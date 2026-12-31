@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Barra from '#lib/Barra.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
+	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Entrar from '#lib/Entrar.svelte';
 	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
@@ -273,10 +276,8 @@
 						</h4>
 						<p class="livros">{listaDosLivros(plano.livros, plano.origem === 'biblioteca' ? 'biblioteca' : 'biblia')}</p>
 						<p class="meta">{plano.dias} dias · {totalDeCapitulosDoPlano(plano)} capítulos</p>
-						<p class="lidos">{lidos} de {totalDeDias} dias lidos</p>
-						<div class="progresso" aria-hidden="true">
-							<span style="width: {totalDeDias ? (lidos / totalDeDias) * 100 : 0}%"></span>
-						</div>
+						<p class="lidos"><NumeroQueConta valor={lidos} formato={(n) => `${n} de ${totalDeDias} dias lidos`} /></p>
+						<Celebracao disparo={lidos}><ProgressoFino fracao={totalDeDias ? lidos / totalDeDias : 0} rotulo="Progresso de {plano.titulo}" altura={8} /></Celebracao>
 						<div class="rodape-concluido">
 							{#if copia.planos_concluidos[plano.id]}
 								<span>Concluído em {dataNumerica(copia.planos_concluidos[plano.id])}</span>
@@ -493,18 +494,6 @@
 		font-size: 14px;
 		line-height: 1.45;
 		color: var(--texto-suave);
-	}
-	.progresso {
-		height: 3px;
-		margin-top: 10px;
-		border-radius: 2px;
-		background: var(--divisor);
-		overflow: hidden;
-	}
-	.progresso span {
-		display: block;
-		height: 100%;
-		background: var(--metal);
 	}
 	.rodape-concluido {
 		display: flex;

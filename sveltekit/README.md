@@ -42,6 +42,7 @@ duplicação no repositório.
 | Telas e rotas | `src/routes/` |
 | Componentes e lógica | `src/lib/` |
 | Tema e tokens do `DESIGN.md` | variáveis CSS em `src/app.css` |
+| Movimento (DESIGN.md) | blocos em `src/lib/movimento.ts` e nos componentes `MarcaDeLido`, `Celebracao`, `NumeroQueConta`, `ProgressoFino`, `Capa` e `Parallax`; rota direcional e saída de folhas no layout |
 | Textos (Bíblia, devocionais, Biblioteca) | `../assets/`, servidos de `static/dados` |
 | Índices gerados | `src/lib/gerado/` |
 | Service worker e cache do PWA | `src/service-worker/index.ts` |

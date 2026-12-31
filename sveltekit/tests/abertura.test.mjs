@@ -75,6 +75,11 @@ test('dia local, não UTC: virada do dia no fuso de quem usa', () => {
 test('abertura nunca trava: saída de emergência no fim da animação', () => {
 	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
 	assert.match(html, /getElementById\('carregando'\)\?\.remove\(\);[\s\S]*?\}, 1500\);/);
+	// O relógio começa no primeiro quadro pintado, não na navegação:
+	// contar da navegação cortava a abertura antes dos 1,5s do gif.
+	assert.match(html, /requestAnimationFrame\(function \(\) \{\s*window\.tabernaculoAberturaInicio = performance\.now\(\);/);
+	const layout = readFileSync(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+	assert.match(layout, /tabernaculoAberturaInicio/);
 });
 
 test('no modo nunca a abertura nem aparece: o app.html a esconde antes de pintar', () => {

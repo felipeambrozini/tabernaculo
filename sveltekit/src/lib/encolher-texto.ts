@@ -72,10 +72,15 @@ export function centrarTituloNaBarra(cabecalho: HTMLElement) {
 		const respiro =
 			parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
 		const disponivel = Math.max(largura - respiro - esquerda - direita, 0);
-		// Largura natural do título no tamanho cheio da letra: se o
-		// encolherParaCaber já encolheu, a medida volta à escala.
-		const fonte = parseFloat(getComputedStyle(texto).fontSize) || 20;
-		const textoNatural = (texto.scrollWidth * 20) / fonte;
+		// Largura natural no tamanho cheio, medida com a letra de volta
+		// em 20: escalar pelo tamanho encolhido realimentava os
+		// observadores, a caixa crescia a cada volta e o título do
+		// capítulo andava para a esquerda ao abrir. O encolherParaCaber
+		// encolhe de novo depois, se a caixa centrada pedir.
+		const fonteAnterior = texto.style.fontSize;
+		texto.style.fontSize = '20px';
+		const textoNatural = texto.scrollWidth;
+		texto.style.fontSize = fonteAnterior;
 		const moldura = titulo.offsetWidth - texto.clientWidth;
 		// Folga de 2: scrollWidth é inteiro e a largura real do texto é
 		// fracionária; sem ela a caixa nasce um fio menor que o título
@@ -93,13 +98,19 @@ export function centrarTituloNaBarra(cabecalho: HTMLElement) {
 			inicioColuna - 12,
 			Math.min(centrado, encostado + 12)
 		);
-		titulo.style.width = `${larguraTitulo}px`;
-		titulo.style.marginLeft = `${inicio - inicioColuna}px`;
+		const margem = inicio - inicioColuna;
+		if (Math.abs(titulo.offsetWidth - larguraTitulo) > 0.5) {
+			titulo.style.width = `${larguraTitulo}px`;
+		}
+		if (Math.abs(parseFloat(titulo.style.marginLeft || '0') - margem) > 0.5) {
+			titulo.style.marginLeft = `${margem}px`;
+		}
 	};
 	ajustar();
 	const observador = new ResizeObserver(ajustar);
 	observador.observe(cabecalho);
-	observador.observe(titulo);
+	// O título não é observado: a largura dele é saída desta função, e
+	// observá-la fazia cada ajuste disparar o próximo.
 	for (const lado of lados) observador.observe(lado);
 	// Ícone que entra ou sai (voz, marcador com conta) muda o lado
 	// sem mudar a barra: a mutação avisa.

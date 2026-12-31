@@ -5,6 +5,7 @@
 	// tabernaculo-audios (o da página da obra) e textos no cache do
 	// service worker, onde ele já guarda o que foi aberto.
 	import Icone from '#lib/Icone.svelte';
+	import ProgressoFino from '#lib/ProgressoFino.svelte';
 	import { base } from '#lib/base.ts';
 	import { instalacaoDisponivel, instalarComoApp, observarInstalacao } from '#lib/instalacao.ts';
 
@@ -225,9 +226,7 @@
 		<span class="linha-texto">
 			<span class="linha-titulo">{rotulo}</span>
 			{#if baixando === id}
-				<span class="progresso" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso * 100)}>
-					<span class="progresso-fio" style="width: {progresso * 100}%"></span>
-				</span>
+				<ProgressoFino fracao={progresso} rotulo="Progresso do download" largura="180px" />
 			{:else}
 				<span class="linha-sub">{pronto ? 'Baixado' : `${baixados}/${caminhos.length}`}</span>
 			{/if}
@@ -351,9 +350,7 @@ onclick={instalarComoApp}
 				<span class="linha-texto">
 					<span class="linha-titulo">Comentários e livros da Biblioteca</span>
 					{#if baixando === 'textos'}
-						<span class="progresso" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso * 100)}>
-							<span class="progresso-fio" style="width: {progresso * 100}%"></span>
-						</span>
+						<ProgressoFino fracao={progresso} rotulo="Progresso do download" largura="180px" />
 					{:else}
 						<span class="linha-sub">
 							{textosAPedido.length > 0 && textosGuardados >= textosAPedido.length
@@ -524,19 +521,6 @@ onclick={instalarComoApp}
 	}
 	.icone-acao:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.icone-acao:disabled { opacity: 0.38; cursor: default; }
-	.progresso {
-		display: block;
-		height: 4px;
-		margin-top: 8px;
-		border-radius: 2px;
-		background: var(--superficie-alta);
-		overflow: hidden;
-	}
-	.progresso-fio {
-		display: block;
-		height: 100%;
-		background: var(--metal);
-	}
 	.livros > summary {
 		cursor: pointer;
 		list-style: none;

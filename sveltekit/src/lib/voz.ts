@@ -159,8 +159,8 @@ function sino() {
 		const osc = ctx.createOscillator();
 		const ganho = ctx.createGain();
 		osc.frequency.value = 880;
-		ganho.gain.setValueAtTime(0.12, ctx.currentTime);
-		ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+		ganho.gain.setValueAtTime(0.35 * 0.75 * 0.5, ctx.currentTime);
+		ganho.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
 		osc.connect(ganho).connect(ctx.destination);
 		osc.start();
 		osc.stop(ctx.currentTime + 0.7);

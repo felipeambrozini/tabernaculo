@@ -1,5 +1,8 @@
 <script lang="ts">
 	import Barra from '#lib/Barra.svelte';
+	import Celebracao from '#lib/Celebracao.svelte';
+	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
+	import { altura, pulsoDaReferencia } from '#lib/movimento.ts';
 	import { livroFechando } from '#lib/sons.ts';
 	import Icone from '#lib/Icone.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
@@ -387,6 +390,7 @@
 					<div
 						id="p{indice + 1}"
 						class={{ paragrafo: true, grifado: !!destaque, destino: paragrafoDestaque === indice + 1 }}
+						{@attach pulsoDaReferencia(paragrafoDestaque === indice + 1 ? paragrafoDestaque : null)}
 						role="button"
 						tabindex="0"
 						aria-label={destaque ? 'Opções do parágrafo favorito' : 'Opções do parágrafo'}
@@ -399,7 +403,7 @@
 						}}
 					>
 						<p>{paragrafo}</p>
-						{#if destaque?.nota}<p class="nota">{destaque.nota}</p>{/if}
+						{#if destaque?.nota}<p class="nota" in:altura>{destaque.nota}</p>{/if}
 					</div>
 				{/if}
 			{/each}
@@ -430,10 +434,12 @@
 		{/if}
 		{#if logado && !consulta}
 			<p class="marcar-lido">
+				<Celebracao disparo={lido}>
 				<button class="botao-quieto" type="button" aria-pressed={lido} onclick={alternarLidoCapitulo}>
-					<Icone nome={lido ? 'circleCheck' : 'circle'} tamanho={14} />
+					<MarcaDeLido {lido} />
 					{lido ? 'Capítulo lido' : 'Marcar como lido'}
 				</button>
+				</Celebracao>
 			</p>
 		{/if}
 		{#if aviso}
@@ -598,6 +604,7 @@
 	/* TabernaculoParagrafoDeLivro: faixa do grifo sempre reservada, para
 	   o texto não pular quando o favorito liga. */
 	.paragrafo {
+		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1), box-shadow 200ms cubic-bezier(0.33, 1, 0.68, 1);
 		margin: 0 0 12px;
 		padding: 4px 4px 4px 10px;
 		border-left: 3px solid transparent;

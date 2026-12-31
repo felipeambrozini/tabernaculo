@@ -5,6 +5,7 @@
 // devocionais intercalados de quem pediu.
 
 import { base } from '#lib/base.ts';
+import { sinoDeConclusao } from '#lib/sons.ts';
 import { buscarJson, canon, livroPorSlug, normalizar, obraPorSlug } from '#lib/dados.ts';
 import type {
 	CopiaPlanos,
@@ -650,6 +651,7 @@ export function alternarDiaDoPlanoNaCopia(
 		[plano.id]: [...marcados].sort((a, b) => a - b)
 	};
 	sincronizarConclusao(copia, plano);
+	if (lido) sinoDeConclusao();
 	return lido;
 }
 

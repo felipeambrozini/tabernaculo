@@ -10,6 +10,7 @@
 	// mostrarSemRede é falso (um botão por comentário no capítulo).
 	import { base as baseApp } from './base';
 	import Icone from '#lib/Icone.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
 	import { encolherParaCaber } from '#lib/encolher-texto.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
 	import {
@@ -155,15 +156,15 @@
 						<span class="areia areia-fim"><Icone nome="hourglassEnd" tamanho={20} /></span>
 					</span>
 				{:else}
-					<span class="icone">
+					{#key tocando}<span class="icone" in:troca={{ y: 4 }}>
 						<Icone nome={tocando ? 'pause' : 'play'} tamanho={20} />
-					</span>
+					</span>{/key}
 				{/if}
-				{#key visivel}<span class={["rotulo", { aceso: tocando || pausado, repouso }]} {@attach encolherParaCaber}>{visivel}</span>{/key}
+				{#key visivel}<span class={["rotulo", { aceso: tocando || pausado, repouso }]} in:troca={{ y: 4 }} {@attach encolherParaCaber}>{visivel}</span>{/key}
 			</button>
 			{#if tocando || pausado}
 				<button
-					class="velocidade"
+					class="velocidade" in:troca={{ x: 8, y: 0 }}
 					type="button"
 					onclick={proximaVelocidade}
 					aria-label="Velocidade da leitura: {rotuloVelocidade}. Toque para mudar."
@@ -172,7 +173,7 @@
 					{rotuloVelocidade}
 				</button>
 				<button
-					class="encerrar"
+					class="encerrar" in:troca={{ x: 8, y: 0 }}
 					type="button"
 					onclick={encerrarVoz}
 					aria-label={pausado ? 'Encerrar a leitura pausada' : 'Encerrar a leitura'}
@@ -183,7 +184,7 @@
 			{/if}
 		</div>
 		{#if preparando || tocando || pausado}
-			<div class="progresso" aria-hidden="true">
+			<div class="progresso" aria-hidden="true" transition:altura>
 				{#if fracao === null}
 					<div class="fio indeterminado"></div>
 				{:else}
@@ -193,14 +194,14 @@
 		{/if}
 	</div>
 	{#if erro}
-		<p class="erro" aria-live="polite">
+		<p class="erro" aria-live="polite" in:altura>
 			{erro}
 			<button class="tentar" type="button" onclick={() => void alternarVoz(caminho, titulo, proximo)}>
 				Tentar de novo
 			</button>
 		</p>
 	{/if}
-	{#if avisoConclusao}<p class="conclusao" aria-live="polite">{avisoConclusao}</p>{/if}
+	{#if avisoConclusao}<p class="conclusao" aria-live="polite" in:altura>{avisoConclusao}</p>{/if}
 {:else if url && ouvirAtivo && semRede && mostrarSemRede}
 	<button
 		class="sem-rede"
@@ -225,7 +226,7 @@
 		border: 1.5px solid transparent;
 		border-radius: 30px;
 		overflow: hidden;
-		transition: border-color 0.2s ease-out;
+		transition: border-color 200ms cubic-bezier(0.33, 1, 0.68, 1), background-color 200ms cubic-bezier(0.33, 1, 0.68, 1);
 	}
 	.voz.ativa {
 		border-color: var(--metal);
@@ -383,6 +384,7 @@
 		height: 100%;
 		background: var(--metal);
 		transition: width 0.25s linear;
+			transition: width 300ms cubic-bezier(0.33, 1, 0.68, 1);
 	}
 	.fio.indeterminado {
 		width: 40%;

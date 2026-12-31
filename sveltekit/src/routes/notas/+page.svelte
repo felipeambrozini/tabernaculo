@@ -5,6 +5,7 @@
 	// entrar ocupa o lugar. Cópia de segurança exporta/importa o JSON
 	// do Estado, com o aviso de perda do localStorage na web.
 	import Barra from '#lib/Barra.svelte';
+	import { altura, troca } from '#lib/movimento.ts';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
 	import { buscarJson, canon, catalogo, livroPorSlug, normalizar, obraParaAbrir } from '#lib/dados.ts';
@@ -484,23 +485,23 @@
 
 		{#if abaNotas === 'favoritos'}
 			{#if totalFavoritos}
-				<ul class="lista">
+				{#key abaNotas}<ul class="lista" in:troca>
 					{#each favoritosMarcacoes as m (m.livro + m.capitulo + ':' + m.versiculo)}
 						{@render cartaoMarcacao(m, false)}
 					{/each}
 					{#each favoritosDestaques as item (item.destaque.slug + item.destaque.capitulo + '/' + item.destaque.paragrafo)}
 						{@render cartaoDestaque(item, false)}
 					{/each}
-				</ul>
+				</ul>{/key}
 			{:else}
-				<section class="vazio">
+				<section class="vazio" in:troca>
 					<span class="vazio-icone"><Icone nome={busca ? 'magnifyingGlassMinus' : 'bookmark'} tamanho={44} /></span>
 					<h2>{busca ? 'Nada encontrado' : 'Nenhum favorito'}</h2>
 					{#if !busca}<p>{dicas[origem].favorito}</p>{/if}
 				</section>
 			{/if}
 		{:else if totalNotas}
-			<ul class="lista">
+			<ul class="lista" in:troca>
 				{#each notasMarcacoes as m (m.livro + m.capitulo + ':' + m.versiculo)}
 					{@render cartaoMarcacao(m, true)}
 				{/each}
@@ -509,7 +510,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<section class="vazio">
+			<section class="vazio" in:troca>
 				<span class="vazio-icone"><Icone nome={busca ? 'magnifyingGlassMinus' : 'penToSquare'} tamanho={44} /></span>
 				<h2>{busca ? 'Nada encontrado' : 'Nenhuma anotação'}</h2>
 				{#if !busca}<p>{dicas[origem].nota}</p>{/if}
@@ -581,6 +582,7 @@
 		border-bottom: 1px solid var(--divisor);
 	}
 	.abas-notas button {
+		transition: background-color 140ms cubic-bezier(0.33, 1, 0.68, 1), color 140ms cubic-bezier(0.33, 1, 0.68, 1);
 		min-height: 48px;
 		padding: 0 16px;
 		border: 0;

@@ -16,6 +16,7 @@
 		temEscolhaDoPlanoAnual
 	} from '#lib/estado.ts';
 	import Icone from '#lib/Icone.svelte';
+	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
 	import { goto } from '$app/navigation';
 	import { rearmarLembretes } from '#lib/lembretes.ts';
 
@@ -194,7 +195,7 @@
 						aria-pressed={escolhido === plano.chave}
 						onclick={() => (escolhido = plano.chave)}
 					>
-						<Icone nome={escolhido === plano.chave ? 'circleCheck' : 'circle'} tamanho={20} />
+						<MarcaDeLido lido={escolhido === plano.chave} tamanho={20} />
 						<span>
 							<strong>{plano.titulo}</strong>
 							<small>{plano.descricao}</small>
