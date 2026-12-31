@@ -88,10 +88,13 @@
 /* Folha aberta trava a tela de trás: arrastar a folha de ajustes (ou
    qualquer diálogo) não pode arrastar junto o que está embaixo, nem
    pelo encadeamento da rolagem ao chegar no fim dela. */
-html:has(dialog[open]) {
+html:has(dialog[open]),
+html:has(.veu) {
 	overflow: hidden;
 }
-dialog {
+dialog,
+.veu .folha,
+.folha-rolagem {
 	overscroll-behavior: contain;
 }
 
