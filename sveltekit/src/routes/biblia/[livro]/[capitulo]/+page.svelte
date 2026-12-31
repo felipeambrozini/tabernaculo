@@ -425,8 +425,9 @@
 		);
 	});
 
-	function abrirSeletor() {
-		escolhido = data.livro;
+	// Barra de cima escolhe o livro; título do capítulo, o capítulo.
+	function abrirSeletor(livro: LivroCanon | null = null) {
+		escolhido = livro;
 		buscaDoSeletor = '';
 		grupo = null;
 		folha?.showModal();
@@ -533,11 +534,11 @@
 		class="titulo-seletor"
 		data-titulo-barra
 		type="button"
-		title="Escolher livro e capítulo"
+		title="Escolher livro"
 		aria-haspopup="dialog"
-		onclick={abrirSeletor}
+		onclick={() => abrirSeletor()}
 	>
-		<span class="titulo-texto" data-titulo-texto {@attach encolherParaCaber}>{data.livro.nome} {data.capitulo}</span>
+		<span class="titulo-texto" data-titulo-texto {@attach encolherParaCaber}>{data.livro.nome}</span>
 		<Icone nome="chevronDown" tamanho={20} />
 	</button>
 	<span class="lado acoes">
@@ -699,7 +700,18 @@
 	{#if data.capitulo === 1}
 		<p class="titulo-formal">{data.tituloFormal}</p>
 	{/if}
-	<h1 class="referencia">{data.livro.nome} {data.capitulo}</h1>
+	<h1 class="referencia">
+		<button
+			class="referencia-botao"
+			type="button"
+			title="Escolher capítulo"
+			aria-haspopup="dialog"
+			onclick={() => abrirSeletor(data.livro)}
+		>
+			{data.livro.nome} {data.capitulo}
+			<Icone nome="chevronDown" tamanho={24} />
+		</button>
+	</h1>
 	<hr class="filete-metal filete-leitor" />
 	<div class="voz">
 		<Player
@@ -960,6 +972,17 @@
 		background: transparent;
 		color: var(--metal);
 		cursor: pointer;
+	}
+	.referencia-botao {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		padding: 0;
 	}
 	.titulo-seletor:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.titulo-seletor:active { background: rgb(from var(--metal) r g b / 0.12); }
