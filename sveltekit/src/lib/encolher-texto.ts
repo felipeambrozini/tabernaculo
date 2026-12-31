@@ -91,12 +91,13 @@ export function centrarTituloNaBarra(cabecalho: HTMLElement) {
 		const centrado = (largura - larguraTitulo) / 2;
 		const encostado =
 			largura - parseFloat(estilo.paddingRight) - direita - larguraTitulo;
-		// Folga de 12: o respiro do IconButton de 48 com ícone de 24.
-		// O título pode entrar nele sem ficar em cima do desenho, e
-		// títulos médios (Gênesis 1) chegam mais perto do centro.
+		// Folga de 4 no respiro do IconButton de 48 com ícone de 24:
+		// entrar os 12 inteiros encostava o título no desenho do
+		// ícone (a data do Devocional e BIBLIOTECA no celular). Com 4,
+		// sobram 8 de respiro até o desenho, o sp8 da escala.
 		const inicio = Math.max(
-			inicioColuna - 12,
-			Math.min(centrado, encostado + 12)
+			inicioColuna - 4,
+			Math.min(centrado, encostado + 4)
 		);
 		const margem = inicio - inicioColuna;
 		if (Math.abs(titulo.offsetWidth - larguraTitulo) > 0.5) {

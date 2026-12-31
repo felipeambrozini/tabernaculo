@@ -22,6 +22,9 @@ test('título da barra encolhe para caber, reticências só no limite', async ()
 	// título não é observado, senão cada ajuste dispara o próximo.
 	assert.match(encolher, /texto\.style\.fontSize = '20px';/);
 	assert.doesNotMatch(encolher, /observador\.observe\(titulo\)/);
+	// Respiro de sp8 até o desenho do ícone: entrar os 12 do respiro
+	// do IconButton encostava o título no ícone.
+	assert.match(encolher, /encostado \+ 4/);
 });
 
 test('título da obra em blocos não corta em duas linhas', async () => {
