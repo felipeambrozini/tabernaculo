@@ -390,7 +390,13 @@ export function fundirLembretes(
 	}
 	fundidos.alteradoEm = alteradoRemoto;
 	const mudou = JSON.stringify(fundidos) !== JSON.stringify(locais);
-	if (mudou) localStorage.setItem('tabernaculo:lembretes', JSON.stringify(fundidos));
+	if (mudou) {
+		localStorage.setItem('tabernaculo:lembretes', JSON.stringify(fundidos));
+		// A seção de lembretes aberta relê o cadastro importado da conta.
+		if (typeof window !== 'undefined') {
+			window.dispatchEvent(new CustomEvent('tabernaculo:lembretes-importados'));
+		}
+	}
 	return mudou;
 }
 

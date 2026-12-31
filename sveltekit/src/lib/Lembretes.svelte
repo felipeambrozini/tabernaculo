@@ -67,7 +67,7 @@
 		gravarCadastroDeLembretes({ ativo, ...horarios });
 	}
 
-	$effect(() => {
+	function relerCadastro() {
 		const cadastro = lerCadastroDeLembretes();
 		ativo = cadastro.ativo;
 		horarios = {
@@ -89,6 +89,12 @@
 				})
 				.catch(() => {});
 		}
+	}
+	$effect(() => {
+		relerCadastro();
+		window.addEventListener('tabernaculo:lembretes-importados', relerCadastro);
+		return () =>
+			window.removeEventListener('tabernaculo:lembretes-importados', relerCadastro);
 	});
 
 	// alternarLembretes do Flutter: pede a permissão, liga e a lista de

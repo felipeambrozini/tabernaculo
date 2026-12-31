@@ -5,6 +5,7 @@
 		consentimentoDaNuvem,
 		consentimentoJaNaConta,
 		observarUsuario,
+		pedirPermissaoDeLembretes,
 		registrarConsentimentoDaNuvem,
 		sair,
 		sincronizar,
@@ -19,7 +20,7 @@
 	import Icone from '#lib/Icone.svelte';
 	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
 	import { goto } from '$app/navigation';
-	import { rearmarLembretes } from '#lib/lembretes.ts';
+	import { lerCadastroDeLembretes, rearmarLembretes } from '#lib/lembretes.ts';
 
 	let usuario = $state<Usuario | null>(null);
 	let verificando = $state(true);
@@ -27,6 +28,7 @@
 	let mostrandoBoasVindas = $state(false);
 	let noPlanoDoLink = $state(false);
 	let escolhendoPlano = $state(false);
+	let pedindoNotificacoes = $state(false);
 	let escolhido = $state<ChavePlanoAnual>('tabernaculo');
 	let ocupado = $state(false);
 	const ano = new Date().getFullYear();
@@ -45,6 +47,7 @@
 		}
 		await sincronizar(atual.uid, true).catch(() => {});
 		if (usuario?.uid !== atual.uid) return;
+		await importarLembretesDaConta();
 		proximoPortao();
 	}
 
@@ -64,6 +67,31 @@
 		if (!temEscolhaDoPlanoAnual(ano)) {
 			escolhido = planoAnualDoAno(ano - 1);
 			escolhendoPlano = true;
+		}
+	}
+
+	// Conta com lembretes ligados: os horários descem na sincronia e o
+	// cadastro deste aparelho ativa logo após o login (Felipe,
+	// 31/12/2026). Permissão ainda não dada pede um toque: o navegador
+	// não aceita o pedido sem gesto da pessoa.
+	async function importarLembretesDaConta() {
+		const cadastro = lerCadastroDeLembretes();
+		if (!cadastro.ativo || !('Notification' in window)) return;
+		if (Notification.permission === 'granted') {
+			await rearmarLembretes().catch(() => {});
+		} else if (Notification.permission === 'default') {
+			pedindoNotificacoes = true;
+		}
+	}
+
+	async function ativarNotificacoes() {
+		ocupado = true;
+		try {
+			if (await pedirPermissaoDeLembretes()) await rearmarLembretes();
+		} catch {
+		} finally {
+			ocupado = false;
+			pedindoNotificacoes = false;
 		}
 	}
 
@@ -108,6 +136,7 @@
 		} finally {
 			ocupado = false;
 		}
+		await importarLembretesDaConta();
 		proximoPortao();
 	}
 
@@ -158,6 +187,34 @@
 				</button>
 				<button class="botao botao-primario" type="button" disabled={ocupado} onclick={concordar}>
 					Concordar
+				</button>
+			</div>
+		</div>
+	</div>
+{:else if !verificando && pedindoNotificacoes}
+	<div class="veu" role="presentation">
+		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="notificacoes-titulo">
+			<h2 id="notificacoes-titulo">Seus lembretes</h2>
+			<p>
+				Sua conta tem os lembretes ligados, com os horários que você configurou. Ative as
+				notificações para recebê-los neste aparelho também.
+			</p>
+			<div class="acoes">
+				<button
+					class="botao-quieto"
+					type="button"
+					disabled={ocupado}
+					onclick={() => (pedindoNotificacoes = false)}
+				>
+					Agora não
+				</button>
+				<button
+					class="botao botao-primario"
+					type="button"
+					disabled={ocupado}
+					onclick={ativarNotificacoes}
+				>
+					Ativar notificações
 				</button>
 			</div>
 		</div>
