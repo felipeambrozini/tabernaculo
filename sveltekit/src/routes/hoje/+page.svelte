@@ -500,7 +500,7 @@
 {#snippet epigrafe(pares: ParDaEpigrafe[])}
 	{#each pares as par}
 		<p class="epigrafe">
-			{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}" </span>{/if}{#if par.referencia}
+			{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}"</span> {/if}{#if par.referencia}
 				{#if par.href}<a
 						class="epigrafe-referencia"
 						href={par.href}
@@ -1116,6 +1116,7 @@
 	}
 	/* Sublinhada sempre, sem letter-spacing, como no Flutter. */
 	.epigrafe-referencia {
+		margin-left: 0.35em;
 		font-size: 14px;
 		font-weight: 600;
 		line-height: 1.6;

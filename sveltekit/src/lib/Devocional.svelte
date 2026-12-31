@@ -6,7 +6,6 @@
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
 	import Capa from '#lib/Capa.svelte';
-	import Parallax from '#lib/Parallax.svelte';
 	import { altura, troca } from '#lib/movimento.ts';
 	import IntroducaoDeLivro from '#lib/IntroducaoDeLivro.svelte';
 	import { observarUsuario } from '#lib/conta.ts';
@@ -410,13 +409,13 @@
 )}
 	{let destaque = $derived(destaqueAtual(`devocional_${leitura}`))}
 	<section class="cartao cartao-leitura" aria-label={tituloCartao}>
-		<Parallax classe="leitura-topo">
+		<div class="leitura-topo">
 			<Capa classe="capa-leitura" src="{base}/capas/{capa}" />
 			<div class="leitura-cabecalho">
 				<h2>{tituloCartao}</h2>
 				{#each pares[leitura]?.length ? pares[leitura] : dados.referencia || dados.versiculo ? [{ referencia: dados.referencia, versiculo: dados.versiculo, href: '' }] : [] as par}
 					<p class="epigrafe">
-						{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}" </span>{/if}{#if par.referencia}
+						{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}"</span> {/if}{#if par.referencia}
 							{#if par.href}<a
 									class="epigrafe-referencia"
 									href={par.href}
@@ -426,7 +425,7 @@
 					</p>
 				{/each}
 			</div>
-		</Parallax>
+		</div>
 		<hr class="filete-metal leitura-filete" />
 		<Player caminho={caminhoAudio} titulo={tituloAudio} />
 		<div
@@ -473,7 +472,7 @@
 	{#if interprete}
 		{let leitura = $derived(interprete[periodo])}
 		<section class="cartao cartao-leitura" aria-label={leitura.titulo}>
-			<Parallax classe="leitura-topo">
+			<div class="leitura-topo">
 				<Capa classe="capa-leitura" src="{base}/capas/capa_o_interprete.webp" />
 				<div class="leitura-cabecalho">
 					<h2>{leitura.titulo}</h2>
@@ -488,7 +487,7 @@
 						{/each}
 					</p>
 				</div>
-			</Parallax>
+			</div>
 			<hr class="filete-metal leitura-filete" />
 			<Player caminho="devocionais/o_interprete/{periodo}/{chave}.mp3" titulo="O Intérprete, {periodo === 'manha' ? 'manhã' : 'noite'}" />
 			<div class="blocos-interprete">
@@ -763,6 +762,9 @@
 	.passagens {
 		margin: 0;
 	}
+	.passagens .epigrafe-referencia {
+		margin-left: 0;
+	}
 	.epigrafe-texto {
 		font-size: 17px;
 		font-style: italic;
@@ -773,6 +775,7 @@
 	/* Sublinhada sempre, como a _ReferenciaDaCitacao do Flutter: não depende
 	   só da cor para parecer clicável. Sem letter-spacing. */
 	.epigrafe-referencia {
+		margin-left: 0.35em;
 		font-size: 14px;
 		font-weight: 600;
 		line-height: 1.7;

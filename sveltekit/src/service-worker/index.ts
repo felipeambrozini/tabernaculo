@@ -126,7 +126,21 @@ self.addEventListener('fetch', (evento) => {
 			// anterior, pedido por uma aba ainda aberta nele, sai da
 			// reserva em vez de bater na rede onde ele não existe mais.
 			const guardado = (await cache.match(evento.request)) ?? (await caches.match(evento.request));
-			if (guardado) return guardado;
+			if (guardado) {
+				// Textos e capas: serve o guardado e atualiza por trás.
+				// Cache-first puro prendia a capa antiga para sempre,
+				// mesmo depois do deploy com a capa nova.
+				if (ehTexto) {
+					evento.waitUntil(
+						fetch(evento.request, { cache: 'no-store' })
+							.then(async (resposta) => {
+								if (resposta.ok) await cache.put(evento.request, resposta);
+							})
+							.catch(() => {})
+					);
+				}
+				return guardado;
+			}
 			const resposta = await fetch(evento.request);
 			if (resposta.ok) cache.put(evento.request, resposta.clone());
 			return resposta;
