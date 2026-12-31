@@ -3,7 +3,7 @@ description: "Tabernáculo: Bíblia King James 1611 em tradução autoral, devoc
 
 publish_to: 'none' 
 
-version: 1.68.8+159
+version: 1.68.9+160
 
 environment:
   sdk: ^3.12.0

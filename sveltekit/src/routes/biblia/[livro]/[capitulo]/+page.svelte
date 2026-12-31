@@ -569,12 +569,6 @@
 		<h2 class="folha-titulo" aria-live="polite">{escolhido ? escolhido.nome : 'Escolha o livro'}</h2>
 		<hr class="filete-metal filete-folha" />
 		{#if escolhido}
-			<div class="todos-os-livros">
-				<button class="botao-quieto" type="button" onclick={() => (escolhido = null)}>
-					<Icone nome="arrowLeft" tamanho={16} />
-					Todos os livros
-				</button>
-			</div>
 			<div class="folha-rolagem">
 				<BaixarAudioDoLivro livro={escolhido} />
 				<div class="capitulos-grade">
