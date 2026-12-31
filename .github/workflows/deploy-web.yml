@@ -77,11 +77,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-      # O mesmo gate do dart.yml e do distribute-android.yml, antes de
-      # publicar: os workflows rodam em paralelo no mesmo push, então sem
-      # este passo um erro do analyzer não impedia o deploy do site.
-      - run: flutter analyze
-      - run: flutter test
+      # Sem flutter analyze/test: o Flutter está congelado como reserva
+      # em /tabernaculo-flutter/ e só o build dele entra no deploy. Os
+      # testes que valem são os do SvelteKit, das regras e das functions.
       # O gerador das páginas de texto (abaixo) lê o FAQ do faq.dart e confere
       # o sitemap e os rewrites: se algo deles não bate, para aqui.
       - run: node --test tool/paginas_estaticas.test.mjs
