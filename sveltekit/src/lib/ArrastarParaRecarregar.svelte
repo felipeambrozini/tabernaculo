@@ -137,12 +137,25 @@
 		setTimeout(() => (voltando = false), 200);
 	}
 
+	// F5 e Ctrl+R fazem o mesmo som antes de recarregar.
+	function aoTeclar(evento: KeyboardEvent) {
+		const recarregar =
+			evento.key === 'F5' || ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'r');
+		if (!recarregar || recarregando) return;
+		evento.preventDefault();
+		recarregando = true;
+		somDaPedra();
+		setTimeout(() => window.location.reload(), 650);
+	}
+
 	$effect(() => {
+		window.addEventListener('keydown', aoTeclar);
 		window.addEventListener('touchstart', aoTocar, { passive: true });
 		window.addEventListener('touchmove', aoArrastar, { passive: false });
 		window.addEventListener('touchend', aoSoltar);
 		window.addEventListener('touchcancel', aoSoltar);
 		return () => {
+			window.removeEventListener('keydown', aoTeclar);
 			window.removeEventListener('touchstart', aoTocar);
 			window.removeEventListener('touchmove', aoArrastar);
 			window.removeEventListener('touchend', aoSoltar);
