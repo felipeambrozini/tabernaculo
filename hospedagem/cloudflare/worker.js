@@ -21,6 +21,16 @@ export default {
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
       });
     }
+    // Endereços antigos de despedida: qualquer caminho cai na página
+    // de despedida, como o rewrite do Firebase. No _redirects isso
+    // vira loop com o tratamento automático de index.html.
+    if (url.pathname.startsWith('/devocional/') || url.pathname.startsWith('/tabernaculo-v2/')) {
+      const despedida = new URL(request.url);
+      despedida.pathname = url.pathname.startsWith('/devocional/')
+        ? '/devocional/index.html'
+        : '/tabernaculo-v2/index.html';
+      return env.ASSETS.fetch(new Request(despedida, request));
+    }
     return env.ASSETS.fetch(request);
   },
 };
