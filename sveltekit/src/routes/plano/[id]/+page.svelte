@@ -728,7 +728,7 @@
 		border: 1px solid var(--traco);
 		border-radius: 12px;
 		background: var(--superficie-alta);
-		box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+		box-shadow: 0 12px 32px var(--sombra);
 	}
 	.menu button,
 	.menu a {

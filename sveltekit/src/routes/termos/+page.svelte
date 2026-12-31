@@ -194,7 +194,6 @@
 	section {
 		margin-top: 32px;
 		scroll-margin-top: 72px;
-		outline: none;
 	}
 	section h3 {
 		margin: 0 0 10px;

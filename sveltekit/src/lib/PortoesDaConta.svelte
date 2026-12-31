@@ -243,7 +243,7 @@
 		border-radius: 20px;
 		background: var(--superficie);
 		color: var(--texto);
-		box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+		box-shadow: 0 18px 50px var(--sombra);
 	}
 	.dialogo h2 {
 		margin: 0 0 16px;

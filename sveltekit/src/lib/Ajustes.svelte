@@ -360,7 +360,7 @@
 		transition: background-color 140ms ease-out;
 	}
 	.icone:hover { background: rgb(from var(--metal) r g b / 0.05); }
-	.icone:focus-visible { background: rgb(from var(--metal) r g b / 0.08); outline: none; }
+	.icone:focus-visible { background: rgb(from var(--metal) r g b / 0.08); outline: 1px solid var(--metal); outline-offset: -1px; }
 	.icone:active { background: rgb(from var(--metal) r g b / 0.16); }
 	/* Folha de baixo (bottomSheetTheme): superfície do cartão, só o
 	   topo arredondado em 14, alça de arraste do Material. Teto de

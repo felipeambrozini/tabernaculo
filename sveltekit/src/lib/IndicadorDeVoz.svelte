@@ -66,7 +66,7 @@
 		transition: background-color 140ms ease-out;
 	}
 	.icone:hover { background: rgb(from var(--metal) r g b / 0.05); }
-	.icone:focus-visible { background: rgb(from var(--metal) r g b / 0.08); outline: none; }
+	.icone:focus-visible { background: rgb(from var(--metal) r g b / 0.08); outline: 1px solid var(--metal); outline-offset: -1px; }
 	.icone:active { background: rgb(from var(--metal) r g b / 0.16); }
 	.anel {
 		position: absolute;

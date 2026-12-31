@@ -328,9 +328,14 @@
 		color: inherit;
 		text-decoration: underline;
 	}
-	/* Sem contorno de foco: ele virava uma barra ao lado do link. */
-	.citacao-obra:focus {
+	/* Clique sem contorno, que virava uma barra ao lado do link;
+	   teclado ganha contorno discreto na cor do tema. */
+	.citacao-obra:focus:not(:focus-visible) {
 		outline: none;
+	}
+	.citacao-obra:focus-visible {
+		outline: 1px solid var(--metal);
+		outline-offset: 2px;
 	}
 	.citacao-obra.destacada {
 		color: var(--metal);
@@ -343,6 +348,7 @@
 	}
 	/* _CartaoDaFrase sobre TabernaculoCaixaDeCitacao com fundo. */
 	.cartao-da-frase {
+		hanging-punctuation: first last;
 		display: block;
 		margin: 0;
 		padding: 14px;

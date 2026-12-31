@@ -136,7 +136,7 @@
 
 	.icone:focus-visible {
 		background: rgb(from var(--metal) r g b / 0.08);
-		outline: none;
+		outline: 1px solid var(--metal); outline-offset: -1px;
 	}
 
 	.icone:active {

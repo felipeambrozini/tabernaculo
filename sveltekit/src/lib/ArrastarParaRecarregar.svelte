@@ -194,7 +194,7 @@
 		border: 1px solid var(--borda);
 		border-radius: 50%;
 		background: var(--superficie);
-		box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+		box-shadow: 0 4px 16px var(--sombra);
 		pointer-events: none;
 		transition: transform 0.18s ease-out;
 	}
