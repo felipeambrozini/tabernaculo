@@ -166,6 +166,10 @@ self.addEventListener('push', (evento: PushEvent) => {
 		self.registration.showNotification(titulo, {
 			body: corpo,
 			icon: 'icons/Icon-192.png',
+			// Ícone pequeno da barra de status: sem ele o Android usa
+			// o sino genérico do Chrome. Silhueta monocromática do
+			// templo, que o sistema tinge.
+			badge: 'icons/badge-96.png',
 			// Tag por slot: reentrega do mesmo lembrete substitui, os
 			// slots do dia continuam independentes.
 			tag: conteudo.chave ?? 'lembrete-devocional',
