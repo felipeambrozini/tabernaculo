@@ -414,7 +414,7 @@
 			<Capa classe="capa-leitura" src="{base}/capas/{capa}" />
 			<div class="leitura-cabecalho">
 				<h2>{tituloCartao}</h2>
-				{#each pares[leitura] ?? [] as par}
+				{#each pares[leitura]?.length ? pares[leitura] : dados.referencia || dados.versiculo ? [{ referencia: dados.referencia, versiculo: dados.versiculo, href: '' }] : [] as par}
 					<p class="epigrafe">
 						{#if par.versiculo}<span class="epigrafe-texto">"{par.versiculo}" </span>{/if}{#if par.referencia}
 							{#if par.href}<a
@@ -578,7 +578,7 @@
 {/if}
 
 {#key escolha}
-<div in:troca>
+<div in:troca={{ y: 0 }}>
 {#if !ativa(escolha)}
 	<!-- Leitura desativada: aviso vazio, as outras continuam no alternador. -->
 	<section class="cartao cartao-vazio" aria-label={nomes[escolha]}>
