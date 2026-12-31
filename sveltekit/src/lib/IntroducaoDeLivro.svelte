@@ -36,8 +36,38 @@
 		sempreAberta = false
 	}: { livro: LivroCanon; sempreAberta?: boolean } = $props();
 
+	// Aberta sobrevive à ida e volta: abrir um sermão citado e voltar
+	// encontra a introdução como estava, na mesma rolagem.
 	// svelte-ignore state_referenced_locally
-	let aberta = $state(sempreAberta);
+	const chaveAberta = `tabernaculo:introducao-aberta:${livro.slug}`;
+	// svelte-ignore state_referenced_locally
+	const chaveRolagem = `tabernaculo:introducao-rolagem:${livro.slug}`;
+	// svelte-ignore state_referenced_locally
+	let aberta = $state(
+		sempreAberta ||
+			(typeof sessionStorage !== 'undefined' && sessionStorage.getItem(chaveAberta) === '1')
+	);
+	$effect(() => {
+		try {
+			if (aberta) sessionStorage.setItem(chaveAberta, '1');
+			else sessionStorage.removeItem(chaveAberta);
+		} catch {}
+	});
+	function guardarRolagem() {
+		try {
+			sessionStorage.setItem(chaveRolagem, String(window.scrollY));
+		} catch {}
+	}
+	$effect(() => {
+		if (!introducao) return;
+		try {
+			const salva = Number(sessionStorage.getItem(chaveRolagem));
+			if (salva > 0) {
+				sessionStorage.removeItem(chaveRolagem);
+				requestAnimationFrame(() => window.scrollTo(0, salva));
+			}
+		} catch {}
+	});
 	let introducao = $state<Introducao | null>(null);
 	let falhou = $state(false);
 	let tentativa = $state(0);
@@ -156,6 +186,7 @@
 										{#if trecho.href}<a
 												class={{ 'citacao-obra': true, destacada: secao.heading.startsWith('Spurgeon em') }}
 												href={trecho.href}
+												onclick={guardarRolagem}
 												aria-label={trecho.rotulo}>{trecho.texto}</a
 											>{:else}{trecho.texto}{/if}
 									{/each}
@@ -172,6 +203,7 @@
 							<a
 								class="cartao-da-frase clicavel"
 								href={destinoDaFrase.href}
+								onclick={guardarRolagem}
 								aria-label={destinoDaFrase.rotulo}
 								title={destinoDaFrase.aviso}
 							>
