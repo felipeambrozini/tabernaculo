@@ -284,6 +284,10 @@ export function definirPlanoAnual(ano: number, plano: ChavePlanoAnual): void {
 }
 
 export function registrarUltimaLeitura(livro: string, capitulo: number): void {
+	// Reabrir o capítulo guardado não renova o carimbo: senão o PWA
+	// aberto no capítulo antigo vence a leitura mais nova do site.
+	const atual = lerJson<Copia['ultima_leitura'] | null>(chaveUltima, null);
+	if (atual?.livro === livro && atual.capitulo === capitulo) return;
 	localStorage.setItem(
 		chaveUltima,
 		JSON.stringify({ livro, capitulo, em: Date.now() })

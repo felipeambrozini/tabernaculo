@@ -79,9 +79,18 @@
 		observarUsuario((atual) => void conferir(atual)).then((fn) => (cancelar = fn));
 		const aoMudar = () => agendarSincronizacao();
 		window.addEventListener('tabernaculo:estado-pessoal', aoMudar);
+		// Voltar ao app puxa a conta: leitura feita no site aparece no
+		// PWA sem precisar fechar e abrir de novo.
+		const aoVoltar = () => {
+			if (document.visibilityState === 'visible') agendarSincronizacao();
+		};
+		document.addEventListener('visibilitychange', aoVoltar);
+		window.addEventListener('focus', aoVoltar);
 		return () => {
 			cancelar?.();
 			window.removeEventListener('tabernaculo:estado-pessoal', aoMudar);
+			document.removeEventListener('visibilitychange', aoVoltar);
+			window.removeEventListener('focus', aoVoltar);
 		};
 	});
 
