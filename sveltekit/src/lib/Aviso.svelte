@@ -95,6 +95,7 @@
 	.acao:hover { background: rgb(from var(--metal) r g b / 0.08); }
 	.acao:active { background: rgb(from var(--metal) r g b / 0.16); }
 	.fechar {
+		position: relative;
 		flex: none;
 		display: grid;
 		place-items: center;
@@ -106,6 +107,13 @@
 		color: var(--metal-claro);
 		cursor: pointer;
 	}
+	/* Alvo de 44 sem mudar o desenho de 40 (Fitts). */
+	.fechar::after {
+		content: '';
+		position: absolute;
+		inset: -2px;
+	}
+	.fechar:active { background: rgb(from var(--metal) r g b / 0.16); }
 	.fechar:hover { background: rgb(from var(--metal) r g b / 0.08); }
 	@media (prefers-reduced-motion: reduce) {
 		.aviso { animation: none; }

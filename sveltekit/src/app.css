@@ -703,7 +703,7 @@ html[data-sentido='volta']::view-transition-new(root) {
 	100% { background-color: rgb(from var(--metal) r g b / 0.16); }
 }
 .pulso-referencia {
-	animation: pulso-referencia 350ms cubic-bezier(0.33, 1, 0.68, 1) both;
+	animation: pulso-referencia 300ms cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
 /* Fio de progresso anda até o valor novo em toda tela, não só em

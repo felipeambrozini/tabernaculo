@@ -69,7 +69,7 @@ export function altura(no: HTMLElement, opcoes: { milissegundos?: number } = {})
 
 /**
  * Pulso único da referência de destino (linha_de_versiculo.dart): o
- * versículo ou parágrafo pedido acende no metal uma vez, em 350 ms, e
+ * versículo ou parágrafo pedido acende no metal uma vez, em 300 ms, e
  * assenta no destaque normal. Mudar a referência pulsa de novo; redesenhar
  * a mesma não. O attachment recebe a chave do destino, ou nulo fora dele.
  */

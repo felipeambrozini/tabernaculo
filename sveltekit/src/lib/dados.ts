@@ -132,7 +132,14 @@ export function normalizar(texto: string): string {
 export function resolverReferencia(
 	entrada: string
 ): { livro: LivroCanon; capitulo: number; versiculo?: number; versiculoFinal?: number } | null {
-	const limpo = normalizar(entrada).replace(/[:.\-–—,;]/g, ' ');
+	// Postel: entrada bagunçada entra, referência limpa sai.
+	// "salmos23" e "1co13" descolam letra de número; "jo" é a
+	// abreviatura consagrada de João no cânon, não Jonas/Joel/Josué,
+	// que têm abreviaturas próprias (Jn, Jl, Js).
+	const limpo = normalizar(entrada)
+		.replace(/[:.\-–—,;]/g, ' ')
+		.replace(/([a-z])(\d)/g, '$1 $2')
+		.replace(/(\d)([a-z])/g, '$1 $2');
 	const partes = limpo.split(/\s+/).filter(Boolean);
 	if (partes.length === 0) return null;
 
@@ -141,7 +148,7 @@ export function resolverReferencia(
 		const livro = canon.find(
 			(item) =>
 				normalizar(item.nome) === nome ||
-				normalizar(item.abrev) === nome ||
+				normalizar(item.abrev).replace(/\s/g, '') === nome.replace(/\s/g, '') ||
 				normalizar(item.slug) === nome.replace(/\s/g, '') ||
 				// "Salmo 73:24" no singular, como os devocionais citam:
 				// sem isto 450 referências não resolviam e a epígrafe

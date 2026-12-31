@@ -1038,11 +1038,6 @@
 		padding: 0 16px;
 	}
 	.filete-folha { margin: 8px auto 0; }
-	.todos-os-livros {
-		padding: 8px;
-		text-align: center;
-		flex: none;
-	}
 	.folha-rolagem {
 		overflow-y: auto;
 		padding: 0 16px 16px;
@@ -1176,6 +1171,7 @@
 		box-shadow: inset 0 0 0 1.5px var(--metal);
 	}
 	.ouvir-versiculo {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -1190,6 +1186,13 @@
 		vertical-align: middle;
 		cursor: pointer;
 	}
+	/* Alvo de 44 sem mudar o desenho de 26 (Fitts). */
+	.ouvir-versiculo::after {
+		content: '';
+		position: absolute;
+		inset: -9px;
+	}
+	.ouvir-versiculo:active { background: rgb(from var(--metal) r g b / 0.12); }
 	.numero {
 		padding: 0;
 		margin-right: 6px;
