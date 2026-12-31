@@ -19,6 +19,8 @@ export type EstadoDaVoz = {
 	erro: string;
 	/** Aviso de fim ("Leitura concluída: João 3"), com carimbo para repetir. */
 	conclusao: { texto: string; em: number } | null;
+	/** Trecho do mini player do versículo: sem pílula na barra. */
+	trecho: boolean;
 };
 
 const baseAudio = (import.meta.env.VITE_AUDIO_BASE_URL as string | undefined)?.replace(/\/$/, '');
@@ -39,7 +41,8 @@ let estado: EstadoDaVoz = {
 	duracao: 0,
 	velocidade: 1,
 	erro: '',
-	conclusao: null
+	conclusao: null,
+	trecho: false
 };
 const ouvintes = new Set<(estado: EstadoDaVoz) => void>();
 let audio: HTMLAudioElement | null = null;
@@ -183,7 +186,7 @@ async function aoTerminar() {
 	const chave = estado.chave;
 	const titulo = estado.titulo;
 	const proximo = proximoDaSessao;
-	publicar({ tocando: false, pausado: false, preparando: false, posicao: 0, chave: null });
+	publicar({ tocando: false, pausado: false, preparando: false, posicao: 0, chave: null, trecho: false });
 	if (!chave) return;
 	// Contínua (biblia_controlador.aoConcluirAudio): só capítulo da
 	// Bíblia com próximo, só com a tela da frente mostrando aquele
@@ -292,6 +295,7 @@ export async function alternarVoz(
 	elemento.playbackRate = estado.velocidade;
 	publicar({
 		chave: caminho,
+		trecho: false,
 		titulo,
 		tocando: false,
 		pausado: false,
@@ -350,6 +354,7 @@ export async function alternarTrecho(
 	elemento.playbackRate = estado.velocidade;
 	publicar({
 		chave,
+		trecho: true,
 		titulo,
 		tocando: false,
 		pausado: false,
@@ -386,12 +391,14 @@ export function encerrarVoz() {
 	} catch {}
 	proximoDaSessao = undefined;
 	fimDoTrecho = null;
-	publicar({ chave: null, tocando: false, pausado: false, preparando: false, posicao: 0 });
+	publicar({ chave: null, trecho: false, tocando: false, pausado: false, preparando: false, posicao: 0 });
 }
 
 /** Trocar de aba para a leitura, menos pausada (moldura._irParaAba). */
 export function pararVozAoTrocarDeAba() {
-	if (estado.chave && !estado.pausado) encerrarVoz();
+	// Trecho de versículo não vira sessão: trocar de aba encerra, mesmo
+	// pausado, para não aparecer o player na barra.
+	if (estado.chave && (estado.trecho || !estado.pausado)) encerrarVoz();
 }
 
 export function proximaVelocidade() {

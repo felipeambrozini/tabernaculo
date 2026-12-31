@@ -8,7 +8,7 @@
 	let voz = $state<EstadoDaVoz | null>(null);
 	$effect(() => observarVoz((estado) => (voz = estado)));
 	const noAr = $derived(
-		voz?.chave != null && (voz.tocando || voz.pausado || voz.preparando)
+		voz?.chave != null && !voz.trecho && (voz.tocando || voz.pausado || voz.preparando)
 	);
 	const preparando = $derived((voz?.preparando ?? false) && !(voz?.tocando ?? false));
 	const retomar = $derived((voz?.pausado ?? false) && !(voz?.tocando ?? false));
