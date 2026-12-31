@@ -92,7 +92,6 @@
 	// Erro da resposta na fala da persona (erro_de_resposta.dart): some
 	// sozinho em 2s, como o duracaoDoErro do Conversador.
 	let erroResposta = $state('');
-	let relogioDoErro: ReturnType<typeof setTimeout> | undefined;
 	let ultimaPergunta = $state('');
 	// Aviso de snackbar (aviso.dart): 3s, 8s quando é erro.
 
@@ -282,6 +281,7 @@
 				: carregadas[0];
 			if (!alvo) return;
 			persona = alvo;
+			erroResposta = '';
 			atualizarLista();
 			if (modo === 'chat' && conversaIdInicial) abrirConversa(conversaIdInicial, false);
 			else if (modo === 'chat') {
@@ -366,8 +366,6 @@
 	}
 	function mostrarErroResposta(texto: string) {
 		erroResposta = texto;
-		clearTimeout(relogioDoErro);
-		relogioDoErro = setTimeout(() => (erroResposta = ''), 2000);
 		rolarParaOFim();
 	}
 
@@ -410,6 +408,7 @@
 		apagarConversa(persona.id, conversaId);
 		mensagens = [];
 		parcial = '';
+		erroResposta = '';
 		conversaId = '';
 		cortada = false;
 		atualizarLista();
@@ -648,7 +647,6 @@
 		respondendo = true;
 		parcial = '';
 		erroResposta = '';
-		clearTimeout(relogioDoErro);
 		ultimaPergunta = texto;
 		try {
 			// Antes de gastar a grátis, confere o uso na conta: outro
@@ -1589,7 +1587,7 @@
 	}
 	.boas-vindas p {
 		margin: 10px 0 0;
-		font-size: 17px;
+		font-size: calc(17px * var(--escala-leitura, 1));
 		line-height: 1.6;
 		color: var(--texto-suave);
 	}
@@ -1616,7 +1614,7 @@
 		border: 1px solid rgb(from var(--metal) r g b / 0.4);
 		border-radius: 10px;
 		background: var(--superficie);
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		line-height: 1.5;
 	}
 	.balcao p,
@@ -1643,7 +1641,7 @@
 		border-left: 3px solid var(--metal);
 		border-radius: 10px;
 		background: var(--superficie-alta);
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		line-height: 1.5;
 	}
 	.link-citacao,

@@ -501,7 +501,8 @@ vitoriana dele, tratando o leitor por "tu".
   botão que tinha o foco, o foco vai para a âncora da aba, e o próximo Tab
   recomeça pelo primeiro controle da tela.
 - Apagar o áudio baixado (um livro, uma categoria ou tudo) pede confirmação, e
-  o editor de nota não fecha com um toque fora dele.
+  o editor de nota não fecha com um toque fora dele. Nele, Esc volta às ações
+  da folha e guarda o rascunho enquanto ela estiver aberta.
 - Falha de carga traz "Tentar de novo" onde aconteceu, inclusive nos cartões da
   Hoje. Os textos passam por `lerAsset` (`lib/dados/ler_asset.dart`), porque o
   cache do Flutter guardaria a falha.
@@ -510,7 +511,25 @@ vitoriana dele, tratando o leitor por "tu".
   pessoa fechar no X, porque achar a ação pelo leitor leva mais tempo (WCAG
   2.2.1). Esse aviso fecha ao trocar de aba ou abrir outra tela por cima;
   diálogos, folhas e voltar de uma tela não o fecham. Os avisos sem ação
-  fecham sozinhos sempre.
+  fecham sozinhos sempre. No SvelteKit, o navegador não conta se há leitor de
+  tela: o aviso espera o X quando o último clique veio sem ponteiro (teclado ou
+  leitor), e fecha em 8 s quando veio de toque ou mouse (`fecharDepois` em
+  `sveltekit/src/lib/aviso.ts`).
+- No SvelteKit, versículo, texto do devocional e parágrafo da Biblioteca são
+  texto para o leitor de tela, não botão: quem usa teclado ou leitor abre as
+  ações por um botão próprio ("Ações de João 3:16"), que na Bíblia é o número
+  do versículo. O toque em qualquer ponto do texto continua valendo.
+- No SvelteKit, todo diálogo é um `<dialog>` aberto com `showModal()` e todo
+  menu fecha com toque fora ou Esc, pelos attachments de
+  `sveltekit/src/lib/dialogo.ts`. Os portões da conta (consentimento,
+  lembretes, boas-vindas e plano do ano) só saem pelos botões, e o do
+  consentimento recolhe enquanto a política de privacidade está aberta.
+- No SvelteKit, mudar os livros ou os dias de um plano com progresso pede
+  confirmação antes de zerar, e no compartilhado o diálogo diz quantos
+  participantes perdem o progresso.
+- No SvelteKit, o erro da resposta no chat fica na tela com "Tentar de novo"
+  até a pessoa tentar outra vez ou enviar outra mensagem, e o tamanho de letra
+  dos ajustes vale também para as mensagens e para as Notas.
 - O botão de marcar o dia anuncia o estado ("marcado" quando lido) junto do
   texto visível, num nó só.
 - Leitor de tela na web: a árvore de semântica do Flutter liga na abertura

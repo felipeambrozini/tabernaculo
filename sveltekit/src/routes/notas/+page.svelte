@@ -24,9 +24,10 @@
 		type Destaque,
 		type Marcacao
 	} from '#lib/estado.ts';
-	import { observarUsuario } from '#lib/conta.ts';
+	import { consentimentoDaNuvem, observarUsuario } from '#lib/conta.ts';
 	import { abrirFolhaDeEntrar } from '#lib/entrar.ts';
 	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
+	import { fecharAoSair, modal } from '#lib/dialogo.ts';
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
 
@@ -68,6 +69,9 @@
 	let aoConfirmarDialogo: (() => void) | null = null;
 	let editando = $state<{ referencia: string; nota: string; salvar: (nota: string) => void } | null>(null);
 	let importando = $state(false);
+	let dialogoEditar = $state<HTMLDialogElement | null>(null);
+	let dialogoImportar = $state<HTMLDialogElement | null>(null);
+	let erroImportar = $state('');
 	let textoImportar = $state('');
 
 	$effect(() => {
@@ -160,30 +164,37 @@
 		return todasMarcacoes.length > 0 || diasLidos().length > 0;
 	});
 
-	// Texto de trás de cada cartão, sob demanda como no Flutter.
+	// Texto de trás de cada cartão, sob demanda como no Flutter. A carga
+	// sai de um efeito: pedida pelo template, ela gravaria estado durante
+	// o desenho, o que o Svelte recusa, e o cartão ficava sem texto.
+	const pedidos = new Set<string>();
 	async function carregarTexto(chave: string, buscar: () => Promise<string>) {
-		if (chave in textos) return;
-		textos = { ...textos, [chave]: '' };
+		if (pedidos.has(chave)) return;
+		pedidos.add(chave);
 		try {
-			textos = { ...textos, [chave]: await buscar() };
+			textos[chave] = await buscar();
 		} catch {
-			textos = { ...textos, [chave]: 'Não foi possível carregar este texto' };
+			pedidos.delete(chave);
+			textos[chave] = 'Não foi possível carregar este texto';
 		}
 	}
-	function textoMarcacao(m: Marcacao): string {
-		const chave = `m:${m.livro}/${m.capitulo}/${m.versiculo}`;
-		void carregarTexto(chave, async () => {
+	$effect(() => {
+		if (!logado) return;
+		for (const m of marcacoesFiltradas) carregarMarcacao(m);
+		for (const item of destaquesFiltrados) carregarDestaque(item.destaque);
+	});
+	const chaveMarcacao = (m: Marcacao) => `m:${m.livro}/${m.capitulo}/${m.versiculo}`;
+	const chaveDestaque = (d: Destaque) => `d:${d.slug}/${d.capitulo}/${d.paragrafo}`;
+	function carregarMarcacao(m: Marcacao) {
+		void carregarTexto(chaveMarcacao(m), async () => {
 			const dados = await buscarJson<{ versiculos: Record<string, string> }>(
 				`/dados/biblia/${m.livro}/${m.capitulo}.json`
 			);
 			return dados.versiculos[String(m.versiculo)] ?? '';
 		});
-		return textos[chave] ?? '';
 	}
-	function textoDestaque(item: ItemDestaque): string {
-		const d = item.destaque;
-		const chave = `d:${d.slug}/${d.capitulo}/${d.paragrafo}`;
-		void carregarTexto(chave, async () => {
+	function carregarDestaque(d: Destaque) {
+		void carregarTexto(chaveDestaque(d), async () => {
 			if (ehDevocional(d.slug)) {
 				const leitura = d.slug.slice('devocional_'.length);
 				const mes = Math.floor(d.capitulo / 100);
@@ -205,7 +216,6 @@
 			);
 			return dados.paragrafos?.[d.paragrafo] ?? '';
 		});
-		return textos[chave] ?? '';
 	}
 
 	function confirmar(tituloDialogo: string, texto: string, acao: string, aoConfirmar: () => void) {
@@ -222,8 +232,8 @@
 		confirmar(
 			'Remover dos favoritos?',
 			m.nota.trim()
-				? `${referencia} e a anotação serão removidos. Essa ação não pode ser desfeita.`
-				: `${referencia} será removido dos favoritos. Essa ação não pode ser desfeita.`,
+				? `${referencia} e a anotação serão removidos.`
+				: `${referencia} será removido dos favoritos.`,
 			'Remover',
 			() => {
 				removerMarcacao(m);
@@ -244,8 +254,8 @@
 		confirmar(
 			'Remover dos favoritos?',
 			d.nota.trim()
-				? `${item.referencia} e a anotação serão removidos. Essa ação não pode ser desfeita.`
-				: `${item.referencia} será removido dos favoritos. Essa ação não pode ser desfeita.`,
+				? `${item.referencia} e a anotação serão removidos.`
+				: `${item.referencia} será removido dos favoritos.`,
 			'Remover',
 			() => {
 				removerDestaque(d);
@@ -288,12 +298,13 @@
 		menuAberto = false;
 		importando = true;
 		textoImportar = '';
+		erroImportar = '';
 	}
 	function confirmarImportar() {
 		if (!textoImportar.trim()) return;
 		try {
 			const resultado = importarCopia(textoImportar);
-			importando = false;
+			dialogoImportar?.close();
 			versao++;
 			mostrarAviso(
 				resultado.marcacoes === 0 && resultado.dias === 0
@@ -301,7 +312,8 @@
 					: `Importado: ${resultado.marcacoes} favoritos, ${resultado.dias} dias de leitura`
 			);
 		} catch {
-			mostrarErro('Cópia não reconhecida. Verifique se colou o texto inteiro exportado e tente de novo.');
+			// No próprio diálogo: o aviso comum ficaria atrás dele.
+			erroImportar = 'Cópia não reconhecida. Verifique se colou o texto inteiro exportado e tente de novo.';
 		}
 	}
 
@@ -332,7 +344,7 @@
 
 <Barra {titulo} voltar={voltar}>
 	{#if logado}
-		<span class="menu-copia">
+		<span class="menu-copia" {@attach menuAberto && fecharAoSair(() => (menuAberto = false))}>
 			<button
 				class="icone-acao"
 				type="button"
@@ -383,8 +395,12 @@
 		{#if temOQuePerder}
 			<section class="aviso-perda" role="note">
 				<p>
-					Favoritos, notas e progresso vivem neste navegador, que pode limpar o armazenamento sem
-					aviso. Guarde uma cópia de segurança.
+					{#if consentimentoDaNuvem()}
+						Seus favoritos e notas também ficam na sua conta
+					{:else}
+						Favoritos, notas e progresso vivem neste navegador, que pode limpar o armazenamento sem
+						aviso. Guarde uma cópia de segurança.
+					{/if}
 				</p>
 				<button class="botao-quieto" type="button" onclick={exportar}>Exportar cópia</button>
 			</section>
@@ -440,7 +456,7 @@
 						<Icone nome="trash" tamanho={20} />
 					</button>
 				</div>
-				<p class="texto-marcado">{textoMarcacao(m)}</p>
+				<p class="texto-marcado">{textos[chaveMarcacao(m)] ?? ''}</p>
 				{#if mostrarNota && m.nota.trim()}<p class="nota-texto">{m.nota}</p>{/if}
 			</li>
 		{/snippet}
@@ -478,7 +494,7 @@
 						<Icone nome="trash" tamanho={20} />
 					</button>
 				</div>
-				<p class="texto-marcado clamp">{textoDestaque(item)}</p>
+				<p class="texto-marcado clamp">{textos[chaveDestaque(item.destaque)] ?? ''}</p>
 				{#if mostrarNota && item.destaque.nota.trim()}<p class="nota-texto">{item.destaque.nota}</p>{/if}
 			</li>
 		{/snippet}
@@ -538,18 +554,24 @@
 </dialog>
 
 {#if editando}
-	<dialog class="dialogo" open aria-labelledby="editar-titulo">
+	<dialog
+		class="dialogo"
+		{@attach modal}
+		bind:this={dialogoEditar}
+		aria-labelledby="editar-titulo"
+		onclose={() => (editando = null)}
+	>
 		<h2 id="editar-titulo">{editando.referencia}</h2>
 		<label class="rotulo-campo" for="nota-editada">Sua anotação</label>
 		<textarea id="nota-editada" class="campo" rows="4" bind:value={editando.nota}></textarea>
 		<div class="dialogo-acoes">
-			<button class="botao-quieto" type="button" onclick={() => (editando = null)}>Cancelar</button>
+			<button class="botao-quieto" type="button" onclick={() => dialogoEditar?.close()}>Cancelar</button>
 			<button
 				class="botao botao-primario"
 				type="button"
 				onclick={() => {
 					editando?.salvar(editando.nota);
-					editando = null;
+					dialogoEditar?.close();
 				}}
 			>
 				Salvar
@@ -559,13 +581,20 @@
 {/if}
 
 {#if importando}
-	<dialog class="dialogo" open aria-labelledby="importar-titulo">
+	<dialog
+		class="dialogo"
+		{@attach modal}
+		bind:this={dialogoImportar}
+		aria-labelledby="importar-titulo"
+		onclose={() => (importando = false)}
+	>
 		<h2 id="importar-titulo">Importar cópia</h2>
 		<p>Cole aqui o texto exportado. Nada é apagado: a cópia se junta ao que já está no aparelho.</p>
 		<label class="rotulo-campo" for="texto-importar">Texto exportado</label>
 		<textarea id="texto-importar" class="campo" rows="6" bind:value={textoImportar}></textarea>
+		{#if erroImportar}<p class="erro-importar" role="alert">{erroImportar}</p>{/if}
 		<div class="dialogo-acoes">
-			<button class="botao-quieto" type="button" onclick={() => (importando = false)}>Cancelar</button>
+			<button class="botao-quieto" type="button" onclick={() => dialogoImportar?.close()}>Cancelar</button>
 			<button class="botao botao-primario" type="button" onclick={confirmarImportar}>Importar</button>
 		</div>
 	</dialog>
@@ -575,7 +604,8 @@
 	.abas-notas {
 		position: sticky;
 		top: 56px;
-		z-index: 9;
+		/* Abaixo da barra (9): o menu dela abre por cima das abas. */
+		z-index: 8;
 		display: flex;
 		justify-content: center;
 		background: var(--fundo);
@@ -598,6 +628,7 @@
 		box-shadow: inset 0 -2px 0 var(--metal);
 	}
 	.notas { padding-top: 12px; }
+	.erro-importar { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--carmim); }
 	.aviso-perda {
 		display: flex;
 		align-items: center;
@@ -638,8 +669,12 @@
 	.nota { padding: 12px 8px 12px 16px; }
 	.nota-topo { display: flex; align-items: center; gap: 4px; }
 	.referencia {
+		display: flex;
 		flex: 1;
+		flex-direction: column;
+		justify-content: center;
 		min-width: 0;
+		min-height: 48px;
 		font-size: 14px;
 		font-weight: 600;
 		line-height: 1.35;
@@ -666,7 +701,7 @@
 	}
 	.icone-acao:hover { background: rgb(from var(--metal) r g b / 0.05); }
 	.icone-acao:active { background: rgb(from var(--metal) r g b / 0.16); }
-	.texto-marcado { margin: 4px 8px 0 0; font-size: 15px; line-height: 1.55; }
+	.texto-marcado { margin: 4px 8px 0 0; font-size: calc(15px * var(--escala-leitura, 1)); line-height: 1.55; }
 	.texto-marcado.clamp {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -680,7 +715,7 @@
 		border-left: 3px solid var(--metal);
 		border-radius: 10px;
 		background: var(--superficie-alta);
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		font-style: italic;
 		line-height: 1.55;
 	}

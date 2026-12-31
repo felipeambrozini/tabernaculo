@@ -430,17 +430,12 @@
 		<Player caminho={caminhoAudio} titulo={tituloAudio} />
 		<div
 			class={['texto', 'texto-acionavel', { favoritado: Boolean(destaque) }]}
-			role="button"
-			tabindex="0"
-			aria-label="Ações de {tituloCartao}"
+			role="presentation"
 			onclick={() => abrirAcoes(tituloCartao, leitura, dados, tituloDaPromessa)}
-			onkeydown={(evento) => {
-				if (evento.key === 'Enter' || evento.key === ' ') {
-					evento.preventDefault();
-					abrirAcoes(tituloCartao, leitura, dados, tituloDaPromessa);
-				}
-			}}
 		>
+			<!-- O texto segue texto para o leitor de tela; teclado e leitor
+			     abrem as ações por este botão, e o clique sobe até o bloco. -->
+			<button class="so-leitor" type="button" aria-label="Ações de {tituloCartao}"></button>
 			{#each blocosDeTexto(dados.devocional) as bloco}
 				<p class={{ estrofe: bloco.estrofe }}>{bloco.texto}</p>
 			{/each}
@@ -766,7 +761,7 @@
 		margin-left: 0;
 	}
 	.epigrafe-texto {
-		font-size: 17px;
+		font-size: calc(17px * var(--escala-leitura, 1));
 		font-style: italic;
 		line-height: 1.7;
 		color: var(--metal-claro);
@@ -875,7 +870,7 @@
 	}
 	.comentario p {
 		margin: 0 0 12px;
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		font-style: italic;
 		line-height: 1.6;
 		white-space: pre-line;
@@ -896,7 +891,7 @@
 		text-decoration: underline;
 	}
 	.numero-versiculo {
-		font-size: 12px;
+		font-size: calc(12px * var(--escala-rotulo));
 		font-weight: 700;
 		color: var(--metal);
 	}
@@ -911,6 +906,11 @@
 			transition: none;
 		}
 	}
+	.texto-acionavel:has(> .so-leitor:focus-visible) {
+		outline: 2px solid var(--metal);
+		outline-offset: 2px;
+	}
 	.texto-acionavel {
+		position: relative;
 		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1), box-shadow 200ms cubic-bezier(0.33, 1, 0.68, 1); cursor: pointer; }
 </style>

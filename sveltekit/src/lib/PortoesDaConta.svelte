@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { base } from '#lib/base.ts';
 	import {
 		agendarSincronizacao,
@@ -17,6 +18,7 @@
 		planoAnualDoAno,
 		temEscolhaDoPlanoAnual
 	} from '#lib/estado.ts';
+	import { modalSemSaida } from '#lib/dialogo.ts';
 	import Icone from '#lib/Icone.svelte';
 	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
 	import { goto } from '$app/navigation';
@@ -124,6 +126,10 @@
 		};
 	});
 
+	// O link da política sai de dentro do consentimento: nela o diálogo
+	// recolhe para dar para ler, e volta ao sair da página.
+	const lendoPolitica = $derived(page.url.pathname.replace(/\/$/, '') === `${base}/privacidade`);
+
 	async function concordar() {
 		if (!usuario || ocupado) return;
 		ocupado = true;
@@ -163,138 +169,125 @@
 	}
 </script>
 
-{#if !verificando && pedindoConsentimento}
-	<div class="veu" role="presentation">
-		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="consentimento-titulo">
-			<h2 id="consentimento-titulo">Seus dados na nuvem</h2>
-			<p>
-				Favoritos, anotações, dias de leitura e conversas do chat falam da sua fé, e a lei os
-				trata como dados pessoais sensíveis.
-			</p>
-			<p>
-				Com a sua conta, eles ficam guardados na nuvem do aplicativo (Firebase, do Google, que
-				pode usar servidores fora do Brasil), só para sincronizar entre os seus aparelhos. Nada
-				disso é vendido nem usado para anúncio. Ao concordar, você consente com esse uso.
-			</p>
-			<p>
-				Você pode retirar o consentimento quando quiser, apagando a cópia da nuvem no seu perfil,
-				aberto pelo seu avatar na Hoje.
-			</p>
-			<a class="link" href="{base}/privacidade">Ler a política de privacidade</a>
-			<div class="acoes">
-				<button class="botao-quieto" type="button" disabled={ocupado} onclick={recusar}>
-					Sair da conta
-				</button>
-				<button class="botao botao-primario" type="button" disabled={ocupado} onclick={concordar}>
-					Concordar
-				</button>
-			</div>
+{#if !verificando && pedindoConsentimento && !lendoPolitica}
+	<dialog class="dialogo" role="alertdialog" {@attach modalSemSaida} aria-labelledby="consentimento-titulo">
+		<!-- svelte-ignore a11y_autofocus -->
+		<h2 tabindex="-1" autofocus id="consentimento-titulo">Seus dados na nuvem</h2>
+		<p>
+			Favoritos, anotações, dias de leitura e conversas do chat falam da sua fé, e a lei os
+			trata como dados pessoais sensíveis.
+		</p>
+		<p>
+			Com a sua conta, eles ficam guardados na nuvem do aplicativo (Firebase, do Google, que
+			pode usar servidores fora do Brasil), só para sincronizar entre os seus aparelhos. Nada
+			disso é vendido nem usado para anúncio. Ao concordar, você consente com esse uso.
+		</p>
+		<p>
+			Você pode retirar o consentimento quando quiser, apagando a cópia da nuvem no seu perfil,
+			aberto pelo seu avatar na Hoje.
+		</p>
+		<a class="link" href="{base}/privacidade">Ler a política de privacidade</a>
+		<div class="acoes">
+			<button class="botao-quieto" type="button" disabled={ocupado} onclick={recusar}>
+				Sair da conta
+			</button>
+			<button class="botao botao-primario" type="button" disabled={ocupado} onclick={concordar}>
+				Concordar
+			</button>
 		</div>
-	</div>
-{:else if !verificando && pedindoNotificacoes}
-	<div class="veu" role="presentation">
-		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="notificacoes-titulo">
-			<h2 id="notificacoes-titulo">Seus lembretes</h2>
-			<p>
-				Sua conta tem os lembretes ligados, com os horários que você configurou. Ative as
-				notificações para recebê-los neste aparelho também.
-			</p>
-			<div class="acoes">
-				<button
-					class="botao-quieto"
-					type="button"
-					disabled={ocupado}
-					onclick={() => (pedindoNotificacoes = false)}
-				>
-					Agora não
-				</button>
-				<button
-					class="botao botao-primario"
-					type="button"
-					disabled={ocupado}
-					onclick={ativarNotificacoes}
-				>
-					Ativar notificações
-				</button>
-			</div>
+	</dialog>
+{:else if !verificando && !pedindoConsentimento && pedindoNotificacoes}
+	<dialog class="dialogo" role="alertdialog" {@attach modalSemSaida} aria-labelledby="notificacoes-titulo">
+		<!-- svelte-ignore a11y_autofocus -->
+		<h2 tabindex="-1" autofocus id="notificacoes-titulo">Seus lembretes</h2>
+		<p>
+			Sua conta tem os lembretes ligados, com os horários que você configurou. Ative as
+			notificações para recebê-los neste aparelho também.
+		</p>
+		<div class="acoes">
+			<button
+				class="botao-quieto"
+				type="button"
+				disabled={ocupado}
+				onclick={() => (pedindoNotificacoes = false)}
+			>
+				Agora não
+			</button>
+			<button
+				class="botao botao-primario"
+				type="button"
+				disabled={ocupado}
+				onclick={ativarNotificacoes}
+			>
+				Ativar notificações
+			</button>
 		</div>
-	</div>
+	</dialog>
 {:else if !verificando && mostrandoBoasVindas}
-	<div class="veu" role="presentation">
-		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="boas-vindas-titulo">
-			<h2 id="boas-vindas-titulo">Boas-vindas ao Tabernáculo</h2>
-			<p>
-				Sua conta já vem com o plano "A Vida de Jesus em 30 dias": os quatro evangelhos em
-				harmonia, um trecho por dia.
-			</p>
-			<p>
-				Você o encontra na aba Plano, em Meus Planos. Ele é fixo: não pode ser alterado nem
-				excluído.
-			</p>
-			<div class="acoes">
-				{#if noPlanoDoLink}
-					<button class="botao botao-primario" type="button" onclick={() => fecharBoasVindas(false)}>
-						Entendi
-					</button>
-				{:else}
-					<button class="botao-quieto" type="button" onclick={() => fecharBoasVindas(false)}>
-						Depois
-					</button>
-					<button class="botao botao-primario" type="button" onclick={() => fecharBoasVindas(true)}>
-						Ver o plano
-					</button>
-				{/if}
-			</div>
-		</div>
-	</div>
-{:else if !verificando && escolhendoPlano}
-	<div class="veu" role="presentation">
-		<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="plano-titulo">
-			<h2 id="plano-titulo">Seu plano de leitura de {ano}</h2>
-			<p>
-				Sua conta vem com três planos para ler a Bíblia inteira em um ano. Escolha o seu: ele
-				aparece na Hoje e na aba Plano e fica valendo até 31 de dezembro.
-			</p>
-			<div class="opcoes">
-				{#each planosAnuais as plano (plano.chave)}
-					<button
-						class={{ opcao: true, selecionada: escolhido === plano.chave }}
-						type="button"
-						aria-pressed={escolhido === plano.chave}
-						onclick={() => (escolhido = plano.chave)}
-					>
-						<MarcaDeLido lido={escolhido === plano.chave} tamanho={20} />
-						<span>
-							<strong>{plano.titulo}</strong>
-							<small>{plano.descricao}</small>
-						</span>
-					</button>
-				{/each}
-			</div>
-			<p class="nota">
-				Em 1º de janeiro o app pergunta de novo qual plano você vai fazer no ano que começa.
-			</p>
-			<div class="acoes">
-				<button class="botao botao-primario" type="button" onclick={confirmarPlano}>
-					Escolher este
+	<dialog class="dialogo" role="alertdialog" {@attach modalSemSaida} aria-labelledby="boas-vindas-titulo">
+		<!-- svelte-ignore a11y_autofocus -->
+		<h2 tabindex="-1" autofocus id="boas-vindas-titulo">Boas-vindas ao Tabernáculo</h2>
+		<p>
+			Sua conta já vem com o plano "A Vida de Jesus em 30 dias": os quatro evangelhos em
+			harmonia, um trecho por dia.
+		</p>
+		<p>
+			Você o encontra na aba Plano, em Meus Planos. Ele é fixo: não pode ser alterado nem
+			excluído.
+		</p>
+		<div class="acoes">
+			{#if noPlanoDoLink}
+				<button class="botao botao-primario" type="button" onclick={() => fecharBoasVindas(false)}>
+					Entendi
 				</button>
-			</div>
+			{:else}
+				<button class="botao-quieto" type="button" onclick={() => fecharBoasVindas(false)}>
+					Depois
+				</button>
+				<button class="botao botao-primario" type="button" onclick={() => fecharBoasVindas(true)}>
+					Ver o plano
+				</button>
+			{/if}
 		</div>
-	</div>
+	</dialog>
+{:else if !verificando && escolhendoPlano}
+	<dialog class="dialogo" role="alertdialog" {@attach modalSemSaida} aria-labelledby="plano-titulo">
+		<!-- svelte-ignore a11y_autofocus -->
+		<h2 tabindex="-1" autofocus id="plano-titulo">Seu plano de leitura de {ano}</h2>
+		<p>
+			Sua conta vem com três planos para ler a Bíblia inteira em um ano. Escolha o seu: ele
+			aparece na Hoje e na aba Plano e fica valendo até 31 de dezembro.
+		</p>
+		<div class="opcoes">
+			{#each planosAnuais as plano (plano.chave)}
+				<button
+					class={{ opcao: true, selecionada: escolhido === plano.chave }}
+					type="button"
+					aria-pressed={escolhido === plano.chave}
+					onclick={() => (escolhido = plano.chave)}
+				>
+					<MarcaDeLido lido={escolhido === plano.chave} tamanho={20} />
+					<span>
+						<strong>{plano.titulo}</strong>
+						<small>{plano.descricao}</small>
+					</span>
+				</button>
+			{/each}
+		</div>
+		<p class="nota">
+			Em 1º de janeiro o app pergunta de novo qual plano você vai fazer no ano que começa.
+		</p>
+		<div class="acoes">
+			<button class="botao botao-primario" type="button" onclick={confirmarPlano}>
+				Escolher este
+			</button>
+		</div>
+	</dialog>
 {/if}
 
 <style>
-	.veu {
-		position: fixed;
-		inset: 0;
-		z-index: 100;
-		display: grid;
-		place-items: center;
-		padding: 20px;
-		background: rgb(0 0 0 / 0.55);
-	}
 	.dialogo {
-		width: min(100%, 560px);
+		width: min(calc(100% - 40px), 560px);
 		max-height: calc(100dvh - 40px);
 		overflow: auto;
 		padding: 24px;
@@ -304,6 +297,8 @@
 		color: var(--texto);
 		box-shadow: 0 18px 50px var(--sombra);
 	}
+	.dialogo::backdrop { background: rgb(0 0 0 / 0.55); }
+	.dialogo h2:focus { outline: none; }
 	.dialogo h2 {
 		margin: 0 0 16px;
 		font-family: Cinzel, serif;

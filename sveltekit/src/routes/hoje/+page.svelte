@@ -740,7 +740,7 @@
 				{@render epigrafe(paresDestaque)}
 				<p class="trecho" in:troca>{textoCorrido(leituraDestaque.devocional)}</p>
 				<div class="ler-tudo">
-					<a class="botao-quieto" href="{base}/devocional?leitura={periodoDestaque}">
+					<a class="botao-quieto" href="{base}/devocional?leitura={periodoDestaque}&livro=manha-e-noite">
 						<Icone nome="arrowRight" tamanho={16} />
 						Ler tudo
 					</a>
@@ -1109,7 +1109,7 @@
 		margin-top: 0;
 	}
 	.epigrafe-texto {
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		font-style: italic;
 		line-height: 1.6;
 		color: var(--metal-claro);
@@ -1126,7 +1126,7 @@
 	}
 	.trecho {
 		margin: 0;
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		line-height: 1.6;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;

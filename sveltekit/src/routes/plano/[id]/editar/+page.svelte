@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { mostrarErro } from '#lib/aviso.ts';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -16,6 +17,7 @@
 		tituloDoPlanoDaSemana,
 		tituloDoPlanoGenesisApocalipse
 	} from '#lib/planos.ts';
+	import DialogoDeConfirmacao from '../../DialogoDeConfirmacao.svelte';
 	import FormularioDePlano, { type DadosDoFormulario } from '../../FormularioDePlano.svelte';
 
 	// Editar plano (editar_plano.dart) como tela/rota completa: mesmos
@@ -25,7 +27,6 @@
 	const id = $derived(page.params.id ?? '');
 	let plano = $state<PlanoDoUsuario | null>(null);
 	let carregando = $state(true);
-	let erro = $state('');
 
 	let logado = $state(false);
 	let uid = $state('');
@@ -66,7 +67,16 @@
 		Boolean(plano && (!plano.compartilhado || !plano.criadoPor || plano.criadoPor === uid))
 	);
 
-	async function salvar(dados: DadosDoFormulario) {
+	// Mudar livros ou dias zera o progresso, no compartilhado o de todos:
+	// com algo a perder, confirma antes.
+	let aConfirmar = $state<DadosDoFormulario | null>(null);
+	const participantes = $derived(plano?.compartilhado ? plano.outrosParticipantes + 1 : 1);
+	const mudouODiaADiaDe = (atual: PlanoDoUsuario, dados: DadosDoFormulario) =>
+		dados.dias !== atual.dias ||
+		dados.livros.length !== atual.livros.length ||
+		dados.livros.some((slug, i) => slug !== atual.livros[i]);
+
+	async function salvar(dados: DadosDoFormulario, confirmado = false) {
 		const atual = plano;
 		if (!atual || !podeEditarPlano(atual) || !souCriador) return;
 		const novoTitulo = dados.titulo || atual.titulo;
@@ -80,13 +90,16 @@
 			reservados.includes(novoTitulo) &&
 			atual.titulo !== novoTitulo
 		) {
-			erro = `Título reservado para ${novoTitulo}`;
+			mostrarErro(`Título reservado para ${novoTitulo}`);
 			return;
 		}
-		const mudouODiaADia =
-			dados.dias !== atual.dias ||
-			dados.livros.length !== atual.livros.length ||
-			dados.livros.some((slug, i) => slug !== atual.livros[i]);
+		const mudouODiaADia = mudouODiaADiaDe(atual, dados);
+		const temProgresso =
+			participantes > 1 || Boolean(copiaPlanosLocal().planos_lidos[atual.id]?.length);
+		if (mudouODiaADia && temProgresso && !confirmado) {
+			aConfirmar = dados;
+			return;
+		}
 		const atualizado: PlanoDoUsuario = {
 			...atual,
 			titulo: novoTitulo,
@@ -113,7 +126,7 @@
 					mudouODiaADia
 				});
 			} catch {
-				erro = 'Não foi possível salvar as mudanças. Verifique a conexão e tente de novo.';
+				mostrarErro('Não foi possível salvar as mudanças. Verifique a conexão e tente de novo.');
 				return;
 			}
 		}
@@ -179,7 +192,6 @@
 	</div>
 {:else}
 	<div class="pagina">
-		{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 		<FormularioDePlano
 			origem={origemDoPlano(plano)}
 			inicial={{
@@ -192,17 +204,31 @@
 			rotuloSalvar="Salvar"
 			comPrevia={false}
 			compartilhado={plano.compartilhado}
-			aoSalvar={salvar}
+			aoSalvar={(dados) => salvar(dados)}
 		/>
 	</div>
 {/if}
+
+<DialogoDeConfirmacao
+	aberto={aConfirmar !== null}
+	titulo="Mudar e reiniciar o plano?"
+	conteudo={participantes > 1
+		? `O plano tem ${participantes} participantes, e o progresso de todos volta a zero. Essa ação não pode ser desfeita.`
+		: 'Seu progresso neste plano volta a zero. Essa ação não pode ser desfeita.'}
+	rotuloDaAcao="Mudar e reiniciar"
+	aoConfirmar={() => {
+		const dados = aConfirmar;
+		aConfirmar = null;
+		if (dados) void salvar(dados, true);
+	}}
+	aoCancelar={() => (aConfirmar = null)}
+/>
 
 <style>
 	.pagina {
 		padding: 12px 16px 112px;
 	}
-	.erro-entrar,
-	.erro {
+	.erro-entrar {
 		margin: 0 0 12px;
 		font-size: 14px;
 		color: var(--carmim);

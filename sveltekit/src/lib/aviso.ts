@@ -7,6 +7,37 @@ export const duracaoDeAviso = 3000;
 export const duracaoDeErro = 8000;
 export const duracaoDeAvisoAutomatico = 8000;
 
+// Quem age por teclado ou leitor de tela leva mais tempo para chegar ao
+// "Desfazer" (WCAG 2.2.1). O navegador não conta que há leitor de tela,
+// mas o clique dele e o do teclado chegam sem ponteiro de verdade: vale
+// o último clique da pessoa.
+let semPonteiro = false;
+export function cliqueSemPonteiro(evento: Pick<PointerEvent, 'detail' | 'buttons' | 'pointerType'>): boolean {
+	// O TalkBack manda um clique "de toque" ainda com o botão apertado.
+	if (evento.pointerType) return evento.buttons === 1;
+	return evento.detail === 0;
+}
+if (typeof window !== 'undefined') {
+	window.addEventListener(
+		'click',
+		(evento) => {
+			if (evento.isTrusted) semPonteiro = cliqueSemPonteiro(evento as PointerEvent);
+		},
+		true
+	);
+}
+export function acessoSemPonteiro(): boolean {
+	return semPonteiro;
+}
+
+/** Fecha o aviso com ação no prazo; sem ponteiro, ele espera o X. */
+export function fecharDepois(
+	fechar: () => void,
+	prazo = duracaoDeAvisoAutomatico
+): ReturnType<typeof setTimeout> | undefined {
+	return semPonteiro ? undefined : setTimeout(fechar, prazo);
+}
+
 export type Aviso = {
 	id: number;
 	texto: string;

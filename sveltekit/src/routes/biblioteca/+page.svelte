@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { base } from '#lib/base.ts';
 	import { catalogo, catalogoExtras, normalizar } from '#lib/dados.ts';
+	import { abrirFolhaDeEntrar } from '#lib/entrar.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
 	import {
 		compartilharPlano,
@@ -351,7 +352,9 @@
 			<div class="cartao-entrar">
 				<h2>Entre para ver seus planos</h2>
 				<p>Os planos de leitura ficam guardados na sua conta. Entre para criar os seus.</p>
-				<a class="botao botao-primario" href="{base}/perfil">Entrar</a>
+				<button class="botao botao-primario" type="button" onclick={() => abrirFolhaDeEntrar()}>
+					Entrar
+				</button>
 			</div>
 		{:else}
 			<div class="cabeca-planos">

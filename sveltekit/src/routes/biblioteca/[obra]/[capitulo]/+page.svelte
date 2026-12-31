@@ -1,4 +1,6 @@
 <script lang="ts">
+	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
+	import { fecharDepois } from '#lib/aviso.ts';
 	import Barra from '#lib/Barra.svelte';
 	import Celebracao from '#lib/Celebracao.svelte';
 	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
@@ -251,6 +253,9 @@
 		void goto(rotaDoCapitulo(destino), { replaceState: deslizando });
 	}
 	$effect(() => {
+		// Outro capítulo: o aviso do anterior sai, mesmo se esperava o X.
+		void data.capitulo;
+		avisoDeslize = '';
 		try {
 			const cru = sessionStorage.getItem('tabernaculo:desfazer-capitulo');
 			if (!cru) return;
@@ -259,7 +264,7 @@
 			if (guardado.slug === slug && guardado.de && guardado.de !== data.capitulo) {
 				avisoDeslize = data.titulo;
 				desfazerPara = guardado.de;
-				const relogio = setTimeout(() => (avisoDeslize = ''), 6000);
+				const relogio = fecharDepois(() => (avisoDeslize = ''));
 				return () => clearTimeout(relogio);
 			}
 		} catch {
@@ -391,18 +396,17 @@
 						id="p{indice + 1}"
 						class={{ paragrafo: true, grifado: !!destaque, destino: paragrafoDestaque === indice + 1 }}
 						{@attach pulsoDaReferencia(paragrafoDestaque === indice + 1 ? paragrafoDestaque : null)}
-						role="button"
-						tabindex="0"
-						aria-label={destaque ? 'Opções do parágrafo favorito' : 'Opções do parágrafo'}
+						role="presentation"
 						onclick={() => abrirAcoes(indice)}
-						onkeydown={(evento) => {
-							if (evento.key === 'Enter' || evento.key === ' ') {
-								evento.preventDefault();
-								abrirAcoes(indice);
-							}
-						}}
 					>
 						<p>{paragrafo}</p>
+						<!-- O parágrafo segue texto para o leitor de tela; teclado e
+						     leitor abrem as ações por este botão, e o clique sobe. -->
+						<button
+							class="so-leitor"
+							type="button"
+							aria-label="{destaque ? 'Ações do parágrafo favorito' : 'Ações do parágrafo'} {indice + 1}"
+						></button>
 						{#if destaque?.nota}<p class="nota" in:altura>{destaque.nota}</p>{/if}
 					</div>
 				{/if}
@@ -474,16 +478,14 @@
 	</article>
 
 	{#if avisoDeslize}
-		<div class="aviso-deslize" role="status">
-			<span>{avisoDeslize}</span>
-			<button
-				type="button"
-				onclick={() => {
-					avisoDeslize = '';
-					void goto(rotaDoCapitulo(desfazerPara));
-				}}>Desfazer</button
-			>
-		</div>
+		<AvisoComDesfazer
+			texto={avisoDeslize}
+			aoAgir={() => {
+				avisoDeslize = '';
+				void goto(rotaDoCapitulo(desfazerPara));
+			}}
+			aoFechar={() => (avisoDeslize = '')}
+		/>
 	{/if}
 {/if}
 
@@ -605,6 +607,7 @@
 	   o texto não pular quando o favorito liga. */
 	.paragrafo {
 		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1), box-shadow 200ms cubic-bezier(0.33, 1, 0.68, 1);
+		position: relative;
 		margin: 0 0 12px;
 		padding: 4px 4px 4px 10px;
 		border-left: 3px solid transparent;
@@ -613,7 +616,7 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 	.paragrafo:hover { background: rgb(from var(--metal) r g b / 0.04); }
-	.paragrafo:focus-visible {
+	.paragrafo:has(> .so-leitor:focus-visible) {
 		outline: 2px solid var(--metal);
 		outline-offset: 2px;
 	}
@@ -693,42 +696,6 @@
 	.chevron-capitulo.desligado {
 		color: var(--texto);
 		opacity: 0.38;
-	}
-
-	/* Aviso do deslize com Desfazer, sobre a barra de abas. */
-	.aviso-deslize {
-		position: fixed;
-		left: 16px;
-		right: 16px;
-		bottom: calc(88px + env(safe-area-inset-bottom));
-		z-index: 80;
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		max-width: 688px;
-		margin: 0 auto;
-		padding: 12px 16px;
-		border: 1px solid var(--borda);
-		border-radius: 12px;
-		background: var(--superficie-alta);
-		color: var(--texto);
-		font-size: 15px;
-	}
-	.aviso-deslize span {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.aviso-deslize button {
-		border: 0;
-		background: transparent;
-		color: var(--metal-claro);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-		padding: 8px;
 	}
 
 	.folha-confirmacao {

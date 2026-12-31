@@ -24,6 +24,8 @@
 		zerarDiasDoPlanoCompartilhado,
 		type PlanoCompartilhado
 	} from '#lib/conta.ts';
+	import { fecharDepois, mostrarAviso, mostrarErro } from '#lib/aviso.ts';
+	import { fecharAoSair } from '#lib/dialogo.ts';
 	import {
 		alternarDiaDoPlanoNaCopia,
 		blocosDoPlanoLongo,
@@ -76,7 +78,6 @@
 	let diasAbertos = $state<Record<number, boolean>>({});
 	let blocosAbertos = $state<Record<number, boolean>>({});
 	let indice = $state<IndiceDeDevocionais | null>(null);
-	let aviso = $state('');
 	let menuAberto = $state(false);
 	let logado = $state(false);
 	let uid = $state('');
@@ -224,7 +225,7 @@
 		if (minha && remoto.revisao != null && minha.revisao !== remoto.revisao) {
 			const recomecou = await alinharRevisaoDoPlano(remoto, minha).catch(() => false);
 			meusLidos = [];
-			if (recomecou) aviso = 'O plano mudou e seu progresso recomeçou';
+			if (recomecou) mostrarAviso('O plano mudou e seu progresso recomeçou');
 		}
 		const proxima = copiaPlanosLocal();
 		const indice = proxima.planos.findIndex((p) => p.id === remoto.id);
@@ -281,12 +282,14 @@
 			// A própria entrada no documento acompanha o toque
 			// (gravarDias do Flutter, arrayUnion/arrayRemove).
 			gravarDiaDoPlanoCompartilhado(plano.id, dia, lido).catch(() => {
-				aviso = 'Não foi possível guardar. Verifique a conexão e tente de novo.';
+				// O erro toma o lugar do Desfazer, que fica no mesmo canto.
+				avisoDesfazer = null;
+				mostrarErro('Não foi possível guardar. Verifique a conexão e tente de novo.');
 			});
 		}
 		avisoDesfazer = { dia, texto: lido ? 'Dia marcado como lido' : 'Dia desmarcado' };
 		clearTimeout(relogioDoDesfazer);
-		relogioDoDesfazer = setTimeout(() => (avisoDesfazer = null), 8000);
+		relogioDoDesfazer = fecharDepois(() => (avisoDesfazer = null));
 	}
 	function desfazerAlternancia() {
 		if (!plano || !avisoDesfazer) return;
@@ -309,9 +312,9 @@
 			await navigator.clipboard.writeText(
 				`${location.origin}${base}/plano/${encodeURIComponent(plano.id)}`
 			);
-			aviso = 'Link copiado';
+			mostrarAviso('Link copiado');
 		} catch {
-			aviso = 'Não foi possível copiar o link';
+			mostrarErro('Não foi possível copiar o link');
 		}
 	}
 
@@ -324,10 +327,11 @@
 				if (modo === 'sair') await sairDoPlanoCompartilhado(plano.id);
 				else await excluirPlanoCompartilhado(plano.id);
 			} catch {
-				aviso =
+				mostrarErro(
 					modo === 'sair'
 						? 'Não foi possível sair agora. Verifique a conexão e tente de novo.'
-						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.';
+						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.'
+				);
 				return;
 			}
 		}
@@ -345,7 +349,7 @@
 			try {
 				await zerarDiasDoPlanoCompartilhado(plano.id);
 			} catch {
-				aviso = 'Não foi possível guardar. Verifique a conexão e tente de novo.';
+				mostrarErro('Não foi possível guardar. Verifique a conexão e tente de novo.');
 				return;
 			}
 		}
@@ -369,7 +373,7 @@
 
 <Barra titulo={plano?.titulo ?? 'Plano'} voltar={daBiblioteca ? '/biblioteca' : '/meus-planos'}>
 	{#if plano && logado && !ehPlanoFixo(plano)}
-		<div class="menu-wrap">
+		<div class="menu-wrap" {@attach menuAberto && fecharAoSair(() => (menuAberto = false))}>
 			<button
 				class="icone-menu"
 				type="button"
@@ -542,7 +546,6 @@
 				Fazer de novo
 			</button>
 		{/if}
-		{#if aviso}<p class="aviso" role="status">{aviso}</p>{/if}
 
 		<section class="cartao cabecalho" aria-label="Resumo de {plano.titulo}">
 			<p class="livros-do-plano">{listaDosLivros(plano.livros, origem)}</p>
@@ -752,11 +755,6 @@
 	}
 	.fazer-de-novo {
 		margin-bottom: 10px;
-	}
-	.aviso {
-		margin: 0 0 10px;
-		font-size: 14px;
-		color: var(--metal-claro);
 	}
 	.cabecalho {
 		padding: 16px;

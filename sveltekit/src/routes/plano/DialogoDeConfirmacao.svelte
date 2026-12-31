@@ -34,7 +34,8 @@
 	class="dialogo"
 	aria-label={titulo}
 	onclose={() => {
-		if (aberto) aoCancelar();
+		// Um close atrasado não cancela o diálogo que já reabriu.
+		if (aberto && !dialogo?.open) aoCancelar();
 	}}
 >
 	<h2>{titulo}</h2>

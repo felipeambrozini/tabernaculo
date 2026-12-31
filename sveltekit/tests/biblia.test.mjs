@@ -8,10 +8,9 @@ const capitulo = await ler('../src/routes/biblia/[livro]/[capitulo]/+page.svelte
 test('tocar no texto do versículo abre a folha de ações, como no Flutter', () => {
 	// A linha inteira é o alvo (InkWell no Flutter): antes só o número
 	// respondia e tocar no texto não fazia nada.
-	assert.match(capitulo, /role="button"[\s\S]*?onclick=\{\(\) => selecionar\(numero\)\}/);
+	assert.match(capitulo, /role="presentation"[\s\S]*?onclick=\{\(\) => selecionar\(numero\)\}/);
 	assert.match(capitulo, /folhaAberta = true;/);
 	assert.match(capitulo, /<AcoesDeLeitura\s+bind:aberto=\{folhaAberta\}/);
-	assert.doesNotMatch(capitulo, /<button\s+class="numero"/);
 });
 
 test('toque longo abre a multi-seleção e o clique ao soltar não desfaz', () => {

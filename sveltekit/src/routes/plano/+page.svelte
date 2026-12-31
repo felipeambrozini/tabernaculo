@@ -7,6 +7,7 @@
 	import NumeroQueConta from '#lib/NumeroQueConta.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
+	import { fecharDepois } from '#lib/aviso.ts';
 	import { entrar, observarUsuario } from '#lib/conta.ts';
 	import { cronogramaDoPlano, planoAnualPorChave } from '#lib/dados.ts';
 	import { alternarDiaLido, chaveDeLeitura, diaFoiLido, planoAnualDoAno } from '#lib/estado.ts';
@@ -255,7 +256,7 @@
 		};
 		avisoDesfazer = { data, texto: estavaLido ? 'Dia desmarcado' : 'Dia marcado como lido' };
 		clearTimeout(relogioDoDesfazer);
-		relogioDoDesfazer = setTimeout(() => (avisoDesfazer = null), 8000);
+		relogioDoDesfazer = fecharDepois(() => (avisoDesfazer = null));
 	}
 	function desfazerAlternancia() {
 		if (!avisoDesfazer) return;
@@ -273,7 +274,7 @@
 			convite = { data, rotulo };
 			erroDoConvite = '';
 			clearTimeout(relogioDoConvite);
-			relogioDoConvite = setTimeout(() => (convite = null), 8000);
+			relogioDoConvite = fecharDepois(() => (convite = null));
 			return;
 		}
 		alternarComDesfazer(data);

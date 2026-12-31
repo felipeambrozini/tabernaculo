@@ -368,6 +368,7 @@
 				bind:value={termo}
 				oninput={aoDigitar}
 			/>
+			<span class="sufixos">
 			{#if termo}
 				<button class="sufixo" type="button" in:troca={{ x: 8, y: 0 }} aria-label="Limpar busca" title="Limpar busca" onclick={limpar}>
 					<Icone nome="xmark" tamanho={24} />
@@ -376,6 +377,7 @@
 			<button class="sufixo" type="submit" aria-label="Buscar" title="Buscar">
 				<Icone nome="arrowRight" tamanho={24} />
 			</button>
+			</span>
 		</div>
 	</form>
 
@@ -481,6 +483,9 @@
 	{:else if aba === 'biblioteca' && buscandoBiblio && !achadosBiblio.length}
 		<Esqueleto tipo="biblioteca" />
 	{:else if (aba === 'biblia' && (referencia || resultados.length || buscando)) || (aba === 'biblioteca' && (achadosBiblio.length || buscandoBiblio))}
+		<!-- Só a referência, sem nenhum versículo com o termo: o "Ir para"
+		     é a resposta, e "0 resultados" em cima dele o desmentia. -->
+		{#if !(aba === 'biblia' && referencia && !resultados.length && !buscando)}
 		<p class="contagem" aria-live="polite">
 			<span>
 				{#if aba === 'biblia'}
@@ -491,6 +496,7 @@
 			</span>
 			{#if buscando || buscandoBiblio}<span class="esqueleto" aria-label="Buscando"></span>{/if}
 		</p>
+		{/if}
 		{#if aba === 'biblioteca' && erros.biblioteca}
 			<p class="parcial" role="alert">
 				<span>Alguns livros não carregaram</span>
@@ -539,7 +545,7 @@
 		<div class="aviso-vazio">
 			<span class="icone-vazio" aria-hidden="true"><Icone nome="magnifyingGlassMinus" tamanho={44} /></span>
 			<h2>Nada encontrado</h2>
-			<p>{aba === 'biblioteca' ? `Nenhum livro com "${termoBuscado}"` : `Nenhum versículo com "${termoBuscado}"`}</p>
+			<p>{aba === 'biblioteca' ? `Nenhum trecho com "${termoBuscado}" nos livros` : `Nenhum versículo com "${termoBuscado}"`}</p>
 		</div>
 	{/if}
 </div>
@@ -611,7 +617,7 @@
 	.folha-temas { width:min(100%, 560px); margin:auto auto 0; border:0; border-radius:14px 14px 0 0; padding:12px 20px 24px; background:var(--superficie); color:var(--texto); }
 	.folha-temas::backdrop { background:rgb(0 0 0 / 0.54); }
 	.chips-folha { display:flex; flex-wrap:wrap; gap:8px; }
-	.chip-filtro { min-height:40px; padding:0 14px; border:1px solid var(--borda); border-radius:999px; background:transparent; color:var(--texto); font:inherit; font-size:14px; cursor:pointer; }
+	.chip-filtro { min-height:40px; padding:0 14px; border:1px solid var(--borda); border-radius:14px; background:transparent; color:var(--texto); font:inherit; font-size:14px; cursor:pointer; }
 	.chip-filtro[aria-pressed='true'] { background:var(--metal); border-color:var(--metal); color:var(--sobre-botao); font-weight:600; }
 	.parcial { display:flex; align-items:center; gap:12px; margin:0 0 8px; font-size:14px; }
 	.parcial span { flex:1; }
@@ -635,12 +641,17 @@
 		color: var(--texto-suave);
 		pointer-events: none;
 	}
+	/* Limpar e Buscar lado a lado sobre os 96px livres do campo. */
+	.sufixos {
+		position: absolute;
+		right: 0;
+		display: flex;
+	}
 	.sufixo {
 		display: grid;
 		place-items: center;
 		width: 48px;
 		height: 48px;
-		margin-left: -48px;
 		border: 0;
 		border-radius: 50%;
 		background: transparent;

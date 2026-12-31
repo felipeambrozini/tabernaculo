@@ -72,10 +72,6 @@
 		if (document.querySelector('dialog[open]')) return;
 		const alvo = evento.target as HTMLElement | null;
 		if (alvo?.closest('input, textarea, select, [contenteditable]')) return;
-		// Véu que não é <dialog> (consentimento, escolha de plano, folhas
-		// em div): o gesto é da tela de baixo e não pode recarregar por
-		// cima dele.
-		if (alvo?.closest('.veu, [role="alertdialog"], [aria-modal="true"]')) return;
 		// Rolagem interna (lista dentro de folha, régua, carrossel): quem
 		// rola é ela, mesmo com a página no topo.
 		for (let elemento = alvo; elemento && elemento !== document.body; elemento = elemento.parentElement) {
@@ -218,15 +214,6 @@
 	.arrastar.armado .lamparina,
 	.arrastar.recarregando .lamparina {
 		opacity: 1;
-	}
-
-	.so-leitor {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -2,7 +2,8 @@
 	import Icone from '#lib/Icone.svelte';
 
 	// Aviso curto com ação (mostrarAviso do Flutter): 8s na tela, com
-	// Desfazer a um toque; quem chama agenda o fechamento.
+	// Desfazer a um toque; quem chama agenda o fechamento com
+	// fecharDepois, que não fecha para teclado e leitor de tela.
 	let {
 		texto,
 		rotuloDaAcao = 'Desfazer',

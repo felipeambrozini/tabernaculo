@@ -22,9 +22,10 @@
 	import { observarUsuario } from '#lib/conta.ts';
 	import IntroducaoDeLivro from '#lib/IntroducaoDeLivro.svelte';
 	import BaixarAudioDoLivro from '#lib/BaixarAudioDoLivro.svelte';
+	import { faixaDoEndereco } from '#lib/faixa.ts';
 	import { nomeNaReferencia } from '#lib/referencias.ts';
 	import { compartilharCartao } from '#lib/cartao-imagem.ts';
-	import { mostrarAviso, mostrarErro, duracaoDeAvisoAutomatico } from '#lib/aviso.ts';
+	import { fecharDepois, mostrarAviso, mostrarErro, duracaoDeAvisoAutomatico } from '#lib/aviso.ts';
 	import { abrirFolhaDeEntrar } from '#lib/entrar.ts';
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
@@ -102,7 +103,7 @@
 	function mostrarAvisoDoDia(texto: string, rotulo: string, aoAgir: () => void) {
 		avisoDoDia = { texto, rotulo, aoAgir };
 		clearTimeout(relogioDoAvisoDoDia);
-		relogioDoAvisoDoDia = setTimeout(() => (avisoDoDia = null), 8000);
+		relogioDoAvisoDoDia = fecharDepois(() => (avisoDoDia = null));
 	}
 	function marcarDiaDoCronograma(chave: string) {
 		if (diaFoiLido(chave)) return;
@@ -157,8 +158,6 @@
 		nota = '';
 		comentarios = {};
 		comentariosCarregando = true;
-		versiculoDestaque = 0;
-		versiculoFinalDestaque = 0;
 		let vivo = true;
 		buscarJson<{ capitulos: Record<string, Record<string, string>> }>(
 			`/dados/biblia/comentarios/${slug}.json`
@@ -173,14 +172,19 @@
 				if (vivo) comentariosCarregando = false;
 			});
 		const parametros = new URLSearchParams(location.search);
-		const faixa = (parametros.get('v') ?? parametros.get('versiculos') ?? '').split('-').map(Number);
-		versiculoDestaque = faixa[0] || 0;
-		versiculoFinalDestaque = faixa[1] >= versiculoDestaque ? faixa[1] : versiculoDestaque;
+		// Só grava o destaque, nunca o lê aqui: ler o estado que o próprio
+		// efeito grava o dispara de novo, sem fim, e o leitor caía.
+		const faixa = faixaDoEndereco(parametros);
+		versiculoDestaque = faixa.de;
+		versiculoFinalDestaque = faixa.ate;
 		tocarAoAbrir = parametros.get('tocar') === '1';
 		registrarUltimaLeitura(data.livro.slug, data.capitulo);
 		atualizarMarcados();
-		if (versiculoDestaque) {
-			document.getElementById(`v${versiculoDestaque}`)?.scrollIntoView({ block: 'center' });
+		// No quadro seguinte, depois de a navegação devolver a rolagem ao topo.
+		if (faixa.de) {
+			requestAnimationFrame(() => {
+				if (vivo) document.getElementById(`v${faixa.de}`)?.scrollIntoView({ block: 'center' });
+			});
 		}
 		let cancelar: (() => void) | undefined;
 		observarUsuario((u) => {
@@ -309,11 +313,6 @@
 		evento.preventDefault();
 		if (!selecionados.size) selecionados = new Set([Number(numero)]);
 		ignorarCliqueAte = Date.now() + 700;
-	}
-	function teclaVersiculo(numero: string, evento: KeyboardEvent) {
-		if (evento.key !== 'Enter' && evento.key !== ' ') return;
-		evento.preventDefault();
-		selecionar(numero);
 	}
 	// Referência juntando vizinhos em faixa, como referenciaDeVersiculos
 	// do Flutter: 16, 17, 18 e 20 viram "João 3:16-18, 20".
@@ -717,12 +716,15 @@
 	</div>
 	{#if data.titulo}<p class="titulo-capitulo">{data.titulo}</p>{/if}
 
+	<p class="so-leitor" id="dica-de-selecao">Toque longo para selecionar vários</p>
 	<div class="versiculos">
 		{#each Object.entries(data.versiculos) as [numero, texto] (numero)}
 			<!-- A linha inteira é o alvo, como o InkWell do Flutter: tocar
 			     no texto abre a folha de ações; toque longo abre a
 			     multi-seleção e, dentro dela, o toque marca e desmarca.
-			     Antes só o número respondia, e o texto não fazia nada. -->
+			     O número é o botão de verdade: quem usa teclado ou leitor
+			     de tela chega às ações por ele, e o versículo segue sendo
+			     texto, que o leitor lê. O clique dele sobe até a linha. -->
 			<div
 				id="v{numero}"
 				class={{
@@ -733,14 +735,8 @@
 					selecionado: selecionados.has(Number(numero))
 				}}
 				{@attach pulsoDaReferencia(versiculoDestaque > 0 && Number(numero) >= versiculoDestaque && Number(numero) <= versiculoFinalDestaque ? `${versiculoDestaque}-${versiculoFinalDestaque}` : null)}
-				role="button"
-				tabindex="0"
-				aria-pressed={selecionados.size ? selecionados.has(Number(numero)) : undefined}
-				aria-label="{data.livro.nome} {data.capitulo}:{numero}{selecionados.size
-					? '. Toque para marcar ou desmarcar'
-					: '. Toque para as ações; toque longo para selecionar vários'}"
+				role="presentation"
 				onclick={() => selecionar(numero)}
-				onkeydown={(evento) => teclaVersiculo(numero, evento)}
 				onpointerdown={(evento) => comecarLongo(numero, evento)}
 				onpointermove={moverLongo}
 				onpointerup={cancelarLongo}
@@ -749,7 +745,13 @@
 				oncontextmenu={(evento) => menuLongo(numero, evento)}
 			>
 				<p class="texto-versiculo">
-					<span class="numero" aria-hidden="true">{numero}</span>{#if tempos[Number(numero) - 1]}<button
+					<button
+						type="button"
+						class="numero"
+						aria-pressed={selecionados.size ? selecionados.has(Number(numero)) : undefined}
+						aria-label="{selecionados.size ? 'Marcar' : 'Ações de'} {data.livro.nome} {data.capitulo}:{numero}"
+						aria-describedby={selecionados.size ? undefined : 'dica-de-selecao'}>{numero}</button
+					>{#if tempos[Number(numero) - 1]}<button
 							type="button"
 							class="ouvir-versiculo"
 							aria-label="Ouvir {data.livro.nome} {data.capitulo}:{numero}"
@@ -1162,7 +1164,8 @@
 		touch-action: pan-y;
 		-webkit-tap-highlight-color: transparent;
 	}
-	.versiculos .linha:focus-visible { outline: 2px solid var(--metal); outline-offset: -2px; }
+	/* O foco mora no número, mas quem acende é a linha inteira. */
+	.versiculos .linha:has(> .texto-versiculo > .numero:focus-visible) { outline: 2px solid var(--metal); outline-offset: -2px; }
 	.versiculos .linha:hover { background: rgb(from var(--metal) r g b / 0.04); }
 	.versiculos .linha.marcado { background: rgb(from var(--traco) r g b / 0.18); }
 	.versiculos .linha.destaque { background: rgb(from var(--metal) r g b / 0.16); }
@@ -1170,6 +1173,7 @@
 		background: var(--superficie-alta);
 		box-shadow: inset 0 0 0 1.5px var(--metal);
 	}
+	/* Desenho de 26, alvo de 48 (Fitts): o ::after cresce em volta. */
 	.ouvir-versiculo {
 		position: relative;
 		display: inline-flex;
@@ -1186,24 +1190,29 @@
 		vertical-align: middle;
 		cursor: pointer;
 	}
-	/* Alvo de 44 sem mudar o desenho de 26 (Fitts). */
 	.ouvir-versiculo::after {
 		content: '';
 		position: absolute;
-		inset: -9px;
+		inset: -14px -11px -8px;
 	}
 	.ouvir-versiculo:active { background: rgb(from var(--metal) r g b / 0.12); }
+	/* Parar vem colado em Ouvir: o vão afasta os dois alvos. */
+	.ouvir-versiculo + .ouvir-versiculo { margin-left: 14px; }
 	.numero {
+		position: relative;
+		z-index: 1;
 		padding: 0;
 		margin-right: 6px;
 		border: 0;
 		background: none;
 		color: var(--metal);
 		font: inherit;
-		font-size: 12px;
+		font-size: calc(12px * var(--escala-rotulo));
 		font-weight: 700;
 		line-height: 1.6;
+		cursor: pointer;
 	}
+	.numero:focus-visible { outline: none; }
 	.marca {
 		display: inline-block;
 		margin-right: 6px;

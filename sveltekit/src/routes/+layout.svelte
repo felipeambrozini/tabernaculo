@@ -12,6 +12,7 @@
 	import { browser } from '$app/env';
 	import { pararVozAoTrocarDeAba } from '#lib/voz.ts';
 	import { caminhoDoLembrete, cancelarLembretesAoSair, rearmarLembretes } from '#lib/lembretes.ts';
+	import { faixaDoEndereco } from '#lib/faixa.ts';
 	import { ehConvidado, observarUsuario } from '#lib/conta.ts';
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
 	import { ehViradaDeCapitulo, reduzMovimento, sentidoDaRota } from '#lib/movimento.ts';
@@ -141,6 +142,11 @@
 		};
 		const aoCancelar = (evento: Event) => {
 			const dialogo = evento.target as HTMLDialogElement;
+			// Quem segura (nota aberta, portões da conta) decide sozinho.
+			if ('segura' in dialogo.dataset) {
+				evento.preventDefault();
+				return;
+			}
 			if (reduzMovimento()) return;
 			evento.preventDefault();
 			dialogo.close();
@@ -408,6 +414,8 @@
 	});
 	afterNavigate(({ to, type }) => {
 		if (!to || type === 'popstate') return;
+		// Link para um versículo rola até ele, não ao ponto guardado.
+		if (faixaDoEndereco(to.url.searchParams).de) return;
 		const para = to.url.pathname.replace(base, '') || '/';
 		const rolagem = rolagemDeRota.get(para);
 		if (rolagem != null && rolagem > 0) {
@@ -583,7 +591,7 @@
 		inset: auto 0 0;
 		z-index: 10;
 		display: grid;
-		grid-template-columns: repeat(var(--abas, 6), 1fr);
+		grid-template-columns: repeat(var(--abas, 6), minmax(0, 1fr));
 		height: calc(80px + env(safe-area-inset-bottom));
 		padding-bottom: env(safe-area-inset-bottom);
 		background: var(--superficie);
@@ -618,7 +626,8 @@
 	.indicador {
 		display: grid;
 		place-items: center;
-		width: 64px;
+		/* 64 do Material, menos onde seis abas não cabem (abaixo de 384px). */
+		width: min(64px, 100%);
 		height: 32px;
 		border-radius: 999px;
 		transition: background-color 200ms cubic-bezier(0.33, 1, 0.68, 1);

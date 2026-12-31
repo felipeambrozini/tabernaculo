@@ -7,6 +7,10 @@
 	// Desfazer. Compartilhar leva o cartão-imagem junto do texto.
 	// Na Bíblia, o comentário de Spurgeon mora na folha: título, voz e
 	// texto em itálico, e copiar/compartilhar pergunta a parte.
+	// É um <dialog> modal, como as outras folhas: o foco entra nela e
+	// volta para quem abriu, e Esc fecha. Com a nota aberta, tocar fora
+	// não fecha e Esc só volta às ações, para não perder o que foi escrito.
+	import { untrack } from 'svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { altura, troca } from '#lib/movimento.ts';
 	import Player from '#lib/Player.svelte';
@@ -57,6 +61,8 @@
 		aoAnotar?: (nota: string) => void;
 	} = $props();
 
+	let folha = $state<HTMLDialogElement | null>(null);
+	let cabecalho = $state<HTMLElement | null>(null);
 	let anotando = $state(false);
 	let nota = $state('');
 	let escolhendoParte = $state<'copiar' | 'compartilhar' | null>(null);
@@ -65,7 +71,12 @@
 		if (aberto) {
 			anotando = false;
 			escolhendoParte = null;
-			nota = notaInicial;
+			// Sem seguir a nota: a sincronia pode trocá-la com a folha
+			// aberta, e isso apagaria o que está sendo escrito.
+			nota = untrack(() => notaInicial);
+			if (!folha?.open) folha?.showModal();
+		} else if (folha?.open) {
+			folha.close();
 		}
 	});
 
@@ -121,6 +132,8 @@
 			);
 			aberto = false;
 		} catch {
+			// O aviso aparece atrás de um diálogo modal: a folha sai antes.
+			aberto = false;
 			mostrarErro('Não foi possível copiar');
 		}
 	}
@@ -147,6 +160,7 @@
 			aberto = false;
 		} catch (erro) {
 			if (erro instanceof Error && erro.name === 'AbortError') return;
+			aberto = false;
 			mostrarErro('Não foi possível compartilhar');
 		}
 	}
@@ -178,23 +192,43 @@
 		aoAnotar?.(nota.trim());
 		aberto = false;
 	}
+
+	// O rascunho fica em `nota`: Anotar de novo o traz de volta.
+	function voltarDaNota() {
+		anotando = false;
+		cabecalho?.focus();
+	}
 </script>
 
-{#if aberto}
-	<div class="veu" role="presentation" onclick={() => (aberto = false)}>
-		<div
-			class="folha"
-			role="dialog"
-			aria-modal="true"
-			aria-label={titulo}
-			onclick={(evento) => evento.stopPropagation()}
-			onkeydown={(evento) => {
-				if (evento.key === 'Escape') aberto = false;
-			}}
-			tabindex="-1"
-		>
+<dialog
+	class="folha-acoes"
+	bind:this={folha}
+	aria-label={titulo}
+	data-segura={anotando ? '' : undefined}
+	onclick={(evento) => {
+		if (evento.target === folha && !anotando) aberto = false;
+	}}
+	onkeydown={(evento) => {
+		// O navegador só deixa segurar o cancel depois de um gesto da
+		// pessoa; a tecla dá para segurar sempre.
+		if (evento.key !== 'Escape' || !anotando || evento.isComposing) return;
+		evento.preventDefault();
+		voltarDaNota();
+	}}
+	oncancel={(evento) => {
+		if (!anotando) return;
+		evento.preventDefault();
+		voltarDaNota();
+	}}
+	onclose={() => (aberto = false)}
+>
+	{#if aberto}
+		<div class="corpo">
 			<div class="alca" aria-hidden="true"></div>
-			<h2>{titulo}</h2>
+			<!-- O foco começa no título: em "Copiar", a letra grande rolava o
+			     texto para fora da vista. -->
+			<!-- svelte-ignore a11y_autofocus -->
+			<h2 tabindex="-1" autofocus bind:this={cabecalho}>{titulo}</h2>
 			<p class="trecho">{texto}</p>
 			{#if comentario && !comentario.juntoAoTexto}
 				{#if comentario.carregando}
@@ -216,10 +250,10 @@
 			{#if anotando}
 				<label class="campo-nota">
 					<span>Nota</span>
-					<textarea class="campo" rows="4" bind:value={nota} placeholder="Escreva sua nota"></textarea>
+					<textarea class="campo" rows="4" {@attach (campo) => campo.focus()} bind:value={nota} placeholder="Escreva sua nota"></textarea>
 				</label>
 				<div class="acoes">
-					<button class="botao-quieto" type="button" onclick={() => (anotando = false)}>Voltar</button>
+					<button class="botao-quieto" type="button" onclick={voltarDaNota}>Voltar</button>
 					<button class="botao botao-primario" type="button" onclick={salvarNota}>Salvar nota</button>
 				</div>
 			{:else if escolhendoParte}
@@ -259,30 +293,26 @@
 				</div>
 			{/if}
 		</div>
-	</div>
-{/if}
+	{/if}
+</dialog>
 
 <style>
-	.veu {
-		position: fixed;
-		inset: 0;
-		z-index: 90;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		background: rgb(0 0 0 / 0.55);
-	}
-	.folha {
+	.folha-acoes {
 		width: min(100%, 720px);
+		max-width: 100%;
 		max-height: 86dvh;
-		overflow: auto;
-		padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
-		border-radius: 20px 20px 0 0;
+		margin: auto auto 0;
+		padding: 0;
+		border: 0;
+		border-radius: 14px 14px 0 0;
 		background: var(--superficie);
 		color: var(--texto);
 	}
+	.folha-acoes::backdrop { background: rgb(0 0 0 / 0.54); }
+	/* O respiro mora aqui dentro: tocar nele não é tocar fora. */
+	.corpo { padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); }
 	.alca {
-		width: 44px;
+		width: 32px;
 		height: 4px;
 		margin: 0 auto 14px;
 		border-radius: 999px;
@@ -293,11 +323,13 @@
 		font-family: Cinzel, serif;
 		font-size: 20px;
 	}
+	h2:focus { outline: none; }
 	.trecho {
 		display: -webkit-box;
 		overflow: hidden;
 		margin: 0 0 14px;
 		color: var(--texto-suave);
+		font-size: calc(17px * var(--escala-leitura, 1));
 		line-height: 1.5;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 4;
@@ -313,7 +345,7 @@
 	}
 	.comentario p {
 		margin: 12px 0 0;
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		font-style: italic;
 		line-height: 1.65;
 		white-space: pre-line;

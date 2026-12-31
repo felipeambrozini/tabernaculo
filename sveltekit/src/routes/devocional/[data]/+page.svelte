@@ -3,6 +3,7 @@
 	import Devocional from '#lib/Devocional.svelte';
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
+	import { diaLocal } from '#lib/abertura.ts';
 	import { observarUsuario, type Usuario } from '#lib/conta.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -41,7 +42,7 @@
 		return () => cancelar?.();
 	});
 
-	let dataEscolhida = $state(hoje.toISOString().slice(0, 10));
+	let dataEscolhida = $state(diaLocal(hoje));
 	let campoData = $state<HTMLInputElement | null>(null);
 
 	function abrir() {

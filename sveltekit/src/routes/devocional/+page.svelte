@@ -4,6 +4,7 @@
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { chaveDoDia } from '#lib/dados.ts';
+	import { diaLocal } from '#lib/abertura.ts';
 	import { observarUsuario, type Usuario } from '#lib/conta.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -46,7 +47,7 @@
 		observarUsuario((atual) => (usuario = atual)).then((fn) => (cancelar = fn));
 		return () => cancelar?.();
 	});
-	let dataEscolhida = $state(hoje.toISOString().slice(0, 10));
+	let dataEscolhida = $state(diaLocal(hoje));
 	let campoData = $state<HTMLInputElement | null>(null);
 
 	function abrir() {

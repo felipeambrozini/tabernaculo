@@ -400,7 +400,8 @@ em vez do `Navigator.push` avulso de antes, para a URL mostrar o capítulo, o
 F5 reabri-lo e a barra de baixo não seguir marcando a aba de origem. Chegando
 sozinha na pilha (F5, link), o voltar dela leva à Hoje
 (`TabernaculoAppBar.voltarPara`). O "Ler tudo" das prévias da Hoje vai para a
-aba Devocional (`DevocionalControlador.caminhoDaLeitura`). Cada persona do
+aba Devocional (`DevocionalControlador.caminhoDaLeitura`); no SvelteKit, com
+`&livro=manha-e-noite`, para o bloco já abrir expandido. Cada persona do
 chat também tem URL própria:
 `/charles-spurgeon` (ou `/felipe-ambrozini`) abre o histórico,
 `/<slug>/conversa` uma conversa nova e `/<slug>/conversa/<id>` uma conversa

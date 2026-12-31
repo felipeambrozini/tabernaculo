@@ -319,7 +319,7 @@
 	}
 	.introducao-secao p {
 		margin: 0 0 10px;
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		line-height: 1.7;
 	}
 	/* Citação sublinhada sempre, como o TabernaculoLinkNoTexto: em
@@ -367,7 +367,7 @@
 	}
 	.cartao-da-frase p {
 		margin: 0 0 8px;
-		font-size: 15px;
+		font-size: calc(15px * var(--escala-leitura, 1));
 		font-style: italic;
 		line-height: 1.6;
 		color: var(--metal-claro);

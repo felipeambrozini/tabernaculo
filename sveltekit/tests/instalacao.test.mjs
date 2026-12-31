@@ -146,8 +146,8 @@ test('splash vazia na cor do tema escolhido, como no Flutter', async () => {
 
 test('folha aberta não arrasta a tela de trás', async () => {
 	const css = await ler('../src/app.css');
-	assert.match(css, /html:has\(dialog\[open\]\),\s*html:has\(\.veu\) \{\s*overflow: hidden;/);
-	assert.match(css, /dialog,\s*\.veu \.folha,\s*\.folha-rolagem \{\s*overscroll-behavior: contain;/);
+	assert.match(css, /html:has\(dialog\[open\]\) \{\s*overflow: hidden;/);
+	assert.match(css, /dialog,\s*\.folha-rolagem \{\s*overscroll-behavior: contain;/);
 });
 
 test('amostra do áudio mostra carregando antes de dizer que está lendo', async () => {

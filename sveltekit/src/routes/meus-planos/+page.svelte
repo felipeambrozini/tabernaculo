@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import Barra from '#lib/Barra.svelte';
 	import Icone from '#lib/Icone.svelte';
+	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
 	import { base } from '#lib/base.ts';
 	import {
 		compartilharPlano,
@@ -41,7 +42,6 @@
 	let logado = $state(false);
 	let uid = $state('');
 	let nome = $state<string | null>(null);
-	let aviso = $state('');
 	let verificandoConta = $state(true);
 	let entrando = $state(false);
 	let erroAoEntrar = $state('');
@@ -143,7 +143,6 @@
 	// plano fixo; o primeiro compartilhar cria o documento na nuvem.
 	async function compartilhar(plano: PlanoDoUsuario) {
 		if (!uid) return;
-		aviso = '';
 		try {
 			if (!plano.compartilhado) {
 				await compartilharPlano(uid, plano, nome);
@@ -171,10 +170,10 @@
 				return;
 			}
 			await navigator.clipboard.writeText(texto);
-			aviso = 'Link do plano copiado';
+			mostrarAviso('Link do plano copiado');
 		} catch (erro) {
 			if (erro instanceof Error && erro.name === 'AbortError') return;
-			aviso = 'Não foi possível compartilhar';
+			mostrarErro('Não foi possível compartilhar');
 		}
 	}
 
@@ -187,10 +186,11 @@
 				if (modo === 'sair') await sairDoPlanoCompartilhado(plano.id);
 				else await excluirPlanoCompartilhado(plano.id);
 			} catch {
-				aviso =
+				mostrarErro(
 					modo === 'sair'
 						? 'Não foi possível sair agora. Verifique a conexão e tente de novo.'
-						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.';
+						: 'Não foi possível excluir agora. Verifique a conexão e tente de novo.'
+				);
 				return;
 			}
 		}
@@ -249,7 +249,6 @@
 			</a>
 		</div>
 
-		{#if aviso}<p class="aviso" role="status">{aviso}</p>{/if}
 		{#if planos.length === 0}
 			<!-- Na Bíblia o fixo está sempre na lista: vazia é porque todos
 			     foram concluídos e moram no perfil. -->
@@ -340,11 +339,6 @@
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--texto-suave);
-	}
-	.aviso {
-		margin: 0 0 10px;
-		font-size: 14px;
-		color: var(--metal-claro);
 	}
 	.vazio {
 		margin: 0 0 10px;

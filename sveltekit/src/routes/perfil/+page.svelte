@@ -70,7 +70,7 @@
 		// com nota conta também como nota.
 		const destaquesConhecidos = destaques().filter(
 			(d) =>
-				['manha', 'noite', 'promessas'].some((leitura) => d.slug.startsWith(leitura)) ||
+				['devocional_manha', 'devocional_noite', 'devocional_promessas'].includes(d.slug) ||
 				obraPorSlug(d.slug)
 		);
 		const marcacoesAtuais = marcacoes();

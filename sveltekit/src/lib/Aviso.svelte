@@ -2,9 +2,11 @@
 	// O snackbar do Flutter (snackBarTheme + _mostrarNo): tom mais alto,
 	// fio do metal cheio, raio de 12, texto e ação na mesma linha. Um
 	// aviso novo substitui o anterior; o prazo fecha sozinho, sem
-	// depender da ação. Fica acima da barra de abas.
+	// depender da ação. Com ação e sem ponteiro (teclado ou leitor de
+	// tela), espera o X ou a troca de tela. Fica acima da barra de abas.
 	import Icone from '#lib/Icone.svelte';
-	import type { Aviso } from '#lib/aviso.ts';
+	import { acessoSemPonteiro, fecharDepois, type Aviso } from '#lib/aviso.ts';
+	import { afterNavigate } from '$app/navigation';
 	import { troca } from '#lib/movimento.ts';
 
 	let aviso = $state<Aviso | null>(null);
@@ -14,13 +16,19 @@
 		const ouvir = (evento: Event) => {
 			aviso = (evento as CustomEvent<Aviso>).detail;
 			clearTimeout(relogio);
-			relogio = setTimeout(() => (aviso = null), aviso.duracao);
+			relogio = aviso.rotuloDeAcao
+				? fecharDepois(() => (aviso = null), aviso.duracao)
+				: setTimeout(() => (aviso = null), aviso.duracao);
 		};
 		window.addEventListener('tabernaculo:aviso', ouvir);
 		return () => {
 			window.removeEventListener('tabernaculo:aviso', ouvir);
 			clearTimeout(relogio);
 		};
+	});
+
+	afterNavigate(() => {
+		if (aviso?.rotuloDeAcao && acessoSemPonteiro()) aviso = null;
 	});
 
 	function agir() {

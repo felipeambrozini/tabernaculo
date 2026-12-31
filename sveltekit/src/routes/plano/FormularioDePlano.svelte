@@ -11,6 +11,7 @@
 		type IndiceDeDevocionais,
 		type OrigemDoPlano
 	} from '#lib/planos.ts';
+	import { fecharDepois } from '#lib/aviso.ts';
 	import AvisoComDesfazer from './AvisoComDesfazer.svelte';
 
 	export type DadosDoFormulario = {
@@ -123,7 +124,7 @@
 	function avisarRemocao(texto: string, slugs: string[], indice: number) {
 		aviso = { texto, slugs, indice };
 		clearTimeout(relogioDoAviso);
-		relogioDoAviso = setTimeout(() => (aviso = null), 8000);
+		relogioDoAviso = fecharDepois(() => (aviso = null));
 	}
 	function removerLivro(slug: string) {
 		const indice = livros.indexOf(slug);
@@ -568,7 +569,9 @@
 	.chip-livro {
 		cursor: default;
 	}
+	/* Desenho de 24, alvo de 48: o ::after cresce em volta. */
 	.chip-livro button {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 24px;
@@ -579,6 +582,11 @@
 		background: transparent;
 		color: var(--metal);
 		cursor: pointer;
+	}
+	.chip-livro button::after {
+		content: '';
+		position: absolute;
+		inset: -12px;
 	}
 	.acoes-livros {
 		display: flex;
