@@ -75,7 +75,7 @@
       .wrap{
         position:relative; z-index:1;
         max-width:560px; margin:0 auto;
-        padding:28px 18px 40px;
+        padding:20px 12px 32px;
       }
       /* moldura fina dourada, como nas capas */
       .frame{
@@ -83,7 +83,7 @@
         outline:1px solid rgba(201,168,106,.08);
         outline-offset:6px;
         background:linear-gradient(180deg, rgba(255,255,255,.015), rgba(0,0,0,.12));
-        padding:34px 22px 26px;
+        padding:28px 16px 22px;
       }
       @media (min-width:640px){
         .wrap{padding:44px 24px 56px}
@@ -92,7 +92,7 @@
 
       .profile{text-align:center}
       .avatar-ring{
-        width:168px; height:168px; margin:0 auto;
+        width:132px; height:132px; margin:0 auto;
         border-radius:50%;
         padding:4px;
         background:conic-gradient(from 210deg, var(--gold-3), var(--gold-2), var(--gold), var(--leather-2), var(--gold-2), var(--gold-3));
@@ -144,10 +144,6 @@
         background:var(--gold); transform:rotate(45deg);
         box-shadow:0 0 0 4px rgba(201,168,106,.10);
       }
-      .tagline{
-        text-align:center; margin:16px 0 0;
-        font-size:.88rem; line-height:1.6; color:var(--muted); font-weight:500;
-      }
 
       .links{display:flex; flex-direction:column; gap:14px; margin-top:26px}
       .card{
@@ -164,8 +160,8 @@
         transform:translateY(-2px);
         border-color:rgba(230,200,126,.55);
         background:linear-gradient(180deg, #2f1c0d, #211307);
-        outline:none;
       }
+      .card:focus-visible{outline:2px solid var(--gold-2); outline-offset:3px}
       .card:active{transform:translateY(0)}
       .icon{
         width:52px; height:52px; flex:none;
@@ -206,32 +202,13 @@
       .featured-top .card-title{font-size:1.28rem}
       .featured-body{padding:4px 18px 18px 18px}
       .featured-body p{margin:0; font-size:.90rem; line-height:1.65; color:var(--paper-2)}
-      .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
-      .chip{
-        font-size:.74rem; font-weight:600; letter-spacing:.02em;
-        border:1px solid var(--line); color:var(--paper-2);
-        padding:7px 10px; background:rgba(0,0,0,.18); line-height:1.3;
-      }
       .featured-cta{
         display:flex; align-items:center; justify-content:space-between; gap:12px;
         border-top:1px solid var(--line);
         padding:14px 18px;
-        background:rgba(0,0,0,.20);
-        font-family:"Cinzel", serif; font-weight:700; letter-spacing:.08em; font-size:.86rem; color:var(--gold-2); text-transform:uppercase;
+        background:linear-gradient(180deg, var(--gold-2), var(--gold));
+        font-family:"Cinzel", serif; font-weight:700; letter-spacing:.08em; font-size:.86rem; color:#171006; text-transform:uppercase;
       }
-
-      .schedule{
-        margin-top:22px; text-align:center;
-        border:1px dashed rgba(201,168,106,.30);
-        padding:16px 14px;
-        background:rgba(0,0,0,.14);
-      }
-      .schedule strong{
-        display:block; font-family:"Cinzel", serif; letter-spacing:.06em;
-        font-size:.94rem; color:var(--paper); font-weight:700;
-      }
-      .schedule span{display:block; margin-top:5px; font-size:.84rem; line-height:1.55; color:var(--muted)}
-      .schedule b{color:var(--gold-2); font-weight:700}
 
       footer{
         text-align:center; margin-top:28px;
@@ -250,26 +227,23 @@
         <section class="profile" aria-label="Felipe Ambrozini">
           <div class="avatar-ring">
             <div class="avatar">
-              <img src="/links/felipe.webp" width="168" height="168" fetchpriority="high" alt="Felipe Ambrozini sorrindo, de jaqueta de couro marrom e camisa polo branca" />
+              <img src="/links/felipe.webp" width="132" height="132" fetchpriority="high" alt="Felipe Ambrozini sorrindo, de jaqueta de couro marrom e camisa polo branca" />
             </div>
           </div>
           <h1 class="name">FELIPE <span>AMBROZINI</span></h1>
           <p class="role">Teologia e Vida Cristã</p>
           <blockquote class="verse">
-            "E nós devemos dar a vida pelos irmãos."
+            "Nós devemos dar a nossa vida pelos irmãos."
             <cite>1 João 3:16</cite>
           </blockquote>
           <div class="ornament" aria-hidden="true"><i></i></div>
-          <p class="tagline">Pílulas de reflexões bíblicas, sermões e devocionais.<br />Campinas, SP</p>
         </section>
 
         <nav class="links" aria-label="Links de Felipe Ambrozini">
           <!-- Tabernáculo em destaque -->
           <a class="card card--featured" href="https://www.felipeambrozini.com.br/tabernaculo/hoje" target="_blank" rel="noopener">
             <div class="featured-top">
-              <span class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8 21h8"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M4 21h16"/><path d="M5 10l7-4 7 4"/><path d="M6 10v8M18 10v8M9 10v5M15 10v5"/><path d="M12 6v1"/></svg>
-              </span>
+              <span class="icon" aria-hidden="true"><img src="/tabernaculo/icons/Icon-192.png" width="58" height="58" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></span>
               <div class="card-text">
                 <div class="card-title">TABERNÁCULO</div>
                 <p class="card-desc">Bíblia, devocionais e livros de Spurgeon</p>
@@ -277,15 +251,20 @@
             </div>
             <div class="featured-body">
               <p>O app que eu uso todo dia na minha leitura devocional: a Bíblia numa tradução própria da King James 1611, os devocionais Manhã e Noite e Promessas de Deus, de Charles Spurgeon, traduzidos na íntegra, e 48 livros dele na Biblioteca. Tem um cronograma para ler a Bíblia inteira em um ano e planos de leitura para fazer junto com outras pessoas. Dá para ouvir a leitura em voz alta e guardar favoritos e notas. Abre no navegador do celular ou do computador e pode ser instalado como app.</p>
-              <div class="chips" aria-hidden="true">
-                <span class="chip">King James 1611</span>
-                <span class="chip">Devocionais de Spurgeon</span>
-                <span class="chip">48 livros na Biblioteca</span>
-                <span class="chip">Bíblia em um ano</span>
-                <span class="chip">Leitura em voz alta</span>
-              </div>
             </div>
             <div class="featured-cta"><span>Abrir o Tabernáculo</span><span aria-hidden="true">→</span></div>
+          </a>
+
+          <!-- YouTube -->
+          <a class="card" href="https://youtube.com/@felipe_ambrozini" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.8-2.7L10 9.3z" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title">YOUTUBE</span>
+              <span class="card-desc"><span class="handle">@felipe_ambrozini</span> · Sermões completos toda terça às 19h e devocionais todos os dias</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
           </a>
 
           <!-- Instagram -->
@@ -296,18 +275,6 @@
             <span class="card-text">
               <span class="card-title">INSTAGRAM</span>
               <span class="card-desc"><span class="handle">@felipe_ambrozini</span> · Cortes dos sermões, reflexões e bastidores do ministério</span>
-            </span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </a>
-
-          <!-- YouTube -->
-          <a class="card" href="https://youtube.com/@felipe_ambrozini" target="_blank" rel="noopener">
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.8-2.7L10 9.3z" fill="currentColor" stroke="none"/></svg>
-            </span>
-            <span class="card-text">
-              <span class="card-title">YOUTUBE</span>
-              <span class="card-desc"><span class="handle">@felipe_ambrozini</span> · Sermões completos e devocionais em vídeo</span>
             </span>
             <span class="arrow" aria-hidden="true">→</span>
           </a>
@@ -325,15 +292,9 @@
           </a>
         </nav>
 
-        <div class="schedule">
-          <strong>SERMÃO NOVO TODA TERÇA</strong>
-          <span>Às <b>19h</b> no YouTube, com cortes de quarta a terça no Instagram, no TikTok e no YouTube Shorts.</span>
-        </div>
-
         <footer>
           <span class="cross" aria-hidden="true">✝</span>
-          Felipe Ambrozini · Teologia e Vida Cristã<br />
-          Tabernáculo: Bíblia King James 1611, devocionais e livros de Spurgeon
+          Felipe Ambrozini · Campinas, SP
         </footer>
       </div>
     </main>
