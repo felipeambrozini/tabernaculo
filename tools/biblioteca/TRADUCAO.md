@@ -306,11 +306,12 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   leva cerca de 67h e o *Tabernáculo Metropolitano* cerca de 674h. Por isso os
   dois púlpitos entram separados: o *New Park Street* completo primeiro, e o
   *Tabernáculo Metropolitano* inteiro numa atualização própria, depois.
-- Ordem do trabalho (decisão do usuário em 22/12/2026): na quinta, 24/12,
-  depois do reset da cota, começa a revisão dos livros que já estão no app, um
-  por um, do menor para o maior, antes de qualquer tradução. Só depois dela
-  vem o *New Park Street*, a partir do capítulo 20, e por fim a revista, que
-  pausou em 1868 e volta em 1869.
+- Ordem do trabalho (decisão do usuário em 31/12/2026, no lugar das
+  anteriores), uma obra de cada vez:
+  1. *Os Saleiros*: o Sonnet traduz de novo e inteiro, e o Opus revisa;
+  2. revisão de *Esboços de Sermões*;
+  3. revisão de *O Tesouro de Davi*;
+  4. a revista, a partir de 1869: o Sonnet traduz e o Opus revisa.
 - Revisão dos livros do app: o Opus compara cada capítulo com o inglês do
   livro (domínio público; os originais já não estão no repositório) e corrige
   direto no arquivo do capítulo, em
@@ -484,11 +485,7 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
     palavras do livro.
 - *New Park Street* (decisão do usuário em 27/12/2026): Antigravity, Codex e
   OpenCode traduzem do capítulo 20 em diante, cada um numa faixa
-  (`LEVA_SERMOES.md`), e o Claude só revisa. A revista espera ele acabar.
-- Ordem das traduções pendentes, decidida pelo usuário em 25/12/2026: do menor
-  para o maior, contando as palavras do inglês: o que falta de *Esboços de
-  Sermões* e depois *Os Saleiros* completo. Vale no lugar da regra do próximo
-  livro abaixo.
+  (`LEVA_SERMOES.md`), e o Claude só revisa.
 - O próximo livro é o que tem capa em `assets/imagens/capa_<slug>.webp` e ainda
   não tem a pasta `assets/biblioteca/<seção>/<slug>/` com `indice.json`,
   na ordem da estante.
@@ -518,25 +515,17 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
   que é arquivo de trabalho e grava `<slug>_en.json` no mesmo formato
   (`{"slug", "capitulos": [{"titulo", "paragrafos"}]}`). A tradução só começa
   quando `checar_en.py <slug>` imprime OK.
-- Fechamento de cada livro, nesta ordem:
-  1. `livro.py --montar <slug>`, que grava em
-     `tools/biblioteca/montados/<slug>.json`, nunca em `assets/biblioteca/`;
-  2. `revisar_livro.py <slug>` e `auditar_livro.py <slug> --detalhe`, com a
-     saída das duas gravada em `tools/biblioteca/<slug>_revisao.txt` (rode
-     com `python -X utf8`, porque o console do Windows não é UTF-8);
-  3. apague a pasta `<slug>_pt` logo depois, sem esperar o fim da leva. Os
-     dois scripts leem o `_pt` e pulam capítulo que falta sem dar erro, então
-     rodá-los depois de apagar dá um "OK" falso;
-  4. `<slug>_en.json` e `<slug>_revisao.txt` ficam para a revisão do Opus,
-     que compara o `_en.json` com `montados/<slug>.json` e com o
-     relatório, corrige o livro montado direto e só então apaga os dois;
-  5. só com a revisão do Opus aprovada o livro sai de `montados/` para
-     `assets/biblioteca/<seção>/<slug>/`, já dividido: `indice.json` leve
-     mais um JSON por capítulo sem zero (`1.json`, `2.json`...), junto com
-     a entrada em `obrasDaBiblioteca` e a entrada da pasta no
-     `pubspec.yaml`. O JSON único de `montados/` nunca vai para
-     `assets/` como está. Livro em `assets/biblioteca/` fora do catálogo
-     quebra o teste da Biblioteca e barra o push.
+- Fechamento de cada livro (decisão do usuário em 31/12/2026: não existe mais
+  montagem de livro único), nesta ordem:
+  1. confira cada capítulo com o conferidor da obra e passe pela revisão do
+     Opus, que compara com o inglês;
+  2. grave cada capítulo revisado direto em
+     `assets/biblioteca/<seção>/<slug>/<capítulo>.json`, sem zero à esquerda,
+     com a entrada dele no `indice.json`. Livro novo leva também a entrada em
+     `obrasDaBiblioteca` e a da pasta no `pubspec.yaml`: livro em
+     `assets/biblioteca/` fora do catálogo quebra o teste da Biblioteca;
+  3. apague os arquivos de trabalho da obra só depois do commit: o que está
+     fora do git não tem outra cópia.
 - No fim da leva, um commit só: assets dos livros, capas, entradas em
   `obrasDaBiblioteca`, teste, docs e o que ficar em `tools/`, com o bump de
   versão (livro novo é funcionalidade nova: minor +1, patch 0, `+N` +1). A

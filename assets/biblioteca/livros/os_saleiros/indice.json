@@ -2,10 +2,185 @@
   "slug": "os_saleiros",
   "capitulos": [
     {
-      "titulo": "Os Saleiros",
+      "titulo": "Prefácio",
       "arquivo": "1.json",
       "inicio": [
-        "Por muitos anos publiquei um Almanaque Semanal, destinado a ser afixado em oficinas e cozinhas. Ele ficou conhecido como \"John Ploughman's Almanack,\" e teve grande venda. Promoveu a temperança, a frugalidade, a bondade para com os animais e o respeito pela religião, entre o povo trabalhador. O emprego de um provérbio para cada dia, durante vinte anos, custou-me muito trabalho, e sinto que não posso permitir perder esta grande coleção de sentenças que assim juntei; mas ela seria perdida, se ficasse morrer com o efêmero papel. Por isso estes dois volumes. Não se propõem a ser uma coleção completa de provérbios, senão apenas poucos entre muitos milhares."
+        "Há muitos anos publico um almanaque de folha, destinado a ser pendurado em oficinas e cozinhas. Ficou conhecido como o \"Almanaque de João Lavrador\", e tem tido grande venda. Tem promovido entre os trabalhadores a temperança, a economia, a bondade para com os animais e o respeito pela religião. Pôr um provérbio para cada dia durante vinte anos custou-me grande trabalho, e sinto que não posso dar-me ao luxo de perder a grande coleção de sentenças que assim reuni; contudo, perdidas estariam, se ficassem para morrer com a folha efêmera. Daí estes dois volumes. Não pretendem ser uma coleção completa de provérbios, mas apenas alguns dentre muitos milhares. O sal dos provérbios é de grande proveito quando usado com discrição em sermões e discursos; e tenho esperança de que a estes meus SALEIROS possam recorrer os que ensinam e os que falam em público, e que os achem úteis."
+      ]
+    },
+    {
+      "titulo": "Letra A",
+      "arquivo": "2.json",
+      "inicio": [
+        "Nota falsa sempre volta.\nHá quem diga: \"Moeda falsa volta para casa.\" Tudo o que é mau volta para quem o pôs em circulação."
+      ]
+    },
+    {
+      "titulo": "Letra B",
+      "arquivo": "3.json",
+      "inicio": [
+        "Baco conhece as ovelhas que tem,\nPois no nariz as marca bem."
+      ]
+    },
+    {
+      "titulo": "Letra C",
+      "arquivo": "4.json",
+      "inicio": [
+        "Cacarejar não é pôr ovo, e prometer não é pagar.\nOs credores que há muito esperam o seu dinheiro sabem bem disso, e a paciência deles vai enfraquecendo à medida que a falsa promessa se repete. Diz Thomas Fuller: \"Os credores têm melhor memória que os devedores, e são grandes observadores de dias e datas.\""
+      ]
+    },
+    {
+      "titulo": "Letra D",
+      "arquivo": "5.json",
+      "inicio": [
+        "Ousa ser verdadeiro: nada pode precisar de uma mentira;\nO erro que mais dela precisa, com ela vira dois.\nBem disse Bacon: \"O mentiroso é valente para com Deus e covarde para com os homens.\" Para escapar à censura dos seus semelhantes, ele insulta o seu Deus. Negar um erro é dobrá-lo, e até aumentá-lo cem vezes. No entanto, as crianças caem tão comumente nesse mal que um amigo nosso, tendo no jardim o retrato de um menino, disse a uma criança: \"Vem comigo, e te mostrarei um menino que nunca disse uma mentira.\" Ao que a criança respondeu: \"Então tenho certeza de que ele não está vivo.\""
+      ]
+    },
+    {
+      "titulo": "Letra E",
+      "arquivo": "6.json",
+      "inicio": [
+        "Cada pássaro assobia a sua própria nota.\nQue perda seria para as harmonias da natureza se todos cantassem igual! O encanto da criação está em boa parte na sua variedade. Que cada homem, como cada pássaro, louve a Deus do seu próprio jeito."
+      ]
+    },
+    {
+      "titulo": "Letra F",
+      "arquivo": "7.json",
+      "inicio": [
+        "Cara a cara, muita questão se esclarece.\nAs brigas são alimentadas por boatos e disse me disse. Põe as partes frente a frente, e deixa a verdade aparecer."
+      ]
+    },
+    {
+      "titulo": "Letra G",
+      "arquivo": "8.json",
+      "inicio": [
+        "Ganho mal havido\nLogo está apodrecido.\nJá se viu que é assim em mil casos. Não é sonho piedoso nem superstição religiosa, mas coisa que qualquer um observa. Eu o tenho notado muitas vezes."
+      ]
+    },
+    {
+      "titulo": "Letra H",
+      "arquivo": "9.json",
+      "inicio": [
+        "Para ele o hábito é a prova da verdade:\n\"Deve estar certo, faço isto desde a mocidade.\"\nPara muitos, isso passa por argumento. O que fizeram, continuarão a fazer; como se a permanência no mal servisse de desculpa para ele, quando na verdade o agrava enormemente. Acaso um tugue fica justificado no assassinato porque sempre matou?"
+      ]
+    },
+    {
+      "titulo": "Letra I",
+      "arquivo": "10.json",
+      "inicio": [
+        "Não posso engolir o mar por causa do peixe.\nAssinar um credo comprido por causa de um só artigo que há nele, ou aguentar um monte de maus procedimentos por um beneficiozinho, ou entrar num negócio mau por um ganho passageiro: tudo isso cai debaixo desta sentença."
+      ]
+    },
+    {
+      "titulo": "Letra J",
+      "arquivo": "11.json",
+      "inicio": [
+        "Tagarela, tagarela, essa eu não quero.\nMulher de língua comprida não é esposa para homem sensato. E, contudo, pode ser que seja das que poderiam dizer com justiça: \"Cala-te, marido, e deixa-me falar, porque o juízo todo é meu.\" Aquelas de quem isto seria verdade nunca o dizem."
+      ]
+    },
+    {
+      "titulo": "Letra K",
+      "arquivo": "12.json",
+      "inicio": [
+        "Conserva a cabeça fria no tempo quente.\nE em qualquer outro tempo: cabeça quente é sempre um perigo."
+      ]
+    },
+    {
+      "titulo": "Letra L",
+      "arquivo": "13.json",
+      "inicio": [
+        "Trabalho passado é agradável.\nPensamos nele com satisfação, e depois dele descansamos com prazer. Quem nunca trabalha com vontade nunca saberá o que significa o verdadeiro \"descanso\"."
+      ]
+    },
+    {
+      "titulo": "Letra M",
+      "arquivo": "14.json",
+      "inicio": [
+        "Touro furioso não se amarra com barbante.\nSão precisas amarras muito mais fortes. A gente obstinada tem de ser contida com medidas enérgicas. A nossa natureza humana corrompida, em sua loucura, não se governa com simples resoluções, nem com força alguma que seja menos que divina."
+      ]
+    },
+    {
+      "titulo": "Letra N",
+      "arquivo": "15.json",
+      "inicio": [
+        "Ralhar, ralhar, ralhar\nÉ de cansar, é de cansar.\nIsso pode vir de qualquer um dos lados da casa, e é igualmente ruim, seja quem for que comece. Para o visitante, é um enfado ouvir; mas deve ser horrível aguentar como parte na história. Conhecemos casos em que o marido é o mais culpado dos dois; mas isso não melhora nada."
+      ]
+    },
+    {
+      "titulo": "Letra O",
+      "arquivo": "16.json",
+      "inicio": [
+        "Ó nazireu, dá a volta, dá a volta e não chegues perto da vinha!\nO sentido é que devemos evitar as ocasiões de pecado. Ao nazireu era proibido o uso do vinho; e, por isso, o caminho mais sábio para ele era fugir de toda ocasião de transgredir, mantendo-se até fora da vinha. Em matéria de mal, é bom evitar a aparência dele e a sugestão dele. Quem teme uma faísca não brinca com fogo."
+      ]
+    },
+    {
+      "titulo": "Letra P",
+      "arquivo": "17.json",
+      "inicio": [
+        "Rema a tua própria canoa.\nEntra para a Sociedade do Ajuda-te a Ti Mesmo. Não fiques encostado no teu pai ou no teu irmão; e muito menos na tua mulher, como fazem alguns sujeitos imprestáveis."
+      ]
+    },
+    {
+      "titulo": "Letra Q",
+      "arquivo": "18.json",
+      "inicio": [
+        "O charlatanismo não tem amigo como a credulidade.\nSe ninguém engolisse, ninguém fabricaria a pílula. As pessoas convidam o engano pela avidez com que abocanham a isca."
+      ]
+    },
+    {
+      "titulo": "Letra R",
+      "arquivo": "19.json",
+      "inicio": [
+        "Potro arrepiado pode dar um belo cavalo.\nMas vai precisar ser domado, e de muita almofaça. Nunca percas a esperança num menino só porque ele é fogoso. Isso há de assentar numa energia sossegada."
+      ]
+    },
+    {
+      "titulo": "Letra S",
+      "arquivo": "20.json",
+      "inicio": [
+        "Tristeza e alegria se revezam.\nSol e aguaceiro\nFazem a hora da vida."
+      ]
+    },
+    {
+      "titulo": "Letra T",
+      "arquivo": "21.json",
+      "inicio": [
+        "Pega o cavalo pelo freio e o homem pela palavra.\nSe todo homem seguisse a própria palavra com a mesma prontidão com que o cavalo segue o freio, estaria tudo bem; mas, se não se consegue conduzir um homem pela palavra que ele deu, é difícil saber como segurá-lo. Talvez o outro ditado, \"O homem pela palavra e a vaca pelos chifres\", já insinue certa dificuldade. Uma palavra deveria bastar entre um homem e outro; mas tantas vezes não basta, que é melhor ter o acordo no preto e no branco."
+      ]
+    },
+    {
+      "titulo": "Letra U",
+      "arquivo": "22.json",
+      "inicio": [
+        "Mulher feia, quando se enfeita muito, fica mais feia ainda.\nExiste mulher feia? Não sabemos dizer; mas é evidente que algumas se julgam assim, pois vestem roupas vistosas para esconder a sua falta de beleza. Os seus adornos espalhafatosos anunciam que lhes faltam encantos. Quanto mais simples o vestido, mais se destaca a beleza de quem o usa."
+      ]
+    },
+    {
+      "titulo": "Letra V",
+      "arquivo": "23.json",
+      "inicio": [
+        "Os pensamentos vãos são vadios, e não se lhes deve dar pousada.\n\"Até quando se alojarão dentro de ti os teus pensamentos vãos?\" (Jeremias 4:14)"
+      ]
+    },
+    {
+      "titulo": "Letra W",
+      "arquivo": "24.json",
+      "inicio": [
+        "Apostas são o último argumento dos tolos.\nContudo, como é comum ouvir um homem arrematar o que afirma com um \"Aposto dez contra um!\".\nEnquanto a perda não o faz aprender,\nO homem aposta o que julga saber."
+      ]
+    },
+    {
+      "titulo": "Letra Y",
+      "arquivo": "25.json",
+      "inicio": [
+        "Os anos sabem mais que os livros."
+      ]
+    },
+    {
+      "titulo": "Letra Z",
+      "arquivo": "26.json",
+      "inicio": [
+        "O zelo e a prudência são como os dois leões que sustentavam o trono de Salomão.\nFazem um belo par; mas, separados, são pobre coisa. Zelo sem prudência é fogo desgovernado, e prudência sem zelo é covardia."
       ]
     }
   ]
