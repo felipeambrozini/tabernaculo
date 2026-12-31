@@ -1,4 +1,4 @@
-import { observarRecursos } from '#lib/conta.ts';
+import { observarRecursos, observarUsuario } from '#lib/conta.ts';
 
 export type Recursos = Record<string, boolean>;
 
@@ -19,6 +19,17 @@ const padroes: Recursos = {
 };
 
 let atuais: Recursos = { ...padroes };
+// Como no Flutter (Recursos.recursosExtras): o dono sempre tem os
+// recursos extras, mesmo com o interruptor global desligado; o
+// interruptor libera para todos quando os sermões forem traduzidos.
+let ehAdmin = false;
+function publicar() {
+	const publicados = ehAdmin
+		? { ...atuais, recursosExtrasAtivo: true, bibliotecaDivididaAtivo: true }
+		: atuais;
+	for (const ouvir of ouvintes) ouvir(publicados);
+	return publicados;
+}
 let ouvindo = false;
 const ouvintes = new Set<(recursos: Recursos) => void>();
 
@@ -38,6 +49,13 @@ function definirEstado(novo: EstadoDosRecursos) {
 function garantirEscuta() {
 	if (ouvindo || typeof window === 'undefined') return;
 	ouvindo = true;
+	void observarUsuario((usuario) => {
+		const admin = usuario?.email?.trim().toLowerCase() === 'felipe.anegrini@gmail.com';
+		if (admin !== ehAdmin) {
+			ehAdmin = admin;
+			publicar();
+		}
+	});
 	observarRecursos(
 		(cru) => {
 			definirEstado('carregado');
@@ -46,7 +64,7 @@ function garantirEscuta() {
 				if (typeof cru[chave] === 'boolean') proximos[chave] = cru[chave] as boolean;
 			}
 			atuais = proximos;
-			for (const ouvir of ouvintes) ouvir(atuais);
+			publicar();
 		},
 		() => definirEstado('falhou')
 	).catch(() => {
@@ -57,7 +75,9 @@ function garantirEscuta() {
 
 export function recursosAtuais(): Recursos {
 	garantirEscuta();
-	return atuais;
+	return ehAdmin
+		? { ...atuais, recursosExtrasAtivo: true, bibliotecaDivididaAtivo: true }
+		: atuais;
 }
 
 export function recursoAtivo(chave: string): boolean {
@@ -67,7 +87,7 @@ export function recursoAtivo(chave: string): boolean {
 export function observarRecursosDoApp(aoMudar: (recursos: Recursos) => void): () => void {
 	garantirEscuta();
 	ouvintes.add(aoMudar);
-	aoMudar(atuais);
+	aoMudar(recursosAtuais());
 	return () => ouvintes.delete(aoMudar);
 }
 
