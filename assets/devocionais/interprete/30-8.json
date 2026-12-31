@@ -75,6 +75,9 @@
       {
         "c": "Isto faz da conversa comum um assunto solene. Quem de nós pode suportar tal prova? Recorramos ao sangue de Jesus, para sermos purificados dos pecados da língua, e ao Espírito de Deus, para que ponha freio a esse membro indomável."
       }
+    ],
+    "temas": [
+      "Cristo"
     ]
   },
   "noite": {
@@ -144,6 +147,10 @@
       {
         "c": "A relação espiritual pesa mais que a natural. Os crentes são a verdadeira \"Sagrada Família\"."
       }
+    ],
+    "temas": [
+      "Igreja e comunhão",
+      "Serviço e ministério"
     ]
   }
 }

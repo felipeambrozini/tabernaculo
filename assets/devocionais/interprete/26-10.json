@@ -117,6 +117,10 @@
       {
         "c": "A alegria é o privilégio e o dever do cristão, e ele não pode tê-la em demasia, se for da espécie certa. Nunca cedamos à lamúria; antes, que a nossa santa jovialidade leve outros a perguntar: \"De onde vem a felicidade deles?\""
       }
+    ],
+    "temas": [
+      "Céu",
+      "Alegria"
     ]
   },
   "noite": {
@@ -207,6 +211,10 @@
       {
         "c": "Jesus voltará para restaurar esta terra caída; até lá ele reina no alto."
       }
+    ],
+    "temas": [
+      "Tentação e pecado",
+      "Cristo"
     ]
   }
 }

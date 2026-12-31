@@ -63,6 +63,11 @@
       {
         "c": "Foram mais do que vencedores, como os crentes sempre são. Ganharam muito com aquilo que ameaçava ser a sua destruição. Se tão somente confiarmos da mesma maneira, a mesma experiência certamente será a nossa. Maior é aquele que é por nós do que todos os que são contra nós."
       }
+    ],
+    "temas": [
+      "Fé e confiança",
+      "Graça e salvação",
+      "Aflição e consolo"
     ]
   },
   "noite": {
@@ -138,6 +143,9 @@
       {
         "c": "Mesmo na melhor obra há uma falha, da qual é preciso falar com um \"mas\". Os deuses falsos foram derrubados, mas os altares não autorizados ao Deus verdadeiro continuaram intocados. Pode-se pensar que este era um mal menor, mas teria sido melhor levar a obra até o fim. Era bom, porém, que no coração e na intenção Asa fosse íntegro diante de Deus."
       }
+    ],
+    "temas": [
+      "Aflição e consolo"
     ]
   }
 }

@@ -225,7 +225,7 @@ function textosDe(valor, saida = []) {
 	else if (Array.isArray(valor)) for (const item of valor) textosDe(item, saida);
 	else if (valor && typeof valor === 'object') {
 		for (const [chave, item] of Object.entries(valor)) {
-			if (!['referencia', 'versiculo', 'v'].includes(chave)) textosDe(item, saida);
+			if (!['referencia', 'versiculo', 'v', 'temas'].includes(chave)) textosDe(item, saida);
 		}
 	}
 	return saida;
@@ -246,7 +246,7 @@ for (const pasta of ['manha_noite', 'promessas', 'interprete']) {
 			const item = conteudo.promessa ?? conteudo;
 			buscaDevocionais.push([
 				'promessas', 0, chave, item.titulo ?? 'Promessas de Deus',
-				textosDe(item).join('\n')
+				textosDe(item).join('\n'), item.temas ?? []
 			]);
 		} else {
 			for (const leitura of ['manha', 'noite']) {
@@ -257,7 +257,7 @@ for (const pasta of ['manha_noite', 'promessas', 'interprete']) {
 					pasta === 'interprete' ? 1 : 0,
 					chave,
 					item.titulo ?? (pasta === 'interprete' ? 'O Intérprete' : leitura === 'manha' ? 'Manhã' : 'Noite'),
-					textosDe(item).join('\n')
+					textosDe(item).join('\n'), item.temas ?? []
 				]);
 			}
 		}

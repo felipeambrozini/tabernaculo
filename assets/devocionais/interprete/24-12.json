@@ -72,6 +72,11 @@
       {
         "v": "2joao 1:13"
       }
+    ],
+    "temas": [
+      "Palavra de Deus",
+      "Igreja e comunhão",
+      "Família"
     ]
   },
   "noite": {
@@ -147,6 +152,9 @@
       {
         "c": "A nossa religião é sociável e cortês. Não deixemos faltar palavras e ações bondosas."
       }
+    ],
+    "temas": [
+      "Igreja e comunhão"
     ]
   }
 }

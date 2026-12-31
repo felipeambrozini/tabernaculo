@@ -78,6 +78,9 @@
       {
         "c": "Pecados tão provocadores exigiam castigo. Não podemos fazer ídolos para nós sem acumular aflições para o futuro. Fugi da idolatria."
       }
+    ],
+    "temas": [
+      "Tentação e pecado"
     ]
   },
   "noite": {
@@ -147,6 +150,10 @@
       {
         "c": "Vê como Cristo é fiel. Foi-lhe ordenado garantir o livramento ao remanescente justo? Assim o fez, e exclama: \"Dos que me deste, nenhum deles perdi.\""
       }
+    ],
+    "temas": [
+      "Graça e salvação",
+      "Tentação e pecado"
     ]
   }
 }

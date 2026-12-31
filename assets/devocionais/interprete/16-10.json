@@ -96,6 +96,10 @@
       {
         "c": "Uma bebida de criminoso foi oferecida ao nosso inocente Senhor, uma porção amarga ao nosso Mestre moribundo. Triste acolhida teve a terra para o seu Rei."
       }
+    ],
+    "temas": [
+      "Aflição e consolo",
+      "Tentação e pecado"
     ]
   },
   "noite": {
@@ -204,6 +208,9 @@
       {
         "c": "Ou \"Está consumado\". A gloriosa obra da salvação está feita."
       }
+    ],
+    "temas": [
+      "Cristo"
     ]
   }
 }

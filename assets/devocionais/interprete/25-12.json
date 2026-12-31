@@ -93,6 +93,11 @@
       {
         "v": "judas 1:25"
       }
+    ],
+    "temas": [
+      "Fé e confiança",
+      "Igreja e comunhão",
+      "Santidade"
     ]
   },
   "noite": {
@@ -174,6 +179,9 @@
       {
         "v": "apocalipse 1:20"
       }
+    ],
+    "temas": [
+      "Céu"
     ]
   }
 }

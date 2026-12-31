@@ -90,6 +90,10 @@
       {
         "c": "Que uma boa obra semelhante se faça por toda parte ao nosso redor, pois há grande necessidade dela."
       }
+    ],
+    "temas": [
+      "Santidade",
+      "Espírito Santo"
     ]
   },
   "noite": {
@@ -183,6 +187,9 @@
       {
         "c": "Acalmada pelo seu discurso sensato, a turba se retirou, e o perigo para os cristãos terminou. O Senhor pode dominar a fúria do povo e preservar os seus próprios servos do perigo iminente."
       }
+    ],
+    "temas": [
+      "Vida cristã"
     ]
   }
 }

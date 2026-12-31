@@ -11,7 +11,7 @@
 	type VersiculoBusca = [string, number, number, string];
 	type Aba = 'biblia' | 'devocionais' | 'biblioteca';
 	type Item = { titulo: string; detalhe: string; trecho: string; href: string };
-	type AchadoDev = Item & { leitura: string; interprete: boolean; chave: string };
+	type AchadoDev = Item & { leitura: string; interprete: boolean; chave: string; temas: string[] };
 
 	let termo = $state('');
 	let termoBuscado = $state('');
@@ -33,16 +33,28 @@
 	let aviso = $state('');
 	let termoNaBiblioteca = '';
 	let indice: VersiculoBusca[] | null = null;
-	let indiceDev: [string, number, string, string, string][] | null = null;
+	let indiceDev: [string, number, string, string, string, string[]][] | null = null;
 	let documentosBib: [number, number, number][] | null = null;
 	const pedacosBib = new Map<number, Record<string, number[]>>();
 	const capitulosBib = new Map<string, { titulo?: string; paragrafos?: string[] }>();
 	let relogio: ReturnType<typeof setTimeout> | undefined;
 	let geracao = 0;
 
-	// Filtros dos devocionais (aba_devocionais.dart): data e leitura.
+	// Filtros dos devocionais (aba_devocionais.dart): data e leitura,
+	// mais o tema, no mesmo funil e folha da Biblioteca. O tema vem do
+	// campo temas de cada leitura nos JSON dos três devocionais.
 	let filtroData = $state('');
 	let filtroLeitura = $state<string | null>(null);
+	let filtroTema = $state('todos');
+	let folhaTemas: HTMLDialogElement | undefined = $state();
+	const temasDev = [
+		'Fé e confiança', 'Oração', 'Graça e salvação', 'Cristo', 'Espírito Santo',
+		'Santidade', 'Arrependimento', 'Aflição e consolo', 'Perseverança',
+		'Tentação e pecado', 'Amor de Deus', 'Providência', 'Morte e eternidade',
+		'Céu', 'Igreja e comunhão', 'Serviço e ministério', 'Gratidão e louvor',
+		'Humildade', 'Alegria', 'Paz e descanso', 'Palavra de Deus', 'Família',
+		'Evangelismo', 'Vida cristã'
+	];
 
 	$effect(() => observarRecursosDoApp((r) => (bibliotecaAtiva = r.bibliotecaAtiva !== false)));
 	$effect(() => {
@@ -116,7 +128,7 @@
 	async function buscar(avisar: boolean) {
 		clearTimeout(relogio);
 		const digitado = termo.trim();
-		if (digitado.length < 3) {
+		if (digitado.length < 3 && !(aba === 'devocionais' && filtroTema !== 'todos')) {
 			if (avisar) aviso = 'Escreva ao menos três letras para buscar.';
 			else {
 				termoBuscado = '';
@@ -132,7 +144,7 @@
 		aviso = '';
 		termoBuscado = digitado;
 		const minha = ++geracao;
-		const expressao = expressaoDePalavra(normalizar(digitado));
+		const expressao = digitado.length >= 3 ? expressaoDePalavra(normalizar(digitado)) : null;
 		erros = { biblia: false, devocionais: false, biblioteca: false };
 		achadosBiblio = [];
 		termoNaBiblioteca = '';
@@ -143,7 +155,7 @@
 			try {
 				indice ??= await buscarJson<VersiculoBusca[]>('/dados/busca-biblia.json');
 				if (minha !== geracao) return;
-				const achados = indice.filter(([, , , texto]) => expressao.test(normalizar(texto)));
+				const achados = expressao ? indice.filter(([, , , texto]) => expressao.test(normalizar(texto))) : [];
 				totalBiblia = achados.length;
 				resultados = achados.slice(0, 300);
 			} catch {
@@ -152,12 +164,12 @@
 		})();
 		const devocionais = (async () => {
 			try {
-				indiceDev ??= await buscarJson<[string, number, string, string, string][]>('/dados/busca-devocionais.json');
+				indiceDev ??= await buscarJson<[string, number, string, string, string, string[]][]>('/dados/busca-devocionais.json');
 				if (minha !== geracao) return;
 				const achados: AchadoDev[] = [];
-				for (const [leitura, interprete, chave, titulo, texto] of indiceDev) {
-					const noTexto = trechoEmVolta(texto, expressao);
-					if (!noTexto && !expressao.test(normalizar(titulo))) continue;
+				for (const [leitura, interprete, chave, titulo, texto, temas] of indiceDev) {
+					const noTexto = expressao ? trechoEmVolta(texto, expressao) : null;
+					if (expressao && !noTexto && !expressao.test(normalizar(titulo))) continue;
 					const [dia, mes] = chave.split('-').map(Number);
 					const nome = interprete
 						? `O Intérprete da ${leitura === 'manha' ? 'manhã' : 'noite'}`
@@ -170,6 +182,7 @@
 						leitura,
 						interprete: interprete === 1,
 						chave,
+						temas: temas ?? [],
 						titulo: `${nome} · ${dia} de ${meses[mes - 1]}`,
 						detalhe: titulo,
 						trecho: noTexto ?? texto.slice(0, 400).replace(/\s+/g, ' '),
@@ -297,6 +310,7 @@
 	}
 	const devFiltrados = $derived(
 		achadosDev.filter((a) => {
+			if (filtroTema !== 'todos' && !a.temas.includes(filtroTema)) return false;
 			if (filtroLeitura === 'interprete') {
 				if (!a.interprete) return false;
 			} else if (filtroLeitura && (a.interprete || a.leitura !== filtroLeitura)) return false;
@@ -310,6 +324,11 @@
 		devocionais: { icone: 'bookOpen', titulo: 'Busque nos devocionais', detalhe: 'Manhã e Noite, Promessas de Deus e O Intérprete, na voz de Spurgeon' },
 		biblioteca: { icone: 'bookBookmark', titulo: 'Busque nos livros', detalhe: 'O texto inteiro dos livros de Spurgeon' }
 	} as const;
+	function escolherTema(nome: string) {
+		filtroTema = nome;
+		folhaTemas?.close();
+		if (nome !== 'todos' || termo.trim().length >= 3) void buscar(false);
+	}
 	const chipsDev = [
 		{ valor: null, rotulo: 'Todas' },
 		{ valor: 'manha', rotulo: 'Manhã' },
@@ -363,7 +382,15 @@
 		<p class="aviso" role="status">{aviso}</p>
 	{/if}
 
-	{#if !termoBuscado}
+	{#if aba === 'devocionais' && !termoBuscado && filtroTema === 'todos'}
+		<div class="atalho-tema">
+			<button class="botao" type="button" onclick={() => folhaTemas?.showModal()}>
+				<Icone nome="filter" tamanho={20} /> Filtrar por tema
+			</button>
+		</div>
+	{/if}
+
+	{#if !termoBuscado && !(aba === 'devocionais' && filtroTema !== 'todos')}
 		<div class="aviso-vazio">
 			<span class="icone-vazio" aria-hidden="true"><Icone nome={vazios[aba].icone} tamanho={44} /></span>
 			<h2>{vazios[aba].titulo}</h2>
@@ -391,6 +418,7 @@
 				bind:value={filtroData}
 			/>
 		</div>
+		<div class="linha-filtros">
 		<div class="chips" role="group" aria-label="Filtrar por leitura">
 			{#each chipsDev as chip (chip.rotulo)}
 				<button
@@ -403,6 +431,23 @@
 				</button>
 			{/each}
 		</div>
+		<button
+			class="botao-filtro"
+			type="button"
+			aria-label={filtroTema === 'todos' ? 'Filtrar por tema' : `Tema: ${filtroTema}`}
+			title={filtroTema === 'todos' ? 'Filtrar por tema' : `Tema: ${filtroTema}`}
+			aria-haspopup="dialog"
+			onclick={() => folhaTemas?.showModal()}
+		>
+			<Icone nome="filter" tamanho={24} />
+		</button>
+		</div>
+		{#if filtroTema !== 'todos'}
+			<div class="tema-escolhido">
+				<p aria-live="polite">{filtroTema}, {devFiltrados.length} {devFiltrados.length === 1 ? 'leitura' : 'leituras'}</p>
+				<button class="botao-quieto" type="button" onclick={() => escolherTema('todos')}>Ver todos</button>
+			</div>
+		{/if}
 		{#if devFiltrados.length}
 			<ol class="resultados" in:troca>
 				{#each devFiltrados as item (item.href + item.titulo)}
@@ -498,6 +543,25 @@
 	{/if}
 </div>
 
+<dialog
+	class="folha-temas"
+	bind:this={folhaTemas}
+	aria-label="Filtrar por tema"
+	onclick={(evento) => {
+		if (evento.target === folhaTemas) folhaTemas?.close();
+	}}
+>
+	<div class="alca" aria-hidden="true"></div>
+	<h2 class="folha-titulo">Filtrar por tema</h2>
+	<hr class="filete-metal filete-centrado" />
+	<div class="chips-folha">
+		<button type="button" class="chip" aria-pressed={filtroTema === 'todos'} onclick={() => escolherTema('todos')}>Todos</button>
+		{#each temasDev as nome}
+			<button type="button" class="chip" aria-pressed={filtroTema === nome} onclick={() => escolherTema(nome)}>{nome}</button>
+		{/each}
+	</div>
+</dialog>
+
 <style>
 	/* TabBar do tema: 14/600, escolhido na cor secondary, indicador no
 	   metal, divisor embaixo, abas centradas com padding de 16. */
@@ -537,6 +601,15 @@
 	.filtro-data .campo { padding-left:48px; }
 	.prefixo-data { position:absolute; left:0; display:grid; place-items:center; width:48px; height:100%; color:var(--texto-suave); pointer-events:none; }
 	.chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+	.linha-filtros { display:flex; align-items:flex-start; gap:8px; }
+	.linha-filtros .chips { flex:1; }
+	.botao-filtro { flex:none; display:grid; place-items:center; width:48px; height:48px; border:0; border-radius:50%; background:transparent; color:var(--metal); cursor:pointer; }
+	.tema-escolhido { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+	.tema-escolhido p { margin:0; color:var(--texto-suave); }
+	.atalho-tema { display:flex; justify-content:center; margin-top:16px; }
+	.folha-temas { width:min(100%, 560px); margin:auto auto 0; border:0; border-radius:14px 14px 0 0; padding:12px 20px 24px; background:var(--superficie); color:var(--texto); }
+	.folha-temas::backdrop { background:rgb(0 0 0 / 0.54); }
+	.chips-folha { display:flex; flex-wrap:wrap; gap:8px; }
 	.chip-filtro { min-height:40px; padding:0 14px; border:1px solid var(--borda); border-radius:999px; background:transparent; color:var(--texto); font:inherit; font-size:14px; cursor:pointer; }
 	.chip-filtro[aria-pressed='true'] { background:var(--metal); border-color:var(--metal); color:var(--sobre-botao); font-weight:600; }
 	.parcial { display:flex; align-items:center; gap:12px; margin:0 0 8px; font-size:14px; }

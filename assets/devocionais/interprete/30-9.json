@@ -66,6 +66,11 @@
       {
         "c": "Lembrem-se disto quando a ira tentar prendê-los no seu poder maligno. Fujam dela como do seu inimigo mortal."
       }
+    ],
+    "temas": [
+      "Oração",
+      "Graça e salvação",
+      "Fé e confiança"
     ]
   },
   "noite": {
@@ -153,6 +158,9 @@
       {
         "v": "mateus 21:46"
       }
+    ],
+    "temas": [
+      "Tentação e pecado"
     ]
   }
 }

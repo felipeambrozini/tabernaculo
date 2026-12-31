@@ -117,6 +117,10 @@
       {
         "c": "Que isto seja escrito em nossos aposentos e praticado em todos os cômodos da casa. Que céu se tornará então a nossa família!"
       }
+    ],
+    "temas": [
+      "Igreja e comunhão",
+      "Cristo"
     ]
   },
   "noite": {
@@ -210,6 +214,9 @@
       {
         "c": "Engrandecer a Deus e fazer-nos pequenos é a nossa ocupação peculiar; devemos dar-lhe glória em tudo o que fazemos, e não buscar honra para nós mesmos, mas tomar de bom grado o lugar mais baixo entre os nossos irmãos, por amor do Senhor."
       }
+    ],
+    "temas": [
+      "Cristo"
     ]
   }
 }
