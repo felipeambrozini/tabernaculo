@@ -457,7 +457,7 @@
 						{temaEscolhido ? `Tema: ${temaEscolhido}` : 'Filtrar por tema'}
 					</button>
 				{/if}
-				{#if comBuscaEFiltros}
+				{#if comBuscaEFiltros && anos.length > 0}
 					<button class="botao" type="button" aria-haspopup="dialog" onclick={() => folhaAnos?.showModal()}>
 						<Icone nome="calendarDays" tamanho={14} />
 						{anoEscolhido ? `Ano: ${anoEscolhido}` : 'Filtrar por ano'}

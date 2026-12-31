@@ -308,8 +308,9 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   *Tabernáculo Metropolitano* inteiro numa atualização própria, depois.
 - Ordem do trabalho (decisão do usuário em 31/12/2026, no lugar das
   anteriores), uma obra de cada vez:
-  1. *Os Saleiros*: o Sonnet traduz de novo e inteiro, e o Opus revisa;
-  2. revisão de *Esboços de Sermões*;
+  1. *Os Saleiros*: o Sonnet traduz de novo e inteiro, e o Opus revisa
+     (concluído em 31/12/2026);
+  2. revisão de *Esboços de Sermões* (concluída em 31/12/2026);
   3. revisão de *O Tesouro de Davi*;
   4. a revista, a partir de 1869: o Sonnet traduz e o Opus revisa.
 - Revisão dos livros do app: o Opus compara cada capítulo com o inglês do
