@@ -590,7 +590,7 @@
 		{@render introducoes(livrosDaLeitura)}
 		{@render cartaoDeLeitura(
 			promessa.titulo,
-			'capa_promessas_de_deus.webp',
+			'capa_promessas_de_deus_dbf.webp',
 			`devocionais/promessas_de_deus/${chave}.mp3`,
 			'Promessas de Deus',
 			'promessas',
