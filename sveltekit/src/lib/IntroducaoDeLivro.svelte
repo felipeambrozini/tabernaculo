@@ -154,7 +154,7 @@
 								<p>
 									{#each trechosComCitacoes(paragrafo, recursos.recursosExtrasAtivo === true) as trecho}
 										{#if trecho.href}<a
-												class={{ citacao: true, destacada: secao.heading.startsWith('Spurgeon em') }}
+												class={{ 'citacao-obra': true, destacada: secao.heading.startsWith('Spurgeon em') }}
 												href={trecho.href}
 												aria-label={trecho.rotulo}>{trecho.texto}</a
 											>{:else}{trecho.texto}{/if}
@@ -292,15 +292,15 @@
 	}
 	/* Citação sublinhada sempre, como o TabernaculoLinkNoTexto: em
 	   "Spurgeon em" na cor primária, nas outras seções na do texto. */
-	.citacao {
+	.citacao-obra {
 		color: inherit;
 		text-decoration: underline;
 	}
 	/* Sem contorno de foco: ele virava uma barra ao lado do link. */
-	.citacao:focus {
+	.citacao-obra:focus {
 		outline: none;
 	}
-	.citacao.destacada {
+	.citacao-obra.destacada {
 		color: var(--metal);
 		text-decoration-color: var(--metal);
 	}
