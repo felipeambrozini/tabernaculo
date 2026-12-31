@@ -7,3 +7,8 @@
 /tabernaculo/privacidade /tabernaculo/privacidade.html 200
 /tabernaculo/termos /tabernaculo/termos.html 200
 /tabernaculo/* /tabernaculo/200.html 200
+
+# Página de links: com html_handling none, o índice da pasta
+# não é servido sozinho.
+/links /links/index.html 200
+/links/ /links/index.html 200
