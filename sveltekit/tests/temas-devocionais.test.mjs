@@ -27,3 +27,9 @@ test('busca de devocionais filtra por tema, com funil e folha como a Biblioteca'
 	const preparar = await ler('../scripts/preparar-dados.mjs');
 	assert.match(preparar, /item\.temas \?\? \[\]/);
 });
+
+test('chip Manhã e Noite filtra o livro inteiro, como O Intérprete', async () => {
+	const busca = await ler('../src/routes/busca/+page.svelte');
+	assert.match(busca, /rotulo: 'Manhã e Noite'/);
+	assert.match(busca, /filtroLeitura === 'manha_noite'/);
+});

@@ -313,6 +313,8 @@
 			if (filtroTema !== 'todos' && !a.temas.includes(filtroTema)) return false;
 			if (filtroLeitura === 'interprete') {
 				if (!a.interprete) return false;
+			} else if (filtroLeitura === 'manha_noite') {
+				if (a.interprete || a.leitura === 'promessas') return false;
 			} else if (filtroLeitura && (a.interprete || a.leitura !== filtroLeitura)) return false;
 			if (filtroData && !casaComData(a.chave, filtroData)) return false;
 			return true;
@@ -331,6 +333,7 @@
 	}
 	const chipsDev = [
 		{ valor: null, rotulo: 'Todas' },
+		{ valor: 'manha_noite', rotulo: 'Manhã e Noite' },
 		{ valor: 'manha', rotulo: 'Manhã' },
 		{ valor: 'promessas', rotulo: 'Promessas de Deus' },
 		{ valor: 'noite', rotulo: 'Noite' },
