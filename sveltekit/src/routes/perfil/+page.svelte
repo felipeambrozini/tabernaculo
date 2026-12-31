@@ -8,6 +8,8 @@
 	import Entrar from '#lib/Entrar.svelte';
 	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
 	import { base } from '#lib/base.ts';
+	import versaoJson from '#lib/gerado/versao.json';
+	const versao = versaoJson.versao;
 	import {
 		apagarConta,
 		observarUsuario,
@@ -349,6 +351,8 @@
 	</div>
 {/if}
 
+<p class="versao-app">Tabernáculo {versao}</p>
+
 <dialog
 	class="dialogo"
 	bind:this={dialogoConfirmar}
@@ -505,6 +509,12 @@
 		color: var(--texto-suave);
 	}
 
+	.versao-app {
+		margin: 24px 0 0;
+		text-align: center;
+		font-size: 13px;
+		color: var(--texto-suave);
+	}
 	.dialogo {
 		width: min(calc(100% - 40px), 560px);
 		max-height: calc(100dvh - 40px);
