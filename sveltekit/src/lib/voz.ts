@@ -44,6 +44,9 @@ let estado: EstadoDaVoz = {
 const ouvintes = new Set<(estado: EstadoDaVoz) => void>();
 let audio: HTMLAudioElement | null = null;
 let proximoDaSessao: string | undefined;
+// Fim do trecho do mini player do versículo: ao alcançar, para sem
+// concluir a leitura do capítulo.
+let fimDoTrecho: number | null = null;
 let encerrando = false;
 let versao = 0;
 
@@ -99,7 +102,15 @@ function garantirAudio(): HTMLAudioElement {
 			publicar({ tocando: false, pausado: true, preparando: false });
 		}
 	});
-	audio.addEventListener('timeupdate', () => publicar({ posicao: audio?.currentTime ?? 0 }));
+	audio.addEventListener('timeupdate', () => {
+		const posicao = audio?.currentTime ?? 0;
+		if (fimDoTrecho !== null && posicao >= fimDoTrecho) {
+			fimDoTrecho = null;
+			encerrarVoz();
+			return;
+		}
+		publicar({ posicao });
+	});
 	audio.addEventListener('durationchange', () => publicar({ duracao: audio?.duration ?? 0 }));
 	audio.addEventListener('ended', () => void aoTerminar());
 	audio.addEventListener('error', () => {
@@ -274,6 +285,7 @@ export async function alternarVoz(
 		}
 	}
 	const minha = ++versao;
+	fimDoTrecho = null;
 	proximoDaSessao = proximo;
 	pausarPeloApp(elemento);
 	elemento.src = url;
@@ -310,6 +322,61 @@ export async function alternarVoz(
 	}
 }
 
+/**
+ * Mini player do versículo: toca só o trecho [inicio, fim] do áudio do
+ * capítulo, nas marcas de tempo geradas das pausas entre versículos.
+ * A chave leva o versículo para não confundir com a sessão do capítulo.
+ */
+export async function alternarTrecho(
+	caminho: string,
+	titulo: string,
+	inicio: number,
+	fim: number
+): Promise<void> {
+	const url = urlDoAudio(caminho);
+	if (!url) return;
+	const elemento = garantirAudio();
+	const chave = `${caminho}#${inicio}`;
+	if (estado.chave === chave) {
+		if (estado.tocando && !elemento.paused) elemento.pause();
+		else await retomar(elemento);
+		return;
+	}
+	const minha = ++versao;
+	fimDoTrecho = fim;
+	proximoDaSessao = undefined;
+	pausarPeloApp(elemento);
+	if (!elemento.src.endsWith(caminho)) elemento.src = url;
+	elemento.playbackRate = estado.velocidade;
+	publicar({
+		chave,
+		titulo,
+		tocando: false,
+		pausado: false,
+		preparando: true,
+		posicao: inicio,
+		erro: ''
+	});
+	try {
+		if (elemento.readyState === 0) {
+			await new Promise<void>((resolver) =>
+				elemento.addEventListener('loadedmetadata', () => resolver(), { once: true })
+			);
+		}
+		if (minha !== versao) return;
+		elemento.currentTime = inicio;
+		await elemento.play();
+	} catch {
+		if (minha !== versao) return;
+		fimDoTrecho = null;
+		publicar({
+			tocando: false,
+			preparando: false,
+			erro: 'Não foi possível tocar o áudio. Tente de novo em instantes.'
+		});
+	}
+}
+
 export function encerrarVoz() {
 	if (!audio || !estado.chave) return;
 	versao++;
@@ -318,6 +385,7 @@ export function encerrarVoz() {
 		audio.currentTime = 0;
 	} catch {}
 	proximoDaSessao = undefined;
+	fimDoTrecho = null;
 	publicar({ chave: null, tocando: false, pausado: false, preparando: false, posicao: 0 });
 }
 

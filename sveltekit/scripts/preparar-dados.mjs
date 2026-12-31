@@ -106,6 +106,8 @@ for (const [posicao, slug] of ORDEM_CANON.entries()) {
 await copiar(path.join(assets, 'biblia', 'introducoes'), path.join(dados, 'biblia', 'introducoes'));
 await copiar(path.join(assets, 'biblia', 'comentarios'), path.join(dados, 'biblia', 'comentarios'));
 await copiar(path.join(assets, 'biblia', 'falas_divinas'), path.join(dados, 'biblia', 'falas_divinas'));
+// Tempos de cada versículo no áudio do capítulo, para o mini player.
+await copiar(path.join(app, 'dados-fonte', 'tempos'), path.join(dados, 'tempos'));
 
 // Devocionais e plano de leitura.
 for (const nome of ['manha_noite', 'promessas', 'interprete']) {

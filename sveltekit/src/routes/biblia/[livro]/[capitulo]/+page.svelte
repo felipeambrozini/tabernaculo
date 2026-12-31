@@ -29,6 +29,7 @@
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
+	import { alternarTrecho, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -64,6 +65,33 @@
 		const parar = observarRecursosDoApp((r) => (comentarioAtivo = r.comentarioNoCapituloAtivo));
 		return () => { window.removeEventListener('tabernaculo:preferencias', ouvir); parar(); };
 	});
+	// Mini player do versículo: tempos [inicio, fim] de cada versículo no
+	// áudio do capítulo, carregados por livro.
+	let tempos = $state<[number, number][]>([]);
+	let estadoVoz = $state<EstadoDaVoz | null>(null);
+	$effect(() => observarVoz((e) => (estadoVoz = e)));
+	$effect(() => {
+		const slug = data.livro.slug;
+		const capitulo = data.capitulo;
+		tempos = [];
+		buscarJson<Record<string, [number, number][]>>(`/dados/tempos/${slug}.json`)
+			.then((doLivro) => {
+				if (data.livro.slug === slug && data.capitulo === capitulo)
+					tempos = doLivro[String(capitulo)] ?? [];
+			})
+			.catch(() => {});
+	});
+	function ouvirVersiculo(numero: string, evento: Event) {
+		evento.stopPropagation();
+		const trecho = tempos[Number(numero) - 1];
+		if (!trecho) return;
+		void alternarTrecho(
+			`biblia/${data.livro.slug}/${data.capitulo}.mp3`,
+			`${data.livro.nome} ${data.capitulo}:${numero}`,
+			trecho[0],
+			trecho[1]
+		);
+	}
 	let versiculoDestaque = $state(0);
 	let versiculoFinalDestaque = $state(0);
 	// Contexto do dia (DiaDaLeitura): aberto pelo cronograma ou por um
@@ -715,7 +743,22 @@
 				oncontextmenu={(evento) => menuLongo(numero, evento)}
 			>
 				<p class="texto-versiculo">
-					<span class="numero" aria-hidden="true">{numero}</span>{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
+					<span class="numero" aria-hidden="true">{numero}</span>{#if tempos[Number(numero) - 1]}<button
+							type="button"
+							class="ouvir-versiculo"
+							aria-label="Ouvir {data.livro.nome} {data.capitulo}:{numero}"
+							onclick={(evento) => ouvirVersiculo(numero, evento)}
+							onpointerdown={(evento) => evento.stopPropagation()}
+						>
+							<Icone
+								nome={estadoVoz?.chave ===
+									`biblia/${data.livro.slug}/${data.capitulo}.mp3#${tempos[Number(numero) - 1][0]}` &&
+								estadoVoz.tocando
+									? 'pause'
+									: 'play'}
+								tamanho={11}
+							/>
+						</button>{/if}{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
 							><Icone nome="solidBookmark" tamanho={11} /></span
 						>{/if}{#each segmentos(numero, texto) as parte}{#if parte.divina}<span class="fala-divina"
 								>{parte.texto}</span
@@ -1101,6 +1144,21 @@
 	.versiculos .linha.selecionado {
 		background: var(--superficie-alta);
 		box-shadow: inset 0 0 0 1.5px var(--metal);
+	}
+	.ouvir-versiculo {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		margin-right: 8px;
+		padding: 0;
+		border: 1px solid var(--divisor);
+		border-radius: 999px;
+		background: var(--superficie);
+		color: var(--metal);
+		vertical-align: middle;
+		cursor: pointer;
 	}
 	.numero {
 		padding: 0;
