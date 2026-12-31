@@ -1,0 +1,11 @@
+# Equivalente aos redirects/rewrites do firebase.json, sem o Flutter web
+# (decisão do Felipe em 31/12/2026: não volta para Flutter web).
+/ /tabernaculo/ 301
+/tabernaculo-flutter/* /tabernaculo/ 301
+/tabernaculo/sobre /tabernaculo/sobre.html 200
+/tabernaculo/faq /tabernaculo/faq.html 200
+/tabernaculo/privacidade /tabernaculo/privacidade.html 200
+/tabernaculo/termos /tabernaculo/termos.html 200
+/devocional/* /devocional/index.html 200
+/tabernaculo-v2/* /tabernaculo-v2/index.html 200
+/tabernaculo/* /tabernaculo/200.html 200
