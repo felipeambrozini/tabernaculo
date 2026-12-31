@@ -29,7 +29,7 @@
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
-	import { alternarTrecho, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { alternarTrecho, encerrarVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -758,7 +758,20 @@
 									: 'play'}
 								tamanho={11}
 							/>
-						</button>{/if}{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
+						</button>{#if estadoVoz?.trecho &&
+							estadoVoz.chave ===
+								`biblia/${data.livro.slug}/${data.capitulo}.mp3#${tempos[Number(numero) - 1][0]}`}<button
+								type="button"
+								class="ouvir-versiculo"
+								aria-label="Parar de ouvir {data.livro.nome} {data.capitulo}:{numero}"
+								onclick={(evento) => {
+									evento.stopPropagation();
+									encerrarVoz();
+								}}
+								onpointerdown={(evento) => evento.stopPropagation()}
+							>
+								<Icone nome="stop" tamanho={11} />
+							</button>{/if}{/if}{#if logado && marcados.has(Number(numero))}<span class="marca" aria-hidden="true"
 							><Icone nome="solidBookmark" tamanho={11} /></span
 						>{/if}{#each segmentos(numero, texto) as parte}{#if parte.divina}<span class="fala-divina"
 								>{parte.texto}</span
