@@ -69,7 +69,9 @@ export function trechosComCitacoes(
 	recursosExtras: boolean
 ): TrechoComCitacao[] {
 	const citacoes: Citacao[] = [];
-	for (const achado of paragrafo.matchAll(/Sermão (\d+)(?:-(\d+))?/g)) {
+	// "Sermão 1595: O vale da sombra da morte": o título inteiro entra
+	// no link, até a vírgula ou o ponto que retoma a frase.
+	for (const achado of paragrafo.matchAll(/Sermão (\d+)(?:-(\d+))?(?:: [^.,;!?()"]+)?/g)) {
 		const destino = capituloDoSermaoCitado(Number(achado[1]));
 		if (!destino) continue;
 		const obra = obraParaAbrir(destino.obra);

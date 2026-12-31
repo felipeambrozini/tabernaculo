@@ -296,6 +296,10 @@
 		color: inherit;
 		text-decoration: underline;
 	}
+	/* Sem contorno de foco: ele virava uma barra ao lado do link. */
+	.citacao:focus {
+		outline: none;
+	}
 	.citacao.destacada {
 		color: var(--metal);
 		text-decoration-color: var(--metal);
