@@ -344,7 +344,6 @@
 			caminho === '/biblioteca' ||
 			caminho.startsWith('/biblioteca/')
 	);
-	let mostrarTopo = $state(false);
 	$effect(() => {
 		barrasOcultas = false;
 		let ultimo = window.scrollY;
@@ -352,7 +351,6 @@
 		const aoRolar = () => {
 			const atual = window.scrollY;
 			const fim = document.documentElement.scrollHeight - window.innerHeight;
-			mostrarTopo = atual > 900;
 			if (!telasDeBarras || document.querySelector('dialog[open]')) {
 				barrasOcultas = false;
 				ultimo = atual;
@@ -536,23 +534,6 @@
 	{@render children()}
 </main>
 
-{#if mostrarAbas && (telasDeBarras || caminho === '/hoje')}
-	<button
-		class={{ 'voltar-ao-topo': true, visivel: mostrarTopo }}
-		aria-hidden={!mostrarTopo}
-		tabindex={mostrarTopo ? 0 : -1}
-		type="button"
-		aria-label="Voltar ao topo"
-		title="Voltar ao topo"
-		onclick={() =>
-			window.scrollTo({
-				top: 0,
-				behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-			})}
-	>
-		<Icone nome="arrowUp" tamanho={18} />
-	</button>
-{/if}
 
 {#if mostrarAbas}
 <nav
@@ -717,41 +698,8 @@
 	main :global(header.barra-capitulo) {
 		transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1);
 	}
-	/* TabernaculoVoltarAoTopo: 48px, raio 14, fio do metal a 50%, acima
-	   da barra de baixo. */
-	.voltar-ao-topo {
-		opacity: 0;
-		transform: translateY(17px);
-		pointer-events: none;
-		transition:
-			opacity 200ms cubic-bezier(0.33, 1, 0.68, 1),
-			transform 200ms cubic-bezier(0.33, 1, 0.68, 1),
-			background-color 140ms cubic-bezier(0.33, 1, 0.68, 1);
-		position: fixed;
-		right: 16px;
-		bottom: calc(96px + env(safe-area-inset-bottom));
-		z-index: 11;
-		display: grid;
-		place-items: center;
-		width: 48px;
-		height: 48px;
-		border: 1px solid rgb(from var(--metal) r g b / 0.5);
-		border-radius: 14px;
-		background: var(--superficie-alta);
-		color: var(--metal);
-		cursor: pointer;
-	}
-	.voltar-ao-topo.visivel {
-		opacity: 1;
-		transform: none;
-		pointer-events: auto;
-	}
-	.voltar-ao-topo:hover {
-		background: rgb(from var(--metal) r g b / 0.08);
-	}
 	@media (min-width: 720px) {
 		.abas.ocultas { transform: none; }
-		.voltar-ao-topo { bottom: 16px; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.abas, main :global(header.barra), main :global(header.barra-capitulo), main :global(.abas-secao) { transition: none; }
