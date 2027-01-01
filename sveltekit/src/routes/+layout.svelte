@@ -10,7 +10,7 @@
 	import { conversasForaDoMenu } from '#lib/estado.ts';
 	import { migrarDadosDoFlutter } from '#lib/migracao.ts';
 	import { browser } from '$app/env';
-	import { pararVozAoSairDoCapitulo, pararVozAoTrocarDeAba } from '#lib/voz.ts';
+	import { pararVozAoSairDaLeitura, pararVozAoSairDoCapitulo, pararVozAoTrocarDeAba } from '#lib/voz.ts';
 	import { caminhoDoLembrete, cancelarLembretesAoSair, rearmarLembretes } from '#lib/lembretes.ts';
 	import { faixaDoEndereco } from '#lib/faixa.ts';
 	import { ehConvidado, observarUsuario } from '#lib/conta.ts';
@@ -414,6 +414,7 @@
 		if (!from) return;
 		const de = from.url.pathname.replace(base, '') || '/';
 		pararVozAoSairDoCapitulo(de, to?.url.pathname.replace(base, '') || '/');
+		pararVozAoSairDaLeitura(de, to?.url.pathname.replace(base, '') || '/');
 		rolagemDeRota.set(de, window.scrollY);
 		const abaDe = ['/hoje', '/biblia', '/devocional', '/biblioteca', '/plano', '/conversas'].find(
 			(aba) => de === aba || de.startsWith(`${aba}/`) || (aba === '/plano' && de.startsWith('/meus-planos'))

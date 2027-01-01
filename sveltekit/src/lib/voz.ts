@@ -415,6 +415,25 @@ export function pararVozAoSairDoCapitulo(de: string, para: string) {
 	}
 }
 
+/**
+ * Sair da tela do devocional ou do capítulo da Biblioteca para a
+ * leitura dele (Felipe, 01/01/2027), como já acontece no capítulo da
+ * Bíblia: trocar de aba, voltar ou abrir outra data não pode deixar
+ * o áudio tocando por baixo. Só encerra a sessão daquela tela;
+ * ficar nela, só mudando a consulta do endereço, não para nada.
+ */
+export function pararVozAoSairDaLeitura(de: string, para: string) {
+	if (para === de || !estado.chave) return;
+	const devocional = de === '/devocional' || de.startsWith('/devocional/');
+	const biblioteca = /^\/biblioteca\/[^/]+\/\d+$/.test(de);
+	if (
+		(devocional && estado.chave.startsWith('devocionais/')) ||
+		(biblioteca && estado.chave.startsWith('biblioteca/'))
+	) {
+		encerrarVoz();
+	}
+}
+
 export function pararVozAoTrocarDeAba() {
 	// Trecho de versículo não vira sessão: trocar de aba encerra, mesmo
 	// pausado, para não aparecer o player na barra.

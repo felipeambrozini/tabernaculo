@@ -2,32 +2,52 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const pagina = readFileSync(
-	new URL('../src/routes/biblia/[livro]/[capitulo]/+page.svelte', import.meta.url),
-	'utf8'
-);
+const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
+const lib = ler('../src/lib/acompanhar-audio.ts');
+const capitulo = ler('../src/routes/biblia/[livro]/[capitulo]/+page.svelte');
+const devocional = ler('../src/lib/Devocional.svelte');
+const biblioteca = ler('../src/routes/biblioteca/[obra]/[capitulo]/+page.svelte');
+const voz = ler('../src/lib/voz.ts');
+const layout = ler('../src/routes/+layout.svelte');
 
-test('tela acompanha o áudio do capítulo inteiro, proporcional ao tempo', () => {
-	// Só a sessão do capítulo, nunca o trecho do mini player do versículo.
-	assert.match(pagina, /!voz\.trecho/);
-	assert.match(pagina, /voz\.chave === `biblia\/\$\{data\.livro\.slug\}\/\$\{data\.capitulo\}\.mp3`/);
-	assert.match(pagina, /atual\.posicao \/ duracao/);
-	assert.match(pagina, /inicio \+ \(fim - inicio\) \* fracao/); assert.match(pagina, /estadoDaVoz\(\)/);
+test('tela acompanha o áudio inteiro, proporcional ao tempo', () => {
+	assert.match(lib, /!voz\.trecho/);
+	assert.match(lib, /voz\.posicao \/ duracao/);
+	assert.match(lib, /inicio \+ \(fim - inicio\) \* fracao/);
+	assert.match(lib, /estadoDaVoz\(\)/);
 });
 
 test('rolagem manual pausa o acompanhamento até o próximo play', () => {
-	assert.match(pagina, /addEventListener\('wheel', manual/);
-	assert.match(pagina, /addEventListener\('touchmove', manual/);
-	assert.match(pagina, /acompanhamentoPausado = true/);
-	assert.match(pagina, /tocandoCapitulo && !estavaTocandoCapitulo\) \{/);
-	assert.match(pagina, /acompanhamentoPausado = false/);
+	assert.match(lib, /addEventListener\('wheel', manual/);
+	assert.match(lib, /addEventListener\('touchmove', manual/);
+	assert.match(lib, /pausado = true/);
+	assert.match(lib, /voz\?\.chave && !estavaTocando/);
+	assert.match(lib, /pausado = false/);
 });
 
 test('movimento reduzido desliga a suavidade da rolagem', () => {
-	assert.match(pagina, /prefers-reduced-motion: reduce/);
+	assert.match(lib, /prefers-reduced-motion: reduce/);
 });
 
-test('ao iniciar, a tela desce para o primeiro versículo', () => {
-	assert.match(pagina, /voz\.posicao < 2/);
-	assert.match(pagina, /querySelector\('\.versiculos \.linha'\)/);
+test('ao iniciar, a tela desce para o início do texto', () => {
+	assert.match(lib, /voz\.posicao < 2/);
+	assert.match(capitulo, /querySelector\('\.versiculos \.linha'\)/);
+});
+
+test('capítulo, devocionais e biblioteca usam o mesmo acompanhamento', () => {
+	assert.match(capitulo, /acompanharAudio\(\{/);
+	assert.match(devocional, /acompanharAudio\(\{/);
+	assert.match(devocional, /devocionais\/manha_e_noite\/manha\/\$\{chave\}\.mp3/);
+	assert.match(devocional, /devocionais\/promessas_de_deus\/\$\{chave\}\.mp3/);
+	assert.match(devocional, /devocionais\/o_interprete\/noite\/\$\{chave\}\.mp3/);
+	assert.match(devocional, /data-texto-do-audio/);
+	assert.match(biblioteca, /acompanharAudio\(\{/);
+	assert.match(biblioteca, /biblioteca\/\$\{data\.obra\.pasta \?\? data\.obra\.secao\}/);
+});
+
+test('sair da tela para o áudio do devocional e da biblioteca', () => {
+	assert.match(voz, /pararVozAoSairDaLeitura/);
+	assert.match(voz, /estado\.chave\.startsWith\('devocionais\/'\)/);
+	assert.match(voz, /estado\.chave\.startsWith\('biblioteca\/'\)/);
+	assert.match(layout, /pararVozAoSairDaLeitura\(de,/);
 });

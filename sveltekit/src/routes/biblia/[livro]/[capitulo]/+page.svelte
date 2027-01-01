@@ -30,7 +30,8 @@
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
-	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, estadoDaVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -108,128 +109,18 @@
 			trecho[1]
 		);
 	}
-	// Acompanhamento do áudio do capítulo inteiro: a tela desce na
-	// proporção do tempo decorrido sobre a duração total, mapeada na
-	// faixa dos versículos. Não é o trecho do versículo (trecho fica de
-	// fora). Rolar na mão pausa o acompanhamento até o próximo play ou
-	// até trocar de capítulo, para a tela nunca brigar com o usuário.
-	let acompanhamentoPausado = false;
-	let estavaTocandoCapitulo = false;
-	let capituloAcompanhado = '';
-	let quadroDeRolagem = 0;
-	let rolagemProgramada: number | null = null;
-	function pararQuadroDeRolagem() {
-		if (quadroDeRolagem) cancelAnimationFrame(quadroDeRolagem);
-		quadroDeRolagem = 0;
-	}
-	function pausarAcompanhamento(evento?: Event) {
-		// Rolar dentro de folha ou diálogo não é rolar o capítulo.
-		const alvo = evento?.target as Element | null;
-		if (folhaAberta || alvo?.closest?.('dialog')) return;
-		acompanhamentoPausado = true;
-		pararQuadroDeRolagem();
-	}
-	$effect(() => {
-		// Toque no play gera touchmove miúdo: só pausa se a tela andou.
-		let toqueY = 0;
-		const manual = (evento: Event) => {
-			if (evento.type === 'touchmove' && Math.abs(window.scrollY - toqueY) < 8) return;
-			pausarAcompanhamento(evento);
-		};
-		const comecouToque = () => (toqueY = window.scrollY);
-		const tecla = (evento: KeyboardEvent) => {
-			if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(evento.key))
-				pausarAcompanhamento(evento);
-		};
-		window.addEventListener('wheel', manual, { passive: true });
-		window.addEventListener('touchstart', comecouToque, { passive: true });
-		window.addEventListener('touchmove', manual, { passive: true });
-		window.addEventListener('keydown', tecla);
-		return () => {
-			window.removeEventListener('wheel', manual);
-			window.removeEventListener('touchstart', comecouToque);
-			window.removeEventListener('touchmove', manual);
-			window.removeEventListener('keydown', tecla);
-			pararQuadroDeRolagem();
-		};
-	});
-	$effect(() => {
-		const chaveDoCapitulo = `${data.livro.slug}/${data.capitulo}`;
-		if (chaveDoCapitulo !== capituloAcompanhado) {
-			capituloAcompanhado = chaveDoCapitulo;
-			acompanhamentoPausado = false;
-			estavaTocandoCapitulo = false;
-			rolagemProgramada = null;
-			pararQuadroDeRolagem();
-		}
-		const voz = estadoVoz;
-		const tocandoCapitulo =
-			!!voz &&
-			!voz.trecho &&
-			voz.chave === `biblia/${data.livro.slug}/${data.capitulo}.mp3` &&
-			voz.tocando;
-		// Próximo play religa o acompanhamento que a rolagem manual pausou.
-		if (tocandoCapitulo && !estavaTocandoCapitulo) {
-			acompanhamentoPausado = false;
-			// Ao iniciar o áudio do capítulo, a tela desce para a posição
-			// do primeiro versículo e dali acompanha (Felipe, 01/01/2027).
-			// Retomar no meio não volta ao começo: o acompanhamento já
-			// leva à posição do tempo decorrido.
-			if (voz.posicao < 2) {
-				const primeiro = document.querySelector('.versiculos .linha');
-				if (primeiro) {
-					const destino = Math.max(
-						0,
-						primeiro.getBoundingClientRect().top + window.scrollY - 72
-					);
-					rolagemProgramada = destino;
-					window.scrollTo({
-						top: destino,
-						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-							? 'auto'
-							: 'smooth'
-					});
-				}
-			}
-		}
-		estavaTocandoCapitulo = tocandoCapitulo;
-		if (!tocandoCapitulo || acompanhamentoPausado || folhaAberta) {
-			pararQuadroDeRolagem();
-			return;
-		}
-		// Laço próprio lendo a sessão a cada quadro: depender só do
-		// timeupdate (4x por segundo, e nem sempre com duração finita
-		// em MP3 transmitido) fazia a tela não descer em produção.
-		const quadro = () => {
-			const atual = estadoDaVoz();
-			if (acompanhamentoPausado || folhaAberta || !atual.tocando || atual.trecho ||
-				atual.chave !== `biblia/${data.livro.slug}/${data.capitulo}.mp3`) {
-				quadroDeRolagem = 0;
-				return;
-			}
-			const duracao = Number.isFinite(atual.duracao) && atual.duracao > 0
-				? atual.duracao
-				: (tempos[tempos.length - 1]?.[1] ?? 0);
-			const versiculos = document.querySelector('.versiculos');
-			if (versiculos && duracao > 0) {
-				const caixa = versiculos.getBoundingClientRect();
-				const inicio = Math.max(0, caixa.top + window.scrollY - 72);
-				const fim = Math.max(inicio, caixa.bottom + window.scrollY - window.innerHeight + 96);
-				const fracao = Math.min(1, Math.max(0, atual.posicao / duracao));
-				const destino = inicio + (fim - inicio) * fracao;
-				const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-				const y = reduz ? destino : window.scrollY + (destino - window.scrollY) * 0.08;
-				if (Math.abs(y - window.scrollY) > 0.5) {
-					rolagemProgramada = y;
-					window.scrollTo(0, y);
-				}
-			}
-			quadroDeRolagem = requestAnimationFrame(quadro);
-		};
-		pararQuadroDeRolagem();
-		quadroDeRolagem = requestAnimationFrame(quadro);
-		return () => pararQuadroDeRolagem();
-	});
+	// Acompanhamento do áudio do capítulo inteiro (lib/acompanhar-audio):
+	// desce ao primeiro versículo ao iniciar e acompanha proporcional
+	// ao tempo, na faixa dos versículos. Folha aberta espera.
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [`biblia/${data.livro.slug}/${data.capitulo}.mp3`],
+			texto: () => document.querySelector('.versiculos'),
+			inicio: () => document.querySelector('.versiculos .linha'),
+			bloqueado: () => folhaAberta,
+			duracaoReserva: () => tempos[tempos.length - 1]?.[1] ?? 0
+		})
+	);
 	let versiculoDestaque = $state(0);
 	let versiculoFinalDestaque = $state(0);
 	// Contexto do dia (DiaDaLeitura): aberto pelo cronograma ou por um

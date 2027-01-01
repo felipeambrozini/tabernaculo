@@ -9,6 +9,7 @@
 	import Icone from '#lib/Icone.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import Player from '#lib/Player.svelte';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 	import { base } from '#lib/base.ts';
 	import { agendarSincronizacao, observarUsuario } from '#lib/conta.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
@@ -317,6 +318,18 @@
 	// folha tem só o que não pede conta; com nota, não oferece
 	// desfavoritar, porque a nota prende o favorito.
 	let folhaAberta = $state(false);
+	// Acompanhamento do áudio do capítulo do livro (Felipe, 01/01/2027),
+	// o mesmo da Bíblia e dos devocionais: desce ao começo do texto ao
+	// iniciar e acompanha proporcional ao tempo. Folha aberta espera.
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [
+				`biblioteca/${data.obra.pasta ?? data.obra.secao}/${slug}/${data.capitulo}.mp3`
+			],
+			texto: () => document.querySelector('article.capitulo .texto'),
+			bloqueado: () => folhaAberta
+		})
+	);
 	let paragrafoAberto = $state(0);
 	function abrirAcoes(paragrafo: number) {
 		// Seleção de texto em andamento não vira toque no parágrafo.

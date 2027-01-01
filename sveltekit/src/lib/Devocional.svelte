@@ -21,6 +21,7 @@
 	import { paresDaEpigrafe, textoDeCitacao, type ParDaEpigrafe } from '#lib/epigrafe.ts';
 	import { compartilharCartao } from '#lib/cartao-imagem.ts';
 	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 
 	type Leitura = { referencia: string; versiculo: string; devocional: string };
 	type ManhaNoite = { manha: Leitura; noite: Leitura };
@@ -63,6 +64,25 @@
 	});
 	let recursos = $state<Recursos>({});
 	$effect(() => observarRecursosDoApp((r) => (recursos = r)));
+
+	// Acompanhamento do áudio do devocional (Felipe, 01/01/2027), o
+	// mesmo do capítulo da Bíblia: ao iniciar desce ao início do
+	// texto da leitura tocando e acompanha proporcional ao tempo.
+	// Ações abertas por cima esperam, como a folha do versículo.
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [
+				`devocionais/manha_e_noite/manha/${chave}.mp3`,
+				`devocionais/manha_e_noite/noite/${chave}.mp3`,
+				`devocionais/promessas_de_deus/${chave}.mp3`,
+				`devocionais/o_interprete/manha/${chave}.mp3`,
+				`devocionais/o_interprete/noite/${chave}.mp3`
+			],
+			texto: (audio) =>
+				document.querySelector(`[data-texto-do-audio="${CSS.escape(audio)}"]`),
+			bloqueado: () => acoesAbertas
+		})
+	);
 
 	const ativa = (leitura: Escolha) =>
 		recursos[
@@ -429,6 +449,7 @@
 		<hr class="filete-metal leitura-filete" />
 		<Player caminho={caminhoAudio} titulo={tituloAudio} />
 		<div
+			data-texto-do-audio={caminhoAudio}
 			class={['texto', 'texto-acionavel', { favoritado: Boolean(destaque) }]}
 			role="presentation"
 			onclick={() => abrirAcoes(tituloCartao, leitura, dados, tituloDaPromessa)}
@@ -485,7 +506,7 @@
 			</div>
 			<hr class="filete-metal leitura-filete" />
 			<Player caminho="devocionais/o_interprete/{periodo}/{chave}.mp3" titulo="O Intérprete, {periodo === 'manha' ? 'manhã' : 'noite'}" />
-			<div class="blocos-interprete">
+			<div class="blocos-interprete" data-texto-do-audio="devocionais/o_interprete/{periodo}/{chave}.mp3">
 				{#each leitura.blocos as bloco, indice}
 					{#if cabecalhoDoBloco(leitura.blocos, indice)}
 						<h3 class="capitulo-interprete">{cabecalhoDoBloco(leitura.blocos, indice)}</h3>
