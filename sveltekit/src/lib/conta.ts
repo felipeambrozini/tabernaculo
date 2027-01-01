@@ -190,15 +190,46 @@ let relogioDaSincronia: ReturnType<typeof setTimeout> | undefined;
 let sincroniaEmAndamento: Promise<void> | null = null;
 let sincroniaPendente: { uid: string; consentiu: boolean } | null = null;
 
-export function agendarSincronizacao(): void {
+export function agendarSincronizacao(imediata = false): void {
 	if (!contaConfigurada || !consentimentoDaNuvem()) return;
 	clearTimeout(relogioDaSincronia);
-	relogioDaSincronia = setTimeout(() => {
+	const rodar = () => {
 		void (async () => {
 			const { auth } = await carregar();
 			if (auth.currentUser) await sincronizar(auth.currentUser.uid, true);
 		})().catch(() => {});
-	}, 1200);
+	};
+	// Fechar ou esconder o app não pode perder a última leitura no
+	// debounce: nesses momentos a sincronia sai na hora.
+	if (imediata) rodar();
+	else relogioDaSincronia = setTimeout(rodar, 1200);
+}
+
+/**
+ * Puxa a conta antes de uma tela decidir pelo estado local (a aba
+ * Bíblia abrindo no último capítulo): sem isto, o redirecionamento
+ * usava o capítulo velho deste aparelho enquanto a sincronia de
+ * abertura ainda descia, e web e PWA não convergiam. Sem login ou
+ * sem consentimento volta na hora; com login espera a sincronia,
+ * com teto para rede lenta não travar a abertura.
+ */
+export async function puxarContaAntesDeAbrir(tetoMs = 2500): Promise<void> {
+	if (!contaConfigurada || !consentimentoDaNuvem()) return;
+	const trabalho = (async () => {
+		const { auth } = await carregar();
+		const { onAuthStateChanged } = await import('firebase/auth');
+		const usuario = await new Promise<{ uid: string } | null>((resolver) => {
+			const cancelar = onAuthStateChanged(auth, (atual) => {
+				cancelar();
+				resolver(atual);
+			});
+		});
+		if (usuario) await sincronizar(usuario.uid, true);
+	})();
+	await Promise.race([
+		trabalho.catch(() => {}),
+		new Promise((resolver) => setTimeout(resolver, tetoMs))
+	]);
 }
 
 // Puxa o documento da conta, funde com o aparelho e empurra o resultado,

@@ -130,14 +130,20 @@
 		// PWA sem precisar fechar e abrir de novo.
 		const aoVoltar = () => {
 			if (document.visibilityState === 'visible') agendarSincronizacao();
+			// Esconder ou fechar sai na hora, sem esperar o debounce:
+			// a última leitura feita agora sobe antes de o app morrer.
+			else agendarSincronizacao(true);
 		};
+		const aoFechar = () => agendarSincronizacao(true);
 		document.addEventListener('visibilitychange', aoVoltar);
 		window.addEventListener('focus', aoVoltar);
+		window.addEventListener('pagehide', aoFechar);
 		return () => {
 			cancelar?.();
 			window.removeEventListener('tabernaculo:estado-pessoal', aoMudar);
 			document.removeEventListener('visibilitychange', aoVoltar);
 			window.removeEventListener('focus', aoVoltar);
+			window.removeEventListener('pagehide', aoFechar);
 		};
 	});
 
