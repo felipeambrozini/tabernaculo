@@ -11,7 +11,12 @@ test('Enter manda a mensagem e Shift+Enter quebra a linha', async () => {
 });
 
 test('persona Felipe responde direto, sem pedir dados de entrada', async () => {
-	const instrucoes = await ler('../dados-fonte/instrucoes-do-felipe.txt');
+	// A fonte única das personas é o asset do servidor; o cliente não
+	// recebe mais a instrução de sistema.
+	const doServidor = JSON.parse(
+		await ler('../../functions/src/assets/personas.json')
+	);
+	const instrucoes = doServidor.personas.find((p) => p.id === 'felipe').sistema;
 	assert.match(instrucoes, /Responder direto, sem pedir entrada/);
 	assert.match(instrucoes, /"devocional para hoje"/);
 	assert.doesNotMatch(instrucoes, /peça que o texto seja colado/);
@@ -77,4 +82,42 @@ test('consentimento antes do primeiro login na folha de entrar', async () => {
 	assert.match(folha, /Concordar e entrar/);
 	assert.match(folha, /loginAppleAtivo/);
 	assert.match(folha, /Entrar com Apple/);
+});
+
+// Item 1 da auditoria: a persona é montada no servidor. O cliente manda
+// só persona, pergunta e histórico, e o personas.json público não carrega
+// sistema, escopo nem teto de tokens.
+test('cliente não manda systemInstruction nem recebe o sistema da persona', async () => {
+	const pagina = await ler('../src/routes/conversas/+page.svelte');
+	const lib = await ler('../src/lib/conversas.ts');
+	assert.doesNotMatch(pagina, /systemInstruction\s*:/);
+	assert.doesNotMatch(lib, /systemInstruction\s*:/);
+	assert.match(pagina, /montarPedidoDeConversa\(/);
+	assert.match(lib, /export function montarPedidoDeConversa/);
+	// Gerado pelo preparar-dados antes do teste (npm test roda o preparar).
+	const publicas = JSON.parse(await ler('../static/dados/personas.json'));
+	assert.equal(publicas.length, 2);
+	for (const persona of publicas) {
+		assert.deepEqual(Object.keys(persona).sort(), [
+			'boasVindas',
+			'id',
+			'maxCaracteres',
+			'nome',
+			'titulo'
+		]);
+	}
+});
+
+test('livros da instrução no servidor acompanham o catálogo', async () => {
+	// A lista de livros de functions/src/assets/personas.json é cópia do
+	// catálogo (o deploy das Functions só leva functions/): se a estante
+	// mudar, esta comparação acusa a cópia desatualizada.
+	const doServidor = JSON.parse(
+		await ler('../../functions/src/assets/personas.json')
+	);
+	const catalogo = JSON.parse(await ler('../dados-fonte/catalogo.json'));
+	assert.deepEqual(
+		doServidor.livros,
+		catalogo.map(({ titulo, subtitulo }) => ({ titulo, subtitulo }))
+	);
 });

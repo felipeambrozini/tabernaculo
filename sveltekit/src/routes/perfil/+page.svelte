@@ -190,7 +190,7 @@
 		if (saindo || apagando) return;
 		const confirmou = await confirmar(
 			'Apagar conta e dados?',
-			'Sua conta no Tabernáculo será apagada, com tudo o que ela guarda na nuvem e neste navegador: favoritos, anotações, progresso, leituras da Biblioteca e conversas. Você sai de todos os planos compartilhados e da conta. Sua conta do Google ou da Apple não é tocada. O provedor pode pedir que você entre de novo para confirmar. Essa ação não pode ser desfeita.',
+			'Sua conta no Tabernáculo será apagada, com o que ela guarda na nuvem e neste navegador: favoritos, anotações, progresso, leituras da Biblioteca e conversas. Você sai de todos os planos compartilhados e da conta, e o lembrete deste aparelho é desligado. Denúncias de resposta já enviadas ficam guardadas até serem revisadas e apagadas. Sua conta do Google ou da Apple não é tocada. O provedor pode pedir que você entre de novo para confirmar. Essa ação não pode ser desfeita.',
 			'Apagar conta'
 		);
 		if (!confirmou) return;

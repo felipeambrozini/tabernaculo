@@ -8,14 +8,14 @@
 // um minuto de atraso na única notificação que a web recebe.
 // Lê só os documentos vencidos da coleção `lembretes` no Firestore
 // (`proximoEnvio` <= agora; {fid, minutosManha, minutosNoite, fuso}, gravada
-// pelo app, ver sveltekit/src/lib/conta.ts) e envia via FCM uma mensagem
+// pelo app, ver lib/dados/lembretes.dart) e envia via FCM uma mensagem
 // **data-only** para quem venceu o horário. Documentos antigos ainda trazem
 // {token} em vez de {fid}; os dois formatos são aceitos na transição:
 //
-//   - data-only acorda o app Android já instalado (o Flutter, fora do
-//     repositório desde 1/1/2027) mesmo morto, que exibe
+//   - data-only acorda o handler Dart com o app morto no Android, que exibe
 //     via notificação local (o lembrete local recorrente de reserva do
-//     Android continua rodando por conta própria, sem cancelamento cruzado);
+//     Android continua rodando por conta própria, sem cancelamento cruzado —
+//     ver `LembretesReais._armarReservas` em lib/dados/lembretes.dart);
 //   - na web, o service worker (firebase-messaging-sw.js) lê os mesmos dados
 //     e exibe por conta própria;
 //   - `minutos` vai junto para o app saber suprimir um push muito tardio (ver
@@ -73,7 +73,7 @@ initializeApp();
 
 // Proxy das Conversas: a chave da Gemini como segredo do servidor, com
 // conta, App Check e cota conferidos antes da chamada (proxy_conversas.ts).
-export {conversarComPersona} from "./proxy_conversas";
+export {conversarComPersona, meuAcessoIlimitado} from "./proxy_conversas";
 
 const COLECAO = "lembretes";
 
@@ -88,6 +88,17 @@ const conteudoPorDia = conteudoJson as Record<string, DiaConteudo>;
 type Alvo = {fid: string} | {token: string};
 
 type Interruptores = (interruptor: string) => boolean;
+
+// O id do documento de lembrete é o próprio FID/token do aparelho, e a
+// mensagem de erro do FCM/Firestore pode trazê-lo no texto: log de lembrete
+// nunca leva id, caminho, fuso nem o erro inteiro, só o código dele.
+function codigoDoErro(erro: unknown): string {
+  const codigo = (erro as {code?: unknown} | null)?.code;
+  if (typeof codigo === "string" || typeof codigo === "number") {
+    return String(codigo);
+  }
+  return erro instanceof Error ? erro.name : "erro";
+}
 
 function alvoDe(d: DadosDoLembrete): Alvo | null {
   if (typeof d.fid === "string" && d.fid.length > 0) return {fid: d.fid};
@@ -212,14 +223,14 @@ function avaliar(
     typeof d.minutosNoite !== "number" ||
     typeof d.fuso !== "string"
   ) {
-    console.warn(`Documento fora do contrato: ${ref.id}`);
+    console.warn("Documento de lembrete fora do contrato.");
     return avaliacao;
   }
   let local: ReturnType<typeof agoraNoFuso>;
   try {
     local = agoraNoFuso(d.fuso, agora);
   } catch {
-    console.warn(`Fuso inválido em ${ref.id}: ${d.fuso}`);
+    console.warn("Documento de lembrete com fuso inválido.");
     return avaliacao;
   }
   return {
@@ -232,7 +243,7 @@ function avaliar(
 }
 
 async function lerInterruptores(): Promise<Interruptores> {
-  // Interruptores do painel (ver sveltekit/src/lib/conta.ts): sem o
+  // Interruptores do painel (ver lib/dados/config_admin.dart): sem o
   // documento vale ligado, igual no app — um documento velho nunca desliga
   // um recurso novo por acidente. Uma leitura só por execução.
   let rec: Record<string, unknown> | null = null;
@@ -268,8 +279,8 @@ function registrarRespostas(
       return;
     }
     const codigo = r.error?.code ?? 0;
-    console.error(`Falha ao enviar ${envio.slot.chave} para ${a.ref.id}:`,
-        r.error?.message);
+    console.error(
+        `Falha ao enviar ${envio.slot.chave}: ${codigoDoErro(r.error)}`);
     // Só UNREGISTERED apaga o cadastro: é o FID/token que não existe mais.
     // `invalid-argument` também cobre mensagem malformada e alvo do tipo
     // errado — apagar o documento por isso calava o aparelho para sempre,
@@ -302,13 +313,16 @@ async function gravarEmLotes(gravacoes: Gravacao[]): Promise<void> {
     try {
       await lote.commit();
     } catch (erro) {
-      console.error("Lote de lembretes falhou, gravando um a um:", erro);
+      console.error(
+          `Lote de lembretes falhou (${codigoDoErro(erro)}), ` +
+          "gravando um a um.");
       await Promise.all(fatia.map(async ({ref, atualizacao}) => {
         try {
           if (atualizacao === "apagar") await ref.delete();
           else await ref.update(atualizacao);
         } catch (erroDoDocumento) {
-          console.error(`Falha ao gravar ${ref.path}:`, erroDoDocumento);
+          console.error(
+              `Falha ao gravar lembrete: ${codigoDoErro(erroDoDocumento)}`);
         }
       }));
     }
@@ -383,7 +397,7 @@ export const prepararLembrete = onDocumentWritten(
 //
 // `POST /tabernaculo/api/erro` (rewrite do Hosting, ver firebase.json) recebe
 // os erros que acontecem antes do primeiro quadro (beacon do index.html) e os
-// que o app já trata. Sem login e sem cookie:
+// que o Dart já trata (lib/dados/monitoramento.dart). Sem login e sem cookie:
 // a defesa é o formato fechado de normalizarErro, o limite por cliente e o
 // teto de instâncias. Nada é lido de volta pelo cliente; a coleção `erros`
 // existe para o dono investigar no console.

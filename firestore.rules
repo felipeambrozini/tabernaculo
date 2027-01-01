@@ -1,14 +1,14 @@
 rules_version = '2';
 
 // Regras do Firestore para a conta na nuvem do app devocional. Ver
-// sveltekit/src/lib/conta.ts para o código que lê e grava aqui.
+// lib/dados/nuvem.dart para o código que lê e grava aqui.
 //
 // Publicadas a cada push na main pelo CI (.github/workflows/deploy-web.yml,
 // `firebase deploy --only ...,firestore:rules,...`) — ou seja, qualquer
 // mudança aqui vai para produção no próximo push. Este arquivo é a fonte da
 // verdade; não editar o console e este arquivo em separado.
 //
-// Contrato do documento usuarios/{uid} (ver conta.ts):
+// Contrato do documento usuarios/{uid} (ver nuvem.dart):
 //   copia       mapa — a cópia de segurança que exportar() produz, com o
 //               esquema {versao: int, marcacoes: list, dias_lidos: list} e,
 //               opcionais, ultima_leitura: {livro: string, capitulo: int,
@@ -62,20 +62,21 @@ service cloud.firestore {
               ['google.com', 'apple.com'];
     }
 
-    // Configuração remota do painel admin (ver sveltekit/src/lib/conta.ts).
+    // Configuração remota do painel admin (ver lib/dados/config_admin.dart).
     //
     // Contrato do documento config/recursos:
     //   conversasAtivas          bool — kill switch global do chat
-    //   emailsComConversas       list de string — campo legado: os convidados
-    //                            do chat moram em convidados/{email}; o
-    //                            painel migra e apaga este campo, que segue
-    //                            tolerado até lá
-    //   emailsComPlanos          list de string — campo legado: a allowlist
-    //                            dos planos saiu (agora basta ter conta, Google
-    //                            ou Apple), mas documentos antigos ainda podem
-    //                            tê-lo — e a escrita com merge reenvia o
-    //                            documento inteiro, então o campo continua
-    //                            tolerado
+    //
+    // As listas de e-mail (emailsComConversas, de quem conversa sem limite,
+    // e emailsComPlanos, a antiga allowlist dos planos) NÃO moram mais aqui:
+    // este documento é público, e a lista dentro dele entregava o e-mail de
+    // todo mundo a qualquer pessoa. Elas moram no documento privado
+    // privado/acessoIlimitado (abaixo), que só o dono e o servidor leem, e
+    // esta regra não aceita mais os dois campos: se o documento antigo ainda
+    // os tiver, a leitura pública continua, mas nenhuma escrita do painel
+    // passa até a migração do painel levá-los para o documento privado e
+    // apagá-los daqui — a escrita da migração passa porque o documento
+    // resultante já não os tem.
     //   planoPersonalizadoAtivo  bool — aba "Meus planos"
     //   cronogramaAtivo          bool — aba "Cronograma" dentro do Plano
     //   manhaAtivo               bool — devocional da manhã
@@ -107,8 +108,7 @@ service cloud.firestore {
       function formaValida() {
         let dados = request.resource.data;
         let soOsCampos = dados.keys().hasOnly([
-          'conversasAtivas', 'emailsComConversas', 'emailsComPlanos',
-          'planoPersonalizadoAtivo',
+          'conversasAtivas', 'planoPersonalizadoAtivo',
           'cronogramaAtivo', 'manhaAtivo', 'noiteAtivo', 'promessasAtivo',
           'ouvirTextosAtivo', 'bibliotecaAtiva',
           'comentarioNoCapituloAtivo', 'loginAppleAtivo',
@@ -130,11 +130,7 @@ service cloud.firestore {
             (!('recursosExtrasAtivo' in dados) || dados.recursosExtrasAtivo is bool) &&
             (!('bibliotecaDivididaAtivo' in dados) ||
                 dados.bibliotecaDivididaAtivo is bool);
-        let emailsOk = (!('emailsComConversas' in dados) ||
-            (dados.emailsComConversas is list && dados.emailsComConversas.size() < 5000)) &&
-            (!('emailsComPlanos' in dados) ||
-            (dados.emailsComPlanos is list && dados.emailsComPlanos.size() < 5000));
-        return soOsCampos && boolOk && emailsOk &&
+        return soOsCampos && boolOk &&
             dados.atualizadoEm is timestamp;
       }
 
@@ -144,25 +140,68 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Convites do chat sem limite: um documento por conta, com o e-mail em minúsculas
-    // como id (ver sveltekit/src/lib/conta.ts). Fora de config/recursos de
-    // propósito: aquele documento é público, e a lista dentro dele entregava
-    // o e-mail de todos os convidados a qualquer pessoa. Aqui cada conta lê
-    // só o próprio convite (existir é conversar sem limite), e só o dono lista e
-    // escreve. O convite é por e-mail, não por conta: vale para Google e para
-    // Apple, que também verifica o endereço. Quem escolhe esconder o e-mail na
-    // Apple entra com o endereço de relay
-    // (`@privaterelay.appleid.com`), que só casa com um convite escrito assim.
+    // Acesso ilimitado liberado pelo e-mail no painel admin: a pessoa entra
+    // em contato, paga, e o dono libera pelo e-mail dela no painel, igual a
+    // antes — o que muda é só onde a lista mora. Documento privado, fora do
+    // config/recursos público: só o dono lê e escreve pelo painel, e o
+    // servidor lê pelo Admin SDK (proxy das Conversas e meuAcessoIlimitado),
+    // casando o e-mail verificado no login e vinculando o uid. Nenhuma outra
+    // conta lê nem a própria entrada: quem pergunta se tem acesso é o
+    // servidor, que responde só o sim ou não da conta do token.
+    //
+    // Contrato do documento privado/acessoIlimitado:
+    //   emailsComConversas  list de string — e-mails liberados para conversar
+    //                       sem limite, em minúsculas; pode ter e-mail de
+    //                       quem ainda não criou conta. Quem esconde o
+    //                       e-mail na Apple entra com o endereço de relay
+    //                       (`@privaterelay.appleid.com`), que só casa com
+    //                       uma liberação escrita assim
+    //   emailsComPlanos     list de string — a antiga allowlist dos planos,
+    //                       preservada na migração; não libera mais nada
+    //                       (plano personalizado basta ter conta)
+    //   uidsComConversas    mapa uid → e-mail liberado, gravado só pelo
+    //                       servidor no primeiro login de quem casa com a
+    //                       lista; remover o e-mail da lista revoga o uid
+    //   atualizadoEm        timestamp do servidor, gravado em toda escrita
+    //
+    // A linguagem de regras não itera listas nem mapas: o conteúdo fica no
+    // teto de tamanho abaixo e na escrita só do dono, que valida o e-mail no
+    // painel antes de gravar.
+    match /privado/acessoIlimitado {
+      function formaValida() {
+        let dados = request.resource.data;
+        return dados.keys().hasOnly([
+              'emailsComConversas', 'emailsComPlanos',
+              'uidsComConversas', 'atualizadoEm'
+            ]) &&
+            (!('emailsComConversas' in dados) ||
+                (dados.emailsComConversas is list &&
+                    dados.emailsComConversas.size() < 5000)) &&
+            (!('emailsComPlanos' in dados) ||
+                (dados.emailsComPlanos is list &&
+                    dados.emailsComPlanos.size() < 5000)) &&
+            (!('uidsComConversas' in dados) ||
+                (dados.uidsComConversas is map &&
+                    dados.uidsComConversas.size() < 5000)) &&
+            dados.atualizadoEm is timestamp;
+      }
+
+      allow get: if admin();
+      allow list: if false;
+      allow create, update: if admin() && formaValida();
+      allow delete: if false;
+    }
+
+    // Convites antigos do chat sem limite, um documento por e-mail: formato
+    // anterior ao documento privado acima, mantido só para a transição. O
+    // servidor ainda honra quem está aqui, e o painel lista, migra para
+    // privado/acessoIlimitado e apaga estes documentos. Só o dono lê, lista
+    // e escreve; nenhuma conta lê nem o próprio convite — quem confirma o
+    // acesso é o servidor.
     //
     // Contrato do documento convidados/{email}:
     //   criadoEm  timestamp do servidor
     match /convidados/{email} {
-      function meuConvite() {
-        return provedorConfiavel() &&
-            request.auth.token.email_verified == true &&
-            request.auth.token.email.lower() == email;
-      }
-
       function conviteValido() {
         let dados = request.resource.data;
         return dados.keys().hasOnly(['criadoEm']) &&
@@ -170,8 +209,7 @@ service cloud.firestore {
             email == email.lower() && email.size() < 320;
       }
 
-      allow get: if admin() || meuConvite();
-      allow list, delete: if admin();
+      allow get, list, delete: if admin();
       allow create, update: if admin() && conviteValido();
     }
 
@@ -186,13 +224,13 @@ service cloud.firestore {
         return provedorConfiavel() && request.auth.uid == uid;
       }
 
-      // Esquema da cópia: as chaves de exportarCopia() em estado.ts são fixas e
+      // Esquema da cópia: as chaves de exportar() em estado.dart são fixas e
       // conhecidas, então dá para validar forma e tipos de cada uma. A última
       // leitura da Bíblia e a escolha do plano anual são opcionais: cópias
       // antigas não as têm, e sem leitura nem escolha o campo não é escrito.
       // O conteúdo de plano_anual (ano → plano e carimbo) não dá para iterar
       // na linguagem de regras: fica o tipo e o teto de anos, e quem lê
-      // descarta entrada quebrada (ver importarCopia() em estado.ts).
+      // descarta entrada quebrada (ver importar() em estado.dart).
       function copiaValida() {
         let c = request.resource.data.copia;
         let uOk = !('ultima_leitura' in c) ||
@@ -254,7 +292,7 @@ service cloud.firestore {
       // interna do "Fazer de novo", que vence a união dos dias na fusão) e
       // `planos_apagados` (lápides de exclusão, para o plano não voltar de
       // outro aparelho): id → milissegundos, opcionais porque cópias de
-      // versões antigas não os têm. Ver `fundirPlanos` em sveltekit/src/lib/estado.ts.
+      // versões antigas não os têm. Ver `fundirPlanos` em lib/dados/estado.dart.
       function planosValidos() {
         let p = request.resource.data.planos;
         return p is map &&
@@ -273,7 +311,7 @@ service cloud.firestore {
                     p.planos_apagados.size() < 5000));
       }
 
-      // Leitura dos livros da biblioteca (ver sveltekit/src/lib/livros.ts):
+      // Leitura dos livros da biblioteca (ver lib/dados/leitura_de_livros.dart):
       // posição, capítulos lidos e leituras concluídas por livro, e os
       // destaques com nota. Mapa e lista com teto, como os planos.
       function livrosValidos() {
@@ -285,7 +323,7 @@ service cloud.firestore {
             l.destaques is list && l.destaques.size() < 5000;
       }
 
-      // Uso das Conversas (ver sveltekit/src/lib/conta.ts). A mensagem
+      // Uso das Conversas (ver lib/dados/uso_das_conversas.dart). A mensagem
       // grátis gasta não volta: a lista nova contém a antiga, e o campo não
       // sai do documento. Limita o próprio app, não quem fala direto com a
       // API da Gemini por fora dele.
@@ -368,7 +406,7 @@ service cloud.firestore {
       allow read: if dono();
     }
 
-    // Denúncias de resposta da IA (ver sveltekit/src/lib/conta.ts e o botão
+    // Denúncias de resposta da IA (ver lib/dados/denuncias.dart e o botão
     // "Denunciar resposta" do chat).
     //
     // Contrato do documento denuncias/{id}:
@@ -412,6 +450,16 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // Reserva da mensagem grátis das Conversas (ver
+    // functions/src/proxy_conversas.ts): um campo por persona com o
+    // instante da reserva, gravado só pelo proxy, via Admin SDK. O
+    // cliente não lê nem escreve; a única exceção é apagar o próprio
+    // documento no Apagar conta, para a reserva não sobreviver à conta.
+    match /reservasDasConversas/{uid} {
+      allow delete: if provedorConfiavel() && request.auth.uid == uid;
+      allow read, create, update: if false;
+    }
+
     // Relatórios de erro da web (ver functions/src/erro.ts). A Function grava
     // com o Admin SDK, que ignora estas regras; o cliente não lê nem escreve
     // aqui — o beacon do index.html fala com o rewrite do Hosting, não com o
@@ -420,7 +468,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Planos de leitura compartilhados (ver sveltekit/src/lib/conta.ts).
+    // Planos de leitura compartilhados (ver lib/dados/planos_nuvem.dart).
     //
     // Contrato do documento planos/{planoId}:
     //   titulo             string — o criador pode renomear depois
@@ -448,7 +496,7 @@ service cloud.firestore {
     // criador apaga o plano para todos, exceto os planos fixos do dono.
     match /planos/{planoId} {
       // Os planos fixos do dono (ver `ehPlanoFixoDoDono` em
-      // sveltekit/src/lib/planos.ts): "A Semana que Mudou o Mundo", pelo título, e
+      // lib/dados/planos.dart): "A Semana que Mudou o Mundo", pelo título, e
       // o "Carisma", pelo título com os dias escritos à mão — um plano comum
       // que alguém chamou de Carisma continua editável e excluível.
       function planoFixoDoDono(dados) {
@@ -598,7 +646,7 @@ service cloud.firestore {
                   !planoFixoDoDono(resource.data)));
     }
 
-    // Lembrete diário do devocional (ver sveltekit/src/lib/conta.ts e
+    // Lembrete diário do devocional (ver lib/dados/lembretes.dart e
     // functions/src/index.ts). Sem login — o lembrete não pede conta, e por
     // isso não há uid para checar dono. O id do documento é o FID da
     // instalação; documentos gravados antes da migração ainda usam o token

@@ -7,16 +7,17 @@
 // não pelo rewrite do Hosting, para o streaming chegar pedaço a pedaço. O
 // pedido traz o token da conta e o do App Check; aqui conferem-se os dois,
 // o interruptor das Conversas, quem conversa sem limite e a mensagem grátis
-// da persona, e só então a Gemini é chamada, com o modelo e o teto de
-// tokens fixados no servidor (ver conversas.ts). A resposta volta em SSE,
+// da persona, e só então a Gemini é chamada, com a persona montada no
+// servidor e o modelo e o teto de tokens fixados aqui (ver
+// conversas.ts). A resposta volta em SSE,
 // repassada sem guardar pergunta nem resposta em lugar nenhum.
 //
 // A mensagem grátis é reservada antes da chamada e confirmada só quando a
 // resposta chega com texto e sem bloqueio: falha, bloqueio, resposta vazia
 // e queda no meio liberam a reserva e não gastam a mensagem, como o app já
-// fazia. A reserva vive em `reservasDasConversas/{uid}`, coleção sem regra
-// de cliente (o padrão do Firestore nega tudo): só esta Function, pelo
-// Admin SDK, lê e escreve nela. A confirmação grava em
+// fazia. A reserva vive em `reservasDasConversas/{uid}`: só esta
+// Function, pelo Admin SDK, lê e escreve nela; a regra do cliente só
+// permite apagar o próprio documento, no Apagar conta. A confirmação grava em
 // `usuarios/{uid}.usoDasConversas`, o mesmo campo que o app sincroniza.
 import {getAppCheck} from "firebase-admin/app-check";
 import {getAuth} from "firebase-admin/auth";
@@ -25,6 +26,7 @@ import {onRequest, Request} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import type {Response} from "express";
 import {
+  acessoIlimitado,
   conversaSemLimite,
   decisaoDaCota,
   eventoDaGemini,
@@ -47,6 +49,11 @@ const MODELO_GEMINI = "gemini-3.5-flash-lite";
 const EMAIL_DO_DONO = "felipe.anegrini@gmail.com";
 
 const COLECAO_DE_RESERVAS = "reservasDasConversas";
+
+// A lista de acesso ilimitado liberado pelo e-mail no painel: documento
+// privado, só o dono (pelo painel) e o servidor (Admin SDK) leem. Nunca no
+// config/recursos, que é público. Ver acessoIlimitado em conversas.ts.
+const DOCUMENTO_DE_ACESSO = "privado/acessoIlimitado";
 
 // Pedido maior que isto não veio do app: instrução, histórico e pergunta
 // juntos ficam abaixo, com folga (ver os tetos em conversas.ts).
@@ -115,6 +122,54 @@ async function autenticar(pedido: Request): Promise<ContaDoPedido | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * A conta tem acesso ilimitado? Casa o e-mail verificado com a lista
+ * privada liberada no painel (e com o convite antigo `convidados/{email}`,
+ * da transição) e, casando, grava o vínculo uid → e-mail no documento
+ * privado: quem pagou antes de ter conta entra pelo e-mail no primeiro
+ * login, e depois o acesso segue a conta. Falha ao gravar o vínculo não
+ * nega o acesso de agora; o próximo login tenta de novo. Nada de e-mail
+ * nem uid no log.
+ */
+async function resolverAcessoIlimitado(
+    conta: ContaDoPedido,
+): Promise<boolean> {
+  const banco = getFirestore();
+  const email = conta.email?.trim().toLowerCase();
+  const [acesso, conviteAntigo] = await Promise.all([
+    banco.doc(DOCUMENTO_DE_ACESSO).get(),
+    conta.emailVerificado && email ?
+      banco.collection("convidados").doc(email).get() :
+      Promise.resolve(null),
+  ]);
+  const dados = acesso.data() ?? {};
+  const decisao = acessoIlimitado({
+    uid: conta.uid,
+    email: conta.email,
+    emailVerificado: conta.emailVerificado,
+    emailsComConversas: dados.emailsComConversas,
+    uidsComConversas: dados.uidsComConversas,
+    conviteAntigo: conviteAntigo?.exists === true,
+  });
+  if (decisao.vincularUid && email) {
+    try {
+      await banco.doc(DOCUMENTO_DE_ACESSO).set({
+        uidsComConversas: {[conta.uid]: email},
+        atualizadoEm: FieldValue.serverTimestamp(),
+      }, {merge: true});
+    } catch {
+      console.error("Falha ao vincular o uid ao acesso ilimitado.");
+    }
+  }
+  return conversaSemLimite({
+    email: conta.email,
+    emailVerificado: conta.emailVerificado,
+    provedor: conta.provedor,
+    convidado: decisao.convidado,
+    emailDoDono: EMAIL_DO_DONO,
+  });
 }
 
 type Reserva = "ok" | "usada" | "ocupada";
@@ -251,12 +306,9 @@ export const conversarComPersona = onRequest(
     }
 
     const banco = getFirestore();
-    const email = conta.email?.trim().toLowerCase();
-    const [config, convite] = await Promise.all([
+    const [config, semLimite] = await Promise.all([
       banco.doc("config/recursos").get(),
-      conta.emailVerificado && email ?
-        banco.collection("convidados").doc(email).get() :
-        Promise.resolve(null),
+      resolverAcessoIlimitado(conta),
     ]);
     // Kill switch do painel, o mesmo que o app lê: desligado, ninguém
     // conversa, nem chamando a Function direto.
@@ -264,13 +316,6 @@ export const conversarComPersona = onRequest(
       resposta.status(503).json({ok: false});
       return;
     }
-    const semLimite = conversaSemLimite({
-      email: conta.email,
-      emailVerificado: conta.emailVerificado,
-      provedor: conta.provedor,
-      convidado: convite?.exists === true,
-      emailDoDono: EMAIL_DO_DONO,
-    });
 
     let reservou = false;
     if (!semLimite) {
@@ -406,6 +451,46 @@ export const conversarComPersona = onRequest(
       if (reservou && !confirmou) {
         await liberarReserva(conta.uid, conversa.persona);
       }
+    }
+  },
+);
+
+// O cliente pergunta ao servidor se a própria conta tem acesso ilimitado,
+// para a tela mostrar o estado certo sem ler lista nenhuma: a lista mora no
+// documento privado, que só o dono e o servidor leem, e a resposta é só o
+// sim ou não da conta do token. É também o casamento no login: quem foi
+// liberado pelo e-mail antes de ter conta tem o uid vinculado aqui, na
+// primeira abertura logado, sem precisar mandar mensagem.
+export const meuAcessoIlimitado = onRequest(
+  {
+    region: "us-central1",
+    timeoutSeconds: 30,
+    memory: "256MiB",
+    maxInstances: 10,
+    invoker: "public",
+  },
+  async (pedido, resposta) => {
+    aplicarCors(pedido, resposta);
+    resposta.set("Cache-Control", "no-store");
+    if (pedido.method === "OPTIONS") {
+      resposta.status(204).end();
+      return;
+    }
+    if (pedido.method !== "POST") {
+      resposta.status(405).json({ok: false});
+      return;
+    }
+    const conta = await autenticar(pedido);
+    if (conta === null) {
+      resposta.status(401).json({ok: false});
+      return;
+    }
+    try {
+      const semLimite = await resolverAcessoIlimitado(conta);
+      resposta.status(200).json({ok: true, semLimite});
+    } catch {
+      console.error("Falha ao resolver o acesso ilimitado.");
+      resposta.status(502).json({ok: false});
     }
   },
 );

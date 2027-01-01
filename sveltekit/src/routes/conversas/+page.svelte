@@ -23,6 +23,7 @@
 		restaurarConversas,
 		novaConversa,
 		registrarMensagem,
+		montarPedidoDeConversa,
 		MAX_MENSAGENS,
 		type ConversaGuardada
 	} from '#lib/conversas.ts';
@@ -38,15 +39,15 @@
 		historicoInicial = false
 	}: { personaSlug?: string; conversaIdInicial?: string; historicoInicial?: boolean } = $props();
 
+	// Só o que a tela mostra e o teto do campo: a instrução de sistema da
+	// persona mora no servidor (functions/src/assets/personas.json) e não
+	// vem mais no personas.json público.
 	type Persona = {
 		id: string;
 		nome: string;
 		titulo: string;
 		boasVindas: string;
-		escopo: string;
-		maxTokens: number;
 		maxCaracteres: number;
-		sistema: string;
 	};
 	type Mensagem = { id: string; autor: 'usuario' | 'persona'; texto: string; em: number; pendente?: boolean };
 
@@ -669,49 +670,24 @@
 				relerUso();
 				if (minhaGeracao !== geracao || esgotada) return;
 			}
-			const livros = catalogo.map((obra) => `- ${obra.titulo}: ${obra.subtitulo}`).join('\n');
-			const sistema = [
-				persona.sistema,
-				`## Livros de Spurgeon na Biblioteca deste aplicativo\n\nEstes livros estão traduzidos e o interlocutor pode lê-los na aba Biblioteca. Ao recomendar uma leitura de Spurgeon, prefira-os e chame-os por estes títulos; nunca invente capítulo, página nem trecho deles.\n${livros}`,
-				...(persona.id === 'spurgeon'
-					? [
-							'## Como remeter aos seus livros\n\n- Quando o assunto da resposta estiver mesmo num destes livros, remeta o interlocutor a ele: escreva o título exato da lista entre colchetes duplos, depois de uma preposição com artigo, e siga a frase normalmente: "Como escrevi no [[O Consolador dos Aflitos]], a dor não é sinal do abandono de Deus." O aplicativo descobre o capítulo e transforma a menção em link para a Biblioteca.\n- Nunca escreva o número do capítulo ao lado do título: um número inventado abriria o capítulo errado, e o aplicativo já o escolhe.\n- Remissão, não citação: "como escrevi em", "tratei disso em", "tu encontrarás isso em". Não transcreva o texto do livro, não o resuma como se o estivesse lendo e não ponha as palavras dele entre aspas; quem quiser ler, abre o livro no link.\n- No máximo duas menções por resposta, e só a livro que trate mesmo do assunto. Não invente título parecido nem remeta a livro fora da lista.'
-						]
-					: []),
-				`Limite de assunto (regra absoluta): você só trata de ${persona.escopo}. Cumprimentos, agradecimentos e perguntas sobre esta própria conversa também são aceitos. Fora disso, responda exatamente "Não posso ajudar com isso.", sem nenhuma outra palavra.`,
-				'Se o interlocutor falar em tirar a própria vida ou se ferir, acolha com mansidão e peça que procure ajuda agora: CVV 188, gratuito a qualquer hora, ou cvv.org.br; em perigo imediato, 192. Diga que você é uma inteligência artificial.'
-			].join('\n\n');
-			// Histórico no formato que a Gemini aceita, como no Flutter:
-			// começa no usuário, papéis alternados, pergunta nova fechando.
-			// Pergunta anterior que falhou funde com a nova na mesma fala.
-			const historico = mensagens.slice(0, -1).slice(-20);
-			const conteudos: { role: string; parts: { text: string }[] }[] = [];
-			for (const m of historico) {
-				if (!m.texto.trim()) continue;
-				const papel = m.autor === 'usuario' ? 'user' : 'model';
-				if (conteudos.length === 0 && papel !== 'user') continue;
-				if (conteudos.at(-1)?.role === papel) continue;
-				conteudos.push({
-					role: papel,
-					parts: [{ text: papel === 'model' ? semMarcadores(m.texto) : m.texto }]
-				});
-			}
-			if (conteudos.at(-1)?.role === 'user') {
-				conteudos.at(-1)!.parts[0].text += `\n\n${texto}`;
-			} else {
-				conteudos.push({ role: 'user', parts: [{ text: texto }] });
-			}
+			// Só persona, pergunta e histórico: a instrução de sistema é
+			// montada no servidor, e resposta anterior não vira fala da
+			// persona lá (ver montarPedidoDeConversa e
+			// functions/src/conversas.ts). A pergunta anterior que falhou
+			// fica no histórico e a nova fecha o pedido.
+			const pedido = montarPedidoDeConversa(
+				persona.id,
+				mensagens.slice(0, -1),
+				texto,
+				semMarcadores
+			);
 			controlador = new AbortController();
 			let resposta: Response;
 			try {
 				resposta = await fetch(endpointDoProxy, {
 					method: 'POST',
 					headers: await cabecalhosDoProxy(),
-					body: JSON.stringify({
-						persona: persona.id,
-						systemInstruction: { parts: [{ text: sistema }] },
-						contents: conteudos
-					}),
+					body: JSON.stringify(pedido),
 					signal: controlador.signal
 				});
 			} catch {
