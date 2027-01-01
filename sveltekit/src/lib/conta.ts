@@ -174,31 +174,73 @@ function limparDadosPessoaisDoAparelho(): void {
 	localStorage.removeItem(chaveDonoDosDados);
 }
 
-export async function sair(): Promise<void> {
+/**
+ * Sai da conta. Tenta guardar na conta antes, mas falha de gravação
+ * não trava a saída (Felipe, 01/01/2027: sincronia recusada prendia a
+ * sessão). Se não guardou, os dados ficam neste aparelho, sem limpar,
+ * e o dono registrado faz a próxima conta limpar antes de fundir.
+ * Devolve se a conta recebeu tudo.
+ */
+export async function sair(): Promise<boolean> {
 	const { auth } = await carregar();
 	const { signOut } = await import('firebase/auth');
-	// Como no Flutter: com consentimento, só sai depois de garantir que a
-	// conta recebeu o aparelho; se a sincronia falhar, a sessão continua.
+	let guardou = true;
 	if (auth.currentUser && consentimentoDaNuvem()) {
-		await sincronizar(auth.currentUser.uid, true);
+		try {
+			await sincronizar(auth.currentUser.uid, true);
+		} catch {
+			guardou = false;
+		}
 	}
 	await signOut(auth);
-	limparDadosPessoaisDoAparelho();
+	if (guardou) limparDadosPessoaisDoAparelho();
+	return guardou;
 }
 
 let relogioDaSincronia: ReturnType<typeof setTimeout> | undefined;
 let sincroniaEmAndamento: Promise<void> | null = null;
 let sincroniaPendente: { uid: string; consentiu: boolean } | null = null;
 
-export function agendarSincronizacao(): void {
+export function agendarSincronizacao(imediata = false): void {
 	if (!contaConfigurada || !consentimentoDaNuvem()) return;
 	clearTimeout(relogioDaSincronia);
-	relogioDaSincronia = setTimeout(() => {
+	const rodar = () => {
 		void (async () => {
 			const { auth } = await carregar();
 			if (auth.currentUser) await sincronizar(auth.currentUser.uid, true);
 		})().catch(() => {});
-	}, 1200);
+	};
+	// Fechar ou esconder o app não pode perder a última leitura no
+	// debounce: nesses momentos a sincronia sai na hora.
+	if (imediata) rodar();
+	else relogioDaSincronia = setTimeout(rodar, 1200);
+}
+
+/**
+ * Puxa a conta antes de uma tela decidir pelo estado local (a aba
+ * Bíblia abrindo no último capítulo): sem isto, o redirecionamento
+ * usava o capítulo velho deste aparelho enquanto a sincronia de
+ * abertura ainda descia, e web e PWA não convergiam. Sem login ou
+ * sem consentimento volta na hora; com login espera a sincronia,
+ * com teto para rede lenta não travar a abertura.
+ */
+export async function puxarContaAntesDeAbrir(tetoMs = 2500): Promise<void> {
+	if (!contaConfigurada || !consentimentoDaNuvem()) return;
+	const trabalho = (async () => {
+		const { auth } = await carregar();
+		const { onAuthStateChanged } = await import('firebase/auth');
+		const usuario = await new Promise<{ uid: string } | null>((resolver) => {
+			const cancelar = onAuthStateChanged(auth, (atual) => {
+				cancelar();
+				resolver(atual);
+			});
+		});
+		if (usuario) await sincronizar(usuario.uid, true);
+	})();
+	await Promise.race([
+		trabalho.catch(() => {}),
+		new Promise((resolver) => setTimeout(resolver, tetoMs))
+	]);
 }
 
 // Puxa o documento da conta, funde com o aparelho e empurra o resultado,
@@ -290,7 +332,13 @@ async function sincronizarAgora(uid: string, consentiu: boolean): Promise<void> 
 	// conta tem não é sobrescrito.
 	const conversasDaConta = fundirConversas(dados.conversas);
 	const campos: Record<string, unknown> = {
-		copia: { ...((dados.copia ?? {}) as Record<string, unknown>), ...copiaLocal() },
+		copia: (() => {
+			const { lembretes: _segundaVia, ...resto } = (dados.copia ?? {}) as Record<
+				string,
+				unknown
+			>;
+			return { ...resto, ...copiaLocal() };
+		})(),
 		planos: { ...((dados.planos ?? {}) as Record<string, unknown>), ...copiaPlanosLocal() },
 		livros: campoLivros,
 		...(conversasDaConta ? { conversas: conversasDaConta } : {}),
@@ -501,10 +549,17 @@ export async function lerRecursos(): Promise<Record<string, unknown>> {
 	return foto.exists() ? foto.data() : {};
 }
 
-// Painel admin (admin.dart + config_admin.dart do Flutter): o mesmo
-// documento config/recursos, ouvido ao vivo, e os convidados do chat um
-// documento por e-mail em convidados/{email}. Só a conta do dono escreve e
-// lista os convidados; quem barra é o firestore.rules, como no app atual.
+// Painel admin: os interruptores no documento público config/recursos,
+// ouvido ao vivo, e o acesso ilimitado liberado pelo e-mail no documento
+// privado privado/acessoIlimitado, que só o dono e o servidor leem — nunca
+// no config/recursos, que qualquer pessoa lê. O fluxo do dono não muda:
+// a pessoa entra em contato, paga, e ele libera pelo e-mail dela no
+// painel; quem casa o e-mail com a conta, no login, é o servidor (proxy
+// das Conversas e meuAcessoIlimitado), vinculando o uid. Os documentos
+// convidados/{email} são o formato anterior: o painel ainda os lista junto
+// e a migração os leva para o documento privado e os apaga.
+const documentoDeAcesso = ['privado', 'acessoIlimitado'] as const;
+
 export async function observarRecursos(
 	aoMudar: (recursos: Record<string, unknown>) => void,
 	aoFalhar: () => void
@@ -528,21 +583,56 @@ export async function gravarRecurso(chave: string, valor: boolean): Promise<void
 	);
 }
 
+function emailsDaLista(cru: unknown): string[] {
+	if (!Array.isArray(cru)) return [];
+	const vistos = new Set<string>();
+	for (const item of cru) {
+		if (typeof item !== 'string') continue;
+		const email = item.trim().toLowerCase();
+		if (email) vistos.add(email);
+	}
+	return [...vistos].sort();
+}
+
+// A lista do painel: os e-mails do documento privado mais os convites
+// antigos convidados/{email} que ainda não migraram, sem duplicar. O
+// segundo valor é só os antigos, para o painel oferecer a migração.
 export async function observarConvidados(
-	aoMudar: (emails: string[]) => void,
+	aoMudar: (emails: string[], antigos: string[]) => void,
 	aoFalhar: () => void
 ): Promise<() => void> {
 	const { db } = await carregar();
-	const { collection, onSnapshot } = await import('firebase/firestore');
-	return onSnapshot(
-		collection(db, 'convidados'),
-		(consulta) => aoMudar(consulta.docs.map((documento) => documento.id)),
+	const { collection, doc, onSnapshot } = await import('firebase/firestore');
+	let daListaPrivada: string[] | null = null;
+	let antigos: string[] | null = null;
+	const publicar = () => {
+		if (daListaPrivada === null || antigos === null) return;
+		aoMudar([...new Set([...daListaPrivada, ...antigos])].sort(), antigos);
+	};
+	const cancelarPrivado = onSnapshot(
+		doc(db, ...documentoDeAcesso),
+		(foto) => {
+			daListaPrivada = emailsDaLista(foto.data()?.emailsComConversas);
+			publicar();
+		},
 		() => aoFalhar()
 	);
+	const cancelarAntigos = onSnapshot(
+		collection(db, 'convidados'),
+		(consulta) => {
+			antigos = consulta.docs.map((documento) => documento.id).sort();
+			publicar();
+		},
+		() => aoFalhar()
+	);
+	return () => {
+		cancelarPrivado();
+		cancelarAntigos();
+	};
 }
 
 // A mesma validação do painel do Flutter (ConfigAdmin.validarEmail), com
-// os mesmos motivos: o e-mail é o id do documento do convite.
+// os mesmos motivos.
 export function validarEmailConvidado(cru: string): string {
 	const email = cru.trim().toLowerCase();
 	if (!email) throw new Error('Digite um e-mail.');
@@ -553,42 +643,105 @@ export function validarEmailConvidado(cru: string): string {
 	return email;
 }
 
+// Libera o acesso ilimitado pelo e-mail, tenha a pessoa conta ou não: o
+// servidor casa o e-mail verificado no login dela e vincula o uid.
 export async function adicionarConvidado(cru: string): Promise<void> {
 	const email = validarEmailConvidado(cru);
 	const { db } = await carregar();
-	const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
-	await setDoc(doc(db, 'convidados', email), { criadoEm: serverTimestamp() });
+	const { arrayUnion, doc, serverTimestamp, setDoc } = await import(
+		'firebase/firestore'
+	);
+	await setDoc(
+		doc(db, ...documentoDeAcesso),
+		{ emailsComConversas: arrayUnion(email), atualizadoEm: serverTimestamp() },
+		{ merge: true }
+	);
 }
 
+// Remove da lista privada e apaga o convite antigo, se houver: sair de um
+// lugar só deixava o acesso vivo pelo outro. O uid vinculado ao e-mail
+// perde o acesso junto, porque o servidor só honra o vínculo com o e-mail
+// ainda na lista.
 export async function removerConvidado(email: string): Promise<void> {
+	const limpo = email.trim().toLowerCase();
 	const { db } = await carregar();
-	const { deleteDoc, doc } = await import('firebase/firestore');
-	await deleteDoc(doc(db, 'convidados', email.trim().toLowerCase()));
-}
-
-// Leva a lista antiga de config/recursos para convidados/{email} e apaga o
-// campo, tudo num lote só, como o migrarConvidados do Flutter.
-export async function migrarConvidados(emailsLegados: string[]): Promise<void> {
-	const { db } = await carregar();
-	const { deleteField, doc, serverTimestamp, writeBatch } = await import(
+	const { arrayRemove, doc, serverTimestamp, writeBatch } = await import(
 		'firebase/firestore'
 	);
 	const lote = writeBatch(db);
-	for (const email of emailsLegados)
-		lote.set(doc(db, 'convidados', email), { criadoEm: serverTimestamp() });
 	lote.set(
-		doc(db, 'config', 'recursos'),
-		{ emailsComConversas: deleteField(), atualizadoEm: serverTimestamp() },
+		doc(db, ...documentoDeAcesso),
+		{ emailsComConversas: arrayRemove(limpo), atualizadoEm: serverTimestamp() },
 		{ merge: true }
 	);
+	lote.delete(doc(db, 'convidados', limpo));
 	await lote.commit();
 }
 
-export async function ehConvidado(email: string): Promise<boolean> {
+// Migração segura dos formatos antigos para o documento privado, num lote
+// só: as listas que ainda estiverem no config/recursos público
+// (emailsComConversas e emailsComPlanos) e os convites convidados/{email}
+// entram no privado/acessoIlimitado, os dois campos saem do documento
+// público e os convites antigos são apagados. Se algo falhar no meio, nada
+// muda e o painel oferece de novo; ninguém perde o acesso, porque o
+// servidor honra os três lugares durante a transição. Lista grande demais
+// para um lote (500 escritas) apaga os convites antigos em lotes seguintes,
+// já com os e-mails a salvo no documento privado.
+export async function migrarConvidados(
+	emailsLegados: string[],
+	emailsLegadosPlanos: string[],
+	convitesAntigos: string[]
+): Promise<void> {
 	const { db } = await carregar();
-	const { doc, getDoc } = await import('firebase/firestore');
-	const foto = await getDoc(doc(db, 'convidados', email.trim().toLowerCase()));
-	return foto.exists();
+	const { arrayUnion, deleteField, doc, serverTimestamp, writeBatch } =
+		await import('firebase/firestore');
+	const lote = writeBatch(db);
+	const privado: Record<string, unknown> = {
+		atualizadoEm: serverTimestamp()
+	};
+	const conversas = [...new Set([...emailsLegados, ...convitesAntigos])];
+	if (conversas.length)
+		privado.emailsComConversas = arrayUnion(...conversas);
+	if (emailsLegadosPlanos.length)
+		privado.emailsComPlanos = arrayUnion(...emailsLegadosPlanos);
+	lote.set(doc(db, ...documentoDeAcesso), privado, { merge: true });
+	lote.set(
+		doc(db, 'config', 'recursos'),
+		{
+			emailsComConversas: deleteField(),
+			emailsComPlanos: deleteField(),
+			atualizadoEm: serverTimestamp()
+		},
+		{ merge: true }
+	);
+	const primeiros = convitesAntigos.slice(0, 400);
+	for (const email of primeiros) lote.delete(doc(db, 'convidados', email));
+	await lote.commit();
+	for (let i = 400; i < convitesAntigos.length; i += 400) {
+		const resto = writeBatch(db);
+		for (const email of convitesAntigos.slice(i, i + 400))
+			resto.delete(doc(db, 'convidados', email));
+		await resto.commit();
+	}
+}
+
+// A conta logada tem acesso ilimitado? Quem responde é o servidor, pelo
+// token da conta: a lista mora no documento privado, que o cliente não lê,
+// e a resposta é só o sim ou não desta conta. É também o casamento no
+// login de quem foi liberado pelo e-mail antes de ter conta. O parâmetro
+// fica para os chamadores atuais; o e-mail que vale é o do token.
+export async function ehConvidado(_email: string): Promise<boolean> {
+	const resposta = await fetch(
+		'https://us-central1-devocional-15815.cloudfunctions.net/meuAcessoIlimitado',
+		{
+			method: 'POST',
+			headers: await cabecalhosDoProxy(),
+			body: '{}'
+		}
+	);
+	if (!resposta.ok) throw new Error('não foi possível conferir o acesso');
+	const dados = (await resposta.json()) as { semLimite?: unknown };
+	return dados.semLimite === true;
 }
 
 // --- plano compartilhado (planos_nuvem.dart do Flutter) --- //
@@ -869,10 +1022,12 @@ export async function cabecalhosDoProxy(): Promise<Record<string, string>> {
 }
 
 // Apagar conta e dados (retirada do consentimento, como
-// Nuvem.apagarDados do Flutter): sai dos planos compartilhados, apaga o
-// documento usuarios/{uid} e a conta em si, e limpa a cópia deste
-// navegador. Login antigo reautentica antes de apagar qualquer coisa,
-// com o provedor da própria conta.
+// Nuvem.apagarDados do Flutter): sai dos planos compartilhados, apaga a
+// reserva das Conversas, o lembrete deste aparelho, o documento
+// usuarios/{uid} e a conta em si, e limpa a cópia deste navegador.
+// Login antigo reautentica antes de apagar qualquer coisa, com o
+// provedor da própria conta. As denúncias já enviadas ficam: a política
+// de privacidade diz isso, e elas saem depois da revisão.
 export async function apagarConta(): Promise<void> {
 	const { auth, db } = await carregar();
 	const usuario = auth.currentUser;
@@ -906,9 +1061,32 @@ export async function apagarConta(): Promise<void> {
 		// Sem índice ou sem permissão de listar, o documento e a conta ainda
 		// apagam: a entrada órfã num plano não segura a retirada.
 	}
+	// A reserva da mensagem grátis das Conversas
+	// (reservasDasConversas/{uid}, gravada pelo proxy) sai junto, ainda
+	// com a conta viva: depois do usuario.delete() não há mais sessão
+	// para a regra conferir o dono. Quando der: se a regra nova ainda
+	// não foi publicada ou a rede falhar, a retirada não fica presa
+	// por um documento que só guarda o instante da reserva.
+	await deleteDoc(doc(db, 'reservasDasConversas', usuario.uid)).catch(() => {});
+	// O lembrete deste aparelho sai junto, quando der: sem o
+	// identificador guardado aqui não há documento para apagar, e
+	// falha de rede não segura a retirada. Se não saiu, o
+	// identificador fica neste navegador, para o lembrete ainda poder
+	// ser desligado depois; o cadastro local sai de qualquer jeito.
+	let lembreteSaiu = localStorage.getItem('tabernaculo:lembrete-token') == null;
+	if (!lembreteSaiu) {
+		try {
+			await desativarLembretes();
+			lembreteSaiu = true;
+		} catch {}
+	}
 	await deleteDoc(doc(db, 'usuarios', usuario.uid));
 	await usuario.delete();
 	limparDadosPessoaisDoAparelho();
+	// limparDadosPessoaisDoAparelho preserva os lembretes para o Sair;
+	// no Apagar conta o cadastro local sai também.
+	localStorage.removeItem('tabernaculo:lembretes');
+	if (lembreteSaiu) localStorage.removeItem('tabernaculo:lembrete-token');
 	localStorage.removeItem(chaveConsentimento);
 }
 

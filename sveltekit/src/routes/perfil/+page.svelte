@@ -170,14 +170,15 @@
 		if (!confirmou) return;
 		saindo = true;
 		try {
-			await sair();
-			avisar('Você saiu da conta');
+			const guardou = await sair();
+			avisar(
+				guardou
+					? 'Você saiu da conta'
+					: 'Você saiu, mas nem tudo foi guardado na conta. Seus dados ficaram neste aparelho'
+			);
 			await goto(`${base}/hoje`);
 		} catch {
-			avisar(
-				'Não foi possível guardar tudo na sua conta. Verifique a conexão e tente de novo',
-				true
-			);
+			avisar('Não foi possível sair agora. Tente de novo', true);
 		} finally {
 			saindo = false;
 		}
@@ -189,7 +190,7 @@
 		if (saindo || apagando) return;
 		const confirmou = await confirmar(
 			'Apagar conta e dados?',
-			'Sua conta no Tabernáculo será apagada, com tudo o que ela guarda na nuvem e neste navegador: favoritos, anotações, progresso, leituras da Biblioteca e conversas. Você sai de todos os planos compartilhados e da conta. Sua conta do Google ou da Apple não é tocada. O provedor pode pedir que você entre de novo para confirmar. Essa ação não pode ser desfeita.',
+			'Sua conta no Tabernáculo será apagada, com o que ela guarda na nuvem e neste navegador: favoritos, anotações, progresso, leituras da Biblioteca e conversas. Você sai de todos os planos compartilhados e da conta, e o lembrete deste aparelho é desligado. Denúncias de resposta já enviadas ficam guardadas até serem revisadas e apagadas. Sua conta do Google ou da Apple não é tocada. O provedor pode pedir que você entre de novo para confirmar. Essa ação não pode ser desfeita.',
 			'Apagar conta'
 		);
 		if (!confirmou) return;

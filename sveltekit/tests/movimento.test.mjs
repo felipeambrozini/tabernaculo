@@ -25,7 +25,7 @@ test('blocos de movimento existem com a gramática do DESIGN', async () => {
 	}
 
 	const marca = await ler('../src/lib/MarcaDeLido.svelte');
-	assert.match(marca, /350/);
+	assert.match(marca, /300/);
 	const celebracao = await ler('../src/lib/Celebracao.svelte');
 	assert.match(celebracao, /650/);
 	assert.match(celebracao, /length: 14/);

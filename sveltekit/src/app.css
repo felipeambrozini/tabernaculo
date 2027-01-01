@@ -424,6 +424,9 @@ h3 {
 	background: var(--metal);
 	border-color: var(--metal);
 	color: var(--sobre-botao);
+	/* Seleção além da cor: negrito e anel interno. */
+	font-weight: 700;
+	box-shadow: inset 0 0 0 2px var(--sobre-botao);
 }
 
 /* Campo do tema: preenchido com o cartão, raio 12, borda na cor de apoio. */
@@ -817,4 +820,32 @@ html[data-sentido='volta']::view-transition-new(root) {
 	/* 10. Candeia favoritar */
 	.candeia-favorito { display: inline-flex; transition: transform .25s cubic-bezier(.3,1.6,.5,1), filter .25s ease-out; }
 	.candeia-favorito.acesa { filter: drop-shadow(0 0 6px var(--metal)); transform: rotate(-4deg); }
+}
+
+/* Tema que escorre (Felipe, 01/01/2027): o tema novo se espalha em
+   círculo a partir do botão tocado. Movimento reduzido nem chega
+   aqui, o Ajustes troca na hora. */
+:root.tema-escorrendo {
+	transition: none;
+}
+html.tema-escorrendo::view-transition-old(root),
+html.tema-escorrendo::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+html.tema-escorrendo::view-transition-new(root) {
+	animation: tema-escorre 300ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+@keyframes tema-escorre {
+	from {
+		clip-path: circle(0 at var(--tema-x, 50%) var(--tema-y, 50%));
+	}
+	to {
+		clip-path: circle(150% at var(--tema-x, 50%) var(--tema-y, 50%));
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	html.tema-escorrendo::view-transition-new(root) {
+		animation: none;
+	}
 }

@@ -1,76 +1,105 @@
 <script lang="ts">
 	// O snackbar do Flutter (snackBarTheme + _mostrarNo): tom mais alto,
-	// fio do metal cheio, raio de 12, texto e ação na mesma linha. Um
-	// aviso novo substitui o anterior; o prazo fecha sozinho, sem
-	// depender da ação. Com ação e sem ponteiro (teclado ou leitor de
-	// tela), espera o X ou a troca de tela. Fica acima da barra de abas.
+	// fio do metal cheio, raio de 12, texto e ação na mesma linha.
+	// Pilha de avisos (Felipe, 01/01/2027): até três empilhados acima
+	// da barra de abas, cada um com o seu prazo, saindo na ordem em
+	// que chegaram; o quarto espera a vez. Com ação e sem ponteiro
+	// (teclado ou leitor de tela), espera o X ou a troca de tela.
 	import Icone from '#lib/Icone.svelte';
 	import { acessoSemPonteiro, fecharDepois, type Aviso } from '#lib/aviso.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { troca } from '#lib/movimento.ts';
+	import { flip } from 'svelte/animate';
+	import { duracaoDoMovimento } from '#lib/movimento.ts';
 
-	let aviso = $state<Aviso | null>(null);
-	let relogio: ReturnType<typeof setTimeout> | undefined;
+	const MAXIMO_NA_PILHA = 3;
+	let pilha = $state<Aviso[]>([]);
+	const esperando: Aviso[] = [];
+	const relogios = new Map<number, ReturnType<typeof setTimeout>>();
+
+	function mostrar(aviso: Aviso) {
+		pilha = [...pilha, aviso];
+		const relogio = aviso.rotuloDeAcao
+			? fecharDepois(() => fechar(aviso.id), aviso.duracao)
+			: setTimeout(() => fechar(aviso.id), aviso.duracao);
+		if (relogio) relogios.set(aviso.id, relogio);
+	}
+	function fechar(id: number) {
+		clearTimeout(relogios.get(id));
+		relogios.delete(id);
+		pilha = pilha.filter((aviso) => aviso.id !== id);
+		const proximo = esperando.shift();
+		if (proximo) mostrar(proximo);
+	}
 
 	$effect(() => {
 		const ouvir = (evento: Event) => {
-			aviso = (evento as CustomEvent<Aviso>).detail;
-			clearTimeout(relogio);
-			relogio = aviso.rotuloDeAcao
-				? fecharDepois(() => (aviso = null), aviso.duracao)
-				: setTimeout(() => (aviso = null), aviso.duracao);
+			const aviso = (evento as CustomEvent<Aviso>).detail;
+			if (pilha.length >= MAXIMO_NA_PILHA) esperando.push(aviso);
+			else mostrar(aviso);
 		};
 		window.addEventListener('tabernaculo:aviso', ouvir);
 		return () => {
 			window.removeEventListener('tabernaculo:aviso', ouvir);
-			clearTimeout(relogio);
+			for (const relogio of relogios.values()) clearTimeout(relogio);
 		};
 	});
 
 	afterNavigate(() => {
-		if (aviso?.rotuloDeAcao && acessoSemPonteiro()) aviso = null;
+		if (acessoSemPonteiro()) {
+			for (const aviso of pilha.filter((a) => a.rotuloDeAcao)) fechar(aviso.id);
+		}
 	});
 
-	function agir() {
-		const atual = aviso;
-		aviso = null;
-		clearTimeout(relogio);
-		atual?.aoAgir?.();
+	function agir(aviso: Aviso) {
+		fechar(aviso.id);
+		aviso.aoAgir?.();
 	}
 </script>
 
-{#if aviso}
-	{#key aviso.id}
-	<div
-		class="aviso"
-		role="status"
-		aria-live="polite"
-		in:troca={{ milissegundos: 200, base: 'translateX(-50%)' }}
-		out:troca={{ milissegundos: 180, base: 'translateX(-50%)' }}
-	>
-		<span class="texto">{aviso.texto}</span>
-		{#if aviso.rotuloDeAcao}
-			<button class="acao" type="button" onclick={agir}>{aviso.rotuloDeAcao}</button>
-		{/if}
-		<button class="fechar" type="button" aria-label="Fechar" title="Fechar" onclick={() => (aviso = null)}>
-			<Icone nome="xmark" tamanho={16} />
-		</button>
+{#if pilha.length}
+	<div class="pilha">
+		{#each pilha as aviso (aviso.id)}
+			<div
+				class="aviso"
+				role="status"
+				aria-live="polite"
+				animate:flip={{ duration: duracaoDoMovimento(200) }}
+				in:troca={{ milissegundos: 200 }}
+				out:troca={{ milissegundos: 180 }}
+			>
+				<span class="texto">{aviso.texto}</span>
+				{#if aviso.rotuloDeAcao}
+					<button class="acao" type="button" onclick={() => agir(aviso)}>{aviso.rotuloDeAcao}</button>
+				{/if}
+				<button class="fechar" type="button" aria-label="Fechar" title="Fechar" onclick={() => fechar(aviso.id)}>
+					<Icone nome="xmark" tamanho={16} />
+				</button>
+			</div>
+		{/each}
 	</div>
-	{/key}
 {/if}
 
 <style>
-	.aviso {
+	.pilha {
 		position: fixed;
 		left: 50%;
 		transform: translateX(-50%);
 		bottom: calc(88px + env(safe-area-inset-bottom));
 		z-index: 120;
 		display: flex;
+		flex-direction: column-reverse;
 		align-items: center;
-		gap: 4px;
+		gap: 8px;
 		width: max-content;
 		max-width: min(688px, calc(100vw - 32px));
+		pointer-events: none;
+	}
+	.aviso {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		max-width: 100%;
 		padding: 4px 8px 4px 16px;
 		border: 1px solid var(--traco);
 		border-radius: 12px;
@@ -78,10 +107,7 @@
 		color: var(--texto);
 		font-size: 14px;
 		line-height: 1.45;
-	}
-	@keyframes aviso-entra {
-		from { opacity: 0; transform: translate(-50%, 8px); }
-		to { opacity: 1; transform: translate(-50%, 0); }
+		pointer-events: auto;
 	}
 	.texto {
 		flex: 1;
@@ -123,7 +149,4 @@
 	}
 	.fechar:active { background: rgb(from var(--metal) r g b / 0.16); }
 	.fechar:hover { background: rgb(from var(--metal) r g b / 0.08); }
-	@media (prefers-reduced-motion: reduce) {
-		.aviso { animation: none; }
-	}
 </style>

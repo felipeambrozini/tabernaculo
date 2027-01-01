@@ -33,9 +33,9 @@
 	<p>
 		Este aplicativo não tem anúncio e não vende nem compartilha dados com
 		terceiros para fins de publicidade. Também não usa Analytics nem
-		serviço de terceiros de monitoramento, e não registra páginas
-		visitadas, tempo de uso nem toques. O único relatório que sai do
-		aplicativo é a denúncia de resposta do chat, que leva a pergunta, a
+		serviço de terceiros de monitoramento: os únicos relatórios que saem
+		do aplicativo são os de erro e as denúncias descritos abaixo. Os de
+		erro não levam nada do que você digita; a denúncia leva a pergunta, a
 		resposta e o detalhe que você enviar. O que segue é a lista completa
 		do que é guardado, onde e por quê.
 	</p>
@@ -52,6 +52,7 @@
 		{/if}
 		<a href="#voz">Leitura em voz alta</a>
 		<a href="#app-genuino">Verificação de app genuíno</a>
+		<a href="#erros">Relatórios de erro</a>
 		<a href="#onde-e-quanto">Onde os dados ficam e por quanto tempo</a>
 		<a href="#apagar">Apagar seus dados</a>
 		<a href="#direitos">Seus direitos</a>
@@ -137,7 +138,10 @@
 			instalação do aplicativo, os horários escolhidos e o fuso horário do
 			aparelho, sem ligação com a sua conta. Eles servem só para o Firebase
 			Cloud Messaging, do Google, entregar a notificação na hora certa.
-			Desligar o lembrete apaga esse registro.
+			Desligar o lembrete apaga esse registro. Apagar a conta também
+			apaga o registro de lembrete do aparelho onde a conta foi apagada,
+			quando esse registro está identificado nele; o lembrete de outro
+			aparelho continua até ser desligado lá.
 		</p>
 	</section>
 
@@ -155,7 +159,11 @@
 				queira compartilhar. O chat é destinado a maiores de 18 anos; a
 				declaração de idade fica neste aparelho e não sobe para a nuvem. O
 				histórico de cada conversa é salvo no aparelho e, para quem tem
-				conta, também na nuvem descrita acima.
+				conta, também na nuvem descrita acima. Para controlar a mensagem
+				grátis de cada persona, o servidor guarda uma reserva temporária
+				ligada ao identificador da conta, com o instante em que a
+				mensagem foi reservada; ela sai quando a resposta termina e
+				também quando a conta é apagada.
 			</p>
 		</section>
 
@@ -169,7 +177,10 @@
 				e-mail e seu nome não entram no texto da denúncia, mas o
 				identificador da conta permite ligá-la a você; ela não aparece
 				para outros usuários e serve só para corrigir o conteúdo e o
-				funcionamento do chat.
+				funcionamento do chat. Apagar a conta não apaga uma denúncia já
+				enviada: ela fica guardada, com o identificador da conta que a
+				enviou, até o desenvolvedor revisá-la; depois da revisão, ela é
+				apagada.
 			</p>
 		</section>
 	{/if}
@@ -197,6 +208,20 @@
 		</p>
 	</section>
 
+	<section class="secao" id="erros">
+		<h3>Relatórios de erro</h3>
+		<p>
+			Quando o aplicativo aberto no navegador, na versão publicada,
+			encontra uma falha, ele pode enviar um relatório técnico para o
+			Firebase: a mensagem do erro, a pilha, o arquivo e a linha, o caminho
+			da página, a versão do aplicativo e a plataforma. Não vão o texto que
+			você digitou, o histórico de conversa, o e-mail nem o identificador
+			da conta; a URL é reduzida ao caminho, sem parâmetros. Os relatórios
+			iguais são agrupados e usados só para encontrar e corrigir falhas.
+			Não há registro de páginas visitadas, de tempo de uso nem de toques.
+		</p>
+	</section>
+
 	<section class="secao" id="onde-e-quanto">
 		<h3>Onde os dados ficam e por quanto tempo</h3>
 		<p>
@@ -206,11 +231,11 @@
 			dados da conta ficam guardados enquanto a conta existir no
 			aplicativo e saem quando você apaga a cópia da nuvem. Ninguém além de
 			você tem acesso a eles, a não ser o progresso que você mesmo
-			compartilha num plano. As denúncias ficam no mesmo projeto, são lidas
-			só pelo mantenedor, para corrigir o conteúdo, e são apagadas depois
-			de revisadas. Os relatórios de erro que versões antigas do aplicativo
-			enviaram são apagados automaticamente 90 dias depois da última vez
-			que a falha aconteceu.
+			compartilha num plano. Os relatórios de erro e as denúncias ficam no
+			mesmo projeto e são lidos só pelo mantenedor, para corrigir falhas e
+			conteúdo. Cada relatório de erro é apagado automaticamente 90 dias
+			depois da última vez que a falha aconteceu; a denúncia é apagada
+			depois de revisada, e apagar a conta não a apaga antes disso.
 		</p>
 	</section>
 
@@ -221,14 +246,20 @@
 				Quem tem conta pode apagá-la no perfil, aberto pelo avatar na
 				Hoje: o botão apaga favoritos, anotações, progresso, planos e
 				conversas da nuvem e do aparelho ou navegador, tira você dos
-				planos compartilhados e apaga a própria conta.
+				planos compartilhados, apaga a reserva temporária das conversas e
+				o registro de lembrete deste aparelho, quando ele está
+				identificado aqui, e apaga a própria conta. As denúncias de
+				resposta já enviadas são a exceção: elas ficam guardadas até
+				serem revisadas e apagadas, como descrito em Denúncias de
+				resposta.
 			</p>
 		{:else}
 			<p>
 				Quem tem conta pode apagá-la no perfil, aberto pelo avatar na
 				Hoje: o botão apaga favoritos, anotações, progresso e planos da
 				nuvem e do aparelho ou navegador, tira você dos planos
-				compartilhados e apaga a própria conta.
+				compartilhados, apaga o registro de lembrete deste aparelho,
+				quando ele está identificado aqui, e apaga a própria conta.
 			</p>
 		{/if}
 		<p>

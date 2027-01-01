@@ -9,6 +9,7 @@
 	import Icone from '#lib/Icone.svelte';
 	import AcoesDeLeitura from '#lib/AcoesDeLeitura.svelte';
 	import Player from '#lib/Player.svelte';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 	import { base } from '#lib/base.ts';
 	import { agendarSincronizacao, observarUsuario } from '#lib/conta.ts';
 	import { observarRecursosDoApp } from '#lib/recursos.ts';
@@ -31,6 +32,7 @@
 		type DiaDePlanoConcluido
 	} from '../../leitura.ts';
 	import { beforeNavigate, goto } from '$app/navigation';
+	import { podeVoltar } from '#lib/voltar.ts';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
 
@@ -41,12 +43,41 @@
 	const consulta = $derived(page.url.searchParams.get('consulta') === '1');
 	const paragrafoDestaque = $derived(Number(page.url.searchParams.get('paragrafo')) || 0);
 
+	// Origem da consulta (introdução que citou o sermão), guardada no
+	// clique da citação: a seta volta para ela e o voltar do sistema
+	// também, mesmo sem tela embaixo na pilha.
+	let origemDaConsulta = $state('');
+	$effect(() => {
+		try {
+			const guardado = JSON.parse(
+				sessionStorage.getItem('tabernaculo:consulta-origem') ?? '{}'
+			) as { origem?: string; destino?: string };
+			// Só vale para a obra citada: origem velha de outra consulta
+			// não desvia o voltar de um sermão aberto pela busca.
+			if (
+				guardado.origem &&
+				guardado.destino?.includes(`/biblioteca/${slug}/`) &&
+				/^\/(biblia|devocional)(\/|\?|$)/.test(guardado.origem)
+			)
+				origemDaConsulta = guardado.origem;
+		} catch {}
+	});
+
 	// O voltar do sistema fecha o livro e cai no sumário, sempre: sem
 	// isto, aberto pelo "Continuar leitura" da Hoje, o voltar devolvia
 	// à Hoje e o livro continuava aberto na memória da aba Biblioteca.
-	// Na consulta, o voltar continua devolvendo a quem abriu.
-	beforeNavigate(({ type, cancel }) => {
-		if (type !== 'popstate' || consulta) return;
+	// Na consulta, o voltar devolve a quem abriu: a decisão lê a URL
+	// de origem (from), não o estado derivado, que no popstate pode
+	// já apontar para o destino e perder o ?consulta=1.
+	beforeNavigate(({ type, from, cancel }) => {
+		if (type !== 'popstate') return;
+		if (from?.url.searchParams.get('consulta') === '1') {
+			if (!podeVoltar() && origemDaConsulta) {
+				cancel();
+				void goto(`${base}${origemDaConsulta}`, { replaceState: true });
+			}
+			return;
+		}
 		cancel();
 		void goto(`${base}/biblioteca/${slug}`, { replaceState: true });
 	});
@@ -317,6 +348,22 @@
 	// folha tem só o que não pede conta; com nota, não oferece
 	// desfavoritar, porque a nota prende o favorito.
 	let folhaAberta = $state(false);
+	// Acompanhamento do áudio do capítulo do livro (Felipe, 01/01/2027),
+	// o mesmo da Bíblia e dos devocionais: desce ao começo do texto ao
+	// iniciar e acompanha proporcional ao tempo. Folha aberta espera.
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [
+				`biblioteca/${data.obra.pasta ?? data.obra.secao}/${slug}/${data.capitulo}.mp3`
+			],
+			texto: () => document.querySelector('article.capitulo .texto'),
+			// Ao iniciar, desce para a primeira linha do livro.
+			inicio: () =>
+				document.querySelector('article.capitulo .texto p') ??
+				document.querySelector('article.capitulo .texto'),
+			bloqueado: () => folhaAberta
+		})
+	);
 	let paragrafoAberto = $state(0);
 	function abrirAcoes(paragrafo: number) {
 		// Seleção de texto em andamento não vira toque no parágrafo.
@@ -339,7 +386,7 @@
 
 <!-- AppBar do capítulo aberto: título da obra, capítulos (listUl),
      favoritos/notas e ajustes. -->
-<Barra titulo={barrada ? 'Biblioteca' : data.obra.titulo} voltar="/biblioteca/{slug}">
+<Barra titulo={barrada ? 'Biblioteca' : data.obra.titulo} voltar={consulta && origemDaConsulta ? origemDaConsulta : `/biblioteca/${slug}`}>
 	<a class="acao-barra" href="{base}/biblioteca/{slug}" aria-label="Capítulos" title="Capítulos">
 		<Icone nome="listUl" tamanho={24} />
 	</a>

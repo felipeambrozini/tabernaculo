@@ -204,7 +204,10 @@ async function aoTerminar() {
 		!chave.startsWith('biblia/introducoes/') &&
 		caminhoAtual === `/biblia/${chave.slice('biblia/'.length, -'.mp3'.length)}`;
 	if (proximo && continua && naFrente && naTelaDoCapitulo) {
-		const [, livro, capitulo] = proximo.split('/');
+		// O próximo pode levar o contexto do dia na consulta
+		// (?plano=...&capitulos=...): o capítulo é o trecho antes dela.
+		const [, livro, capituloComConsulta] = proximo.split('/');
+		const capitulo = capituloComConsulta?.split('?')[0];
 		const proximaChave = `biblia/${livro}/${capitulo}.mp3`;
 		if ((await disponibilidadeDoAudio(proximaChave)) === 'existe') {
 			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -213,7 +216,7 @@ async function aoTerminar() {
 			}
 			try {
 				const { goto } = await import('$app/navigation');
-				await goto(`${baseApp}${proximo}?tocar=1`);
+				await goto(`${baseApp}${proximo}${proximo.includes('?') ? '&' : '?'}tocar=1`);
 				return;
 			} catch {
 				publicar({
@@ -411,6 +414,28 @@ export function pararVozAoSairDoCapitulo(de: string, para: string) {
 	if (!capitulo || para === de || !estado.chave) return;
 	const chaveDoCapitulo = `biblia/${capitulo[1]}/${capitulo[2]}.mp3`;
 	if (estado.chave === chaveDoCapitulo || estado.chave.startsWith(`${chaveDoCapitulo}#`)) {
+		encerrarVoz();
+	}
+}
+
+/**
+ * Sair da tela do devocional ou do capítulo da Biblioteca para a
+ * leitura dele (Felipe, 01/01/2027), como já acontece no capítulo da
+ * Bíblia: trocar de aba, voltar ou abrir outra data não pode deixar
+ * o áudio tocando por baixo. Só encerra a sessão daquela tela;
+ * ficar nela, só mudando a consulta do endereço, não para nada.
+ * A introdução mora dentro de outras telas (capítulo, devocional) e
+ * na rota própria: sair de qualquer uma encerra o áudio dela.
+ */
+export function pararVozAoSairDaLeitura(de: string, para: string) {
+	if (para === de || !estado.chave) return;
+	const devocional = de === '/devocional' || de.startsWith('/devocional/');
+	const biblioteca = /^\/biblioteca\/[^/]+\/\d+$/.test(de);
+	if (
+		(devocional && estado.chave.startsWith('devocionais/')) ||
+		(biblioteca && estado.chave.startsWith('biblioteca/')) ||
+		estado.chave.startsWith('biblia/introducoes/')
+	) {
 		encerrarVoz();
 	}
 }

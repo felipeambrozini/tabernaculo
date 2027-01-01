@@ -6,6 +6,8 @@
 	// do Estado, com o aviso de perda do localStorage na web.
 	import Barra from '#lib/Barra.svelte';
 	import { altura, troca } from '#lib/movimento.ts';
+	import DeslizarParaAcao from '#lib/DeslizarParaAcao.svelte';
+	import { dobra } from '#lib/microanimacoes.ts';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
 	import { buscarJson, canon, catalogo, livroPorSlug, normalizar, obraParaAbrir } from '#lib/dados.ts';
@@ -227,48 +229,52 @@
 		dialogo?.showModal();
 	}
 
-	function removerMarcacaoComDesfazer(m: Marcacao) {
+	function removerMarcacaoComDesfazer(m: Marcacao, comDialogo = true) {
 		const referencia = referenciaMarcacao(m);
+		const executar = () => {
+			removerMarcacao(m);
+			versao++;
+			mostrarAviso('Favorito removido', {
+				rotuloDeAcao: 'Desfazer',
+				duracao: 8000,
+				aoAgir: () => {
+					salvarMarcacoes([...marcacoes(), m]);
+					versao++;
+				}
+			});
+		};
+		if (!comDialogo) return executar();
 		confirmar(
 			'Remover dos favoritos?',
 			m.nota.trim()
 				? `${referencia} e a anotação serão removidos.`
 				: `${referencia} será removido dos favoritos.`,
 			'Remover',
-			() => {
-				removerMarcacao(m);
-				versao++;
-				mostrarAviso('Favorito removido', {
-					rotuloDeAcao: 'Desfazer',
-					duracao: 8000,
-					aoAgir: () => {
-						salvarMarcacoes([...marcacoes(), m]);
-						versao++;
-					}
-				});
-			}
+			executar
 		);
 	}
-	function removerDestaqueComDesfazer(item: ItemDestaque) {
+	function removerDestaqueComDesfazer(item: ItemDestaque, comDialogo = true) {
 		const d = item.destaque;
+		const executar = () => {
+			removerDestaque(d);
+			versao++;
+			mostrarAviso('Favorito removido', {
+				rotuloDeAcao: 'Desfazer',
+				duracao: 8000,
+				aoAgir: () => {
+					salvarDestaques([...destaques(), d]);
+					versao++;
+				}
+			});
+		};
+		if (!comDialogo) return executar();
 		confirmar(
 			'Remover dos favoritos?',
 			d.nota.trim()
 				? `${item.referencia} e a anotação serão removidos.`
 				: `${item.referencia} será removido dos favoritos.`,
 			'Remover',
-			() => {
-				removerDestaque(d);
-				versao++;
-				mostrarAviso('Favorito removido', {
-					rotuloDeAcao: 'Desfazer',
-					duracao: 8000,
-					aoAgir: () => {
-						salvarDestaques([...destaques(), d]);
-						versao++;
-					}
-				});
-			}
+			executar
 		);
 	}
 
@@ -423,7 +429,12 @@
 		</div>
 
 		{#snippet cartaoMarcacao(m: Marcacao, mostrarNota: boolean)}
-			<li class="cartao nota">
+			<li class="cartao nota" out:dobra>
+				<DeslizarParaAcao
+					rotuloAcao="Remover {referenciaMarcacao(m)} dos favoritos"
+					fundo="var(--superficie)"
+					aoAgir={() => removerMarcacaoComDesfazer(m, false)}
+				>
 				<div class="nota-topo">
 					<a class="referencia" href="{base}/biblia/{m.livro}/{m.capitulo}?v={m.versiculo}">
 						{#if origem === 'todas'}<span class="origem">Bíblia</span>{/if}
@@ -458,10 +469,16 @@
 				</div>
 				<p class="texto-marcado">{textos[chaveMarcacao(m)] ?? ''}</p>
 				{#if mostrarNota && m.nota.trim()}<p class="nota-texto">{m.nota}</p>{/if}
+				</DeslizarParaAcao>
 			</li>
 		{/snippet}
 		{#snippet cartaoDestaque(item: ItemDestaque, mostrarNota: boolean)}
-			<li class="cartao nota">
+			<li class="cartao nota" out:dobra>
+				<DeslizarParaAcao
+					rotuloAcao="Remover {item.referencia} dos favoritos"
+					fundo="var(--superficie)"
+					aoAgir={() => removerDestaqueComDesfazer(item, false)}
+				>
 				<div class="nota-topo">
 					<a class="referencia" href={item.href}>
 						{#if origem === 'todas'}<span class="origem">{item.rotuloOrigem}</span>{/if}
@@ -496,6 +513,7 @@
 				</div>
 				<p class="texto-marcado clamp">{textos[chaveDestaque(item.destaque)] ?? ''}</p>
 				{#if mostrarNota && item.destaque.nota.trim()}<p class="nota-texto">{item.destaque.nota}</p>{/if}
+				</DeslizarParaAcao>
 			</li>
 		{/snippet}
 
@@ -513,7 +531,7 @@
 				<section class="vazio" in:troca>
 					<span class="vazio-icone"><Icone nome={busca ? 'magnifyingGlassMinus' : 'bookmark'} tamanho={44} /></span>
 					<h2>{busca ? 'Nada encontrado' : 'Nenhum favorito'}</h2>
-					{#if !busca}<p>{dicas[origem].favorito}</p>{/if}
+					{#if busca}<p>Confira a escrita ou apague a busca para ver todos os favoritos.</p>{:else}<p>{dicas[origem].favorito}</p>{/if}
 				</section>
 			{/if}
 		{:else if totalNotas}
@@ -529,7 +547,7 @@
 			<section class="vazio" in:troca>
 				<span class="vazio-icone"><Icone nome={busca ? 'magnifyingGlassMinus' : 'penToSquare'} tamanho={44} /></span>
 				<h2>{busca ? 'Nada encontrado' : 'Nenhuma anotação'}</h2>
-				{#if !busca}<p>{dicas[origem].nota}</p>{/if}
+				{#if busca}<p>Confira a escrita ou apague a busca para ver todas as anotações.</p>{:else}<p>{dicas[origem].nota}</p>{/if}
 			</section>
 		{/if}
 	</div>

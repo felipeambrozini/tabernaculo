@@ -364,3 +364,36 @@ test('conversas: string da v2 antiga ainda funde; ilegível não sobrescreve', (
 		'c-remota'
 	]);
 });
+
+test('última leitura mais nova da conta vence a local, e a velha não volta', () => {
+	localStorage.clear();
+	localStorage.setItem(
+		'tabernaculo:ultima-leitura',
+		JSON.stringify({ livro: 'genesis', capitulo: 1, em: 1000 })
+	);
+	estado.fundirCopia({ ultima_leitura: { livro: 'exodo', capitulo: 3, em: 2000 } });
+	assert.deepEqual(JSON.parse(localStorage.getItem('tabernaculo:ultima-leitura')), {
+		livro: 'exodo',
+		capitulo: 3,
+		em: 2000
+	});
+	estado.fundirCopia({ ultima_leitura: { livro: 'genesis', capitulo: 1, em: 1000 } });
+	assert.equal(JSON.parse(localStorage.getItem('tabernaculo:ultima-leitura')).livro, 'exodo');
+});
+
+test('cópia não leva lembretes dentro: regras fecham as chaves da cópia', () => {
+	localStorage.clear();
+	localStorage.setItem(
+		'tabernaculo:lembretes',
+		JSON.stringify({ ativo: true, manha: 420, alteradoEm: 1 })
+	);
+	const copia = estado.copiaLocal();
+	assert.equal('lembretes' in copia, false);
+	assert.deepEqual(
+		Object.keys(copia).filter(
+			(chave) =>
+				!['versao', 'marcacoes', 'dias_lidos', 'ultima_leitura', 'plano_anual'].includes(chave)
+		),
+		[]
+	);
+});

@@ -4,7 +4,7 @@
 	import Ajustes from '#lib/Ajustes.svelte';
 	import { page } from '$app/state';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
-	import { voltarOuReserva } from '#lib/voltar.ts';
+	import { registrarReservaDoVoltar, voltarOuReserva } from '#lib/voltar.ts';
 	import { centrarTituloNaBarra, encolherParaCaber } from '#lib/encolher-texto.ts';
 	import type { Snippet } from 'svelte';
 
@@ -39,6 +39,14 @@
 	function aoVoltar(evento: MouseEvent) {
 		if (voltar) voltarOuReserva(evento);
 	}
+
+	// A reserva da seta fica registrada enquanto a tela está aberta,
+	// para o voltar do Android espelhar a seta mesmo sem tela embaixo
+	// na pilha (a guarda em lib/voltar.ts, ouvida no layout).
+	$effect(() => {
+		if (!voltar) return;
+		return registrarReservaDoVoltar(voltar);
+	});
 
 </script>
 

@@ -300,3 +300,38 @@ export function fundirConversas(remotoEntrada: unknown): Mapa | null {
 	gravarMapa(resultado, false);
 	return resultado;
 }
+
+/** Fala anterior da conversa, no vocabulário do pedido ao proxy. */
+export type FalaAnterior = { autor: 'usuario' | 'persona'; texto: string };
+
+/**
+ * O pedido ao proxy das Conversas: só a persona, a pergunta nova e o
+ * histórico. A instrução de sistema é montada no servidor
+ * (`functions/src/conversas.ts`, textos em
+ * `functions/src/assets/personas.json`) e resposta anterior não vira fala
+ * da persona lá: o cliente não manda `systemInstruction` nem falas no
+ * formato da Gemini.
+ *
+ * O histórico vai limitado às últimas 20 falas, começando no usuário e
+ * com autores alternados, como o servidor valida; `limparResposta` tira
+ * os marcadores de citação já resolvidos das respostas guardadas, para o
+ * modelo não aprender a copiar número de capítulo.
+ */
+export function montarPedidoDeConversa(
+	personaId: string,
+	anteriores: FalaAnterior[],
+	pergunta: string,
+	limparResposta: (texto: string) => string = (texto) => texto
+): { persona: string; pergunta: string; historico: FalaAnterior[] } {
+	const historico: FalaAnterior[] = [];
+	for (const mensagem of anteriores.slice(-20)) {
+		if (!mensagem.texto.trim()) continue;
+		if (historico.length === 0 && mensagem.autor !== 'usuario') continue;
+		if (historico.at(-1)?.autor === mensagem.autor) continue;
+		historico.push({
+			autor: mensagem.autor,
+			texto: mensagem.autor === 'persona' ? limparResposta(mensagem.texto) : mensagem.texto
+		});
+	}
+	return { persona: personaId, pergunta, historico };
+}

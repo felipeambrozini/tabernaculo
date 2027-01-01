@@ -17,6 +17,7 @@
 		alternarDiaDoPlanoNaCopia,
 		planoDeJesus,
 		planoEstaConcluido,
+		planoHistoria,
 		sincronizarConclusao
 	} from '#lib/planos.ts';
 	import { gravarDiaDoPlanoSeCompartilhado, observarUsuario } from '#lib/conta.ts';
@@ -30,7 +31,8 @@
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
-	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, estadoDaVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -108,133 +110,31 @@
 			trecho[1]
 		);
 	}
-	// Acompanhamento do áudio do capítulo inteiro: a tela desce na
-	// proporção do tempo decorrido sobre a duração total, mapeada na
-	// faixa dos versículos. Não é o trecho do versículo (trecho fica de
-	// fora). Rolar na mão pausa o acompanhamento até o próximo play ou
-	// até trocar de capítulo, para a tela nunca brigar com o usuário.
-	let acompanhamentoPausado = false;
-	let estavaTocandoCapitulo = false;
-	let capituloAcompanhado = '';
-	let quadroDeRolagem = 0;
-	let rolagemProgramada: number | null = null;
-	function pararQuadroDeRolagem() {
-		if (quadroDeRolagem) cancelAnimationFrame(quadroDeRolagem);
-		quadroDeRolagem = 0;
-	}
-	function pausarAcompanhamento(evento?: Event) {
-		// Rolar dentro de folha ou diálogo não é rolar o capítulo.
-		const alvo = evento?.target as Element | null;
-		if (folhaAberta || alvo?.closest?.('dialog')) return;
-		acompanhamentoPausado = true;
-		pararQuadroDeRolagem();
-	}
-	$effect(() => {
-		// Toque no play gera touchmove miúdo: só pausa se a tela andou.
-		let toqueY = 0;
-		const manual = (evento: Event) => {
-			if (evento.type === 'touchmove' && Math.abs(window.scrollY - toqueY) < 8) return;
-			pausarAcompanhamento(evento);
-		};
-		const comecouToque = () => (toqueY = window.scrollY);
-		const tecla = (evento: KeyboardEvent) => {
-			if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(evento.key))
-				pausarAcompanhamento(evento);
-		};
-		window.addEventListener('wheel', manual, { passive: true });
-		window.addEventListener('touchstart', comecouToque, { passive: true });
-		window.addEventListener('touchmove', manual, { passive: true });
-		window.addEventListener('keydown', tecla);
-		return () => {
-			window.removeEventListener('wheel', manual);
-			window.removeEventListener('touchstart', comecouToque);
-			window.removeEventListener('touchmove', manual);
-			window.removeEventListener('keydown', tecla);
-			pararQuadroDeRolagem();
-		};
-	});
-	$effect(() => {
-		const chaveDoCapitulo = `${data.livro.slug}/${data.capitulo}`;
-		if (chaveDoCapitulo !== capituloAcompanhado) {
-			capituloAcompanhado = chaveDoCapitulo;
-			acompanhamentoPausado = false;
-			estavaTocandoCapitulo = false;
-			rolagemProgramada = null;
-			pararQuadroDeRolagem();
-		}
-		const voz = estadoVoz;
-		const tocandoCapitulo =
-			!!voz &&
-			!voz.trecho &&
-			voz.chave === `biblia/${data.livro.slug}/${data.capitulo}.mp3` &&
-			voz.tocando;
-		// Próximo play religa o acompanhamento que a rolagem manual pausou.
-		if (tocandoCapitulo && !estavaTocandoCapitulo) {
-			acompanhamentoPausado = false;
-			// Ao iniciar o áudio do capítulo, a tela desce para a posição
-			// do primeiro versículo e dali acompanha (Felipe, 01/01/2027).
-			// Retomar no meio não volta ao começo: o acompanhamento já
-			// leva à posição do tempo decorrido.
-			if (voz.posicao < 2) {
-				const primeiro = document.querySelector('.versiculos .linha');
-				if (primeiro) {
-					const destino = Math.max(
-						0,
-						primeiro.getBoundingClientRect().top + window.scrollY - 72
-					);
-					rolagemProgramada = destino;
-					window.scrollTo({
-						top: destino,
-						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-							? 'auto'
-							: 'smooth'
-					});
-				}
-			}
-		}
-		estavaTocandoCapitulo = tocandoCapitulo;
-		if (!tocandoCapitulo || acompanhamentoPausado || folhaAberta) {
-			pararQuadroDeRolagem();
-			return;
-		}
-		// Laço próprio lendo a sessão a cada quadro: depender só do
-		// timeupdate (4x por segundo, e nem sempre com duração finita
-		// em MP3 transmitido) fazia a tela não descer em produção.
-		const quadro = () => {
-			const atual = estadoDaVoz();
-			if (acompanhamentoPausado || folhaAberta || !atual.tocando || atual.trecho ||
-				atual.chave !== `biblia/${data.livro.slug}/${data.capitulo}.mp3`) {
-				quadroDeRolagem = 0;
-				return;
-			}
-			const duracao = Number.isFinite(atual.duracao) && atual.duracao > 0
-				? atual.duracao
-				: (tempos[tempos.length - 1]?.[1] ?? 0);
-			const versiculos = document.querySelector('.versiculos');
-			if (versiculos && duracao > 0) {
-				const caixa = versiculos.getBoundingClientRect();
-				const inicio = Math.max(0, caixa.top + window.scrollY - 72);
-				const fim = Math.max(inicio, caixa.bottom + window.scrollY - window.innerHeight + 96);
-				const fracao = Math.min(1, Math.max(0, atual.posicao / duracao));
-				const destino = inicio + (fim - inicio) * fracao;
-				const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-				const y = reduz ? destino : window.scrollY + (destino - window.scrollY) * 0.08;
-				if (Math.abs(y - window.scrollY) > 0.5) {
-					rolagemProgramada = y;
-					window.scrollTo(0, y);
-				}
-			}
-			quadroDeRolagem = requestAnimationFrame(quadro);
-		};
-		pararQuadroDeRolagem();
-		quadroDeRolagem = requestAnimationFrame(quadro);
-		return () => pararQuadroDeRolagem();
-	});
+	// Acompanhamento do áudio do capítulo inteiro (lib/acompanhar-audio):
+	// desce ao primeiro versículo ao iniciar e acompanha proporcional
+	// ao tempo, na faixa dos versículos. Folha aberta espera.
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [`biblia/${data.livro.slug}/${data.capitulo}.mp3`],
+			texto: () => document.querySelector('.versiculos'),
+			inicio: () => document.querySelector('.versiculos .linha'),
+			bloqueado: () => folhaAberta,
+			duracaoReserva: () => tempos[tempos.length - 1]?.[1] ?? 0
+		})
+	);
 	let versiculoDestaque = $state(0);
 	let versiculoFinalDestaque = $state(0);
 	// Contexto do dia (DiaDaLeitura): aberto pelo cronograma ou por um
 	// plano, chegar ao fim de todos os capítulos marca o dia.
 	let contaResolvida = $state(false);
+	// Contexto do dia (cronograma ou plano) da URL atual: precisa
+	// atravessar a troca de capítulo, senão quem clica em Marcos 1 e
+	// lê até Marcos 3 pelo botão Próximo perde o contexto no 2 e o
+	// dia nunca fecha o auto-marcar.
+	let contextoDoDia = $state('');
+	function hrefDoCapitulo(livro: string, capitulo: number): string {
+		return `${base}/biblia/${livro}/${capitulo}${contextoDoDia ? `?${contextoDoDia}` : ''}`;
+	}
 	let avisoDoDia = $state<{ texto: string; rotulo: string; aoAgir: () => void } | null>(null);
 	let relogioDoAvisoDoDia: ReturnType<typeof setTimeout> | undefined;
 	function mostrarAvisoDoDia(texto: string, rotulo: string, aoAgir: () => void) {
@@ -261,7 +161,11 @@
 	function marcarDiaDoPlano(planoId: string, numero: number) {
 		const copia = copiaPlanosLocal();
 		const plano =
-			planoId === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === planoId);
+			planoId === planoDeJesus.id
+				? planoDeJesus
+				: planoId === planoHistoria.id
+					? planoHistoria
+					: copia.planos.find((p) => p.id === planoId);
 		if (!plano || (copia.planos_lidos[planoId] ?? []).includes(numero)) return;
 		alternarDiaDoPlanoNaCopia(copia, plano, numero);
 		sincronizarConclusao(copia, plano);
@@ -311,6 +215,12 @@
 				if (vivo) comentariosCarregando = false;
 			});
 		const parametros = new URLSearchParams(location.search);
+		const contexto = new URLSearchParams();
+		for (const chave of ['diaDoCronograma', 'plano', 'diaDoPlano', 'capitulos']) {
+			const valor = parametros.get(chave);
+			if (valor) contexto.set(chave, valor);
+		}
+		contextoDoDia = contexto.get('capitulos') ? contexto.toString() : '';
 		// Só grava o destaque, nunca o lê aqui: ler o estado que o próprio
 		// efeito grava o dispara de novo, sem fim, e o leitor caía.
 		const faixa = faixaDoEndereco(parametros);
@@ -573,7 +483,7 @@
 
 	function irPara(livro: LivroCanon, capitulo: number) {
 		folha?.close();
-		goto(`${base}/biblia/${livro.slug}/${capitulo}`);
+		goto(hrefDoCapitulo(livro.slug, capitulo));
 	}
 
 	function escolherLivro(livro: LivroCanon) {
@@ -626,10 +536,10 @@
 		localStorage.setItem('tabernaculo:deslize-de-capitulo-usado', '1');
 		deslizeUsado = true;
 		const volta = { livro: data.livro.slug, capitulo: data.capitulo, nome: data.livro.nome };
-		void goto(`${base}/biblia/${destino.livro}/${destino.capitulo}`);
+		void goto(hrefDoCapitulo(destino.livro, destino.capitulo));
 		mostrarAviso(`${destino.nome} ${destino.capitulo}`, {
 			rotuloDeAcao: 'Desfazer',
-			aoAgir: () => void goto(`${base}/biblia/${volta.livro}/${volta.capitulo}`),
+			aoAgir: () => void goto(hrefDoCapitulo(volta.livro, volta.capitulo)),
 			duracao: duracaoDeAvisoAutomatico
 		});
 	}
@@ -650,9 +560,9 @@
 		}
 		if (alvo && ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName)) return;
 		if (evento.key === 'ArrowRight' && data.proximo)
-			void goto(`${base}/biblia/${data.proximo.livro}/${data.proximo.capitulo}`);
+			void goto(hrefDoCapitulo(data.proximo.livro, data.proximo.capitulo));
 		if (evento.key === 'ArrowLeft' && data.anterior)
-			void goto(`${base}/biblia/${data.anterior.livro}/${data.anterior.capitulo}`);
+			void goto(hrefDoCapitulo(data.anterior.livro, data.anterior.capitulo));
 	}
 </script>
 <svelte:window onkeydown={aoTeclar} />
@@ -849,7 +759,9 @@
 		<Player
 			caminho="biblia/{data.livro.slug}/{data.capitulo}.mp3"
 			titulo="{data.livro.nome} {data.capitulo}"
-			proximo={data.proximo ? `/biblia/${data.proximo.livro}/${data.proximo.capitulo}` : undefined}
+			proximo={data.proximo
+				? `/biblia/${data.proximo.livro}/${data.proximo.capitulo}${contextoDoDia ? `?${contextoDoDia}` : ''}`
+				: undefined}
 			tocarAoAbrir={tocarAoAbrir}
 		/>
 	</div>
@@ -1017,7 +929,7 @@
 
 	{#if data.proximo}
 		<p class="proximo">
-			<a class="botao" href="{base}/biblia/{data.proximo.livro}/{data.proximo.capitulo}">
+			<a class="botao" href={hrefDoCapitulo(data.proximo.livro, data.proximo.capitulo)}>
 				<span>Próximo: {data.proximo.nome} {data.proximo.capitulo}</span>
 				<Icone nome="arrowRight" tamanho={16} />
 			</a>
@@ -1029,7 +941,7 @@
 		{#if data.anterior}
 			<a
 				class="chevron-capitulo"
-				href="{base}/biblia/{data.anterior.livro}/{data.anterior.capitulo}"
+				href={hrefDoCapitulo(data.anterior.livro, data.anterior.capitulo)}
 				aria-label="Capítulo anterior: {data.anterior.nome} {data.anterior.capitulo}"
 				title="Capítulo anterior"
 			>
@@ -1043,7 +955,7 @@
 		{#if data.proximo}
 			<a
 				class="chevron-capitulo"
-				href="{base}/biblia/{data.proximo.livro}/{data.proximo.capitulo}"
+				href={hrefDoCapitulo(data.proximo.livro, data.proximo.capitulo)}
 				aria-label="Próximo capítulo: {data.proximo.nome} {data.proximo.capitulo}"
 				title="Próximo capítulo"
 			>

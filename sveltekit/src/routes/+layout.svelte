@@ -6,19 +6,24 @@
 	import FolhaDeEntrar from '#lib/FolhaDeEntrar.svelte';
 	import InstalarComoApp from '#lib/InstalarComoApp.svelte';
 	import ArrastarParaRecarregar from '#lib/ArrastarParaRecarregar.svelte';
+	import Esqueleto from '#lib/Esqueleto.svelte';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
 	import { conversasForaDoMenu } from '#lib/estado.ts';
 	import { migrarDadosDoFlutter } from '#lib/migracao.ts';
 	import { browser } from '$app/env';
-	import { pararVozAoSairDoCapitulo, pararVozAoTrocarDeAba } from '#lib/voz.ts';
+	import { pararVozAoSairDaLeitura, pararVozAoSairDoCapitulo, pararVozAoTrocarDeAba } from '#lib/voz.ts';
 	import { caminhoDoLembrete, cancelarLembretesAoSair, rearmarLembretes } from '#lib/lembretes.ts';
 	import { faixaDoEndereco } from '#lib/faixa.ts';
 	import { ehConvidado, observarUsuario } from '#lib/conta.ts';
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
+	import { armarGuardaDoVoltar, guardaArmada, observarReservaDoVoltar } from '#lib/voltar.ts';
 	import { ehViradaDeCapitulo, reduzMovimento, sentidoDaRota } from '#lib/movimento.ts';
 	import {
+		abaDaRota,
 		chaveDaAbertura,
+		chaveDaUltimaAba,
 		chaveDoModoDaAbertura,
+		destinoDepoisDaAbertura,
 		diaLocal,
 		esperaDaAbertura,
 		modoDaAbertura
@@ -28,6 +33,7 @@
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
+	let esqueletoDaAba = $state<string | null>(null);
 
 	// Dados locais do Flutter web migram para a v2 na abertura, antes de
 	// qualquer tela ler o armazenamento (item 9 do roteiro). O tema
@@ -74,8 +80,37 @@
 		} catch {
 			espera = 0;
 		}
+		// Depois da abertura: primeira do dia com a longa de 10s vai
+		// para Hoje; nas outras, volta para a última aba guardada no
+		// aparelho, já navegando atrás da abertura para o esqueleto
+		// daquela tela estar lá quando ela sair (Felipe, 01/01/2027).
+		// Uma vez por sessão: recarregar ou abrir Hoje na mão não desvia.
+		try {
+			if (!sessionStorage.getItem('tabernaculo:abertura-feita')) {
+				sessionStorage.setItem('tabernaculo:abertura-feita', '1');
+				const rotaInicial = location.pathname.replace(base, '') || '/';
+				const destino = destinoDepoisDaAbertura(
+					Boolean((window as unknown as { tabernaculoAberturaPrimeiraDoDia?: boolean }).tabernaculoAberturaPrimeiraDoDia),
+					localStorage.getItem(chaveDaUltimaAba),
+					rotaInicial
+				);
+				if (destino) {
+					esqueletoDaAba = destino;
+					void goto(`${base}${destino}`, { replaceState: true }).finally(() => {
+						esqueletoDaAba = null;
+					});
+				}
+			}
+		} catch {}
 		let relogio: ReturnType<typeof setTimeout>;
+		let jaSaiu = false;
 		const sair = () => {
+			// Uma vez só: o GIF curto já pode ter terminado e tirado a
+			// abertura no app.html, e nenhum relógio atrasado a traz
+			// de volta nem faz o GIF recomeçar.
+			if (jaSaiu) return;
+			jaSaiu = true;
+			clearTimeout(relogio);
 			if (modo !== 'nunca') {
 				try {
 					localStorage.setItem(chaveDaAbertura, hoje);
@@ -93,7 +128,10 @@
 		// sai antes de dar para ver (Felipe, 01/01/2027).
 		const gif = abertura.querySelector<HTMLImageElement | HTMLVideoElement>('img, video');
 		if (espera > 0 && gif && !('complete' in gif ? gif.complete : gif.readyState >= 2)) {
-			gif.addEventListener('complete' in gif ? 'load' : 'loadeddata', () => (relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500)), { once: true });
+			gif.addEventListener('complete' in gif ? 'load' : 'loadeddata', () => {
+				clearTimeout(relogio);
+				relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500);
+			}, { once: true });
 			relogio = setTimeout(sair, 14000);
 		} else if (espera > 0) {
 			relogio = setTimeout(sair, espera);
@@ -221,7 +259,10 @@
 		return new Promise<void>((resolver) => {
 			document.startViewTransition(async () => {
 				resolver();
-				await navegacao.complete;
+				// Navegação cancelada no beforeNavigate rejeita o
+				// complete: sem o catch a transição fica esperando e
+				// a tela congela no retrato da rota anterior.
+				await navegacao.complete.catch(() => {});
 				// A capa do destino recebe o mesmo nome para o voo pousar.
 				if (slugQueVoa) {
 					for (const capa of document.querySelectorAll<HTMLElement>(
@@ -410,10 +451,44 @@
 	// dela (goBranch initialLocation da moldura).
 	const memoriaDeAba = new Map<string, string>();
 	const rolagemDeRota = new Map<string, number>();
+
+	// Voltar do Android espelhando a seta (Felipe, 01/01/2027): tela
+	// com seta e sem tela embaixo na pilha (link direto, F5, abertura
+	// que trocou a entrada com replaceState) fechava o PWA, porque o
+	// voltar nativo não conhece a reserva da seta. A guarda de
+	// lib/voltar.ts planta uma entrada marcada na mesma URL; o voltar
+	// estoura essa entrada, o popstate chega sem a marca e daqui vai
+	// para a reserva, substituindo a tela, igual à seta. Voltar de
+	// uma tela da frente cai na entrada marcada e não desvia: a tela
+	// da seta reaparece e o próximo voltar é que estoura a guarda.
+	$effect(() => {
+		let reservaGuardada = guardaArmada();
+		const desouvir = observarReservaDoVoltar((reserva) => {
+			if (reserva) reservaGuardada = armarGuardaDoVoltar(reserva) ?? reservaGuardada;
+		});
+		const aoEstourar = (evento: PopStateEvent) => {
+			const marcada = guardaArmada(evento.state);
+			if (marcada) {
+				// Caiu na guarda vindo da frente: ela continua armada.
+				reservaGuardada = marcada;
+				return;
+			}
+			if (!reservaGuardada) return;
+			const destino = reservaGuardada;
+			reservaGuardada = null;
+			void goto(`${base}${destino}`, { replaceState: true });
+		};
+		window.addEventListener('popstate', aoEstourar);
+		return () => {
+			desouvir();
+			window.removeEventListener('popstate', aoEstourar);
+		};
+	});
 	beforeNavigate(({ from, to }) => {
 		if (!from) return;
 		const de = from.url.pathname.replace(base, '') || '/';
 		pararVozAoSairDoCapitulo(de, to?.url.pathname.replace(base, '') || '/');
+		pararVozAoSairDaLeitura(de, to?.url.pathname.replace(base, '') || '/');
 		rolagemDeRota.set(de, window.scrollY);
 		const abaDe = ['/hoje', '/biblia', '/devocional', '/biblioteca', '/plano', '/conversas'].find(
 			(aba) => de === aba || de.startsWith(`${aba}/`) || (aba === '/plano' && de.startsWith('/meus-planos'))
@@ -421,14 +496,40 @@
 		if (abaDe) memoriaDeAba.set(abaDe, de);
 	});
 	afterNavigate(({ to, type }) => {
-		if (!to || type === 'popstate') return;
+		if (!to) return;
+		const abaAtual = abaDaRota(to.url.pathname.replace(base, '') || '/');
+		if (abaAtual) {
+			try { localStorage.setItem(chaveDaUltimaAba, abaAtual); } catch {}
+		}
 		// Link para um versículo rola até ele, não ao ponto guardado.
 		if (faixaDoEndereco(to.url.searchParams).de) return;
 		const para = to.url.pathname.replace(base, '') || '/';
 		const rolagem = rolagemDeRota.get(para);
-		if (rolagem != null && rolagem > 0) {
-			requestAnimationFrame(() => window.scrollTo(0, rolagem));
-		}
+		if (rolagem == null || rolagem <= 0) return;
+		// Voltar do Android (popstate) também restaura daqui: a
+		// restauração do navegador corta a posição quando o conteúdo
+		// ainda está carregando ou expandindo, como a introdução
+		// aberta de onde se abriu um sermão citado, e a página volta
+		// ao topo. Tenta de novo até a altura existir, por pouco
+		// tempo, e desiste se a pessoa rolar na mão.
+		let tentativas = 0;
+		let desistiu = false;
+		const desistir = () => (desistiu = true);
+		window.addEventListener('touchmove', desistir, { passive: true, once: true });
+		window.addEventListener('wheel', desistir, { passive: true, once: true });
+		const tentar = () => {
+			if (desistiu) return;
+			window.scrollTo(0, rolagem);
+			tentativas++;
+			const alcancavel =
+				document.documentElement.scrollHeight - window.innerHeight >= rolagem - 1;
+			if (!alcancavel && tentativas < 20) setTimeout(tentar, 50);
+			else {
+				window.removeEventListener('touchmove', desistir);
+				window.removeEventListener('wheel', desistir);
+			}
+		};
+		requestAnimationFrame(tentar);
 	});
 
 	// Ordem decidida pelo Felipe em 01/01/2027: Hoje, Bíblia, Plano,
@@ -547,7 +648,16 @@
 <InstalarComoApp />
 <ArrastarParaRecarregar />
 <main class={{ 'sem-abas': !mostrarAbas, 'sem-entrada': jaVista, 'barras-ocultas': barrasOcultas && telasDeBarras }}>
-	{@render children()}
+	{#if esqueletoDaAba}
+		<!-- Esqueleto da última aba enquanto ela carrega atrás da abertura. -->
+		<div class="pagina" aria-hidden="true">
+			<section class="cartao"><Esqueleto linhas={4} /></section>
+			<section class="cartao"><Esqueleto linhas={4} /></section>
+			<section class="cartao"><Esqueleto linhas={3} /></section>
+		</div>
+	{:else}
+		{@render children()}
+	{/if}
 </main>
 
 

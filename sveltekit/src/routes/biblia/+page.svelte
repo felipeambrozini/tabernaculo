@@ -2,11 +2,19 @@
 	import { base } from '#lib/base.ts';
 	import { canon, livroPorSlug } from '#lib/dados.ts';
 	import { goto } from '$app/navigation';
+	import { puxarContaAntesDeAbrir } from '#lib/conta.ts';
 
 	// A Bíblia abre no leitor, como no app: último capítulo lido, ou
 	// Gênesis 1 na primeira vez (TelaBiblia). Escolher livro e capítulo
 	// mora no título da barra do capítulo, que abre a folha do seletor.
 	$effect(() => {
+		let vivo = true;
+		void (async () => {
+		// A conta desce antes de escolher o capítulo: senão a Bíblia
+		// abria no capítulo velho deste aparelho e a leitura mais
+		// nova do outro (site ou PWA) nunca aparecia aqui.
+		await puxarContaAntesDeAbrir();
+		if (!vivo) return;
 		let livro = canon[0];
 		let capitulo = 1;
 		try {
@@ -23,6 +31,10 @@
 			// Sem leitura guardada legível, Gênesis 1.
 		}
 		goto(`${base}/biblia/${livro.slug}/${capitulo}`, { replaceState: true });
+		})();
+		return () => {
+			vivo = false;
+		};
 	});
 </script>
 

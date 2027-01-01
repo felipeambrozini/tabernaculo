@@ -19,6 +19,7 @@
 	import { altura, troca } from '#lib/movimento.ts';
 	import Player from '#lib/Player.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 
 	type Introducao = {
 		quote?: string;
@@ -53,9 +54,17 @@
 			else sessionStorage.removeItem(chaveAberta);
 		} catch {}
 	});
-	function guardarRolagem() {
+	function guardarRolagem(destino = '') {
 		try {
 			sessionStorage.setItem(chaveRolagem, String(window.scrollY));
+			// Origem da consulta: a seta do capítulo aberto volta para
+			// cá mesmo sem tela embaixo na pilha (documento novo, PWA
+			// reaberto), em vez de cair no sumário da obra.
+			const caminho = location.pathname.replace(base, '') || '/';
+			sessionStorage.setItem(
+				'tabernaculo:consulta-origem',
+				JSON.stringify({ origem: `${caminho}${location.search}`, destino })
+			);
 		} catch {}
 	}
 	$effect(() => {
@@ -64,10 +73,34 @@
 			const salva = Number(sessionStorage.getItem(chaveRolagem));
 			if (salva > 0) {
 				sessionStorage.removeItem(chaveRolagem);
-				requestAnimationFrame(() => window.scrollTo(0, salva));
+				// O corpo expande com transição de altura: rolar no
+				// primeiro quadro corta a posição na página ainda
+				// curta. Tenta até a altura existir.
+				let tentativas = 0;
+				const tentar = () => {
+					window.scrollTo(0, salva);
+					tentativas++;
+					const alcancavel =
+						document.documentElement.scrollHeight - window.innerHeight >= salva - 1;
+					if (!alcancavel && tentativas < 20) setTimeout(tentar, 50);
+				};
+				requestAnimationFrame(tentar);
 			}
 		} catch {}
 	});
+	// Acompanhamento de rolagem do áudio da introdução (Felipe,
+	// 01/01/2027), mesmo padrão de Devocionais e Biblioteca: ao
+	// iniciar desce para a primeira linha e vai descendo na proporção
+	// do tempo. Rolar na mão pausa, movimento reduzido sem suavidade.
+	const secoes = () =>
+		document.querySelector(`[data-introducao="${livro.slug}"]`);
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [`biblia/introducoes/${livro.slug}.mp3`],
+			texto: secoes,
+			inicio: () => secoes()?.querySelector('p') ?? secoes()
+		})
+	);
 	let introducao = $state<Introducao | null>(null);
 	let falhou = $state(false);
 	let tentativa = $state(0);
@@ -116,7 +149,7 @@
 		if (obra && capitulo != null && capitulo >= 1) {
 			if (obra.capitulos > 0 && capitulo > obra.capitulos) return null;
 			return {
-				href: `${base}/consultar/${obra.slug}/${capitulo}`,
+				href: `${base}/biblioteca/${obra.slug}/${capitulo}?consulta=1`,
 				rotulo: 'Abrir na Biblioteca',
 				aviso: `Abre ${obra.titulo}, capítulo ${capitulo}, na Biblioteca`
 			};
@@ -176,7 +209,7 @@
 			<div class="introducao-corpo" transition:altura={{ milissegundos: sempreAberta ? 0 : 200 }}>
 				<hr class="filete-metal" />
 				<Player caminho="biblia/introducoes/{livro.slug}.mp3" titulo="Introdução de {livro.nome}" />
-				<div class="introducao-secoes">
+				<div class="introducao-secoes" data-introducao={livro.slug}>
 					{#each introducao.sections as secao}
 						<section class="introducao-secao">
 							<h3>{secao.heading}</h3>
@@ -186,7 +219,7 @@
 										{#if trecho.href}<a
 												class={{ 'citacao-obra': true, destacada: secao.heading.startsWith('Spurgeon em') }}
 												href={trecho.href}
-												onclick={guardarRolagem}
+												onclick={() => guardarRolagem(trecho.href)}
 												aria-label={trecho.rotulo}>{trecho.texto}</a
 											>{:else}{trecho.texto}{/if}
 									{/each}
@@ -203,7 +236,7 @@
 							<a
 								class="cartao-da-frase clicavel"
 								href={destinoDaFrase.href}
-								onclick={guardarRolagem}
+								onclick={() => guardarRolagem(destinoDaFrase.href)}
 								aria-label={destinoDaFrase.rotulo}
 								title={destinoDaFrase.aviso}
 							>

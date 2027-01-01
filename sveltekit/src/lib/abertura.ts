@@ -53,3 +53,27 @@ export function esperaDaAbertura(
 // Duração da abertura (Felipe, 01/01/2027): 10s inteiros ou 1,5s,
 // escolha do aparelho abaixo do modo, na folha de ajustes.
 export const chaveDaDuracaoDaAbertura = 'tabernaculo-abertura-duracao';
+
+// Última aba acessada, guardada no aparelho (Felipe, 01/01/2027):
+// depois da abertura curta o app volta para ela, com o esqueleto da
+// tela enquanto carrega. Só a primeira abertura do dia, depois da
+// longa de 10s, vai para Hoje.
+export const chaveDaUltimaAba = 'tabernaculo-ultima-aba';
+export const abasDoApp = ['/hoje', '/biblia', '/plano', '/devocional', '/biblioteca', '/conversas'] as const;
+
+export function abaDaRota(rota: string): string | null {
+	if (rota === '/meus-planos' || rota.startsWith('/meus-planos/')) return '/plano';
+	return abasDoApp.find((aba) => rota === aba || rota.startsWith(`${aba}/`)) ?? null;
+}
+
+export function destinoDepoisDaAbertura(
+	primeiraDoDiaComLonga: boolean,
+	ultimaAba: string | null,
+	rotaInicial: string
+): string | null {
+	// Link direto para uma tela manda nela, sem desvio.
+	if (rotaInicial !== '/' && rotaInicial !== '/hoje') return null;
+	if (primeiraDoDiaComLonga) return rotaInicial === '/hoje' ? null : '/hoje';
+	const ultima = ultimaAba && (abasDoApp as readonly string[]).includes(ultimaAba) ? ultimaAba : null;
+	return ultima && ultima !== '/hoje' ? ultima : null;
+}

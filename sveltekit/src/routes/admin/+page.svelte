@@ -16,11 +16,12 @@
 		type Usuario
 	} from '#lib/conta.ts';
 
-	// Painel admin igual ao do Flutter (telas/admin.dart): os mesmos 13
-	// interruptores, na mesma ordem e com os mesmos textos, gravando em
-	// config/recursos, e a allowlist do chat em convidados/{email}. Só a
-	// conta do dono vê e entra; quem não é, cai no aviso de acesso, e a
-	// entrada no Perfil nem aparece. O firestore.rules barra o resto.
+	// Painel admin: os mesmos 13 interruptores do Flutter, gravando em
+	// config/recursos, e o acesso ilimitado liberado pelo e-mail no
+	// documento privado privado/acessoIlimitado, que só o dono e o servidor
+	// leem. Para o dono nada muda: a pessoa entra em contato, paga, e ele
+	// libera pelo e-mail dela aqui, tenha ela conta ou não. Só a conta do
+	// dono vê e entra; o firestore.rules barra o resto.
 	const EMAIL_DO_ADMIN = 'felipe.anegrini@gmail.com';
 
 	type Interruptor = {
@@ -138,6 +139,7 @@
 	let recursos = $state<Record<string, unknown> | null>(null);
 	let recursosFalhou = $state(false);
 	let convidados = $state<string[] | null>(null);
+	let convitesAntigos = $state<string[]>([]);
 	let convidadosFalhou = $state(false);
 	let salvando = $state<string[]>([]);
 	let migrando = $state(false);
@@ -146,10 +148,12 @@
 	let adicionando = $state(false);
 	let erroDoEmail = $state('');
 
-	// A lista antiga de convidados, de quando ela morava no documento
-	// público: só serve para oferecer a migração (ConfigAdmin.emailsLegados).
-	const emailsLegados = $derived.by(() => {
-		const cru = recursos?.emailsComConversas;
+	// As listas antigas, de quando moravam no documento público
+	// config/recursos: só servem para oferecer a migração para o documento
+	// privado. Campo presente, mesmo vazio, já oferece: enquanto ele estiver
+	// no documento público, a regra nova não deixa o painel gravar nada.
+	function emailsLegadosDe(campo: string): string[] {
+		const cru = recursos?.[campo];
 		if (!Array.isArray(cru)) return [];
 		const vistos = new Set<string>();
 		for (const item of cru) {
@@ -160,7 +164,14 @@
 			if (vistos.size >= 5000) break;
 		}
 		return [...vistos].sort();
-	});
+	}
+	const emailsLegados = $derived(emailsLegadosDe('emailsComConversas'));
+	const emailsLegadosPlanos = $derived(emailsLegadosDe('emailsComPlanos'));
+	const temMigracao = $derived(
+		(recursos !== null &&
+			('emailsComConversas' in recursos || 'emailsComPlanos' in recursos)) ||
+			convitesAntigos.length > 0
+	);
 
 	function valorDe(interruptor: Interruptor): boolean {
 		const valor = recursos?.[interruptor.campo];
@@ -202,8 +213,9 @@
 			() => (recursosFalhou = true)
 		).then((fn) => (vivo ? cancelamentos.push(fn) : fn()));
 		observarConvidados(
-			(atual) => {
+			(atual, antigos) => {
 				convidados = atual;
+				convitesAntigos = antigos;
 				convidadosFalhou = false;
 			},
 			() => (convidadosFalhou = true)
@@ -264,8 +276,8 @@
 		if (migrando) return;
 		migrando = true;
 		try {
-			await migrarConvidados(emailsLegados);
-			aviso = { texto: 'Convidados migrados.' };
+			await migrarConvidados(emailsLegados, emailsLegadosPlanos, convitesAntigos);
+			aviso = { texto: 'Acesso migrado para o documento privado.' };
 		} catch {
 			aviso = { texto: 'Não foi possível migrar. Tente de novo.' };
 		} finally {
@@ -384,14 +396,15 @@
 			{/if}
 
 			<hr class="filete64 filete-secao" />
-			{#if emailsLegados.length}
+			{#if temMigracao}
 				<p class="estado">
-					A lista antiga ainda está no documento público, com {emailsLegados.length}
-					e-mails. Migrar leva cada um para o próprio convite e apaga a lista.
+					As listas antigas de e-mail ainda estão fora do documento privado.
+					Migrar leva cada e-mail liberado para lá e apaga as listas do
+					documento público. Ninguém perde o acesso.
 				</p>
 				<p class="acao-migrar">
 					<button class="botao botao-primario" type="button" disabled={migrando} onclick={migrar}>
-						{migrando ? 'Migrando...' : 'Migrar convidados'}
+						{migrando ? 'Migrando...' : 'Migrar para o documento privado'}
 					</button>
 				</p>
 			{/if}

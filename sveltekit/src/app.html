@@ -157,29 +157,57 @@
 				background: #f7f1e3;
 				color: #7a5c12;
 			}
+			/* Tela cheia como na versão de site, sem faixa de cor
+			   sólida (Felipe, 01/01/2027). A mídia é 9:16 e o
+			   celular em pé é mais alto, perto de 9:19,5: cover
+			   puro cortava uns 18% das laterais, colunas e pontas
+			   do nome, e contain puro deixava faixa chapada em
+			   cima e embaixo. Meio-termo: contain ampliado 12% em
+			   retrato, que só corta couro das laterais (a cena
+			   essencial vai de uns 7% a 93% da largura, colunas e
+			   nome inteiros), e o que ainda sobra é o fundo
+			   desfocado abaixo, com as bordas da mídia esmaecendo
+			   nele, sem emenda dura nem cor chapada. */
+			#carregando { overflow: hidden; }
 			#carregando img,
 			#carregando video {
 				position: relative;
+				z-index: 1;
 				width: 100%;
 				height: 100%;
 				object-fit: contain;
+				object-position: center;
 			}
-			/* Celular em pé: tela cheia, o GIF cobre a tela inteira e o
-			   corte é só nas laterais do pergaminho. */
 			@media (orientation: portrait) {
 				#carregando img,
-			#carregando video { object-fit: cover; }
+				#carregando video {
+					transform: scale(1.12);
+					-webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+					mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+				}
 			}
-			/* Fundo desfocado do próprio quadro final: em tela larga as
-			   laterais viram a textura do pergaminho/couro, sem faixa
-			   de cor chapada com borda dura. */
+			@media (orientation: landscape) {
+				#carregando img,
+				#carregando video {
+					-webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+					mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+				}
+			}
+			/* Fundo desfocado do próprio quadro final preenchendo a
+			   tela inteira atrás da cena: ampliado e com a textura
+			   do couro/pergaminho visível, para o que sobra ao
+			   redor nunca virar faixa de cor sólida. A cor chapada
+			   do #carregando fica só de reserva atrás dele, se o
+			   poster não carregar. */
 			#carregando::before {
 				content: '';
 				position: absolute;
-				inset: -40px;
+				z-index: 0;
+				inset: -60px;
 				background-size: cover;
 				background-position: center;
-				filter: blur(40px) brightness(0.92);
+				filter: blur(24px) brightness(1.02) saturate(1.15);
+				transform: scale(1.35);
 			}
 			#carregando { background-image: none; }
 			:root:not([data-theme='claro']) #carregando::before {
@@ -187,6 +215,17 @@
 			}
 			:root[data-theme='claro'] #carregando::before {
 				background-image: url('/tabernaculo/abertura-light-poster.webp');
+			}
+			/* Tela larga (computador) usa a abertura 16:9 própria
+			   (Felipe, 01/01/2027): o fundo desfocado também é o
+			   quadro final largo, não o vertical esticado. */
+			@media (orientation: landscape) {
+				:root:not([data-theme='claro']) #carregando::before {
+					background-image: url('/tabernaculo/abertura-dark-larga.jpg');
+				}
+				:root[data-theme='claro'] #carregando::before {
+					background-image: url('/tabernaculo/abertura-light-larga.jpg');
+				}
 			}
 			#carregando path,
 			#carregando .tremor {
@@ -249,6 +288,14 @@
 				var video = document.getElementById('abertura-video');
 				var claro = document.documentElement.dataset.theme === 'claro';
 				var nome = claro ? 'light' : 'dark';
+				// Tela larga (computador) toca a versão 16:9; celular
+				// em pé continua na vertical (Felipe, 01/01/2027).
+				// Mesmos modos nos dois: primeira do dia 10s em MP4,
+				// restante GIF de 1,5s uma vez, menos movimento o
+				// quadro final parado.
+				var larga = window.matchMedia('(orientation: landscape)').matches;
+				var base = '/tabernaculo/abertura-' + nome + (larga ? '-larga' : '');
+				var poster = larga ? base + '.jpg' : base + '-poster.webp';
 				// Primeira do dia: os 10s inteiros; nas outras, 1,5s
 				// (Felipe, 01/01/2027).
 				var hoje = new Date();
@@ -264,8 +311,9 @@
 						(primeira || localStorage.getItem('tabernaculo-abertura-duracao') !== 'curta');
 				} catch (erro) {}
 				window.tabernaculoAberturaLonga = longa;
+				window.tabernaculoAberturaPrimeiraDoDia = longa && (function(){ try { return localStorage.getItem('tabernaculo:abertura-dia:v2') !== dia; } catch(e){ return false; } })();
 				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-					video.src = '/tabernaculo/abertura-' + nome + '-poster.webp';
+					video.src = poster;
 				} else if (longa) {
 					// Longa em MP4 sem som, igual ao vídeo de referência
 					// (Felipe, 01/01/2027): GIF pesava 18 MB e limitava
@@ -275,12 +323,24 @@
 					filme.muted = true;
 					filme.autoplay = true;
 					filme.playsInline = true;
-					filme.poster = '/tabernaculo/abertura-' + nome + '-poster.webp';
-					filme.src = '/tabernaculo/abertura-' + nome + '-longa.mp4';
+					filme.poster = poster;
+					filme.src = larga ? base + '.mp4' : base + '-longa.mp4';
 					video.replaceWith(filme);
 					filme.play().catch(function () {});
 				} else {
-					video.src = '/tabernaculo/abertura-' + nome + '.gif';
+					// GIF de 1,5s roda uma vez só (Felipe, 01/01/2027):
+					// o arquivo tem loop infinito, então ao terminar ele
+					// troca pelo quadro final e a abertura sai, revelando
+					// a Hoje com o esqueleto enquanto carrega. Sem isso,
+					// montagem lenta fazia o GIF recomeçar do zero.
+					video.addEventListener('load', function () {
+						setTimeout(function () {
+							window.tabernaculoAberturaGifTerminou = true;
+							video.src = poster;
+							document.getElementById('carregando')?.remove();
+						}, 1500);
+					}, { once: true });
+					video.src = base + '.gif';
 				}
 			})();
 		</script>

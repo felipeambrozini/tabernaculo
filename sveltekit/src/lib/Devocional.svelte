@@ -21,6 +21,7 @@
 	import { paresDaEpigrafe, textoDeCitacao, type ParDaEpigrafe } from '#lib/epigrafe.ts';
 	import { compartilharCartao } from '#lib/cartao-imagem.ts';
 	import { mostrarAviso, mostrarErro } from '#lib/aviso.ts';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 
 	type Leitura = { referencia: string; versiculo: string; devocional: string };
 	type ManhaNoite = { manha: Leitura; noite: Leitura };
@@ -63,6 +64,39 @@
 	});
 	let recursos = $state<Recursos>({});
 	$effect(() => observarRecursosDoApp((r) => (recursos = r)));
+
+	// Acompanhamento do áudio do devocional (Felipe, 01/01/2027), o
+	// mesmo do capítulo da Bíblia: ao iniciar desce ao início do
+	// texto da leitura tocando e acompanha proporcional ao tempo.
+	// Ações abertas por cima esperam, como a folha do versículo.
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [
+				`devocionais/manha_e_noite/manha/${chave}.mp3`,
+				`devocionais/manha_e_noite/noite/${chave}.mp3`,
+				`devocionais/promessas_de_deus/${chave}.mp3`,
+				`devocionais/o_interprete/manha/${chave}.mp3`,
+				`devocionais/o_interprete/noite/${chave}.mp3`
+			],
+			texto: (audio) =>
+				document.querySelector(`[data-texto-do-audio="${CSS.escape(audio)}"]`),
+			// Ao iniciar: desce para o cartão e depois para a
+			// primeira linha do texto (Felipe, 01/01/2027).
+			etapas: (audio) => {
+				const cartao = document.querySelector(
+					`[data-cartao-do-audio="${CSS.escape(audio)}"]`
+				);
+				const texto = document.querySelector(
+					`[data-texto-do-audio="${CSS.escape(audio)}"]`
+				);
+				const primeiraLinha = texto?.querySelector('p, h3') ?? texto;
+				return [cartao, primeiraLinha].filter(
+					(elemento): elemento is Element => !!elemento
+				);
+			},
+			bloqueado: () => acoesAbertas
+		})
+	);
 
 	const ativa = (leitura: Escolha) =>
 		recursos[
@@ -338,7 +372,7 @@
 			if (resultado === 'copiado') mostrarAviso('Texto copiado');
 		} catch (erro) {
 			if (erro instanceof Error && erro.name === 'AbortError') return;
-			mostrarErro('Não foi possível compartilhar');
+			mostrarErro('Não foi possível compartilhar. Copie o texto e envie pelo aplicativo que quiser.');
 		}
 	}
 
@@ -408,7 +442,7 @@
 	tituloDaPromessa?: string
 )}
 	{let destaque = $derived(destaqueAtual(`devocional_${leitura}`))}
-	<section class="cartao cartao-leitura" aria-label={tituloCartao}>
+	<section class="cartao cartao-leitura" aria-label={tituloCartao} data-cartao-do-audio={caminhoAudio}>
 		<div class="leitura-topo">
 			<Capa classe="capa-leitura" src="{base}/capas/{capa}" />
 			<div class="leitura-cabecalho">
@@ -429,6 +463,7 @@
 		<hr class="filete-metal leitura-filete" />
 		<Player caminho={caminhoAudio} titulo={tituloAudio} />
 		<div
+			data-texto-do-audio={caminhoAudio}
 			class={['texto', 'texto-acionavel', { favoritado: Boolean(destaque) }]}
 			role="presentation"
 			onclick={() => abrirAcoes(tituloCartao, leitura, dados, tituloDaPromessa)}
@@ -466,7 +501,7 @@
 {#snippet leituraInterprete(periodo: 'manha' | 'noite')}
 	{#if interprete}
 		{let leitura = $derived(interprete[periodo])}
-		<section class="cartao cartao-leitura" aria-label={leitura.titulo}>
+		<section class="cartao cartao-leitura" aria-label={leitura.titulo} data-cartao-do-audio="devocionais/o_interprete/{periodo}/{chave}.mp3">
 			<div class="leitura-topo">
 				<Capa classe="capa-leitura" src="{base}/capas/capa_o_interprete.webp" />
 				<div class="leitura-cabecalho">
@@ -485,7 +520,7 @@
 			</div>
 			<hr class="filete-metal leitura-filete" />
 			<Player caminho="devocionais/o_interprete/{periodo}/{chave}.mp3" titulo="O Intérprete, {periodo === 'manha' ? 'manhã' : 'noite'}" />
-			<div class="blocos-interprete">
+			<div class="blocos-interprete" data-texto-do-audio="devocionais/o_interprete/{periodo}/{chave}.mp3">
 				{#each leitura.blocos as bloco, indice}
 					{#if cabecalhoDoBloco(leitura.blocos, indice)}
 						<h3 class="capitulo-interprete">{cabecalhoDoBloco(leitura.blocos, indice)}</h3>
