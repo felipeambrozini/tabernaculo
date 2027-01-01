@@ -18,48 +18,38 @@
 	const progresso = $derived(Math.min(deslocamento / PONTO, 1));
 	const armado = $derived(deslocamento >= PONTO);
 
-	// Som da construção: pedra assentando e o sino da candeia acesa,
-	// o mesmo par de notas da conclusão de leitura. Toca ao armar o
-	// gesto e ao soltar para recarregar.
+	// Som de harpa: arpejo curto de cordas dedilhadas (Felipe,
+	// 01/01/2027, no lugar da pedra e do sino). Cada nota é um
+	// triângulo com harmônico agudo caindo rápido, como corda.
 	let jaArmou = false;
 	function somDaPedra() {
 		try {
 			const ctx = new AudioContext();
 			const agora = ctx.currentTime;
-			// Pedra: ruído grave curto, como bloco assentando.
-			const ruido = ctx.createBuffer(1, ctx.sampleRate * 0.18, ctx.sampleRate);
-			const dados = ruido.getChannelData(0);
-			for (let i = 0; i < dados.length; i++) {
-				dados[i] = (Math.random() * 2 - 1) * (1 - i / dados.length);
-			}
-			const fonte = ctx.createBufferSource();
-			fonte.buffer = ruido;
-			const filtro = ctx.createBiquadFilter();
-			filtro.type = 'lowpass';
-			filtro.frequency.value = 420;
-			const ganhoPedra = ctx.createGain();
-			ganhoPedra.gain.setValueAtTime(0.5, agora);
-			ganhoPedra.gain.exponentialRampToValueAtTime(0.001, agora + 0.18);
-			fonte.connect(filtro).connect(ganhoPedra).connect(ctx.destination);
-			fonte.start(agora);
-			// Sino: E5 e A5, como o da leitura concluída.
 			for (const [frequencia, atraso] of [
-				[659.25, 0.05],
-				[880, 0.16]
+				[523.25, 0],
+				[659.25, 0.07],
+				[783.99, 0.14],
+				[1046.5, 0.21]
 			] as const) {
-				const osc = ctx.createOscillator();
-				osc.frequency.value = frequencia;
-				const ganho = ctx.createGain();
-				ganho.gain.setValueAtTime(0.0001, agora + atraso);
-				ganho.gain.exponentialRampToValueAtTime(0.22, agora + atraso + 0.02);
-				ganho.gain.exponentialRampToValueAtTime(0.0001, agora + atraso + 0.7);
-				osc.connect(ganho).connect(ctx.destination);
-				osc.start(agora + atraso);
-				osc.stop(agora + atraso + 0.75);
+				for (const [multiplo, volume] of [
+					[1, 0.2],
+					[2, 0.06],
+					[3, 0.02]
+				] as const) {
+					const osc = ctx.createOscillator();
+					osc.type = 'triangle';
+					osc.frequency.value = frequencia * multiplo;
+					const ganho = ctx.createGain();
+					ganho.gain.setValueAtTime(volume, agora + atraso);
+					ganho.gain.exponentialRampToValueAtTime(0.0001, agora + atraso + 0.9);
+					osc.connect(ganho).connect(ctx.destination);
+					osc.start(agora + atraso);
+					osc.stop(agora + atraso + 0.95);
+				}
 			}
 		} catch {}
 	}
-
 	let inicioX = 0;
 	let inicioY = 0;
 	let acompanhando = false;
