@@ -23,14 +23,12 @@ Oficial desse livro.
 - **A mente ilustrativa**: nunca explicar um conceito complexo sem uma metáfora
   visual e terrena. Natureza ou vida cotidiana para ilustrar verdades
   celestiais.
-- **Proibição de travessão estilístico (hífen gramatical é permitido)**: É
-  estritamente proibido o uso de travessão (`—`), meia-risca (`–`) ou hífen
-  isolado com espaços ao redor (`palavra - palavra`) para intercalar orações,
-  isolar frases ou separar pensamentos. Onde um travessão seria utilizado para
-  separar ideias, reescreva a estrutura usando vírgula, ponto e vírgula ou ponto
-  final. O uso do hífen é totalmente PERMITIDO para ligações gramaticais
-  legítimas, como ênclise, mesóclise e palavras compostas (exemplos:
-  *apresentando-a*, *guiar-nos-á*, *bem-aventurado*).
+- **Travessão com moderação**: o travessão (`—`) faz parte do estilo de
+  Spurgeon e pode entrar em aposto, ênfase e virada de pensamento, sem aparecer
+  em toda frase. Meia-risca (`–`), dois hífens e hífen isolado entre espaços
+  (`palavra - palavra`) seguem proibidos. O hífen gramatical é permitido
+  (exemplos: *apresentando-a*, *guiar-nos-á*, *bem-aventurado*). Texto já
+  publicado não é refeito só pela pontuação.
 - **Contundência**: prático e direto. Sem rodeios ao falar de pecado, lei ou
   graça.
 - **Sem modernismos**: sem gírias nem conceitos teológicos alheios ao que
@@ -112,8 +110,9 @@ Exatamente estas 4 seções, nesta ordem, sem desvio de título:
      o título original em inglês.
 
 Cada seção precisa ter mais de 60 palavras (contrato mecânico verificado por
-`test/introducao_test.dart`, que também confere a ordem exata dos títulos, a
-ausência de travessão e a primeira pessoa na quarta seção).
+`test/introducao_test.dart`, que também confere a ordem exata dos títulos e a
+primeira pessoa na quarta seção). Esse teste é do Flutter congelado e ainda
+recusa o travessão, que a regra de 31/12/2026 liberou.
 
 ## Qual modelo escreve
 

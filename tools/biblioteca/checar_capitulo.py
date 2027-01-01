@@ -21,7 +21,7 @@ BIBLIA = PASTA.parent.parent / "assets" / "biblia"
 # Paragrafo que so o --montar preenche com a King James: "[[salmos 119:17]]" (um versiculo,
 # com numero) ou "[[salmos 119:17-24]]" (um trecho). O tradutor copia sem mexer.
 MARCADOR = re.compile(r"^\[\[(\w+ \d+):(\d+)(?:-(\d+))?\]\]$")
-PROIBIDOS = re.compile("[—–‘’“”]|--")
+PROIBIDOS = re.compile("[–‘’“”]|--")
 
 
 def capitulos_da_biblia():
@@ -74,7 +74,7 @@ def problemas(slug: str, indice: int) -> list[str]:
         if MARCADOR.match(em_ingles) and em_portugues != em_ingles:
             achados.append(f"paragrafo {n}: o marcador {em_ingles} foi alterado")
     if PROIBIDOS.search(texto + traducao["titulo"]):
-        achados.append("travessao ou aspa curva no texto")
+        achados.append("meia-risca, dois hifens ou aspa curva no texto")
     for citacao in traducao.get("citacoes", []):
         try:
             verso = versiculo_king_james(citacao["ref"])

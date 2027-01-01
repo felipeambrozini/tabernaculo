@@ -383,8 +383,9 @@ vitoriana dele, tratando o leitor por "tu".
   hash em `erros`; nunca vão texto digitado, conversa, e-mail ou uid. Sem
   Sentry nem Analytics; o beacon do `index.html` cobre falhas antes do primeiro
   frame e o Dart cobre o resto (ver `lib/dados/monitoramento.dart`).
-- Regras de texto do produto: sem travessões em nenhum texto do app e sem
-  aspas curvas (só aspas retas); sem exclamação em texto da interface (a fala
+- Regras de texto do produto: sem travessões nos textos do Tabernáculo e
+  nos do Felipe (nos de Spurgeon, o travessão do original fica, com moderação)
+  e sem aspas curvas (só aspas retas); sem exclamação em texto da interface (a fala
   das personas é dela); avisos curtos, subtítulos curtos, estados vazios e
   erros de uma linha sem ponto final, e frases descritivas completas, passos
   de instrução, corpo de diálogo e parágrafos com ponto; voz vitoriana de

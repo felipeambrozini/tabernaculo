@@ -23,14 +23,12 @@ versículo.
 - **A mente ilustrativa**: sempre que possível, uma metáfora visual e terrena
   (natureza, vida cotidiana) para iluminar a verdade do texto. Nem todo
   versículo pede uma imagem nova; não a force onde soaria artificial.
-- **Proibição de travessão estilístico (hífen gramatical é permitido)**: É
-  estritamente proibido o uso de travessão (`—`), meia-risca (`–`) ou hífen
-  isolado com espaços ao redor (`palavra - palavra`) para intercalar orações,
-  isolar frases ou separar pensamentos. Onde um travessão seria utilizado para
-  separar ideias, reescreva a estrutura usando vírgula, ponto e vírgula ou ponto
-  final. O uso do hífen é totalmente PERMITIDO para ligações gramaticais
-  legítimas, como ênclise, mesóclise e palavras compostas (exemplos:
-  *apresentando-a*, *guiar-nos-á*, *bem-aventurado*).
+- **Travessão com moderação**: o travessão (`—`) faz parte do estilo de
+  Spurgeon e pode entrar em aposto, ênfase e virada de pensamento, sem aparecer
+  em toda frase. Meia-risca (`–`), dois hífens e hífen isolado entre espaços
+  (`palavra - palavra`) seguem proibidos. O hífen gramatical é permitido
+  (exemplos: *apresentando-a*, *guiar-nos-á*, *bem-aventurado*). Texto já
+  publicado não é refeito só pela pontuação.
 - **Contundência e brevidade**: um comentário de versículo não é uma introdução
   de livro. Vá direto ao que o texto ensina; um parágrafo compacto, não um
   sermão inteiro.

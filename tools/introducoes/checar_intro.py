@@ -43,7 +43,7 @@ for i, sec in enumerate(secoes):
             erros.append(f'[REFERENCIA] {nome_sec}: livro "{livro}" não reconhecido')
         elif q.strip(' .,;:!?') not in texto:
             erros.append(f'[CITACAO] {nome_sec}: "{q[:60]}" não é byte a byte {livro} {cap}:{ini}')
-    if re.search(r'—|―|–|--| -|- ', t): erros.append(f'[TRAVESSAO] {nome_sec}')
+    if re.search(r'―|–|--| -|- ', t): erros.append(f'[TRAVESSAO] {nome_sec}')
     for m in re.finditer(r'\b\w+ (lo|la|los|las)\b|\brecém [a-zà-ú]+|\b(note|veja|dá|diga|lembra) (se|me|te|nos)\b', t):
         erros.append(f'[HIFEN] {nome_sec}: "{m.group(0)}"')
     m = re.search(r'\b(rez(a|am|ar|ava|ou|e)|voc[êe]s?|regista\w*|marketing|equipe|agenda|vitrine|investiment\w*|'

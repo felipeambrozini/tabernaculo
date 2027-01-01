@@ -316,7 +316,7 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
      os que faltam: os erros que se repetem entram no roteiro da tradução;
   5. a revista, a partir de 1869: o Sonnet traduz e o Opus revisa.
 - Revisão dos livros do app: o Opus compara cada capítulo com o inglês do
-  livro (domínio público; os originais já não estão no repositório) e corrige
+  livro (domínio público, guardado só no computador) e corrige
   direto no arquivo do capítulo, em
   `assets/biblioteca/<seção>/<slug>/<capítulo>.json`, atualizando a
   entrada dele no `indice.json` da pasta se título ou `inicio` mudarem.
@@ -508,11 +508,12 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
 - Nada de commit durante a tradução, nem por capítulo nem por volume. Os
   arquivos de trabalho (`<slug>_en.json`, `<slug>_pt/`, `<slug>_revisao.txt`,
   briefs, lotes, scripts auxiliares) nunca vão para o git: não rode `git add`
-  neles. Eles não estão no `.gitignore`, então `git add .` ou `git add -A`
-  levaria tudo.
-- Os originais a traduzir ficam em `tools/biblioteca/originais/`, que está no
-  `.git/info/exclude`: fica no repositório, a salvo da limpeza automática de
-  Downloads, e fora do Git. Um `git clean -x` a apagaria.
+  neles. No `.gitignore` estão só os originais (`originais/` e `*_en.json`);
+  o resto não está, então `git add .` ou `git add -A` o levaria.
+- Os originais em inglês ficam em `tools/biblioteca/originais/`, que está no
+  `.gitignore` e nunca vai para o git: fica a salvo da limpeza automática de
+  Downloads, mas um `git clean -x` a apagaria. A situação de cada obra está em
+  `originais/en/LEIA.md`.
 - O `livro.py --extrair` só lê o texto do CCEL (capítulos separados por linha
   de sublinhados). Fonte em outro formato pede um script de extração próprio,
   que é arquivo de trabalho e grava `<slug>_en.json` no mesmo formato
@@ -621,8 +622,22 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
 
 ## Tipografia
 
-- Proibidos: travessão (—), meia-risca (–), aspas curvas (“ ” ‘ ’) e dois hífens
-  (--). Use aspas retas (") e, para apartes, vírgula ou parênteses.
+- **Travessão (—): onde o inglês de Spurgeon tem, a tradução mantém** (decisão
+  do Felipe, 31/12/2026), em aposto, ênfase e virada de pensamento, com
+  moderação: onde a frase portuguesa pede vírgula ou dois-pontos, use-os. Não
+  crie travessão que o original não tem. Escreva-o com espaço dos dois lados
+  ("disse — e com que doçura — que"), sem espaço antes de vírgula ou ponto.
+  - Vale para os sermões (*New Park Street* e *Tabernáculo Metropolitano*) e
+    para a revista, inclusive o que já está traduzido e ainda não saiu: na
+    revisão final, compare com o `_en.json` e restaure.
+  - `travessao.py lotes <obra> <pasta> <n>` lista cada travessão do original ao
+    lado do trecho em português; um modelo escolhe o lugar e escreve as trocas;
+    `travessao.py aplicar <obra> <trocas.json>` só grava a troca que não muda
+    nenhuma palavra. Nos livros já publicados, só com o OK do Felipe.
+  - Os livros da Biblioteca e os devocionais já publicados não são refeitos só
+    pela pontuação. Tradução nova de qualquer obra dele segue a regra.
+- Proibidos: meia-risca (–), aspas curvas (“ ” ‘ ’) e dois hífens (--). Use
+  aspas retas (").
 - Hífen simples (-) é permitido em palavras compostas.
 - Não use asteriscos, cerquilhas, marcadores de lista nem numeração de parágrafo
   dentro do texto. Exceção: o parágrafo que é nota de rodapé do original começa

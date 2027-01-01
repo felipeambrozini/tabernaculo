@@ -579,8 +579,9 @@ Regras que valem para os assets anuais (os dias em
 - **O versículo dos devocionais não é traduzido**: vem da fonte do devocional
   (não da Bíblia do app), e em dias com 2+ epígrafes verdadeiras todos os
   versículos entram no campo `versiculo`.
-- **Sem travessões** em nenhum texto do app (por pedido do usuário) e **sem
-  aspas curvas**: vírgula, ponto e vírgula ou ponto, e aspas retas `"`.
+- **Sem travessões** nos textos do Tabernáculo e nos do Felipe (por pedido do
+  usuário; nos de Spurgeon eles são permitidos, com moderação) e **sem aspas
+  curvas**: vírgula, ponto e vírgula ou ponto, e aspas retas `"`.
 - **Referências no JSON precisam resolver no canon do app**
   (`lib/dados/canon.dart`
   usa `_livroEPrefixo`). Atenção às acentuações não óbvias: "Oseias" **sem**
@@ -785,7 +786,7 @@ para um livro volta para a estante.
   versículos **não são traduzidos de novo**: toda citação da Escritura é
   copiada literalmente da King James do app. Registro de Spurgeon ao leitor
   ("tu"),
-  português do Brasil, sem travessão e sem aspas curvas.
+  português do Brasil, com o travessão onde o original tem e sem aspas curvas.
 - **Pipeline** (`tools/biblioteca/`):
   1. `livro.py --extrair <slug> <txt>` gera `<slug>_en.json`.
   2. A tradução fica em `<slug>_pt/NN.json` (NN = índice do capítulo + 1), um

@@ -103,3 +103,8 @@ assets/biblioteca/**/*_en.json
 !assets/biblioteca/sermoes/o_pulpito_de_new_park_street/*_en.json
 !assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/*_en.json
 !assets/biblioteca/revista/a_espada_e_a_colher_de_pedreiro/*/*_en.json
+
+# Originais em inglês usados na tradução e na conferência: ficam só no
+# computador, nunca sobem.
+tools/biblioteca/originais/
+tools/biblioteca/*_en.json

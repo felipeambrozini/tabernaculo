@@ -13,7 +13,7 @@ Cada problema sai no formato:  <slug> <cap>:<ver>  [TIPO]  detalhe
 Verificacoes (fonte: skill spurgeon-comentarios):
   - estrutura espelhada no livro dividido assets/biblia/<slug>/ (capitulo/versiculo existem,
     slug e nome do livro casam com a Biblia interna)
-  - sem travessao (em dash, en dash, duplo hifen, hifen solto)
+  - sem en dash, duplo hifen ou hifen solto (o travessao "—" pode)
   - sem aspas curvas (so aspas retas)
   - sem caracteres CJK/cirilicos (corrupcao de geracao)
   - sem markdown, sem quebra de linha (paragrafo unico)
@@ -97,7 +97,7 @@ LIXO_TOKENS = {
 
 CJK = re.compile(r"[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]")
 CIRILICO = re.compile(r"[\u0400-\u04ff]")
-TRAVESSAO = re.compile(r"\u2014|\u2015|\u2013|--| -|- ")
+TRAVESSAO = re.compile(r"\u2015|\u2013|--| -|- ")
 ASPAS_CURVAS = re.compile(r"[‘’“”]")
 MARKDOWN = re.compile(r"\*\*|(^|\n)\s*#+")
 SALVE_ERRO = re.compile(r"\ba? ?salve \u00e9", re.IGNORECASE)
@@ -141,7 +141,7 @@ def valida_texto(texto: str):
     if "\n" in limpo:
         erros.append("[QUEBRA-LINHA] mais de um paragrafo")
     if TRAVESSAO.search(texto):
-        erros.append("[TRAVESSAO] em dash/en dash/duplo hifen/hifen solto proibido")
+        erros.append("[TRAVESSAO] en dash/duplo hifen/hifen solto proibido")
     if ASPAS_CURVAS.search(texto):
         erros.append("[ASPAS-CURVAS] so aspas retas (\") sao permitidas")
     if CJK.search(texto) or CIRILICO.search(texto):

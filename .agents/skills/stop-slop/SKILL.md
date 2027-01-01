@@ -58,7 +58,8 @@ Fica de fora, a não ser que o usuário peça:
 6. **Sem frase de efeito no fim.** Se a frase serviria de cartaz, reescreva.
 7. **Confie no leitor.** Diga o fato, sem justificar nem amaciar.
 8. **Pontuação do projeto.** Sem travessão e só aspas retas (PRODUCT.md,
-   "Regras de texto do produto").
+   "Regras de texto do produto"). Os textos de Spurgeon (traduções, persona,
+   introduções e comentários) podem ter travessão.
 
 ## Exceções deste projeto
 
@@ -84,7 +85,7 @@ Fica de fora, a não ser que o usuário peça:
 - Tem três abstratos em fila? Fique com o que é concreto.
 - O parágrafo fecha com aforismo? Termine no fato.
 - Tem "jornada", "experiência", "especial", "rigor"? Diga o que é.
-- Tem travessão ou aspas curvas? Troque.
+- Tem travessão (fora dos textos de Spurgeon) ou aspas curvas? Troque.
 
 ## Nota
 
