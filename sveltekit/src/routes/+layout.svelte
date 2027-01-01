@@ -598,6 +598,59 @@
 		)
 	);
 
+	// Menu lateral da tela larga: um círculo de destaque segue o
+	// ponteiro pelo trilho e, ao sair, assenta no ícone da aba ativa
+	// (animação das abas do Muse, pedida pelo Felipe em 01/01/2027).
+	// Cada destino tem 64px, com o centro do ícone a 30px do topo do
+	// trilho no primeiro e 64px a mais em cada seguinte. No celular o
+	// círculo nem existe; com movimento reduzido ele fica parado na
+	// aba ativa, sem seguir o ponteiro.
+	const indiceDaAbaAtiva = $derived(abasVisiveis.findIndex((aba) => ativa(aba.href)));
+	let destaqueDoPonteiro = $state<number | null>(null);
+	let relogioDoDestaque: ReturnType<typeof setTimeout> | undefined;
+	const centroDoItem = (indice: number) => 30 + indice * 64;
+	const centroDoDestaque = $derived(
+		destaqueDoPonteiro ??
+			(indiceDaAbaAtiva >= 0 ? centroDoItem(indiceDaAbaAtiva) : centroDoItem(0))
+	);
+
+	function seguirPonteiroNoTrilho(evento: PointerEvent) {
+		if (window.innerWidth < 720 || reduzMovimento()) return;
+		clearTimeout(relogioDoDestaque);
+		const trilho = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+		const primeiro = centroDoItem(0);
+		const ultimo = centroDoItem(Math.max(abasVisiveis.length - 1, 0));
+		destaqueDoPonteiro = Math.min(
+			ultimo,
+			Math.max(primeiro, evento.clientY - trilho.top)
+		);
+	}
+
+	function assentarDestaqueDoTrilho() {
+		clearTimeout(relogioDoDestaque);
+		destaqueDoPonteiro = null;
+	}
+
+	function soltarPonteiroNoTrilho(evento: PointerEvent) {
+		// No toque não há "sair" do trilho: o círculo fica um instante
+		// no item tocado e depois assenta na aba que abriu.
+		if (evento.pointerType !== 'touch') return;
+		clearTimeout(relogioDoDestaque);
+		relogioDoDestaque = setTimeout(assentarDestaqueDoTrilho, 260);
+	}
+
+	function focarItemDoTrilho(indice: number) {
+		if (window.innerWidth < 720 || reduzMovimento()) return;
+		clearTimeout(relogioDoDestaque);
+		destaqueDoPonteiro = centroDoItem(indice);
+	}
+
+	function sairDoFocoDoTrilho(evento: FocusEvent) {
+		const destino = evento.relatedTarget as Node | null;
+		if (destino && (evento.currentTarget as HTMLElement).contains(destino)) return;
+		assentarDestaqueDoTrilho();
+	}
+
 	function destinoDaAba(href: string): string {
 		if (ativa(href) || href === '/plano') return href;
 		return memoriaDeAba.get(href) ?? href;
@@ -668,11 +721,21 @@
 
 {#if mostrarAbas}
 <nav
-	class={{ abas: true, ocultas: barrasOcultas && telasDeBarras }}
+	class={{
+		abas: true,
+		ocultas: barrasOcultas && telasDeBarras,
+		'destaque-visivel': indiceDaAbaAtiva >= 0 || destaqueDoPonteiro !== null
+	}}
 	aria-label="Seções do Tabernáculo"
-	style="--abas: {abasVisiveis.length}"
+	style="--abas: {abasVisiveis.length}; --destaque-y: {centroDoDestaque}px"
 	ontouchstart={aoTocarBarra}
 	ontouchend={aoSoltarBarra}
+	onpointermove={seguirPonteiroNoTrilho}
+	onpointerdown={seguirPonteiroNoTrilho}
+	onpointerup={soltarPonteiroNoTrilho}
+	onpointerleave={assentarDestaqueDoTrilho}
+	onpointercancel={assentarDestaqueDoTrilho}
+	onfocusout={sairDoFocoDoTrilho}
 	onclickcapture={(evento) => {
 		if (Date.now() < ignorarCliqueBarraAte) {
 			evento.preventDefault();
@@ -680,15 +743,20 @@
 		}
 	}}
 >
-	{#each abasVisiveis as aba (aba.href)}
+	<span class="destaque-lateral" aria-hidden="true"></span>
+	{#each abasVisiveis as aba, indice (aba.href)}
 		<a
 			href="{base}{destinoDaAba(aba.href)}"
-			class={{ ativa: ativa(aba.href) }}
+			class={['aba-' + aba.href.slice(1), { ativa: ativa(aba.href) }]}
 			aria-current={ativa(aba.href) ? 'page' : undefined}
 			onclick={() => aoTrocarDeAba(aba.href)}
+			onfocus={() => focarItemDoTrilho(indice)}
 		>
 			<span class="indicador">
 				<Icone nome={ativa(aba.href) ? aba.iconeAtivo : aba.icone} tamanho={24} />
+				<span class="marca-do-item" aria-hidden="true">
+					<Icone nome="check" tamanho={10} />
+				</span>
 			</span>
 			<span class="rotulo-aba">{aba.rotulo}</span>
 		</a>
@@ -764,6 +832,13 @@
 		background: rgb(from var(--traco) r g b / 0.45);
 	}
 
+	/* O círculo só existe no trilho lateral; na barra de baixo o
+	   indicador continua a pílula de sempre. */
+	.destaque-lateral,
+	.marca-do-item {
+		display: none;
+	}
+
 	/* O rótulo encolhe só o bastante para o mais longo caber numa linha
 	   (o _rotuloQueCabeNaBarra da moldura): a 390px cada destino tem
 	   65px e "Devocional" a 11px já mede 64px. */
@@ -795,7 +870,166 @@
 		}
 
 		.abas a {
+			position: relative;
+			z-index: 1;
 			height: 64px;
+		}
+
+		/* Sem retângulo de hover no trilho: quem mostra onde o
+		   ponteiro está é o círculo deslizando atrás do ícone. */
+		.abas a:hover,
+		.abas a:active {
+			background: transparent;
+		}
+
+		.abas a:focus-visible {
+			background: transparent;
+		}
+
+		/* Círculo de couro e ouro atrás do ícone: segue o ponteiro
+		   com um atraso curto, que é o deslize, e assenta no item
+		   ativo ao sair. A pílula do indicador sai daqui para não
+		   dobrar o destaque. */
+		.destaque-lateral {
+			position: absolute;
+			z-index: 0;
+			top: 0;
+			left: 12px;
+			display: block;
+			width: 48px;
+			height: 48px;
+			border: 1px solid rgb(from var(--metal) r g b / 0.35);
+			border-radius: 50%;
+			background: rgb(from var(--traco) r g b / 0.45);
+			box-shadow: 0 2px 10px rgb(from var(--metal) r g b / 0.18);
+			opacity: 0;
+			pointer-events: none;
+			transform: translateY(calc(var(--destaque-y, 30px) - 24px));
+			transition:
+				transform 240ms cubic-bezier(0.33, 1, 0.68, 1),
+				opacity 180ms ease;
+		}
+
+		.abas.destaque-visivel .destaque-lateral {
+			opacity: 1;
+		}
+
+		.abas a.ativa .indicador {
+			background: transparent;
+		}
+
+		/* Ao passar, focar ou tocar, a luz dourada acende atrás do
+		   item, o ícone ganha vida com o gesto dele e a marca de
+		   check aparece no canto. Na saída tudo apaga suave, pela
+		   mesma transição. */
+		.abas a {
+			transition: color 200ms ease;
+		}
+
+		.abas a::before {
+			position: absolute;
+			z-index: -1;
+			inset: 2px 4px;
+			border-radius: 18px;
+			background: radial-gradient(
+				circle at 50% 34%,
+				rgb(from var(--metal) r g b / 0.38),
+				rgb(from var(--traco) r g b / 0.18) 38%,
+				transparent 70%
+			);
+			content: '';
+			opacity: 0;
+			transform: scale(0.82);
+			transition:
+				opacity 260ms ease,
+				transform 260ms cubic-bezier(0.33, 1, 0.68, 1);
+			pointer-events: none;
+		}
+
+		.abas a:is(:hover, :focus-visible, :active) {
+			color: var(--metal-claro);
+		}
+
+		.abas a:is(:hover, :focus-visible, :active)::before {
+			opacity: 1;
+			transform: scale(1);
+		}
+
+		.indicador {
+			position: relative;
+		}
+
+		.indicador > :global(svg) {
+			transition:
+				transform 240ms cubic-bezier(0.33, 1, 0.68, 1),
+				filter 240ms ease;
+		}
+
+		.abas a:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			filter: drop-shadow(0 0 6px rgb(from var(--metal) r g b / 0.65));
+		}
+
+		/* Hoje: o sol gira e acende. */
+		.abas a.aba-hoje:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: rotate(28deg) scale(1.12);
+		}
+
+		/* Bíblia: o livro abre a partir da lombada. */
+		.abas a.aba-biblia .indicador > :global(svg) {
+			transform-origin: left center;
+		}
+
+		.abas a.aba-biblia:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: perspective(120px) rotateY(-24deg) skewY(-3deg) scale(1.08);
+		}
+
+		/* Plano: o calendário levanta e o check marca. */
+		.abas a.aba-plano:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: translateY(-2px) scale(1.08);
+		}
+
+		/* Devocional: a pena escreve, deslizando e inclinando. */
+		.abas a.aba-devocional:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: translate(3px, -2px) rotate(-14deg);
+		}
+
+		/* Biblioteca: o livro sai da estante. */
+		.abas a.aba-biblioteca:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: translateY(-3px) rotate(-4deg) scale(1.06);
+		}
+
+		/* Conversas: o balão salta a partir da ponta. */
+		.abas a.aba-conversas .indicador > :global(svg) {
+			transform-origin: bottom left;
+		}
+
+		.abas a.aba-conversas:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: scale(1.14) rotate(4deg);
+		}
+
+		.marca-do-item {
+			position: absolute;
+			top: -3px;
+			right: 1px;
+			display: grid;
+			place-items: center;
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			background: var(--metal);
+			color: var(--superficie);
+			box-shadow: 0 1px 5px rgb(from var(--metal) r g b / 0.45);
+			opacity: 0;
+			transform: scale(0.4) rotate(-24deg);
+			transition:
+				opacity 200ms ease,
+				transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+			pointer-events: none;
+		}
+
+		.abas a:is(:hover, :focus-visible, :active) .marca-do-item {
+			opacity: 1;
+			transform: scale(1) rotate(0deg);
 		}
 
 		.indicador {
@@ -809,8 +1043,19 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.indicador {
+		.indicador,
+		.destaque-lateral,
+		.abas a,
+		.abas a::before,
+		.indicador > :global(svg),
+		.marca-do-item {
 			transition: none;
+		}
+
+		.abas a:is(:hover, :focus-visible, :active) .indicador > :global(svg),
+		.abas a:is(:hover, :focus-visible, :active)::before,
+		.abas a:is(:hover, :focus-visible, :active) .marca-do-item {
+			transform: none;
 		}
 	}
 	.abas { transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1); } .abas.ocultas { transform: translateY(110%); }
