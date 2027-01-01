@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto, replaceState } from '$app/navigation';
 	import Barra from '#lib/Barra.svelte';
+	import { guardaArmada, podeVoltar, registrarReservaDoVoltar } from '#lib/voltar.ts';
 	import Icone from '#lib/Icone.svelte';
 	import Entrar from '#lib/Entrar.svelte';
 	import { altura, duracaoDoTypewriter, reduzMovimento, troca } from '#lib/movimento.ts';
@@ -123,6 +124,15 @@
 	let pertoDoFim = true;
 
 	const modo = $derived(!personaSlug ? 'cartas' : historicoInicial ? 'historico' : 'chat');
+	// Reserva da seta do chat/histórico registrada para o voltar do
+	// Android espelhá-la sem tela embaixo na pilha (guarda em
+	// lib/voltar.ts, ouvida no layout).
+	$effect(() => {
+		if (modo === 'cartas' || !personaSlug) return;
+		return registrarReservaDoVoltar(
+			modo === 'historico' ? `/${personaSlug}/conversa` : '/conversas'
+		);
+	});
 	const esgotada = $derived(
 		Boolean(persona) && limiteConferido && !semLimite && usadasAgora.includes(persona!.id)
 	);
@@ -322,12 +332,13 @@
 	}
 	function voltarPara(destino: string) {
 		// Voltar de verdade quando há pilha nesta sessão (carta -> chat ->
-		// histórico); num F5 ou link direto, o destino lógico da tela.
-		const indice = (window.history.state as { 'sveltekit:history'?: number } | null)?.[
-			'sveltekit:history'
-		];
-		if (typeof indice === 'number' && indice > 0) window.history.back();
-		else void goto(`${base}${destino}`);
+		// histórico); num F5 ou link direto, o destino lógico da tela. A
+		// chave antiga 'sveltekit:history' não existe mais no estado, o
+		// que fazia a seta sempre empurrar o destino; podeVoltar lê a
+		// metadata atual, e com a guarda armada o pop leva à reserva,
+		// igual ao voltar do Android.
+		if (podeVoltar() || guardaArmada()) window.history.back();
+		else void goto(`${base}${destino}`, { replaceState: true });
 	}
 
 	// Confirmação destrutiva (confirmar do aviso.dart): título, conteúdo e

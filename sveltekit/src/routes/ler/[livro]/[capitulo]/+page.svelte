@@ -2,10 +2,14 @@
 	import Capitulo from '../../../biblia/[livro]/[capitulo]/+page.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import { base } from '#lib/base.ts';
-	import { voltarOuReserva } from '#lib/voltar.ts';
+	import { registrarReservaDoVoltar, voltarOuReserva } from '#lib/voltar.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	// Reserva da seta registrada para o voltar do Android espelhá-la
+	// sem tela embaixo na pilha (guarda em lib/voltar.ts).
+	$effect(() => registrarReservaDoVoltar('/hoje'));
 </script>
 
 <!-- Por cima do shell: voltar pop real, reserva na Hoje (voltarPara). -->

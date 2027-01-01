@@ -16,6 +16,7 @@
 	import { faixaDoEndereco } from '#lib/faixa.ts';
 	import { ehConvidado, observarUsuario } from '#lib/conta.ts';
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
+	import { armarGuardaDoVoltar, guardaArmada, observarReservaDoVoltar } from '#lib/voltar.ts';
 	import { ehViradaDeCapitulo, reduzMovimento, sentidoDaRota } from '#lib/movimento.ts';
 	import {
 		abaDaRota,
@@ -450,6 +451,39 @@
 	// dela (goBranch initialLocation da moldura).
 	const memoriaDeAba = new Map<string, string>();
 	const rolagemDeRota = new Map<string, number>();
+
+	// Voltar do Android espelhando a seta (Felipe, 01/01/2027): tela
+	// com seta e sem tela embaixo na pilha (link direto, F5, abertura
+	// que trocou a entrada com replaceState) fechava o PWA, porque o
+	// voltar nativo não conhece a reserva da seta. A guarda de
+	// lib/voltar.ts planta uma entrada marcada na mesma URL; o voltar
+	// estoura essa entrada, o popstate chega sem a marca e daqui vai
+	// para a reserva, substituindo a tela, igual à seta. Voltar de
+	// uma tela da frente cai na entrada marcada e não desvia: a tela
+	// da seta reaparece e o próximo voltar é que estoura a guarda.
+	$effect(() => {
+		let reservaGuardada = guardaArmada();
+		const desouvir = observarReservaDoVoltar((reserva) => {
+			if (reserva) reservaGuardada = armarGuardaDoVoltar(reserva) ?? reservaGuardada;
+		});
+		const aoEstourar = (evento: PopStateEvent) => {
+			const marcada = guardaArmada(evento.state);
+			if (marcada) {
+				// Caiu na guarda vindo da frente: ela continua armada.
+				reservaGuardada = marcada;
+				return;
+			}
+			if (!reservaGuardada) return;
+			const destino = reservaGuardada;
+			reservaGuardada = null;
+			void goto(`${base}${destino}`, { replaceState: true });
+		};
+		window.addEventListener('popstate', aoEstourar);
+		return () => {
+			desouvir();
+			window.removeEventListener('popstate', aoEstourar);
+		};
+	});
 	beforeNavigate(({ from, to }) => {
 		if (!from) return;
 		const de = from.url.pathname.replace(base, '') || '/';
