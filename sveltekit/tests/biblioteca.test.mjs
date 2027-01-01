@@ -75,3 +75,12 @@ test('voltar de uma obra cai na seção em que estava, não em Livros', () => {
 	// cai em Livros antes de o dono ser conhecido.
 	assert.match(biblioteca, /if \(!usuarioConhecido \|\| !recursosConhecidos\) return;/);
 });
+
+test('respiro da busca ao primeiro cartão igual ao entre os cartões', () => {
+	// A margem de cima da lista colapsa com a de baixo da busca:
+	// vale a maior, então ela precisa ser o separador inteiro, 12
+	// nas obras (Livros, Revistas e Sermões, a mesma lista) e 10
+	// nos planos, como o vão entre os cartões de cada lista.
+	assert.match(biblioteca, /\.lista-obras \{\s*display: grid;\s*gap: 12px;\s*margin-top: 12px;/);
+	assert.match(biblioteca, /\.lista-planos \{\s*display: grid;\s*gap: 10px;\s*margin-top: 10px;/);
+});

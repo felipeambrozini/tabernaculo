@@ -648,7 +648,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		margin-top: 8px;
+		margin-top: 12px;
 	}
 	.tema-escolhido p {
 		flex: 1;
@@ -658,11 +658,14 @@
 		color: var(--texto-suave);
 	}
 
-	/* Lista da estante: padding 16/8/16/32, separador de 12. */
+	/* Lista da estante: separador de 12, e o mesmo respiro entre a
+	   busca e o primeiro cartão. A margem de cima precisa ser os
+	   12 inteiros: ela colapsa com a de baixo da linha da busca,
+	   vale a maior, não a soma. */
 	.lista-obras {
 		display: grid;
 		gap: 12px;
-		margin-top: 8px;
+		margin-top: 12px;
 	}
 	/* Em blocos: grade de capas, duas colunas no celular e mais em tela
 	   larga, capa grande no centro e sem o subtítulo. */
@@ -824,7 +827,7 @@
 	.legenda-progresso { margin-top: 6px; }
 
 	.sem-resultado {
-		margin: 8px 0 0;
+		margin: 12px 0 0;
 		font-size: 15px;
 		line-height: 1.5;
 	}
@@ -858,13 +861,15 @@
 		font-weight: 600;
 		color: var(--texto-suave);
 	}
+	/* Mesmo respiro da cabeça da seção ao primeiro plano e entre
+	   os planos: 10, como o separador da lista. */
 	.lista-planos {
 		display: grid;
 		gap: 10px;
-		margin-top: 12px;
+		margin-top: 10px;
 	}
 	.sem-planos {
-		margin: 12px 0 0;
+		margin: 10px 0 0;
 		font-size: 15px;
 		line-height: 1.5;
 		color: var(--texto-suave);
