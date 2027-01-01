@@ -91,9 +91,9 @@
 		// O GIF é pesado e pode chegar depois da pintura: a contagem
 		// dos 1,5s só começa quando ele carrega, senão a abertura
 		// sai antes de dar para ver (Felipe, 01/01/2027).
-		const gif = abertura.querySelector('img');
-		if (espera > 0 && gif && !gif.complete) {
-			gif.addEventListener('load', () => (relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500)), { once: true });
+		const gif = abertura.querySelector<HTMLImageElement | HTMLVideoElement>('img, video');
+		if (espera > 0 && gif && !('complete' in gif ? gif.complete : gif.readyState >= 2)) {
+			gif.addEventListener('complete' in gif ? 'load' : 'loadeddata', () => (relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500)), { once: true });
 			relogio = setTimeout(sair, 14000);
 		} else if (espera > 0) {
 			relogio = setTimeout(sair, espera);
