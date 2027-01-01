@@ -30,7 +30,7 @@
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
-	import { alternarTrecho, encerrarVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -69,6 +69,21 @@
 	// Mini player do versículo: tempos [inicio, fim] de cada versículo no
 	// áudio do capítulo, carregados por livro.
 	let tempos = $state<[number, number][]>([]);
+	// Sem rede e sem o áudio do capítulo baixado, o botão do versículo
+	// não aparece: não promete o que não pode tocar.
+	let audioDoCapitulo = $state(true);
+	$effect(() => {
+		const caminho = `biblia/${data.livro.slug}/${data.capitulo}.mp3`;
+		const checar = () =>
+			void disponibilidadeDoAudio(caminho).then((r) => (audioDoCapitulo = r === 'existe'));
+		checar();
+		window.addEventListener('online', checar);
+		window.addEventListener('offline', checar);
+		return () => {
+			window.removeEventListener('online', checar);
+			window.removeEventListener('offline', checar);
+		};
+	});
 	let estadoVoz = $state<EstadoDaVoz | null>(null);
 	$effect(() => observarVoz((e) => (estadoVoz = e)));
 	$effect(() => {
@@ -751,7 +766,7 @@
 						aria-pressed={selecionados.size ? selecionados.has(Number(numero)) : undefined}
 						aria-label="{selecionados.size ? 'Marcar' : 'Ações de'} {data.livro.nome} {data.capitulo}:{numero}"
 						aria-describedby={selecionados.size ? undefined : 'dica-de-selecao'}>{numero}</button
-					>{#if tempos[Number(numero) - 1]}<button
+					>{#if audioDoCapitulo && tempos[Number(numero) - 1]}<button
 							type="button"
 							class="ouvir-versiculo"
 							aria-label="Ouvir {data.livro.nome} {data.capitulo}:{numero}"
