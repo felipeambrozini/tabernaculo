@@ -6,7 +6,6 @@
 	// no app.css, então quem aparece é só ela, na cor do tema.
 	// Só no toque e só do topo da página, como o gesto do navegador:
 	// campo de texto, diálogo aberto e arrasto de lado não entram.
-	import Candeia from '#lib/Candeia.svelte';
 
 	// Distância de arrasto (px) que arma a recarga ao soltar.
 	const PONTO = 110;
@@ -167,7 +166,8 @@
 		aria-live="polite"
 	>
 		<span class="lamparina" style="transform: scale({0.65 + progresso * 0.45})">
-			<Candeia />
+			<img class="escura" src="/tabernaculo/lamparina-dark.webp" alt="" width="56" height="56" />
+			<img class="clara" src="/tabernaculo/lamparina-light.webp" alt="" width="56" height="56" />
 		</span>
 		<span class="so-leitor">
 			{recarregando ? 'Recarregando' : armado ? 'Solte para recarregar' : 'Arraste para recarregar'}
@@ -209,6 +209,27 @@
 		display: grid;
 		place-items: center;
 		opacity: 0.45;
+	}
+
+	/* Lamparina ultrarrealista aprovada pelo Felipe em 01/01/2027, uma
+	   por tema, já recortada em círculo para não mostrar quadrado. */
+	.lamparina img {
+		grid-area: 1 / 1;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+	}
+
+	.lamparina .clara {
+		display: none;
+	}
+
+	:global(:root[data-theme='claro']) .lamparina .clara {
+		display: block;
+	}
+
+	:global(:root[data-theme='claro']) .lamparina .escura {
+		display: none;
 	}
 
 	.arrastar.armado .lamparina,
