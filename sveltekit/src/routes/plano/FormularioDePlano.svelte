@@ -13,6 +13,8 @@
 	} from '#lib/planos.ts';
 	import { fecharDepois } from '#lib/aviso.ts';
 	import AvisoComDesfazer from './AvisoComDesfazer.svelte';
+	import { flip } from 'svelte/animate';
+	import { duracaoDoMovimento } from '#lib/movimento.ts';
 
 	export type DadosDoFormulario = {
 		titulo: string;
@@ -228,6 +230,40 @@
 		const [slug] = proximos.splice(de, 1);
 		proximos.splice(para, 0, slug);
 		ordem = proximos;
+	}
+
+	// Arrastar com peso (Felipe, 01/01/2027): segurar o grip levanta a
+	// linha com sombra e escala, arrastar reordena ao vivo e os irmãos
+	// deslizam com flip. As setas continuam para quem não arrasta.
+	let arrastandoSlug = $state<string | null>(null);
+	let arrastoY = $state(0);
+	let arrastoInicioY = 0;
+	let arrastoAltura = 56;
+	function comecarArrasto(evento: PointerEvent, slug: string) {
+		const linha = (evento.currentTarget as HTMLElement).closest('.linha-ordem') as HTMLElement | null;
+		arrastoAltura = linha?.offsetHeight || 56;
+		arrastandoSlug = slug;
+		arrastoY = 0;
+		arrastoInicioY = evento.clientY;
+		(evento.currentTarget as HTMLElement).setPointerCapture(evento.pointerId);
+	}
+	function moverArrasto(evento: PointerEvent) {
+		if (!arrastandoSlug) return;
+		arrastoY = evento.clientY - arrastoInicioY;
+		const de = ordem.indexOf(arrastandoSlug);
+		const passos = Math.round(arrastoY / arrastoAltura);
+		if (passos !== 0) {
+			const para = Math.max(0, Math.min(ordem.length - 1, de + passos));
+			if (para !== de) {
+				mover(de, para);
+				arrastoInicioY += (para - de) * arrastoAltura;
+				arrastoY = evento.clientY - arrastoInicioY;
+			}
+		}
+	}
+	function soltarArrasto() {
+		arrastandoSlug = null;
+		arrastoY = 0;
 	}
 </script>
 
@@ -463,8 +499,19 @@
 	<p class="nota-seletor">Você escolhe a ordem, e ela define o que cai em cada dia.</p>
 	<div class="lista-seletor">
 		{#each ordem as slug, i (slug)}
-			<div class="linha-ordem">
-				<span class="grip" aria-hidden="true"><Icone nome="gripLines" tamanho={16} /></span>
+			<div
+				class={{ 'linha-ordem': true, levantada: arrastandoSlug === slug }}
+				animate:flip={{ duration: arrastandoSlug === slug ? 0 : duracaoDoMovimento(200) }}
+				style={arrastandoSlug === slug ? `transform: translateY(${arrastoY}px) scale(1.02)` : undefined}
+			>
+				<span
+					class="grip"
+					aria-hidden="true"
+					onpointerdown={(evento) => comecarArrasto(evento, slug)}
+					onpointermove={moverArrasto}
+					onpointerup={soltarArrasto}
+					onpointercancel={soltarArrasto}
+				><Icone nome="gripLines" tamanho={16} /></span>
 				<span class="nome-ordem">
 					<strong>{i + 1}º · {nomeDoSlugDoPlano(slug, origem)}</strong>
 					<small>
@@ -740,7 +787,24 @@
 		min-height: 56px;
 		padding: 4px 0;
 	}
+	.linha-ordem.levantada {
+		position: relative;
+		z-index: 2;
+		background: var(--superficie-alta);
+		border-radius: 12px;
+		box-shadow: 0 10px 24px var(--sombra);
+		transition: box-shadow 200ms ease-out, background-color 200ms ease-out;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.linha-ordem.levantada {
+			transition: none;
+		}
+	}
 	.grip {
+		touch-action: none;
+		cursor: grab;
+		padding: 12px 4px;
+		margin: -12px -4px;
 		color: var(--texto-suave);
 	}
 	.nome-ordem {

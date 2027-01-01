@@ -5,6 +5,10 @@
 	import Entrar from '#lib/Entrar.svelte';
 	import { altura, duracaoDoTypewriter, reduzMovimento, troca } from '#lib/movimento.ts';
 	import { mostrarAviso as avisar, mostrarErro } from '#lib/aviso.ts';
+	import DeslizarParaAcao from '#lib/DeslizarParaAcao.svelte';
+	import { dobra } from '#lib/microanimacoes.ts';
+	import { flip } from 'svelte/animate';
+	import { duracaoDoMovimento } from '#lib/movimento.ts';
 	import { buscarJson, catalogo, normalizar, obraPorSlug, type Obra } from '#lib/dados.ts';
 	import { base } from '#lib/base.ts';
 	import { cabecalhosDoProxy, denunciar, ehConvidado, observarUsuario, sincronizar } from '#lib/conta.ts';
@@ -369,14 +373,16 @@
 		rolarParaOFim();
 	}
 
-	async function apagarUma(conversa: ConversaGuardada) {
+	async function apagarUma(conversa: ConversaGuardada, comDialogo = true) {
 		if (!persona) return;
-		const confirmou = await confirmar(
-			'Apagar esta conversa?',
-			'Só esta conversa será apagada deste aparelho, e da cópia na nuvem se houver. As outras conversas ficam.',
-			'Apagar'
-		);
-		if (!confirmou) return;
+		if (comDialogo) {
+			const confirmou = await confirmar(
+				'Apagar esta conversa?',
+				'Só esta conversa será apagada deste aparelho, e da cópia na nuvem se houver. As outras conversas ficam.',
+				'Apagar'
+			);
+			if (!confirmou) return;
+		}
 		apagarConversa(persona.id, conversa.id);
 		atualizarLista();
 		mostrarAviso('Conversa apagada', [conversa]);
@@ -1054,6 +1060,15 @@
 		{:else}
 			<div class="historico-lista">
 				{#each lista as conversa (conversa.id)}
+					<div
+						class="historico-linha"
+						animate:flip={{ duration: duracaoDoMovimento(300) }}
+						out:dobra
+					>
+					<DeslizarParaAcao
+						rotuloAcao={conversa.titulo ? `Apagar conversa: ${conversa.titulo}` : 'Apagar conversa'}
+						aoAgir={() => apagarUma(conversa, false)}
+					>
 					<div class="historico-item">
 						<a href="{base}/{personaSlug}/conversa/{encodeURIComponent(conversa.id)}">
 							<strong>{conversa.titulo || 'Conversa'}</strong>
@@ -1074,6 +1089,8 @@
 						>
 							<Icone nome="trash" tamanho={18} />
 						</button>
+					</div>
+					</DeslizarParaAcao>
 					</div>
 				{/each}
 			</div>

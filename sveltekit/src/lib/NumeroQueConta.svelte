@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
-	// Número de progresso que conta até o valor novo quando ele muda
-	// (TabernaculoNumeroQueConta): a abertura já mostra o valor final, sem
-	// contar desde zero, e com animações reduzidas a troca é na hora. O
-	// leitor de tela ouve só o valor final, nunca os passos da contagem.
-	import { reduzMovimento } from '#lib/movimento.ts';
-
+	// Contador que rola (Felipe, 01/01/2027): cada dígito do número
+	// (dias lidos, capítulos lidos, porcentagem quando houver) rola
+	// numa coluna 0 a 9 até o valor novo, em 300 ms. A abertura já
+	// mostra o valor final, sem rolar desde zero, e com animações
+	// reduzidas a troca é na hora. O leitor de tela ouve só o valor
+	// final, nunca os passos da rolagem.
 	let {
 		valor,
 		formato
@@ -14,36 +13,56 @@
 		formato?: (valor: number) => string;
 	} = $props();
 
-	let mostrado = $state(untrack(() => valor));
-	let anterior = untrack(() => valor);
-	let quadro = 0;
-
-	const texto = (n: number) => (formato ? formato(n) : String(n));
-
-	$effect(() => {
-		const destino = valor;
-		if (destino === anterior) {
-			mostrado = destino;
-			return;
-		}
-		const de = anterior;
-		anterior = destino;
-		cancelAnimationFrame(quadro);
-		if (reduzMovimento()) {
-			mostrado = destino;
-			return;
-		}
-		const inicio = performance.now();
-		const passo = (agora: number) => {
-			const t = Math.min(1, (agora - inicio) / 300);
-			const curva = 1 - Math.pow(1 - t, 3);
-			mostrado = Math.round(de + (destino - de) * curva);
-			if (t < 1) quadro = requestAnimationFrame(passo);
-		};
-		quadro = requestAnimationFrame(passo);
-	});
-
-	$effect(() => () => cancelAnimationFrame(quadro));
+	const texto = $derived(formato ? formato(valor) : String(valor));
+	const caracteres = $derived([...texto]);
 </script>
 
-<span aria-label={texto(valor)}><span aria-hidden="true">{texto(mostrado)}</span></span>
+<span class="contador" aria-label={texto}>
+	<span class="visual" aria-hidden="true">
+		{#each caracteres as caractere, indice (indice)}
+			{#if /\d/.test(caractere)}
+				<span class="digito">
+					<span class="coluna" style="transform: translateY(-{caractere}em)">
+						{#each [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as numero (numero)}
+							<span>{numero}</span>
+						{/each}
+					</span>
+				</span>
+			{:else}
+				<span>{caractere === ' ' ? ' ' : caractere}</span>
+			{/if}
+		{/each}
+	</span>
+</span>
+
+<style>
+	.contador {
+		font-variant-numeric: tabular-nums;
+	}
+	.visual {
+		display: inline-flex;
+		align-items: baseline;
+		white-space: pre;
+	}
+	.digito {
+		display: inline-block;
+		height: 1em;
+		overflow: hidden;
+		line-height: 1;
+		vertical-align: baseline;
+	}
+	.coluna {
+		display: flex;
+		flex-direction: column;
+		transition: transform 300ms cubic-bezier(0.33, 1, 0.68, 1);
+	}
+	.coluna > span {
+		height: 1em;
+		line-height: 1;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.coluna {
+			transition: none;
+		}
+	}
+</style>

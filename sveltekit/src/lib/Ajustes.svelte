@@ -26,6 +26,7 @@
 		type ModoDaAbertura
 	} from '#lib/abertura.ts';
 	import { contaConfigurada, ehConvidado, lerRecursos, observarUsuario } from '#lib/conta.ts';
+	import { reduzMovimento } from '#lib/movimento.ts';
 	import { conversasForaDoMenu, definirConversasForaDoMenu } from '#lib/estado.ts';
 
 	type ModoDoTema = 'sistema' | 'claro' | 'escuro';
@@ -108,20 +109,40 @@
 		folha?.showModal();
 	}
 
-	function escolherTema(modo: ModoDoTema) {
+	function escolherTema(modo: ModoDoTema, evento?: MouseEvent) {
 		tema = modo;
 		const raiz = document.documentElement;
-		raiz.dataset.modoTema = modo;
-		raiz.dataset.theme =
+		const resolvido =
 			modo === 'sistema'
 				? window.matchMedia('(prefers-color-scheme: light)').matches
 					? 'claro'
 					: 'escuro'
 				: modo;
-		localStorage.setItem('tabernaculo-tema', modo);
-		document
-			.querySelector('meta[name="theme-color"]')
-			?.setAttribute('content', raiz.dataset.theme === 'claro' ? '#F7F1E3' : '#2E1B10');
+		const aplicar = () => {
+			raiz.dataset.modoTema = modo;
+			raiz.dataset.theme = resolvido;
+			localStorage.setItem('tabernaculo-tema', modo);
+			document
+				.querySelector('meta[name="theme-color"]')
+				?.setAttribute('content', resolvido === 'claro' ? '#F7F1E3' : '#2E1B10');
+		};
+		// Tema que escorre (Felipe, 01/01/2027): o tema novo se espalha
+		// em círculo a partir do botão tocado, em 300 ms. Sem suporte ou
+		// com movimento reduzido, troca na hora, como antes.
+		const comTransicao = document as Document & {
+			startViewTransition?: (troca: () => void) => { finished: Promise<void> };
+		};
+		if (!evento || resolvido === raiz.dataset.theme || reduzMovimento() || !comTransicao.startViewTransition) {
+			aplicar();
+			return;
+		}
+		const caixa = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+		raiz.style.setProperty('--tema-x', `${caixa.left + caixa.width / 2}px`);
+		raiz.style.setProperty('--tema-y', `${caixa.top + caixa.height / 2}px`);
+		raiz.classList.add('tema-escorrendo');
+		comTransicao
+			.startViewTransition(aplicar)
+			.finished.finally(() => raiz.classList.remove('tema-escorrendo'));
 	}
 
 	// Como o tema, a abertura é escolha do aparelho, fora das
@@ -191,9 +212,9 @@
 
 	<h2 class="folha-titulo">Aparência</h2>
 	<div class="modos">
-		<button class="chip" type="button" aria-pressed={tema === 'sistema'} onclick={() => escolherTema('sistema')}>Automático</button>
-		<button class="chip" type="button" aria-pressed={tema === 'claro'} onclick={() => escolherTema('claro')}>Claro</button>
-		<button class="chip" type="button" aria-pressed={tema === 'escuro'} onclick={() => escolherTema('escuro')}>Escuro</button>
+		<button class="chip" type="button" aria-pressed={tema === 'sistema'} onclick={(evento) => escolherTema('sistema', evento)}>Automático</button>
+		<button class="chip" type="button" aria-pressed={tema === 'claro'} onclick={(evento) => escolherTema('claro', evento)}>Claro</button>
+		<button class="chip" type="button" aria-pressed={tema === 'escuro'} onclick={(evento) => escolherTema('escuro', evento)}>Escuro</button>
 	</div>
 
 	<h2 class="folha-titulo">Animação de abertura</h2>

@@ -2,15 +2,15 @@
 	import { untrack } from 'svelte';
 	// O ícone do botão de marcar como lido (marca_de_lido.dart): círculo
 	// vazio enquanto falta ler, círculo com check depois. Ao marcar, o
-	// metal enche o círculo a partir do centro e se desfaz deixando o
-	// check, em 350 ms. Só o gesto de marcar anima: o que já abre lido
+	// check se desenha traço a traço dentro do círculo, em 300 ms
+	// (Felipe, 01/01/2027). Só o gesto de marcar anima: o que já abre lido
 	// aparece pronto, e desmarcar troca na hora.
 	import Icone from '#lib/Icone.svelte';
 	import { reduzMovimento } from '#lib/movimento.ts';
 
 	let { lido, tamanho = 14 }: { lido: boolean; tamanho?: number } = $props();
 
-	let fase = $state<'pronto' | 'enchendo' | 'desfazendo'>('pronto');
+	let fase = $state<'pronto' | 'desenhando'>('pronto');
 	let anterior = untrack(() => lido);
 	let relogios: ReturnType<typeof setTimeout>[] = [];
 
@@ -25,9 +25,8 @@
 			fase = 'pronto';
 			return;
 		}
-		fase = 'enchendo';
-		relogios.push(setTimeout(() => (fase = 'desfazendo'), 175));
-		relogios.push(setTimeout(() => (fase = 'pronto'), 350));
+		fase = 'desenhando';
+		relogios.push(setTimeout(() => (fase = 'pronto'), 300));
 	});
 
 	$effect(() => () => {
@@ -36,11 +35,13 @@
 </script>
 
 <span class="marca" style="width: {tamanho}px; height: {tamanho}px" aria-hidden="true">
-	<Icone nome={lido && fase !== 'enchendo' ? 'circleCheck' : 'circle'} {tamanho} />
-	{#if fase !== 'pronto'}
-		<span class={{ enche: true, desfazendo: fase === 'desfazendo' }}>
-			<Icone nome="solidCircle" {tamanho} />
-		</span>
+	{#if fase === 'desenhando'}
+		<svg class="desenha" width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<circle class="traco-circulo" cx="12" cy="12" r="9" />
+			<path class="traco-check" d="M8 12.5 L11 15.5 L16 9" />
+		</svg>
+	{:else}
+		<Icone nome={lido ? 'circleCheck' : 'circle'} {tamanho} />
 	{/if}
 </span>
 
@@ -54,33 +55,36 @@
 	.marca :global(svg) {
 		grid-area: 1 / 1;
 	}
-	.enche {
+	.desenha {
 		grid-area: 1 / 1;
-		display: grid;
-		place-items: center;
-		animation: encher 175ms cubic-bezier(0.33, 1, 0.68, 1) both;
 	}
-	.enche.desfazendo {
-		animation: desfazer 175ms cubic-bezier(0.33, 1, 0.68, 1) both;
+	.desenha circle,
+	.desenha path {
+		stroke: var(--metal-claro);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
-	@keyframes encher {
-		from {
-			opacity: 1;
-			transform: scale(0);
-		}
+	.traco-circulo {
+		stroke-dasharray: 57;
+		stroke-dashoffset: 57;
+		animation: desenhar 300ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+	}
+	.traco-check {
+		stroke-dasharray: 12;
+		stroke-dashoffset: 12;
+		animation: desenhar 180ms cubic-bezier(0.33, 1, 0.68, 1) 120ms forwards;
+	}
+	@keyframes desenhar {
 		to {
-			opacity: 1;
-			transform: scale(1);
+			stroke-dashoffset: 0;
 		}
 	}
-	@keyframes desfazer {
-		from {
-			opacity: 1;
-			transform: scale(1);
-		}
-		to {
-			opacity: 0;
-			transform: scale(1);
+	@media (prefers-reduced-motion: reduce) {
+		.traco-circulo,
+		.traco-check {
+			animation: none;
+			stroke-dashoffset: 0;
 		}
 	}
 </style>
