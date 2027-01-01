@@ -135,7 +135,7 @@
 		} catch {
 			// O aviso aparece atrás de um diálogo modal: a folha sai antes.
 			aberto = false;
-			mostrarErro('Não foi possível copiar');
+			mostrarErro('Não foi possível copiar. Selecione o texto e copie na mão.');
 		}
 	}
 
@@ -162,7 +162,7 @@
 		} catch (erro) {
 			if (erro instanceof Error && erro.name === 'AbortError') return;
 			aberto = false;
-			mostrarErro('Não foi possível compartilhar');
+			mostrarErro('Não foi possível compartilhar. Copie o texto e envie pelo aplicativo que quiser.');
 		}
 	}
 

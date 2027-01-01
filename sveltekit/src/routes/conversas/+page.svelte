@@ -1261,7 +1261,7 @@
 							class="enviar"
 							type={respondendo ? 'button' : 'submit'}
 							disabled={!respondendo && !pergunta.trim()}
-							title={respondendo ? 'Parar resposta' : 'Enviar'}
+							title={!respondendo && !pergunta.trim() ? 'Escreva a pergunta para enviar' : respondendo ? 'Parar resposta' : 'Enviar'}
 							aria-label={respondendo ? 'Parar resposta' : 'Enviar'}
 							onclick={() => {
 								if (respondendo) interromper();
@@ -1324,7 +1324,7 @@
 		<button
 			class="botao botao-primario"
 			type="button"
-			disabled={!denunciaMotivo}
+			disabled={!denunciaMotivo} title={!denunciaMotivo ? 'Escolha o motivo para enviar a denúncia' : undefined}
 			onclick={enviarDenuncia}
 		>
 			Enviar denúncia

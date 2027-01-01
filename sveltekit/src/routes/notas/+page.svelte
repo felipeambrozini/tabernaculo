@@ -531,7 +531,7 @@
 				<section class="vazio" in:troca>
 					<span class="vazio-icone"><Icone nome={busca ? 'magnifyingGlassMinus' : 'bookmark'} tamanho={44} /></span>
 					<h2>{busca ? 'Nada encontrado' : 'Nenhum favorito'}</h2>
-					{#if !busca}<p>{dicas[origem].favorito}</p>{/if}
+					{#if busca}<p>Confira a escrita ou apague a busca para ver todos os favoritos.</p>{:else}<p>{dicas[origem].favorito}</p>{/if}
 				</section>
 			{/if}
 		{:else if totalNotas}
@@ -547,7 +547,7 @@
 			<section class="vazio" in:troca>
 				<span class="vazio-icone"><Icone nome={busca ? 'magnifyingGlassMinus' : 'penToSquare'} tamanho={44} /></span>
 				<h2>{busca ? 'Nada encontrado' : 'Nenhuma anotação'}</h2>
-				{#if !busca}<p>{dicas[origem].nota}</p>{/if}
+				{#if busca}<p>Confira a escrita ou apague a busca para ver todas as anotações.</p>{:else}<p>{dicas[origem].nota}</p>{/if}
 			</section>
 		{/if}
 	</div>

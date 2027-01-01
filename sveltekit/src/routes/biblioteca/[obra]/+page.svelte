@@ -403,7 +403,7 @@
 						<button class="botao-quieto" type="button" onclick={apagarAudio}>Apagar</button>
 					</div>
 				{:else}
-					<button class="botao-quieto" type="button" disabled={audioExiste !== true} onclick={baixarObra}>
+					<button class="botao-quieto" type="button" disabled={audioExiste !== true} title={audioExiste === false ? 'Esta obra ainda não tem áudio para baixar' : 'Conferindo o áudio, aguarde'} onclick={baixarObra}>
 						<Icone nome="download" tamanho={16} />
 						{baixados > 0 ? `Continuar o download (${baixados} de ${totalAudio})` : 'Baixar o áudio'}{estimativa ? ` · ${estimativa}` : ''}
 					</button>
@@ -509,7 +509,7 @@
 				</p>
 			{/if}
 		{:else if filtrando}
-			<p class="sem-resultado" aria-live="polite">Nenhum capítulo com esses filtros</p>
+			<p class="sem-resultado" aria-live="polite">Nenhum capítulo com esses filtros. Toque em Limpar filtros ou apague a busca para ver todos.</p>
 		{/if}
 	</div>
 {/if}

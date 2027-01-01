@@ -372,7 +372,7 @@
 			if (resultado === 'copiado') mostrarAviso('Texto copiado');
 		} catch (erro) {
 			if (erro instanceof Error && erro.name === 'AbortError') return;
-			mostrarErro('Não foi possível compartilhar');
+			mostrarErro('Não foi possível compartilhar. Copie o texto e envie pelo aplicativo que quiser.');
 		}
 	}
 

@@ -424,6 +424,9 @@ h3 {
 	background: var(--metal);
 	border-color: var(--metal);
 	color: var(--sobre-botao);
+	/* Seleção além da cor: negrito e anel interno. */
+	font-weight: 700;
+	box-shadow: inset 0 0 0 2px var(--sobre-botao);
 }
 
 /* Campo do tema: preenchido com o cartão, raio 12, borda na cor de apoio. */
