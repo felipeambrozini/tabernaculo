@@ -157,31 +157,57 @@
 				background: #f7f1e3;
 				color: #7a5c12;
 			}
-			/* Cena inteira sempre (Felipe, 01/01/2027: os vídeos
-			   estavam cortados): a mídia é 9:16 e o celular em pé é
-			   mais alto, perto de 9:19,5, então cover cortava uns
-			   18% das laterais, colunas e pontas do nome. Contain
-			   mostra o quadro todo em qualquer proporção, e o que
-			   sobra em cima e embaixo, ou nas laterais em tela larga,
-			   é o fundo desfocado abaixo, sem banda dura. */
+			/* Tela cheia como na versão de site, sem faixa de cor
+			   sólida (Felipe, 01/01/2027). A mídia é 9:16 e o
+			   celular em pé é mais alto, perto de 9:19,5: cover
+			   puro cortava uns 18% das laterais, colunas e pontas
+			   do nome, e contain puro deixava faixa chapada em
+			   cima e embaixo. Meio-termo: contain ampliado 12% em
+			   retrato, que só corta couro das laterais (a cena
+			   essencial vai de uns 7% a 93% da largura, colunas e
+			   nome inteiros), e o que ainda sobra é o fundo
+			   desfocado abaixo, com as bordas da mídia esmaecendo
+			   nele, sem emenda dura nem cor chapada. */
+			#carregando { overflow: hidden; }
 			#carregando img,
 			#carregando video {
 				position: relative;
+				z-index: 1;
 				width: 100%;
 				height: 100%;
 				object-fit: contain;
 				object-position: center;
 			}
-			/* Fundo desfocado do próprio quadro final: o que sobra ao
-			   redor da cena vira a textura do pergaminho/couro, sem
-			   faixa de cor chapada com borda dura. */
+			@media (orientation: portrait) {
+				#carregando img,
+				#carregando video {
+					transform: scale(1.12);
+					-webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+					mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+				}
+			}
+			@media (orientation: landscape) {
+				#carregando img,
+				#carregando video {
+					-webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+					mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+				}
+			}
+			/* Fundo desfocado do próprio quadro final preenchendo a
+			   tela inteira atrás da cena: ampliado e com a textura
+			   do couro/pergaminho visível, para o que sobra ao
+			   redor nunca virar faixa de cor sólida. A cor chapada
+			   do #carregando fica só de reserva atrás dele, se o
+			   poster não carregar. */
 			#carregando::before {
 				content: '';
 				position: absolute;
-				inset: -40px;
+				z-index: 0;
+				inset: -60px;
 				background-size: cover;
 				background-position: center;
-				filter: blur(40px) brightness(0.92);
+				filter: blur(24px) brightness(1.02) saturate(1.15);
+				transform: scale(1.35);
 			}
 			#carregando { background-image: none; }
 			:root:not([data-theme='claro']) #carregando::before {

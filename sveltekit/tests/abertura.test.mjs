@@ -137,13 +137,22 @@ test('GIF de 1,5s roda uma vez só e sai para a Hoje com esqueleto', () => {
 	assert.match(layout, /if \(jaSaiu\) return;/);
 });
 
-test('abertura mostra a cena inteira, sem cover cortando as laterais', () => {
+test('abertura em tela cheia sem faixa sólida, sem cover cortando a cena', () => {
 	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
-	// Mídia 9:16 em celular ~9:19,5: cover cortava colunas e nome.
+	// Mídia 9:16 em celular ~9:19,5: cover cortava colunas e nome,
+	// contain puro deixava faixa chapada (Felipe, 01/01/2027).
 	assert.match(html, /#carregando img,\s*#carregando video \{[^}]*object-fit: contain;/);
 	assert.doesNotMatch(html, /#carregando (?:img|video)[^{]*\{[^}]*object-fit: cover;/);
-	// O que sobra ao redor é o fundo desfocado do quadro final.
-	assert.match(html, /#carregando::before \{[^}]*filter: blur\(40px\)/);
+	// Em retrato amplia 12%: só corta couro das laterais, a cena
+	// essencial (7% a 93% da largura) fica inteira, e as bordas
+	// esmaecem no fundo, sem emenda dura.
+	assert.match(html, /@media \(orientation: portrait\) \{[\s\S]*?transform: scale\(1\.12\);/);
+	assert.match(html, /mask-image: linear-gradient\(to bottom, transparent/);
+	// O que sobra ao redor é o poster desfocado preenchendo a tela
+	// inteira atrás da cena, nunca a cor chapada do #carregando.
+	assert.match(html, /#carregando::before \{[^}]*background-size: cover;[^}]*filter: blur\(24px\)/);
+	assert.match(html, /#carregando::before \{[^}]*z-index: 0;/);
+	assert.match(html, /#carregando img,\s*#carregando video \{[^}]*z-index: 1;/);
 });
 
 test('depois da abertura volta para a última aba, primeira do dia vai para Hoje', () => {
