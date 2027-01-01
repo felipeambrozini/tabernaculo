@@ -21,7 +21,7 @@
 		"preparar": "node scripts/preparar-dados.mjs"
 	},
 	"type": "module",
-	"version": "1.68.19",
+	"version": "1.68.20",
 	"imports": {
 		"#lib": "./src/lib/index.ts",
 		"#lib/*": "./src/lib/*"

@@ -125,12 +125,10 @@
 		await atualizarContagens();
 	}
 
-	async function cacheDeTextos(): Promise<Cache> {
-		const chaves = await caches.keys();
-		const doServico = chaves.find(
-			(chave) => chave.startsWith('tabernaculo-') && chave !== 'tabernaculo-audios'
-		);
-		return caches.open(doServico ?? 'tabernaculo-textos');
+	// O único cache de textos que o service worker não apaga ao
+	// atualizar o app: os outros tabernaculo-* são do build.
+	function cacheDeTextos(): Promise<Cache> {
+		return caches.open('tabernaculo-textos');
 	}
 
 	async function atualizarContagens() {
@@ -342,7 +340,7 @@ onclick={instalarComoApp}
 				<span class="linha-texto">
 					<span class="linha-titulo">Bíblia, introduções e devocionais</span>
 					<span class="linha-sub">
-						{baseGuardada ? 'Guardados neste navegador' : 'Baixam sozinhos quando há internet'}
+						{baseGuardada ? 'Guardados neste navegador' : 'Ficam guardados depois de abertos'}
 					</span>
 				</span>
 			</div>

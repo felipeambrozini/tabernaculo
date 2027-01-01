@@ -33,9 +33,9 @@
 	<p>
 		Este aplicativo não tem anúncio e não vende nem compartilha dados com
 		terceiros para fins de publicidade. Também não usa Analytics nem
-		serviço de terceiros de monitoramento: os únicos relatórios que saem
-		do aplicativo são os de erro e as denúncias descritos abaixo. Os de
-		erro não levam nada do que você digita; a denúncia leva a pergunta, a
+		serviço de terceiros de monitoramento, e não registra páginas
+		visitadas, tempo de uso nem toques. O único relatório que sai do
+		aplicativo é a denúncia de resposta do chat, que leva a pergunta, a
 		resposta e o detalhe que você enviar. O que segue é a lista completa
 		do que é guardado, onde e por quê.
 	</p>
@@ -52,7 +52,6 @@
 		{/if}
 		<a href="#voz">Leitura em voz alta</a>
 		<a href="#app-genuino">Verificação de app genuíno</a>
-		<a href="#erros">Relatórios de erro</a>
 		<a href="#onde-e-quanto">Onde os dados ficam e por quanto tempo</a>
 		<a href="#apagar">Apagar seus dados</a>
 		<a href="#direitos">Seus direitos</a>
@@ -198,20 +197,6 @@
 		</p>
 	</section>
 
-	<section class="secao" id="erros">
-		<h3>Relatórios de erro</h3>
-		<p>
-			Quando o aplicativo aberto no navegador, na versão publicada,
-			encontra uma falha, ele pode enviar um relatório técnico para o
-			Firebase: a mensagem do erro, a pilha, o arquivo e a linha, o caminho
-			da página, a versão do aplicativo e a plataforma. Não vão o texto que
-			você digitou, o histórico de conversa, o e-mail nem o identificador
-			da conta; a URL é reduzida ao caminho, sem parâmetros. Os relatórios
-			iguais são agrupados e usados só para encontrar e corrigir falhas.
-			Não há registro de páginas visitadas, de tempo de uso nem de toques.
-		</p>
-	</section>
-
 	<section class="secao" id="onde-e-quanto">
 		<h3>Onde os dados ficam e por quanto tempo</h3>
 		<p>
@@ -221,11 +206,11 @@
 			dados da conta ficam guardados enquanto a conta existir no
 			aplicativo e saem quando você apaga a cópia da nuvem. Ninguém além de
 			você tem acesso a eles, a não ser o progresso que você mesmo
-			compartilha num plano. Os relatórios de erro e as denúncias ficam no
-			mesmo projeto e são lidos só pelo mantenedor, para corrigir falhas e
-			conteúdo. Cada relatório de erro é apagado automaticamente 90 dias
-			depois da última vez que a falha aconteceu; a denúncia é apagada
-			depois de revisada.
+			compartilha num plano. As denúncias ficam no mesmo projeto, são lidas
+			só pelo mantenedor, para corrigir o conteúdo, e são apagadas depois
+			de revisadas. Os relatórios de erro que versões antigas do aplicativo
+			enviaram são apagados automaticamente 90 dias depois da última vez
+			que a falha aconteceu.
 		</p>
 	</section>
 
