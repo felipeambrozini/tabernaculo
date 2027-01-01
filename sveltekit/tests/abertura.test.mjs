@@ -137,6 +137,15 @@ test('GIF de 1,5s roda uma vez só e sai para a Hoje com esqueleto', () => {
 	assert.match(layout, /if \(jaSaiu\) return;/);
 });
 
+test('abertura mostra a cena inteira, sem cover cortando as laterais', () => {
+	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+	// Mídia 9:16 em celular ~9:19,5: cover cortava colunas e nome.
+	assert.match(html, /#carregando img,\s*#carregando video \{[^}]*object-fit: contain;/);
+	assert.doesNotMatch(html, /#carregando (?:img|video)[^{]*\{[^}]*object-fit: cover;/);
+	// O que sobra ao redor é o fundo desfocado do quadro final.
+	assert.match(html, /#carregando::before \{[^}]*filter: blur\(40px\)/);
+});
+
 test('depois da abertura volta para a última aba, primeira do dia vai para Hoje', () => {
 	assert.equal(destinoDepoisDaAbertura(false, '/biblioteca', '/hoje'), '/biblioteca');
 	assert.equal(destinoDepoisDaAbertura(false, '/hoje', '/hoje'), null);
