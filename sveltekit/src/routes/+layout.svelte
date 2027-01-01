@@ -93,8 +93,8 @@
 		// sai antes de dar para ver (Felipe, 01/01/2027).
 		const gif = abertura.querySelector('img');
 		if (espera > 0 && gif && !gif.complete) {
-			gif.addEventListener('load', () => (relogio = setTimeout(sair, 1500)), { once: true });
-			relogio = setTimeout(sair, 4000);
+			gif.addEventListener('load', () => (relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500)), { once: true });
+			relogio = setTimeout(sair, 14000);
 		} else if (espera > 0) {
 			relogio = setTimeout(sair, espera);
 		} else {
