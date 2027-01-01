@@ -51,3 +51,13 @@ test('sair da tela para o áudio do devocional e da biblioteca', () => {
 	assert.match(voz, /estado\.chave\.startsWith\('biblioteca\/'\)/);
 	assert.match(layout, /pararVozAoSairDaLeitura\(de,/);
 });
+
+test('devocional desce para o cartão e depois para a primeira linha', () => {
+	assert.match(lib, /etapas/);
+	assert.match(devocional, /data-cartao-do-audio/);
+	assert.match(devocional, /querySelector\('p, h3'\)/);
+});
+
+test('biblioteca desce para a primeira linha do livro', () => {
+	assert.match(biblioteca, /article\.capitulo \.texto p/);
+});

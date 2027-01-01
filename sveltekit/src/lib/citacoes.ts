@@ -7,6 +7,13 @@
 // da busca por título, porque nas introduções ele nomeia o prédio.
 import { base } from '#lib/base.ts';
 import { catalogo, obraParaAbrir } from '#lib/dados.ts';
+import titulosCitadosJson from './gerado/titulos-sermoes-citados.json';
+
+// Títulos exatos dos sermões citados nas introduções, gerados do
+// quoteSource de cada introdução (preparar-dados.mjs): é o que garante
+// o título inteiro sublinhado mesmo quando ele tem vírgula dentro,
+// como "Cristo, o vencedor de Satanás".
+const titulosCitados = titulosCitadosJson as Record<string, string>;
 
 export type TrechoComCitacao = { texto: string; href?: string; rotulo?: string };
 
@@ -60,6 +67,70 @@ function escapar(texto: string): string {
 	return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Como a frase retoma depois do título citado: "Sermão 17: José
+// atacado pelos arqueiros, falei das flechas...". O segmento depois
+// da vírgula que começa assim é a frase, não o título; o que começa
+// com artigo, "ou" ou substantivo é o título continuando, como em
+// "Cristo, o vencedor de Satanás, tomei a promessa...".
+const retomadas = new Set([
+	'e',
+	'eu',
+	'porque',
+	'pois',
+	'mas',
+	'sobre',
+	'que',
+	'então',
+	'depois',
+	'ali',
+	'sempre',
+	'disse',
+	'confesso',
+	'creio',
+	'vi',
+	'quis',
+	'segui',
+	'lembrando'
+]);
+
+function retomaFrase(segmento: string): boolean {
+	const primeira = segmento.trim().toLowerCase().split(/[\s,;:]+/)[0] ?? '';
+	if (!primeira || primeira.startsWith('"') || primeira.startsWith('(')) return true;
+	if (retomadas.has(primeira)) return true;
+	// Verbo na primeira pessoa ("tomei", "falei", "preguei") encerra o
+	// título; "rei" e "lei" são substantivo, não verbo.
+	if (primeira === 'rei' || primeira === 'lei') return false;
+	return /(ei|amos)$/.test(primeira);
+}
+
+/**
+ * Onde termina o título depois de "Sermão N: ", para sermão sem título
+ * exato conhecido. Vírgula, ponto e vírgula e dois-pontos dentro do
+ * título não cortam o link; quem corta é a frase retomando. Ponto
+ * final encerra sem entrar, "?" e "!" fazem parte do título.
+ */
+function fimDoTitulo(paragrafo: string, inicio: number): number {
+	let i = inicio;
+	while (i < paragrafo.length) {
+		const c = paragrafo[i];
+		if (c === '"' || c === '(') return i;
+		if (c === '.' && /\d/.test(paragrafo[i - 1] ?? '') && /\d/.test(paragrafo[i + 1] ?? '')) {
+			i++;
+			continue;
+		}
+		if (c === '.') return i;
+		if (c === '?' || c === '!') return i + 1;
+		if (c === ',' || c === ';' || c === ':') {
+			const resto = paragrafo.slice(i + 1);
+			const proxima = resto.search(/[,;:."?!()]/);
+			const segmento = proxima === -1 ? resto : resto.slice(0, proxima);
+			if (retomaFrase(segmento)) return i;
+		}
+		i++;
+	}
+	return i;
+}
+
 /**
  * O parágrafo partido em trechos, com href nos que citam obra ou
  * sermão. [recursosExtras] libera os púlpitos em inglês.
@@ -69,18 +140,28 @@ export function trechosComCitacoes(
 	recursosExtras: boolean
 ): TrechoComCitacao[] {
 	const citacoes: Citacao[] = [];
-	// "Sermão 1595: O vale da sombra da morte": o título inteiro entra
-	// no link, até a vírgula ou o ponto que retoma a frase.
-	for (const achado of paragrafo.matchAll(/Sermão (\d+)(?:-(\d+))?(?:: [^.,;!?()"]+)?/g)) {
-		const destino = capituloDoSermaoCitado(Number(achado[1]));
+	// "Sermão 1326: Cristo, o vencedor de Satanás, tomei...": o título
+	// inteiro entra no link, com a vírgula de dentro dele. Título exato
+	// conhecido casa direto; sem ele, o título vai até a frase retomar.
+	for (const achado of paragrafo.matchAll(/Sermão (\d+(?:-\d+)?)/g)) {
+		const destino = capituloDoSermaoCitado(Number(achado[1].split('-')[0]));
 		if (!destino) continue;
 		const obra = obraParaAbrir(destino.obra);
 		if (!obra || (obra.ingles && !recursosExtras)) continue;
+		let fim = achado.index + achado[0].length;
+		if (paragrafo.startsWith(': ', fim)) {
+			const inicioDoTitulo = fim + 2;
+			const exato = titulosCitados[achado[1]];
+			fim =
+				exato && paragrafo.startsWith(exato, inicioDoTitulo)
+					? inicioDoTitulo + exato.length
+					: fimDoTitulo(paragrafo, inicioDoTitulo);
+		}
 		citacoes.push({
 			inicio: achado.index,
-			fim: achado.index + achado[0].length,
+			fim,
 			href: `${base}/consultar/${destino.obra}/${destino.capitulo}`,
-			rotulo: `Abrir o ${achado[0]} na Biblioteca`
+			rotulo: `Abrir o ${paragrafo.slice(achado.index, fim)} na Biblioteca`
 		});
 	}
 	const obras = catalogo

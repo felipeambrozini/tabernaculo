@@ -104,6 +104,17 @@ for (const [posicao, slug] of ORDEM_CANON.entries()) {
 	});
 }
 await copiar(path.join(assets, 'biblia', 'introducoes'), path.join(dados, 'biblia', 'introducoes'));
+// Títulos exatos dos sermões citados nas introduções, do quoteSource de
+// cada uma: a citação no texto sublinha o título inteiro, mesmo com
+// vírgula dentro dele ("Cristo, o vencedor de Satanás").
+const titulosSermoesCitados = {};
+for (const slug of ORDEM_CANON) {
+	const introducao = JSON.parse(
+		await readFile(path.join(assets, 'biblia', 'introducoes', `${slug}.json`), 'utf8')
+	);
+	const fonte = introducao.quoteSource?.match(/^Sermão (\d+(?:-\d+)?): (.+)$/);
+	if (fonte) titulosSermoesCitados[fonte[1]] = fonte[2];
+}
 await copiar(path.join(assets, 'biblia', 'comentarios'), path.join(dados, 'biblia', 'comentarios'));
 await copiar(path.join(assets, 'biblia', 'falas_divinas'), path.join(dados, 'biblia', 'falas_divinas'));
 // Tempos de cada versículo no áudio do capítulo, para o mini player.
@@ -341,13 +352,18 @@ const personas = [
 ];
 await writeFile(path.join(dados, 'personas.json'), JSON.stringify(personas));
 
-// Versão do app, do package.json, para o rodapé do Perfil.
-const { version: versao } = JSON.parse(await readFile(path.join(app, 'package.json'), 'utf8'));
+// Versão do app, do pubspec, para o rodapé do Perfil.
+const pubspec = await readFile(path.join(repo, 'pubspec.yaml'), 'utf8');
+const versao = pubspec.match(/^version:\s*(\S+)/m)?.[1] ?? '';
 await writeFile(path.join(gerado, 'versao.json'), JSON.stringify({ versao }));
 
 await writeFile(path.join(gerado, 'canon.json'), JSON.stringify(canon));
 await writeFile(path.join(gerado, 'catalogo.json'), JSON.stringify(catalogo));
 await writeFile(path.join(gerado, 'catalogo-extras.json'), JSON.stringify(catalogoExtras));
+await writeFile(
+	path.join(gerado, 'titulos-sermoes-citados.json'),
+	JSON.stringify(titulosSermoesCitados)
+);
 
 const mb = ((await tamanho(dados)) / 1024 / 1024).toFixed(1);
 console.log(

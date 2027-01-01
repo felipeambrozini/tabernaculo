@@ -80,6 +80,20 @@
 			],
 			texto: (audio) =>
 				document.querySelector(`[data-texto-do-audio="${CSS.escape(audio)}"]`),
+			// Ao iniciar: desce para o cartão e depois para a
+			// primeira linha do texto (Felipe, 01/01/2027).
+			etapas: (audio) => {
+				const cartao = document.querySelector(
+					`[data-cartao-do-audio="${CSS.escape(audio)}"]`
+				);
+				const texto = document.querySelector(
+					`[data-texto-do-audio="${CSS.escape(audio)}"]`
+				);
+				const primeiraLinha = texto?.querySelector('p, h3') ?? texto;
+				return [cartao, primeiraLinha].filter(
+					(elemento): elemento is Element => !!elemento
+				);
+			},
 			bloqueado: () => acoesAbertas
 		})
 	);
@@ -428,7 +442,7 @@
 	tituloDaPromessa?: string
 )}
 	{let destaque = $derived(destaqueAtual(`devocional_${leitura}`))}
-	<section class="cartao cartao-leitura" aria-label={tituloCartao}>
+	<section class="cartao cartao-leitura" aria-label={tituloCartao} data-cartao-do-audio={caminhoAudio}>
 		<div class="leitura-topo">
 			<Capa classe="capa-leitura" src="{base}/capas/{capa}" />
 			<div class="leitura-cabecalho">
@@ -487,7 +501,7 @@
 {#snippet leituraInterprete(periodo: 'manha' | 'noite')}
 	{#if interprete}
 		{let leitura = $derived(interprete[periodo])}
-		<section class="cartao cartao-leitura" aria-label={leitura.titulo}>
+		<section class="cartao cartao-leitura" aria-label={leitura.titulo} data-cartao-do-audio="devocionais/o_interprete/{periodo}/{chave}.mp3">
 			<div class="leitura-topo">
 				<Capa classe="capa-leitura" src="{base}/capas/capa_o_interprete.webp" />
 				<div class="leitura-cabecalho">

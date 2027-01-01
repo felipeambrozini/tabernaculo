@@ -327,6 +327,10 @@
 				`biblioteca/${data.obra.pasta ?? data.obra.secao}/${slug}/${data.capitulo}.mp3`
 			],
 			texto: () => document.querySelector('article.capitulo .texto'),
+			// Ao iniciar, desce para a primeira linha do livro.
+			inicio: () =>
+				document.querySelector('article.capitulo .texto p') ??
+				document.querySelector('article.capitulo .texto'),
 			bloqueado: () => folhaAberta
 		})
 	);

@@ -14,6 +14,9 @@ export type Acompanhamento = {
 	texto: (chave: string) => Element | null;
 	/** Início do texto para descer ao iniciar; sem ele, usa o texto. */
 	inicio?: (chave: string) => Element | null;
+	/** Descida inicial em etapas (Felipe, 01/01/2027, devocionais):
+	 *  primeiro o cartão, depois a primeira linha, e dali acompanha. */
+	etapas?: (chave: string) => Element[];
 	/** Folha ou diálogo aberto por cima: o acompanhamento espera. */
 	bloqueado?: () => boolean;
 	/** Duração reserva quando o MP3 transmitido não informa a dele. */
@@ -22,6 +25,8 @@ export type Acompanhamento = {
 
 export function acompanharAudio(opcoes: Acompanhamento): () => void {
 	let pausado = false;
+	let descendoAte = 0;
+	const temporizadores: ReturnType<typeof setTimeout>[] = [];
 	let estavaTocando = false;
 	let chaveAcompanhada = '';
 	let quadro = 0;
@@ -64,10 +69,15 @@ export function acompanharAudio(opcoes: Acompanhamento): () => void {
 	// MP3 transmitido) fazia a tela não descer em produção.
 	const passo = () => {
 		const voz = tocandoAqui();
-		if (!voz?.chave || pausado || bloqueado()) {
-			quadro = 0;
+		if (!voz?.chave || pausado || bloqueado() || Date.now() < descendoAte) {
+			if (voz?.chave && !pausado && !bloqueado()) {
+				quadro = requestAnimationFrame(passo);
+			} else {
+				quadro = 0;
+			}
 			return;
 		}
+
 		const duracao =
 			Number.isFinite(voz.duracao) && voz.duracao > 0
 				? voz.duracao
@@ -101,18 +111,32 @@ export function acompanharAudio(opcoes: Acompanhamento): () => void {
 			// dali acompanha. Retomar no meio não volta ao começo: o
 			// acompanhamento já leva à posição do tempo decorrido.
 			if (voz.posicao < 2) {
-				const primeiro = opcoes.inicio?.(voz.chave) ?? opcoes.texto(voz.chave);
-				if (primeiro) {
+				const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				const descerPara = (elemento: Element) => {
 					const destino = Math.max(
 						0,
-						primeiro.getBoundingClientRect().top + window.scrollY - 72
+						elemento.getBoundingClientRect().top + window.scrollY - 72
 					);
-					window.scrollTo({
-						top: destino,
-						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-							? 'auto'
-							: 'smooth'
+					window.scrollTo({ top: destino, behavior: reduz ? 'auto' : 'smooth' });
+				};
+				const etapas = opcoes.etapas?.(voz.chave) ?? [];
+				if (etapas.length > 1 && !reduz) {
+					// Cartão primeiro, primeira linha depois; o
+					// acompanhamento espera a descida terminar.
+					descendoAte = Date.now() + 350 * etapas.length;
+					etapas.forEach((elemento, indice) => {
+						temporizadores.push(
+							setTimeout(() => {
+								if (!pausado) descerPara(elemento);
+							}, 350 * indice)
+						);
 					});
+				} else {
+					const primeiro =
+						etapas[etapas.length - 1] ??
+						opcoes.inicio?.(voz.chave) ??
+						opcoes.texto(voz.chave);
+					if (primeiro) descerPara(primeiro);
 				}
 			}
 		}
@@ -125,6 +149,7 @@ export function acompanharAudio(opcoes: Acompanhamento): () => void {
 	});
 
 	return () => {
+		temporizadores.forEach(clearTimeout);
 		cancelarVoz();
 		window.removeEventListener('wheel', manual);
 		window.removeEventListener('touchstart', comecouToque);
