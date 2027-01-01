@@ -19,9 +19,15 @@ test('rolagem manual pausa o acompanhamento até o próximo play', () => {
 	assert.match(pagina, /addEventListener\('wheel', manual/);
 	assert.match(pagina, /addEventListener\('touchmove', manual/);
 	assert.match(pagina, /acompanhamentoPausado = true/);
-	assert.match(pagina, /tocandoCapitulo && !estavaTocandoCapitulo\) acompanhamentoPausado = false/);
+	assert.match(pagina, /tocandoCapitulo && !estavaTocandoCapitulo\) \{/);
+	assert.match(pagina, /acompanhamentoPausado = false/);
 });
 
 test('movimento reduzido desliga a suavidade da rolagem', () => {
 	assert.match(pagina, /prefers-reduced-motion: reduce/);
+});
+
+test('ao iniciar, a tela desce para o primeiro versículo', () => {
+	assert.match(pagina, /voz\.posicao < 2/);
+	assert.match(pagina, /querySelector\('\.versiculos \.linha'\)/);
 });

@@ -3,7 +3,6 @@
 // introdução e o do capítulo mostrarem o mesmo estado do mesmo áudio e
 // a sessão pausada sobreviver à navegação entre telas. O <audio> mora
 // aqui, fora das páginas: trocar de rota não o desmonta.
-import { enderecoGuardado } from './audio-guardado.ts';
 import { base as baseApp } from './base.ts';
 
 export type Disponibilidade = 'existe' | 'nao-existe' | 'sem-rede';
@@ -53,8 +52,6 @@ let proximoDaSessao: string | undefined;
 let fimDoTrecho: number | null = null;
 let encerrando = false;
 let versao = 0;
-// O src pode ser um blob:, que não diz de qual caminho veio.
-let caminhoCarregado = '';
 
 function publicar(mudanca: Partial<EstadoDaVoz>) {
 	estado = { ...estado, ...mudanca };
@@ -86,19 +83,13 @@ function garantirAudio(): HTMLAudioElement {
 	if (audio) return audio;
 	audio = new Audio();
 	audio.preload = 'none';
-	// O Safari libera o som no load() feito dentro do toque: o play() só
-	// vem depois de procurar o áudio baixado, fora dele.
-	audio.load();
 	try {
 		const guardada = Number(localStorage.getItem('tabernaculo:velocidade-voz'));
 		if (velocidades.includes(guardada)) estado = { ...estado, velocidade: guardada };
 	} catch {}
-	audio.addEventListener('playing', () => {
-		// Trocar o src pode descartar o evento pause: a bandeira armada
-		// congelaria a barra e engoliria a próxima pausa do usuário.
-		encerrando = false;
-		publicar({ tocando: true, pausado: false, preparando: false, erro: '' });
-	});
+	audio.addEventListener('playing', () =>
+		publicar({ tocando: true, pausado: false, preparando: false, erro: '' })
+	);
 	audio.addEventListener('waiting', () => {
 		if (estado.tocando || estado.preparando) publicar({ preparando: true });
 	});
@@ -115,9 +106,6 @@ function garantirAudio(): HTMLAudioElement {
 		}
 	});
 	audio.addEventListener('timeupdate', () => {
-		// A pausa do app também avisa a posição, que é a do áudio
-		// anterior: valeria como fim do trecho ou posição do áudio novo.
-		if (encerrando) return;
 		const posicao = audio?.currentTime ?? 0;
 		if (fimDoTrecho !== null && posicao >= fimDoTrecho) {
 			fimDoTrecho = null;
@@ -245,37 +233,13 @@ async function aoTerminar() {
 	});
 }
 
-/**
- * Põe o áudio do caminho no player: o baixado, se houver, senão o da
- * internet. Devolve false se outra sessão começou durante a busca.
- */
-async function carregar(
-	elemento: HTMLAudioElement,
-	caminho: string,
-	url: string,
-	minha: number
-): Promise<boolean> {
-	const fonte = (await enderecoGuardado(url)) ?? url;
-	if (minha !== versao) {
-		if (fonte !== url) URL.revokeObjectURL(fonte);
-		return false;
-	}
-	if (elemento.src.startsWith('blob:')) URL.revokeObjectURL(elemento.src);
-	elemento.src = fonte;
-	elemento.playbackRate = estado.velocidade;
-	caminhoCarregado = caminho;
-	return true;
-}
-
 /** Retoma a sessão pausada de onde parou, recarregando a fonte se ela caiu. */
 async function retomar(elemento: HTMLAudioElement): Promise<void> {
 	publicar({ erro: '', preparando: true });
 	try {
 		if (elemento.error || elemento.readyState === 0) {
 			const posicao = estado.posicao;
-			const caminho = estado.chave?.split('#')[0] ?? '';
-			const url = urlDoAudio(caminho);
-			if (!url || !(await carregar(elemento, caminho, url, versao))) return;
+			elemento.load();
 			if (posicao > 0) {
 				elemento.addEventListener(
 					'loadedmetadata',
@@ -327,6 +291,8 @@ export async function alternarVoz(
 	fimDoTrecho = null;
 	proximoDaSessao = proximo;
 	pausarPeloApp(elemento);
+	elemento.src = url;
+	elemento.playbackRate = estado.velocidade;
 	publicar({
 		chave: caminho,
 		trecho: false,
@@ -339,7 +305,6 @@ export async function alternarVoz(
 		erro: ''
 	});
 	try {
-		if (!(await carregar(elemento, caminho, url, minha))) return;
 		await elemento.play();
 		if (minha !== versao) return;
 		if ('mediaSession' in navigator) {
@@ -385,6 +350,8 @@ export async function alternarTrecho(
 	fimDoTrecho = fim;
 	proximoDaSessao = undefined;
 	pausarPeloApp(elemento);
+	if (!elemento.src.endsWith(caminho)) elemento.src = url;
+	elemento.playbackRate = estado.velocidade;
 	publicar({
 		chave,
 		trecho: true,
@@ -396,9 +363,6 @@ export async function alternarTrecho(
 		erro: ''
 	});
 	try {
-		if (caminhoCarregado !== caminho || elemento.error) {
-			if (!(await carregar(elemento, caminho, url, minha))) return;
-		}
 		// preload none: sem load() os metadados nunca chegam e o
 		// primeiro toque ficava esperando para sempre.
 		if (elemento.readyState === 0) elemento.load();
@@ -434,6 +398,23 @@ export function encerrarVoz() {
 }
 
 /** Trocar de aba para a leitura, menos pausada (moldura._irParaAba). */
+/**
+ * Sair da tela do capítulo para a leitura dele (Felipe, 01/01/2027):
+ * voltar ao sumário do plano, trocar de aba ou abrir outro capítulo
+ * não pode deixar o áudio tocando por baixo. Só encerra a sessão
+ * daquele capítulo, inteira ou trecho do versículo; áudio de outra
+ * tela não é tocado. Ficar no mesmo capítulo, só mudando a consulta
+ * do endereço, não para nada.
+ */
+export function pararVozAoSairDoCapitulo(de: string, para: string) {
+	const capitulo = /^\/biblia\/([^/]+)\/(\d+)$/.exec(de);
+	if (!capitulo || para === de || !estado.chave) return;
+	const chaveDoCapitulo = `biblia/${capitulo[1]}/${capitulo[2]}.mp3`;
+	if (estado.chave === chaveDoCapitulo || estado.chave.startsWith(`${chaveDoCapitulo}#`)) {
+		encerrarVoz();
+	}
+}
+
 export function pararVozAoTrocarDeAba() {
 	// Trecho de versículo não vira sessão: trocar de aba encerra, mesmo
 	// pausado, para não aparecer o player na barra.

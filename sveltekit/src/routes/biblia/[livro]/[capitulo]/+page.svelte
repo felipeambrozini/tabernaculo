@@ -169,7 +169,29 @@
 			voz.chave === `biblia/${data.livro.slug}/${data.capitulo}.mp3` &&
 			voz.tocando;
 		// Próximo play religa o acompanhamento que a rolagem manual pausou.
-		if (tocandoCapitulo && !estavaTocandoCapitulo) acompanhamentoPausado = false;
+		if (tocandoCapitulo && !estavaTocandoCapitulo) {
+			acompanhamentoPausado = false;
+			// Ao iniciar o áudio do capítulo, a tela desce para a posição
+			// do primeiro versículo e dali acompanha (Felipe, 01/01/2027).
+			// Retomar no meio não volta ao começo: o acompanhamento já
+			// leva à posição do tempo decorrido.
+			if (voz.posicao < 2) {
+				const primeiro = document.querySelector('.versiculos .linha');
+				if (primeiro) {
+					const destino = Math.max(
+						0,
+						primeiro.getBoundingClientRect().top + window.scrollY - 72
+					);
+					rolagemProgramada = destino;
+					window.scrollTo({
+						top: destino,
+						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+							? 'auto'
+							: 'smooth'
+					});
+				}
+			}
+		}
 		estavaTocandoCapitulo = tocandoCapitulo;
 		if (!tocandoCapitulo || acompanhamentoPausado || folhaAberta) {
 			pararQuadroDeRolagem();
