@@ -247,9 +247,24 @@
 				var video = document.getElementById('abertura-video');
 				var claro = document.documentElement.dataset.theme === 'claro';
 				var nome = claro ? 'light' : 'dark';
+				// Primeira do dia: os 10s inteiros; nas outras, 1,5s
+				// (Felipe, 01/01/2027).
+				var hoje = new Date();
+				var dia = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+				var longa = false;
+				try {
+					var modo = localStorage.getItem('tabernaculo-abertura');
+					var primeira = localStorage.getItem('tabernaculo:abertura-dia:v2') !== dia;
+					// Primeira do dia sempre 10s; a escolha de duração
+					// vale para as aberturas seguintes no modo sempre.
+					longa =
+						modo !== 'nunca' &&
+						(primeira || localStorage.getItem('tabernaculo-abertura-duracao') !== 'curta');
+				} catch (erro) {}
+				window.tabernaculoAberturaLonga = longa;
 				video.src = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 					? '/tabernaculo/abertura-' + nome + '-poster.webp'
-					: '/tabernaculo/abertura-' + nome + '.gif';
+					: '/tabernaculo/abertura-' + nome + (longa ? '-longa' : '') + '.gif';
 			})();
 		</script>
 		<script>

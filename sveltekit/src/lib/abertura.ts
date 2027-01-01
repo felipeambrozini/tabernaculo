@@ -49,3 +49,7 @@ export function esperaDaAbertura(
 	if (modo === 'primeira-do-dia' && ultimoDiaVisto === hoje) return 0;
 	return Math.max(0, duracaoDaAberturaCompleta - decorridoMs);
 }
+
+// Duração da abertura (Felipe, 01/01/2027): 10s inteiros ou 1,5s,
+// escolha do aparelho abaixo do modo, na folha de ajustes.
+export const chaveDaDuracaoDaAbertura = 'tabernaculo-abertura-duracao';
