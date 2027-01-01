@@ -43,8 +43,10 @@ test('deslizar para fora da borda fecha o livro e volta à Biblioteca', () => {
 test('voltar do sistema fecha o livro no sumário, sem cair na Hoje', () => {
 	const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
 	const capitulo = ler('../src/routes/biblioteca/[obra]/[capitulo]/+page.svelte');
-	assert.match(capitulo, /beforeNavigate\(\(\{ type, cancel \}\) => \{/);
-	assert.match(capitulo, /if \(type !== 'popstate' \|\| consulta\) return;/);
+	assert.match(capitulo, /beforeNavigate\(\(\{ type, from, cancel \}\) => \{/);
+	// Consulta decide pela URL de origem: no popstate o estado derivado
+	// pode já apontar para o destino, sem o ?consulta=1.
+	assert.match(capitulo, /from\?\.url\.searchParams\.get\('consulta'\) === '1'/);
 	assert.match(capitulo, /goto\(`\$\{base\}\/biblioteca\/\$\{slug\}`, \{ replaceState: true \}\)/);
 });
 

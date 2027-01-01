@@ -15,3 +15,20 @@ test('voltar do sermão citado restaura a rolagem da introdução', async () => 
 	assert.match(introducao, /guardarRolagem/);
 	assert.match(introducao, /alcancavel/);
 });
+
+test('sermão citado abre direto em consulta e volta à introdução', async () => {
+	const citacoes = await readFile(new URL('../src/lib/citacoes.ts', import.meta.url), 'utf8');
+	// Sem o salto do /consultar na pilha do histórico.
+	assert.match(citacoes, /\/biblioteca\/\$\{destino\.obra\}\/\$\{destino\.capitulo\}\?consulta=1/);
+	assert.doesNotMatch(citacoes, /\/consultar\//);
+	const capitulo = await readFile(
+		new URL('../src/routes/biblioteca/[obra]/[capitulo]/+page.svelte', import.meta.url),
+		'utf8'
+	);
+	// Popstate decide pela URL de origem e a seta usa a origem guardada.
+	assert.match(capitulo, /from\?\.url\.searchParams\.get\('consulta'\)/);
+	assert.match(capitulo, /origemDaConsulta/);
+	const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+	// Navegação cancelada não congela a transição de rota.
+	assert.match(layout, /navegacao\.complete\.catch/);
+});

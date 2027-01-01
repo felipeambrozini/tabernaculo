@@ -54,9 +54,17 @@
 			else sessionStorage.removeItem(chaveAberta);
 		} catch {}
 	});
-	function guardarRolagem() {
+	function guardarRolagem(destino = '') {
 		try {
 			sessionStorage.setItem(chaveRolagem, String(window.scrollY));
+			// Origem da consulta: a seta do capítulo aberto volta para
+			// cá mesmo sem tela embaixo na pilha (documento novo, PWA
+			// reaberto), em vez de cair no sumário da obra.
+			const caminho = location.pathname.replace(base, '') || '/';
+			sessionStorage.setItem(
+				'tabernaculo:consulta-origem',
+				JSON.stringify({ origem: `${caminho}${location.search}`, destino })
+			);
 		} catch {}
 	}
 	$effect(() => {
@@ -141,7 +149,7 @@
 		if (obra && capitulo != null && capitulo >= 1) {
 			if (obra.capitulos > 0 && capitulo > obra.capitulos) return null;
 			return {
-				href: `${base}/consultar/${obra.slug}/${capitulo}`,
+				href: `${base}/biblioteca/${obra.slug}/${capitulo}?consulta=1`,
 				rotulo: 'Abrir na Biblioteca',
 				aviso: `Abre ${obra.titulo}, capítulo ${capitulo}, na Biblioteca`
 			};
@@ -211,7 +219,7 @@
 										{#if trecho.href}<a
 												class={{ 'citacao-obra': true, destacada: secao.heading.startsWith('Spurgeon em') }}
 												href={trecho.href}
-												onclick={guardarRolagem}
+												onclick={() => guardarRolagem(trecho.href)}
 												aria-label={trecho.rotulo}>{trecho.texto}</a
 											>{:else}{trecho.texto}{/if}
 									{/each}
@@ -228,7 +236,7 @@
 							<a
 								class="cartao-da-frase clicavel"
 								href={destinoDaFrase.href}
-								onclick={guardarRolagem}
+								onclick={() => guardarRolagem(destinoDaFrase.href)}
 								aria-label={destinoDaFrase.rotulo}
 								title={destinoDaFrase.aviso}
 							>

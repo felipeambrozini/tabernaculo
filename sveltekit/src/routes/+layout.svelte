@@ -258,7 +258,10 @@
 		return new Promise<void>((resolver) => {
 			document.startViewTransition(async () => {
 				resolver();
-				await navegacao.complete;
+				// Navegação cancelada no beforeNavigate rejeita o
+				// complete: sem o catch a transição fica esperando e
+				// a tela congela no retrato da rota anterior.
+				await navegacao.complete.catch(() => {});
 				// A capa do destino recebe o mesmo nome para o voo pousar.
 				if (slugQueVoa) {
 					for (const capa of document.querySelectorAll<HTMLElement>(

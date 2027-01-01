@@ -160,7 +160,10 @@ export function trechosComCitacoes(
 		citacoes.push({
 			inicio: achado.index,
 			fim,
-			href: `${base}/consultar/${destino.obra}/${destino.capitulo}`,
+			// Direto ao capítulo em consulta, sem o salto do /consultar:
+			// o redirect no meio da pilha fazia o voltar cair no sumário
+			// da obra em vez de devolver à introdução aberta.
+			href: `${base}/biblioteca/${destino.obra}/${destino.capitulo}?consulta=1`,
 			rotulo: `Abrir o ${paragrafo.slice(achado.index, fim)} na Biblioteca`
 		});
 	}
