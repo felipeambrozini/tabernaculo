@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+	abaDaRota,
+	destinoDepoisDaAbertura,
 	diaLocal,
 	duracaoDaAberturaCompleta,
 	esperaDaAbertura,
@@ -74,7 +76,7 @@ test('dia local, não UTC: virada do dia no fuso de quem usa', () => {
 
 test('abertura nunca trava: saída de emergência no fim da animação', () => {
 	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
-	assert.match(html, /tabernaculoMontado\) document\.getElementById\('carregando'\)\?\.remove\(\);\s*\}, 6000\);/);
+	assert.match(html, /getElementById\('carregando'\)\?\.remove\(\);[\s\S]*?\}, 6000\);/);
 	// O relógio começa no primeiro quadro pintado, não na navegação:
 	// contar da navegação cortava a abertura antes dos 1,5s do gif.
 	assert.match(html, /requestAnimationFrame\(function \(\) \{\s*window\.tabernaculoAberturaInicio = performance\.now\(\);/);
@@ -105,13 +107,14 @@ test('precache fura o cache HTTP e a geração anterior fica de reserva', () => 
 	assert.match(sw, /caches\.match\(evento\.request\)/);
 });
 
-test('rotas do app sem cache HTTP, assets imutáveis depois vencem', () => {
+test('rotas dos dois apps sem cache HTTP, assets imutáveis depois vencem', () => {
 	const firebase = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8'));
 	const regras = firebase.hosting.headers;
 	const indice = (fonte) => regras.findIndex((regra) => regra.source === fonte);
+	assert.ok(indice('/tabernaculo-flutter/**') > -1);
 	assert.ok(indice('/tabernaculo/**') > -1);
 	// A última regra que casa vence: assets com hash continuam imutáveis.
-	assert.ok(indice('**/assets/**') > indice('/tabernaculo/**'));
+	assert.ok(indice('**/assets/**') > indice('/tabernaculo-flutter/**'));
 });
 
 test('layout nunca montar recarrega uma vez, sem laço', () => {
@@ -120,4 +123,30 @@ test('layout nunca montar recarrega uma vez, sem laço', () => {
 	assert.match(html, /tabernaculo:recarga-abertura/);
 	const layout = readFileSync(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
 	assert.match(layout, /tabernaculoMontado = true/);
+});
+
+test('GIF de 1,5s roda uma vez só e sai para a Hoje com esqueleto', () => {
+	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+	// Ao carregar, conta 1,5s, congela no quadro final e tira a
+	// abertura: o loop infinito do arquivo nunca recomeça.
+	assert.match(html, /tabernaculoAberturaGifTerminou = true/);
+	assert.match(html, /-poster\.webp';\s*document\.getElementById\('carregando'\)\?\.remove\(\);\s*\}, 1500\);/);
+	const hoje = readFileSync(new URL('../src/routes/hoje/+page.svelte', import.meta.url), 'utf8');
+	assert.match(hoje, /\{#if !contaConhecida\}[\s\S]*?<Esqueleto/);
+	const layout = readFileSync(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+	assert.match(layout, /if \(jaSaiu\) return;/);
+});
+
+test('depois da abertura volta para a última aba, primeira do dia vai para Hoje', () => {
+	assert.equal(destinoDepoisDaAbertura(false, '/biblioteca', '/hoje'), '/biblioteca');
+	assert.equal(destinoDepoisDaAbertura(false, '/hoje', '/hoje'), null);
+	assert.equal(destinoDepoisDaAbertura(false, null, '/'), null);
+	assert.equal(destinoDepoisDaAbertura(false, '/admin', '/hoje'), null);
+	assert.equal(destinoDepoisDaAbertura(true, '/biblioteca', '/'), '/hoje');
+	assert.equal(destinoDepoisDaAbertura(true, '/biblioteca', '/hoje'), null);
+	// Link direto manda na tela dele.
+	assert.equal(destinoDepoisDaAbertura(false, '/biblioteca', '/biblia/joao/1'), null);
+	assert.equal(abaDaRota('/meus-planos'), '/plano');
+	assert.equal(abaDaRota('/biblioteca/livro/1'), '/biblioteca');
+	assert.equal(abaDaRota('/perfil'), null);
 });

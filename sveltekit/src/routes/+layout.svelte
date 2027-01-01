@@ -6,6 +6,7 @@
 	import FolhaDeEntrar from '#lib/FolhaDeEntrar.svelte';
 	import InstalarComoApp from '#lib/InstalarComoApp.svelte';
 	import ArrastarParaRecarregar from '#lib/ArrastarParaRecarregar.svelte';
+	import Esqueleto from '#lib/Esqueleto.svelte';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
 	import { conversasForaDoMenu } from '#lib/estado.ts';
 	import { migrarDadosDoFlutter } from '#lib/migracao.ts';
@@ -17,8 +18,11 @@
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
 	import { ehViradaDeCapitulo, reduzMovimento, sentidoDaRota } from '#lib/movimento.ts';
 	import {
+		abaDaRota,
 		chaveDaAbertura,
+		chaveDaUltimaAba,
 		chaveDoModoDaAbertura,
+		destinoDepoisDaAbertura,
 		diaLocal,
 		esperaDaAbertura,
 		modoDaAbertura
@@ -28,6 +32,7 @@
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
+	let esqueletoDaAba = $state<string | null>(null);
 
 	// Dados locais do Flutter web migram para a v2 na abertura, antes de
 	// qualquer tela ler o armazenamento (item 9 do roteiro). O tema
@@ -74,8 +79,37 @@
 		} catch {
 			espera = 0;
 		}
+		// Depois da abertura: primeira do dia com a longa de 10s vai
+		// para Hoje; nas outras, volta para a última aba guardada no
+		// aparelho, já navegando atrás da abertura para o esqueleto
+		// daquela tela estar lá quando ela sair (Felipe, 01/01/2027).
+		// Uma vez por sessão: recarregar ou abrir Hoje na mão não desvia.
+		try {
+			if (!sessionStorage.getItem('tabernaculo:abertura-feita')) {
+				sessionStorage.setItem('tabernaculo:abertura-feita', '1');
+				const rotaInicial = location.pathname.replace(base, '') || '/';
+				const destino = destinoDepoisDaAbertura(
+					Boolean((window as unknown as { tabernaculoAberturaPrimeiraDoDia?: boolean }).tabernaculoAberturaPrimeiraDoDia),
+					localStorage.getItem(chaveDaUltimaAba),
+					rotaInicial
+				);
+				if (destino) {
+					esqueletoDaAba = destino;
+					void goto(`${base}${destino}`, { replaceState: true }).finally(() => {
+						esqueletoDaAba = null;
+					});
+				}
+			}
+		} catch {}
 		let relogio: ReturnType<typeof setTimeout>;
+		let jaSaiu = false;
 		const sair = () => {
+			// Uma vez só: o GIF curto já pode ter terminado e tirado a
+			// abertura no app.html, e nenhum relógio atrasado a traz
+			// de volta nem faz o GIF recomeçar.
+			if (jaSaiu) return;
+			jaSaiu = true;
+			clearTimeout(relogio);
 			if (modo !== 'nunca') {
 				try {
 					localStorage.setItem(chaveDaAbertura, hoje);
@@ -93,7 +127,10 @@
 		// sai antes de dar para ver (Felipe, 01/01/2027).
 		const gif = abertura.querySelector<HTMLImageElement | HTMLVideoElement>('img, video');
 		if (espera > 0 && gif && !('complete' in gif ? gif.complete : gif.readyState >= 2)) {
-			gif.addEventListener('complete' in gif ? 'load' : 'loadeddata', () => (relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500)), { once: true });
+			gif.addEventListener('complete' in gif ? 'load' : 'loadeddata', () => {
+				clearTimeout(relogio);
+				relogio = setTimeout(sair, (window as unknown as { tabernaculoAberturaLonga?: boolean }).tabernaculoAberturaLonga ? 10000 : 1500);
+			}, { once: true });
 			relogio = setTimeout(sair, 14000);
 		} else if (espera > 0) {
 			relogio = setTimeout(sair, espera);
@@ -423,6 +460,10 @@
 	});
 	afterNavigate(({ to, type }) => {
 		if (!to) return;
+		const abaAtual = abaDaRota(to.url.pathname.replace(base, '') || '/');
+		if (abaAtual) {
+			try { localStorage.setItem(chaveDaUltimaAba, abaAtual); } catch {}
+		}
 		// Link para um versículo rola até ele, não ao ponto guardado.
 		if (faixaDoEndereco(to.url.searchParams).de) return;
 		const para = to.url.pathname.replace(base, '') || '/';
@@ -570,7 +611,16 @@
 <InstalarComoApp />
 <ArrastarParaRecarregar />
 <main class={{ 'sem-abas': !mostrarAbas, 'sem-entrada': jaVista, 'barras-ocultas': barrasOcultas && telasDeBarras }}>
-	{@render children()}
+	{#if esqueletoDaAba}
+		<!-- Esqueleto da última aba enquanto ela carrega atrás da abertura. -->
+		<div class="pagina" aria-hidden="true">
+			<section class="cartao"><Esqueleto linhas={4} /></section>
+			<section class="cartao"><Esqueleto linhas={4} /></section>
+			<section class="cartao"><Esqueleto linhas={3} /></section>
+		</div>
+	{:else}
+		{@render children()}
+	{/if}
 </main>
 
 

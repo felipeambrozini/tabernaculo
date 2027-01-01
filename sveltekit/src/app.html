@@ -264,6 +264,7 @@
 						(primeira || localStorage.getItem('tabernaculo-abertura-duracao') !== 'curta');
 				} catch (erro) {}
 				window.tabernaculoAberturaLonga = longa;
+				window.tabernaculoAberturaPrimeiraDoDia = longa && (function(){ try { return localStorage.getItem('tabernaculo:abertura-dia:v2') !== dia; } catch(e){ return false; } })();
 				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 					video.src = '/tabernaculo/abertura-' + nome + '-poster.webp';
 				} else if (longa) {
@@ -280,6 +281,18 @@
 					video.replaceWith(filme);
 					filme.play().catch(function () {});
 				} else {
+					// GIF de 1,5s roda uma vez só (Felipe, 01/01/2027):
+					// o arquivo tem loop infinito, então ao terminar ele
+					// troca pelo quadro final e a abertura sai, revelando
+					// a Hoje com o esqueleto enquanto carrega. Sem isso,
+					// montagem lenta fazia o GIF recomeçar do zero.
+					video.addEventListener('load', function () {
+						setTimeout(function () {
+							window.tabernaculoAberturaGifTerminou = true;
+							video.src = '/tabernaculo/abertura-' + nome + '-poster.webp';
+							document.getElementById('carregando')?.remove();
+						}, 1500);
+					}, { once: true });
 					video.src = '/tabernaculo/abertura-' + nome + '.gif';
 				}
 			})();
