@@ -90,7 +90,6 @@
 	const daOrigem = $derived([
 		planoDeJesus,
 		...(dono ? [planoHistoria] : []),
-	planoHistoria,
 		...copia.planos.filter((plano) => plano.origem !== 'biblioteca')
 	]);
 	const planos = $derived(
