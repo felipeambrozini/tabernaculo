@@ -209,10 +209,12 @@
 			</button>
 		{/each}
 	</div>
+	{#if ehAdmin}
 	<div class="modos">
 		<button class="chip" type="button" aria-pressed={aberturaLonga} onclick={() => escolherDuracaoDaAbertura(true)}>10 segundos</button>
 		<button class="chip" type="button" aria-pressed={!aberturaLonga} onclick={() => escolherDuracaoDaAbertura(false)}>1,5 segundo</button>
 	</div>
+	{/if}
 
 	<label class="interruptor">
 		<span class="linha-texto">
