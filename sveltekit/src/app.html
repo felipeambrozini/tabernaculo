@@ -259,9 +259,11 @@
 			// abertura antes dos 1,5s do gif quando a pintura demorava.
 			requestAnimationFrame(function () {
 				window.tabernaculoAberturaInicio = performance.now();
+				// Emergência só depois do GIF inteiro: 1,5s da pintura
+				// cortava a abertura antes de o GIF carregar e passar.
 				setTimeout(function () {
-					document.getElementById('carregando')?.remove();
-				}, 1500);
+					if (!window.tabernaculoMontado) document.getElementById('carregando')?.remove();
+				}, 6000);
 			});
 			// Se o layout nunca montar (arquivo do build anterior apagado
 			// pelo deploy, hidratação morta), recarrega uma vez sozinho
