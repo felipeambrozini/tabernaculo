@@ -16,11 +16,12 @@
 	} from '#lib/conta.ts';
 	import {
 		planoDeJesus,
+	planoHistoria,
 		planoEstaConcluido,
 		removerPlanoDaCopia,
 		sincronizarConclusao
 	} from '#lib/planos.ts';
-	import { observarRecursosDoApp } from '#lib/recursos.ts';
+	import { ehDono, observarRecursosDoApp } from '#lib/recursos.ts';
 	import {
 		copiaPlanosLocal,
 		salvarPlanos,
@@ -47,10 +48,12 @@
 	let erroAoEntrar = $state('');
 	let cronogramaAtivo = $state(true);
 	let planoPersonalizadoAtivo = $state(true);
+	let dono = $state(false);
 	$effect(() =>
 		observarRecursosDoApp((recursos) => {
 			cronogramaAtivo = recursos.cronogramaAtivo !== false;
 			planoPersonalizadoAtivo = recursos.planoPersonalizadoAtivo !== false;
+			dono = ehDono();
 		})
 	);
 	$effect(() => {
@@ -82,8 +85,12 @@
 
 	// Só planos da Bíblia, com o fixo na frente (planosParaExibir).
 	// Concluído sai daqui; "Fazer de novo" o traz de volta.
+	// A História da Bíblia em Um Ano só existe na conta do Felipe,
+	// dentro dos recursos extras: nenhum outro usuário a vê.
 	const daOrigem = $derived([
 		planoDeJesus,
+		...(dono ? [planoHistoria] : []),
+	planoHistoria,
 		...copia.planos.filter((plano) => plano.origem !== 'biblioteca')
 	]);
 	const planos = $derived(

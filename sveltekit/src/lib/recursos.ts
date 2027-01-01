@@ -99,3 +99,9 @@ export function observarEstadoDosRecursos(
 	aoMudar(estado);
 	return () => ouvintesDoEstado.delete(aoMudar);
 }
+
+/** Só a conta do Felipe, para o que nem os recursos extras liberam. */
+export function ehDono(): boolean {
+	garantirEscuta();
+	return ehAdmin;
+}

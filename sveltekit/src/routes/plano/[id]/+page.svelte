@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { ehDono } from '#lib/recursos.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Barra from '#lib/Barra.svelte';
@@ -39,6 +40,8 @@
 		origemDoPlano,
 		parametrosDoDiaDoPlano,
 		planoDeJesus,
+		planoHistoria,
+		descricaoDoPlanoHistoria,
 		planoPorSemanas,
 		podeEditarPlano,
 		podeExcluirPlano,
@@ -85,7 +88,7 @@
 	let confirmando = $state<'excluir' | 'sair' | 'refazer' | null>(null);
 
 	const plano = $derived(
-		id === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === id)
+		id === planoDeJesus.id ? planoDeJesus : id === planoHistoria.id && ehDono() ? planoHistoria : copia.planos.find((p) => p.id === id)
 	);
 	const origem = $derived(plano ? origemDoPlano(plano) : 'biblia');
 	const daBiblioteca = $derived(origem === 'biblioteca');
@@ -134,7 +137,7 @@
 	async function carregar(planoId: string) {
 		carregandoPlano = true;
 		copia = copiaPlanosLocal();
-		if (planoId !== planoDeJesus.id && !copia.planos.some((p) => p.id === planoId)) {
+		if (planoId !== planoDeJesus.id && planoId !== planoHistoria.id && !copia.planos.some((p) => p.id === planoId)) {
 			try {
 				const remoto = await lerPlanoCompartilhado(planoId);
 				if (remoto && id === planoId) {
@@ -171,7 +174,7 @@
 		}
 		if (id !== planoId) return;
 		const atual =
-			planoId === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === planoId);
+			planoId === planoDeJesus.id ? planoDeJesus : planoId === planoHistoria.id && ehDono() ? planoHistoria : copia.planos.find((p) => p.id === planoId);
 		if (atual) {
 			// Concluir grava planos_concluidos; desmarcar tira a data.
 			if (sincronizarConclusao(copia, atual)) salvarPlanos(copia);
@@ -364,6 +367,7 @@
 	function lidosDoParticipante(lidosDoParticipante: number[]): number {
 		return lidosDoParticipante.filter((dia) => dia >= 1 && dia <= dias.length).length;
 	}
+
 </script>
 
 <svelte:head>
@@ -548,7 +552,11 @@
 		{/if}
 
 		<section class="cartao cabecalho" aria-label="Resumo de {plano.titulo}">
-			<p class="livros-do-plano">{listaDosLivros(plano.livros, origem)}</p>
+			{#if plano.id === planoHistoria.id}
+				<p class="livros-do-plano">{descricaoDoPlanoHistoria}</p>
+			{:else}
+				<p class="livros-do-plano">{listaDosLivros(plano.livros, origem)}</p>
+			{/if}
 			<p class="meta">
 				{porSemanas ? `${Math.ceil(plano.dias / 7)} semanas · ` : ''}{plano.dias} dias · {totalDeCapitulosDoPlano(plano)} capítulos
 			</p>

@@ -6,6 +6,14 @@
 
 import { base } from '#lib/base.ts';
 import { sinoDeConclusao } from '#lib/sons.ts';
+import {
+	descricaoDoPlanoHistoria,
+	diasDoPlanoHistoria,
+	idDoPlanoHistoria,
+	tituloDoPlanoHistoria
+} from '#lib/plano-historia.ts';
+
+export { descricaoDoPlanoHistoria, idDoPlanoHistoria, tituloDoPlanoHistoria };
 import { buscarJson, canon, livroPorSlug, normalizar, obraPorSlug } from '#lib/dados.ts';
 import type {
 	CopiaPlanos,
@@ -483,8 +491,24 @@ export const planoDeJesus: PlanoDoUsuario = {
 };
 
 export function ehPlanoFixo(plano: PlanoDoUsuario): boolean {
-	return plano.id === idDoPlanoDeJesus;
+	return plano.id === idDoPlanoDeJesus || plano.id === idDoPlanoHistoria;
 }
+
+/** "A História da Bíblia em Um Ano": fixo só da conta do Felipe. */
+export const planoHistoria: PlanoDoUsuario = {
+	id: idDoPlanoHistoria,
+	titulo: tituloDoPlanoHistoria,
+	livros: [],
+	dias: diasDoPlanoHistoria.length,
+	criadoEm: 0,
+	atualizadoEm: 0,
+	compartilhado: false,
+	criadoPor: null,
+	incluirDevocionais: false,
+	devocionalAntes: true,
+	outrosParticipantes: 0,
+	origem: 'biblia'
+};
 
 function temDiasProprios(plano: PlanoDoUsuario): boolean {
 	return Boolean(plano.diasProprios?.length);
@@ -543,6 +567,7 @@ export function diasMontadosDoPlano(
 	plano: PlanoDoUsuario,
 	indiceDeDevocionais?: IndiceDeDevocionais | null
 ): DiaMontado[] {
+	if (plano.id === idDoPlanoHistoria) return montarDiasProprios(diasDoPlanoHistoria);
 	if (ehPlanoFixo(plano)) return montarDiasProprios(diasDoPlanoDeJesus);
 	const proprios = montarDiasProprios(plano.diasProprios);
 	if (proprios.length) return proprios;
