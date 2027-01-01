@@ -422,14 +422,36 @@
 		if (abaDe) memoriaDeAba.set(abaDe, de);
 	});
 	afterNavigate(({ to, type }) => {
-		if (!to || type === 'popstate') return;
+		if (!to) return;
 		// Link para um versículo rola até ele, não ao ponto guardado.
 		if (faixaDoEndereco(to.url.searchParams).de) return;
 		const para = to.url.pathname.replace(base, '') || '/';
 		const rolagem = rolagemDeRota.get(para);
-		if (rolagem != null && rolagem > 0) {
-			requestAnimationFrame(() => window.scrollTo(0, rolagem));
-		}
+		if (rolagem == null || rolagem <= 0) return;
+		// Voltar do Android (popstate) também restaura daqui: a
+		// restauração do navegador corta a posição quando o conteúdo
+		// ainda está carregando ou expandindo, como a introdução
+		// aberta de onde se abriu um sermão citado, e a página volta
+		// ao topo. Tenta de novo até a altura existir, por pouco
+		// tempo, e desiste se a pessoa rolar na mão.
+		let tentativas = 0;
+		let desistiu = false;
+		const desistir = () => (desistiu = true);
+		window.addEventListener('touchmove', desistir, { passive: true, once: true });
+		window.addEventListener('wheel', desistir, { passive: true, once: true });
+		const tentar = () => {
+			if (desistiu) return;
+			window.scrollTo(0, rolagem);
+			tentativas++;
+			const alcancavel =
+				document.documentElement.scrollHeight - window.innerHeight >= rolagem - 1;
+			if (!alcancavel && tentativas < 20) setTimeout(tentar, 50);
+			else {
+				window.removeEventListener('touchmove', desistir);
+				window.removeEventListener('wheel', desistir);
+			}
+		};
+		requestAnimationFrame(tentar);
 	});
 
 	// Ordem decidida pelo Felipe em 01/01/2027: Hoje, Bíblia, Plano,

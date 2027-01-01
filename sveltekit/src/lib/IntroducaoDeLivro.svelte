@@ -64,7 +64,18 @@
 			const salva = Number(sessionStorage.getItem(chaveRolagem));
 			if (salva > 0) {
 				sessionStorage.removeItem(chaveRolagem);
-				requestAnimationFrame(() => window.scrollTo(0, salva));
+				// O corpo expande com transição de altura: rolar no
+				// primeiro quadro corta a posição na página ainda
+				// curta. Tenta até a altura existir.
+				let tentativas = 0;
+				const tentar = () => {
+					window.scrollTo(0, salva);
+					tentativas++;
+					const alcancavel =
+						document.documentElement.scrollHeight - window.innerHeight >= salva - 1;
+					if (!alcancavel && tentativas < 20) setTimeout(tentar, 50);
+				};
+				requestAnimationFrame(tentar);
 			}
 		} catch {}
 	});
