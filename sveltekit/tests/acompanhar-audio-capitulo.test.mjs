@@ -11,8 +11,8 @@ test('tela acompanha o áudio do capítulo inteiro, proporcional ao tempo', () =
 	// Só a sessão do capítulo, nunca o trecho do mini player do versículo.
 	assert.match(pagina, /!voz\.trecho/);
 	assert.match(pagina, /voz\.chave === `biblia\/\$\{data\.livro\.slug\}\/\$\{data\.capitulo\}\.mp3`/);
-	assert.match(pagina, /voz\.posicao \/ voz\.duracao/);
-	assert.match(pagina, /inicio \+ \(fim - inicio\) \* fracao/);
+	assert.match(pagina, /atual\.posicao \/ duracao/);
+	assert.match(pagina, /inicio \+ \(fim - inicio\) \* fracao/); assert.match(pagina, /estadoDaVoz\(\)/);
 });
 
 test('rolagem manual pausa o acompanhamento até o próximo play', () => {

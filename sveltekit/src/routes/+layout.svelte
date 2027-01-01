@@ -430,16 +430,16 @@
 		}
 	});
 
-	// Mesma ordem, mesmos rótulos e mesmos ícones do Flutter
-	// (lib/main.dart, _destinos): a aba ativa usa a versão solid quando
+	// Ordem decidida pelo Felipe em 01/01/2027: Hoje, Bíblia, Plano,
+	// Devocional, Biblioteca, Conversas. A aba ativa usa a versão solid quando
 	// ela existe (sol, calendário, comentários); Bíblia, pena e livro
 	// com marcador são o mesmo desenho nos dois estados.
 	const abas = [
 		{ href: '/hoje', rotulo: 'Hoje', icone: 'sun', iconeAtivo: 'solidSun' },
 		{ href: '/biblia', rotulo: 'Bíblia', icone: 'bookBible', iconeAtivo: 'bookBible' },
+		{ href: '/plano', rotulo: 'Plano', icone: 'calendarDays', iconeAtivo: 'solidCalendarDays' },
 		{ href: '/devocional', rotulo: 'Devocional', icone: 'featherPointed', iconeAtivo: 'featherPointed' },
 		{ href: '/biblioteca', rotulo: 'Biblioteca', icone: 'bookBookmark', iconeAtivo: 'bookBookmark' },
-		{ href: '/plano', rotulo: 'Plano', icone: 'calendarDays', iconeAtivo: 'solidCalendarDays' },
 		{ href: '/conversas', rotulo: 'Conversas', icone: 'comments', iconeAtivo: 'solidComments' }
 	] as const;
 

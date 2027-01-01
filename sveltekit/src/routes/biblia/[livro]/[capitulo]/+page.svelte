@@ -30,7 +30,7 @@
 	import AvisoComDesfazer from '../../../plano/AvisoComDesfazer.svelte';
 	import Icone from '#lib/Icone.svelte';
 	import Player from '#lib/Player.svelte';
-	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
+	import { alternarTrecho, disponibilidadeDoAudio, encerrarVoz, estadoDaVoz, observarVoz, type EstadoDaVoz } from '#lib/voz.ts';
 	import Ajustes from '#lib/Ajustes.svelte';
 	import IndicadorDeVoz from '#lib/IndicadorDeVoz.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -122,32 +122,6 @@
 		if (quadroDeRolagem) cancelAnimationFrame(quadroDeRolagem);
 		quadroDeRolagem = 0;
 	}
-	function rolarAte(alvo: number) {
-		pararQuadroDeRolagem();
-		const maximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-		const destino = Math.min(Math.max(0, alvo), maximo);
-		const distancia = Math.abs(destino - window.scrollY);
-		// Movimento reduzido desliga a suavidade: vai direto, sem animar.
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches || distancia < 2) {
-			rolagemProgramada = destino;
-			window.scrollTo(0, destino);
-			return;
-		}
-		const de = window.scrollY;
-		const comeco = performance.now();
-		// Passo curto entre um timeupdate e outro; salto longo, como
-		// começar o áudio com a tela no fim do capítulo, ganha mais tempo.
-		const duracao = Math.min(900, Math.max(280, distancia * 0.35));
-		const passo = (agora: number) => {
-			const t = Math.min(1, (agora - comeco) / duracao);
-			const suave = t * t * (3 - 2 * t);
-			const y = de + (destino - de) * suave;
-			rolagemProgramada = y;
-			window.scrollTo(0, y);
-			quadroDeRolagem = t < 1 ? requestAnimationFrame(passo) : 0;
-		};
-		quadroDeRolagem = requestAnimationFrame(passo);
-	}
 	function pausarAcompanhamento(evento?: Event) {
 		// Rolar dentro de folha ou diálogo não é rolar o capítulo.
 		const alvo = evento?.target as Element | null;
@@ -156,26 +130,26 @@
 		pararQuadroDeRolagem();
 	}
 	$effect(() => {
-		const manual = (evento: Event) => pausarAcompanhamento(evento);
+		// Toque no play gera touchmove miúdo: só pausa se a tela andou.
+		let toqueY = 0;
+		const manual = (evento: Event) => {
+			if (evento.type === 'touchmove' && Math.abs(window.scrollY - toqueY) < 8) return;
+			pausarAcompanhamento(evento);
+		};
+		const comecouToque = () => (toqueY = window.scrollY);
 		const tecla = (evento: KeyboardEvent) => {
 			if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(evento.key))
 				pausarAcompanhamento(evento);
 		};
-		// Arrastar a barra de rolagem não gera roda nem toque: o desvio
-		// grande em relação à rolagem programada denuncia a mão do usuário.
-		const rolou = () => {
-			if (rolagemProgramada !== null && Math.abs(window.scrollY - rolagemProgramada) > 24)
-				pausarAcompanhamento();
-		};
 		window.addEventListener('wheel', manual, { passive: true });
+		window.addEventListener('touchstart', comecouToque, { passive: true });
 		window.addEventListener('touchmove', manual, { passive: true });
 		window.addEventListener('keydown', tecla);
-		window.addEventListener('scroll', rolou, { passive: true });
 		return () => {
 			window.removeEventListener('wheel', manual);
+			window.removeEventListener('touchstart', comecouToque);
 			window.removeEventListener('touchmove', manual);
 			window.removeEventListener('keydown', tecla);
-			window.removeEventListener('scroll', rolou);
 			pararQuadroDeRolagem();
 		};
 	});
@@ -197,19 +171,42 @@
 		// Próximo play religa o acompanhamento que a rolagem manual pausou.
 		if (tocandoCapitulo && !estavaTocandoCapitulo) acompanhamentoPausado = false;
 		estavaTocandoCapitulo = tocandoCapitulo;
-		if (!tocandoCapitulo || acompanhamentoPausado || folhaAberta || !voz || voz.duracao <= 0) {
-			if (!tocandoCapitulo || folhaAberta) pararQuadroDeRolagem();
+		if (!tocandoCapitulo || acompanhamentoPausado || folhaAberta) {
+			pararQuadroDeRolagem();
 			return;
 		}
-		const versiculos = document.querySelector('.versiculos');
-		if (!versiculos) return;
-		const caixa = versiculos.getBoundingClientRect();
-		// Início logo abaixo da barra fixa; fim com o último versículo
-		// acima da barra das abas. Capítulo curto não tem para onde descer.
-		const inicio = Math.max(0, caixa.top + window.scrollY - 72);
-		const fim = Math.max(inicio, caixa.bottom + window.scrollY - window.innerHeight + 96);
-		const fracao = Math.min(1, Math.max(0, voz.posicao / voz.duracao));
-		rolarAte(inicio + (fim - inicio) * fracao);
+		// Laço próprio lendo a sessão a cada quadro: depender só do
+		// timeupdate (4x por segundo, e nem sempre com duração finita
+		// em MP3 transmitido) fazia a tela não descer em produção.
+		const quadro = () => {
+			const atual = estadoDaVoz();
+			if (acompanhamentoPausado || folhaAberta || !atual.tocando || atual.trecho ||
+				atual.chave !== `biblia/${data.livro.slug}/${data.capitulo}.mp3`) {
+				quadroDeRolagem = 0;
+				return;
+			}
+			const duracao = Number.isFinite(atual.duracao) && atual.duracao > 0
+				? atual.duracao
+				: (tempos[tempos.length - 1]?.[1] ?? 0);
+			const versiculos = document.querySelector('.versiculos');
+			if (versiculos && duracao > 0) {
+				const caixa = versiculos.getBoundingClientRect();
+				const inicio = Math.max(0, caixa.top + window.scrollY - 72);
+				const fim = Math.max(inicio, caixa.bottom + window.scrollY - window.innerHeight + 96);
+				const fracao = Math.min(1, Math.max(0, atual.posicao / duracao));
+				const destino = inicio + (fim - inicio) * fracao;
+				const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				const y = reduz ? destino : window.scrollY + (destino - window.scrollY) * 0.08;
+				if (Math.abs(y - window.scrollY) > 0.5) {
+					rolagemProgramada = y;
+					window.scrollTo(0, y);
+				}
+			}
+			quadroDeRolagem = requestAnimationFrame(quadro);
+		};
+		pararQuadroDeRolagem();
+		quadroDeRolagem = requestAnimationFrame(quadro);
+		return () => pararQuadroDeRolagem();
 	});
 	let versiculoDestaque = $state(0);
 	let versiculoFinalDestaque = $state(0);
