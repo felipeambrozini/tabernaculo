@@ -1039,6 +1039,7 @@
 	   progresso; compacto corta o título em duas linhas, sem subtítulo. */
 	.cartao-livro {
 		display: flex;
+		margin-top: 16px;
 		align-items: center;
 		gap: 14px;
 		padding: 16px;
