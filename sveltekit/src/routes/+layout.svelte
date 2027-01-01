@@ -493,7 +493,12 @@
 		const abaDe = ['/hoje', '/biblia', '/devocional', '/biblioteca', '/plano', '/conversas'].find(
 			(aba) => de === aba || de.startsWith(`${aba}/`) || (aba === '/plano' && de.startsWith('/meus-planos'))
 		);
-		if (abaDe) memoriaDeAba.set(abaDe, de);
+		// Capítulo em consulta é visita a partir da introdução, não
+		// leitura da aba Biblioteca: sair dele de volta à introdução
+		// não grava o sermão como última rota da Biblioteca, senão
+		// tocar na aba depois reabre o sermão citado em vez da
+		// estante onde a pessoa estava (Felipe, 01/01/2027).
+		if (abaDe && from.url.searchParams.get('consulta') !== '1') memoriaDeAba.set(abaDe, de);
 	});
 	afterNavigate(({ to, type }) => {
 		if (!to) return;

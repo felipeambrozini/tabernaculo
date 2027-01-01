@@ -32,3 +32,14 @@ test('sermão citado abre direto em consulta e volta à introdução', async () 
 	// Navegação cancelada não congela a transição de rota.
 	assert.match(layout, /navegacao\.complete\.catch/);
 });
+
+test('sermão em consulta não fica aberto na aba Biblioteca', async () => {
+	const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+	// Sair do capítulo em consulta de volta à introdução não grava o
+	// sermão na memória da aba: tocar em Biblioteca depois cai onde
+	// a pessoa estava, não no sermão citado.
+	assert.match(
+		layout,
+		/from\.url\.searchParams\.get\('consulta'\) !== '1'\) memoriaDeAba\.set/
+	);
+});
