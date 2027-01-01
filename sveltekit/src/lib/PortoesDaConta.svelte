@@ -50,14 +50,19 @@
 		await sincronizar(atual.uid, true).catch(() => {});
 		if (usuario?.uid !== atual.uid) return;
 		await importarLembretesDaConta();
-		proximoPortao();
+		void proximoPortao();
 	}
 
 	// Depois do consentimento: boas-vindas do primeiro login (apresenta
 	// A Vida de Jesus) e só então a escolha do plano anual, como o
 	// _conferirBoasVindas do main.dart. Marca como visto antes de
 	// mostrar: fechar de qualquer jeito não traz de volta.
-	function proximoPortao() {
+	async function proximoPortao() {
+		// Escolha feita em outro aparelho (PWA) desce na sincronia:
+		// confere a conta de novo antes de pedir a escolha aqui.
+		if (usuario && temEscolhaDoPlanoAnual(ano) === false) {
+			await sincronizar(usuario.uid, true).catch(() => {});
+		}
 		if (localStorage.getItem('tabernaculo:boas-vindas-vistas') !== '1') {
 			localStorage.setItem('tabernaculo:boas-vindas-vistas', '1');
 			const caminho = location.pathname;
@@ -103,7 +108,7 @@
 			void goto(`${base}/plano/jesus`);
 			return;
 		}
-		proximoPortao();
+		void proximoPortao();
 	}
 
 	$effect(() => {
@@ -143,7 +148,7 @@
 			ocupado = false;
 		}
 		await importarLembretesDaConta();
-		proximoPortao();
+		void proximoPortao();
 	}
 
 	async function recusar() {
@@ -159,6 +164,9 @@
 
 	function confirmarPlano() {
 		definirPlanoAnual(ano, escolhido);
+		// Sobe na hora, sem esperar o debounce: fechar o PWA logo
+		// depois de escolher não pode perder a escolha para o site.
+		if (usuario) void sincronizar(usuario.uid, true).catch(() => {});
 		escolhendoPlano = false;
 		// O lembrete de leitura segue o plano anual: reagenda com a
 		// escolha nova (escolha_do_plano_anual.dart).
