@@ -83,7 +83,7 @@ git (o commit `9dfdab4a` é o último com ele).
   as introduções, o comentário de Spurgeon de cada versículo e os capítulos dos
   livros da Biblioteca (o botão só aparece onde já há áudio), numa voz que
   remete ao tom de Charles Spurgeon (não é clone da voz do Felipe), em MP3
-  pré-gerado. Dá para baixar o áudio e guardá-lo no aparelho: nos Ajustes
+  pré-gerado. Dá para baixar o áudio e ouvir sem internet: nos Ajustes
   ("Áudio offline"), por categoria ou livro a livro da Bíblia ("Escolher livros
   da Bíblia"), e na página do livro, no seletor de capítulos da Bíblia ou no
   sumário da Biblioteca. Os comentários não têm download. Também dá para ligar
