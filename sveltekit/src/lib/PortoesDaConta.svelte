@@ -22,7 +22,11 @@
 	import Icone from '#lib/Icone.svelte';
 	import MarcaDeLido from '#lib/MarcaDeLido.svelte';
 	import { goto } from '$app/navigation';
-	import { lerCadastroDeLembretes, rearmarLembretes } from '#lib/lembretes.ts';
+	import {
+		gravarCadastroDeLembretes,
+		lerCadastroDeLembretes,
+		rearmarLembretes
+	} from '#lib/lembretes.ts';
 
 	let usuario = $state<Usuario | null>(null);
 	let verificando = $state(true);
@@ -94,7 +98,13 @@
 	async function ativarNotificacoes() {
 		ocupado = true;
 		try {
-			if (await pedirPermissaoDeLembretes()) await rearmarLembretes();
+			if (await pedirPermissaoDeLembretes()) {
+				// Ativar aqui liga de verdade: sem gravar ativo, as
+				// configurações mostravam desligado (Felipe, 01/01/2027).
+				gravarCadastroDeLembretes({ ...lerCadastroDeLembretes(), ativo: true });
+				window.dispatchEvent(new CustomEvent('tabernaculo:lembretes-importados'));
+				await rearmarLembretes();
+			}
 		} catch {
 		} finally {
 			ocupado = false;
