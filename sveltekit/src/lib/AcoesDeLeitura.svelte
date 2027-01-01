@@ -12,6 +12,7 @@
 	// não fecha e Esc só volta às ações, para não perder o que foi escrito.
 	import { untrack } from 'svelte';
 	import Icone from '#lib/Icone.svelte';
+	import Candeia from '#lib/Candeia.svelte';
 	import { altura, troca } from '#lib/movimento.ts';
 	import Player from '#lib/Player.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
@@ -286,7 +287,7 @@
 					{/if}
 					{#if logado && aoFavoritar && !(favoritado && temNota)}
 						<button type="button" onclick={favoritar}>
-							<Icone nome={favoritado ? 'solidBookmark' : 'bookmark'} tamanho={20} />
+							<span class={{ 'candeia-favorito': true, acesa: favoritado }}><Candeia /></span>
 							<span>{favoritado ? 'Remover dos favoritos' : 'Favoritar'}</span>
 						</button>
 					{/if}
