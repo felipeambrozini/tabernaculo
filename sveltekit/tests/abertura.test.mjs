@@ -130,7 +130,7 @@ test('GIF de 1,5s roda uma vez só e sai para a Hoje com esqueleto', () => {
 	// Ao carregar, conta 1,5s, congela no quadro final e tira a
 	// abertura: o loop infinito do arquivo nunca recomeça.
 	assert.match(html, /tabernaculoAberturaGifTerminou = true/);
-	assert.match(html, /-poster\.webp';\s*document\.getElementById\('carregando'\)\?\.remove\(\);\s*\}, 1500\);/);
+	assert.match(html, /video\.src = poster;\s*document\.getElementById\('carregando'\)\?\.remove\(\);\s*\}, 1500\);/);
 	const hoje = readFileSync(new URL('../src/routes/hoje/+page.svelte', import.meta.url), 'utf8');
 	assert.match(hoje, /\{#if !contaConhecida\}[\s\S]*?<Esqueleto/);
 	const layout = readFileSync(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
@@ -153,6 +153,21 @@ test('abertura em tela cheia sem faixa sólida, sem cover cortando a cena', () =
 	assert.match(html, /#carregando::before \{[^}]*background-size: cover;[^}]*filter: blur\(24px\)/);
 	assert.match(html, /#carregando::before \{[^}]*z-index: 0;/);
 	assert.match(html, /#carregando img,\s*#carregando video \{[^}]*z-index: 1;/);
+});
+
+test('tela larga usa a abertura 16:9, celular em pé a vertical', () => {
+	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+	// Computador (paisagem) toca abertura-{dark,light}-larga nos
+	// mesmos modos: MP4 de 10s na primeira do dia, GIF de 1,5s nas
+	// outras, quadro final .jpg no menos movimento.
+	assert.match(html, /var larga = window\.matchMedia\('\(orientation: landscape\)'\)\.matches;/);
+	assert.match(html, /var base = '\/tabernaculo\/abertura-' \+ nome \+ \(larga \? '-larga' : ''\);/);
+	assert.match(html, /var poster = larga \? base \+ '\.jpg' : base \+ '-poster\.webp';/);
+	assert.match(html, /filme\.src = larga \? base \+ '\.mp4' : base \+ '-longa\.mp4';/);
+	assert.match(html, /video\.src = base \+ '\.gif';/);
+	// O fundo desfocado em paisagem também é o quadro final largo.
+	assert.match(html, /@media \(orientation: landscape\) \{[\s\S]*?abertura-dark-larga\.jpg/);
+	assert.match(html, /@media \(orientation: landscape\) \{[\s\S]*?abertura-light-larga\.jpg/);
 });
 
 test('depois da abertura volta para a última aba, primeira do dia vai para Hoje', () => {

@@ -216,6 +216,17 @@
 			:root[data-theme='claro'] #carregando::before {
 				background-image: url('/tabernaculo/abertura-light-poster.webp');
 			}
+			/* Tela larga (computador) usa a abertura 16:9 própria
+			   (Felipe, 01/01/2027): o fundo desfocado também é o
+			   quadro final largo, não o vertical esticado. */
+			@media (orientation: landscape) {
+				:root:not([data-theme='claro']) #carregando::before {
+					background-image: url('/tabernaculo/abertura-dark-larga.jpg');
+				}
+				:root[data-theme='claro'] #carregando::before {
+					background-image: url('/tabernaculo/abertura-light-larga.jpg');
+				}
+			}
 			#carregando path,
 			#carregando .tremor {
 				transform-box: fill-box;
@@ -277,6 +288,14 @@
 				var video = document.getElementById('abertura-video');
 				var claro = document.documentElement.dataset.theme === 'claro';
 				var nome = claro ? 'light' : 'dark';
+				// Tela larga (computador) toca a versão 16:9; celular
+				// em pé continua na vertical (Felipe, 01/01/2027).
+				// Mesmos modos nos dois: primeira do dia 10s em MP4,
+				// restante GIF de 1,5s uma vez, menos movimento o
+				// quadro final parado.
+				var larga = window.matchMedia('(orientation: landscape)').matches;
+				var base = '/tabernaculo/abertura-' + nome + (larga ? '-larga' : '');
+				var poster = larga ? base + '.jpg' : base + '-poster.webp';
 				// Primeira do dia: os 10s inteiros; nas outras, 1,5s
 				// (Felipe, 01/01/2027).
 				var hoje = new Date();
@@ -294,7 +313,7 @@
 				window.tabernaculoAberturaLonga = longa;
 				window.tabernaculoAberturaPrimeiraDoDia = longa && (function(){ try { return localStorage.getItem('tabernaculo:abertura-dia:v2') !== dia; } catch(e){ return false; } })();
 				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-					video.src = '/tabernaculo/abertura-' + nome + '-poster.webp';
+					video.src = poster;
 				} else if (longa) {
 					// Longa em MP4 sem som, igual ao vídeo de referência
 					// (Felipe, 01/01/2027): GIF pesava 18 MB e limitava
@@ -304,8 +323,8 @@
 					filme.muted = true;
 					filme.autoplay = true;
 					filme.playsInline = true;
-					filme.poster = '/tabernaculo/abertura-' + nome + '-poster.webp';
-					filme.src = '/tabernaculo/abertura-' + nome + '-longa.mp4';
+					filme.poster = poster;
+					filme.src = larga ? base + '.mp4' : base + '-longa.mp4';
 					video.replaceWith(filme);
 					filme.play().catch(function () {});
 				} else {
@@ -317,11 +336,11 @@
 					video.addEventListener('load', function () {
 						setTimeout(function () {
 							window.tabernaculoAberturaGifTerminou = true;
-							video.src = '/tabernaculo/abertura-' + nome + '-poster.webp';
+							video.src = poster;
 							document.getElementById('carregando')?.remove();
 						}, 1500);
 					}, { once: true });
-					video.src = '/tabernaculo/abertura-' + nome + '.gif';
+					video.src = base + '.gif';
 				}
 			})();
 		</script>
