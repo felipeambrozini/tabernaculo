@@ -88,7 +88,14 @@
 			abertura.classList.add('saindo');
 			relogio = setTimeout(() => abertura.remove(), 250);
 		};
-		if (espera > 0) {
+		// O GIF é pesado e pode chegar depois da pintura: a contagem
+		// dos 1,5s só começa quando ele carrega, senão a abertura
+		// sai antes de dar para ver (Felipe, 01/01/2027).
+		const gif = abertura.querySelector('img');
+		if (espera > 0 && gif && !gif.complete) {
+			gif.addEventListener('load', () => (relogio = setTimeout(sair, 1500)), { once: true });
+			relogio = setTimeout(sair, 4000);
+		} else if (espera > 0) {
 			relogio = setTimeout(sair, espera);
 		} else {
 			sair();
