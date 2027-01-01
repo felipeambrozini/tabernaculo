@@ -174,16 +174,27 @@ function limparDadosPessoaisDoAparelho(): void {
 	localStorage.removeItem(chaveDonoDosDados);
 }
 
-export async function sair(): Promise<void> {
+/**
+ * Sai da conta. Tenta guardar na conta antes, mas falha de gravação
+ * não trava a saída (Felipe, 01/01/2027: sincronia recusada prendia a
+ * sessão). Se não guardou, os dados ficam neste aparelho, sem limpar,
+ * e o dono registrado faz a próxima conta limpar antes de fundir.
+ * Devolve se a conta recebeu tudo.
+ */
+export async function sair(): Promise<boolean> {
 	const { auth } = await carregar();
 	const { signOut } = await import('firebase/auth');
-	// Como no Flutter: com consentimento, só sai depois de garantir que a
-	// conta recebeu o aparelho; se a sincronia falhar, a sessão continua.
+	let guardou = true;
 	if (auth.currentUser && consentimentoDaNuvem()) {
-		await sincronizar(auth.currentUser.uid, true);
+		try {
+			await sincronizar(auth.currentUser.uid, true);
+		} catch {
+			guardou = false;
+		}
 	}
 	await signOut(auth);
-	limparDadosPessoaisDoAparelho();
+	if (guardou) limparDadosPessoaisDoAparelho();
+	return guardou;
 }
 
 let relogioDaSincronia: ReturnType<typeof setTimeout> | undefined;
@@ -321,7 +332,13 @@ async function sincronizarAgora(uid: string, consentiu: boolean): Promise<void> 
 	// conta tem não é sobrescrito.
 	const conversasDaConta = fundirConversas(dados.conversas);
 	const campos: Record<string, unknown> = {
-		copia: { ...((dados.copia ?? {}) as Record<string, unknown>), ...copiaLocal() },
+		copia: (() => {
+			const { lembretes: _segundaVia, ...resto } = (dados.copia ?? {}) as Record<
+				string,
+				unknown
+			>;
+			return { ...resto, ...copiaLocal() };
+		})(),
 		planos: { ...((dados.planos ?? {}) as Record<string, unknown>), ...copiaPlanosLocal() },
 		livros: campoLivros,
 		...(conversasDaConta ? { conversas: conversasDaConta } : {}),

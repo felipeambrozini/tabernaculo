@@ -298,19 +298,18 @@ export function registrarUltimaLeitura(livro: string, capitulo: number): void {
 export function copiaLocal(): Copia {
 	const ultima = lerJson<Copia['ultima_leitura'] | null>(chaveUltima, null);
 	const planoAnual = escolhasPlanoAnual();
-	// Os horários dos lembretes moram no campo próprio `lembretes` do
-	// documento da conta, como no Flutter (serializarLembretes); a cópia
-	// continua levando uma segunda via só para uma v2 antiga, que só
-	// conhece este canal, não perder a sincronia. Sem cadastro neste
-	// aparelho, nada vai.
-	const lembretes = lerJson<Record<string, unknown> | null>('tabernaculo:lembretes', null);
+	// Lembretes NÃO vão dentro da cópia: moram no campo próprio
+	// `lembretes` do documento, e o firestore.rules fecha as chaves da
+	// cópia (copiaValida). A segunda via aqui fazia toda sincronia de
+	// quem tem lembrete ser recusada, e o Sair, que esperava a
+	// sincronia, nunca saía (Felipe, 01/01/2027). Ler a segunda via de
+	// cópia antiga continua em fundirCopia.
 	return {
 		versao: 1,
 		marcacoes: marcacoes(),
 		dias_lidos: diasLidos(),
 		...(Object.keys(planoAnual).length ? { plano_anual: planoAnual } : {}),
-		...(ultima ? { ultima_leitura: ultima } : {}),
-		...(lembretes ? { lembretes } : {})
+		...(ultima ? { ultima_leitura: ultima } : {})
 	};
 }
 

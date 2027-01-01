@@ -170,14 +170,15 @@
 		if (!confirmou) return;
 		saindo = true;
 		try {
-			await sair();
-			avisar('Você saiu da conta');
+			const guardou = await sair();
+			avisar(
+				guardou
+					? 'Você saiu da conta'
+					: 'Você saiu, mas nem tudo foi guardado na conta. Seus dados ficaram neste aparelho'
+			);
 			await goto(`${base}/hoje`);
 		} catch {
-			avisar(
-				'Não foi possível guardar tudo na sua conta. Verifique a conexão e tente de novo',
-				true
-			);
+			avisar('Não foi possível sair agora. Tente de novo', true);
 		} finally {
 			saindo = false;
 		}

@@ -339,7 +339,10 @@
 		gap: 16px;
 		width: 100%;
 		min-height: 56px;
-		padding: 0;
+		/* Respiro entre itens (sp8 da escala, Felipe 01/01/2027):
+		   Como usar, Relatar um problema e Instalar como app
+		   estavam grudados. */
+		padding: 8px 0;
 		border: 0;
 		background: transparent;
 		color: var(--texto);
