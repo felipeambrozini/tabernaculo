@@ -158,9 +158,28 @@
 				color: #7a5c12;
 			}
 			#carregando img {
+				position: relative;
 				width: 100%;
 				height: 100%;
 				object-fit: contain;
+			}
+			/* Fundo desfocado do próprio quadro final: em tela larga as
+			   laterais viram a textura do pergaminho/couro, sem faixa
+			   de cor chapada com borda dura. */
+			#carregando::before {
+				content: '';
+				position: absolute;
+				inset: -40px;
+				background-size: cover;
+				background-position: center;
+				filter: blur(40px) brightness(0.92);
+			}
+			#carregando { background-image: none; }
+			:root:not([data-theme='claro']) #carregando::before {
+				background-image: url('/tabernaculo/abertura-dark-poster.webp');
+			}
+			:root[data-theme='claro'] #carregando::before {
+				background-image: url('/tabernaculo/abertura-light-poster.webp');
 			}
 			#carregando path,
 			#carregando .tremor {

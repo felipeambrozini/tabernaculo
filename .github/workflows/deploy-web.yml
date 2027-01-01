@@ -83,8 +83,8 @@ jobs:
         \ cloudflare/public/tabernaculo/\ncp hospedagem/links/* cloudflare/public/links/\n\
         cp legado/devocional/* cloudflare/public/devocional/\ncp legado/tabernaculo-v2/*\
         \ cloudflare/public/tabernaculo-v2/\ncp hospedagem/index.html cloudflare/public/index.html\n\
-        cp web/404.html cloudflare/public/404.html\ncp web/robots.txt cloudflare/public/robots.txt\n\
-        cp web/llms.txt cloudflare/public/llms.txt\ncp web/sitemap.xml cloudflare/public/sitemap.xml\n\
+        cp hospedagem/404.html cloudflare/public/404.html\ncp hospedagem/robots.txt cloudflare/public/robots.txt\n\
+        cp hospedagem/llms.txt cloudflare/public/llms.txt\ncp hospedagem/sitemap.xml cloudflare/public/sitemap.xml\n\
         cp hospedagem/.well-known/assetlinks.json cloudflare/public/.well-known/\n\
         cp hospedagem/cloudflare/_redirects cloudflare/public/_redirects\ncp hospedagem/cloudflare/_headers\
         \ cloudflare/public/_headers\ncp hospedagem/cloudflare/wrangler.toml cloudflare/wrangler.toml\n\
