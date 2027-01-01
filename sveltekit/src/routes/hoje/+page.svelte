@@ -44,6 +44,10 @@
 	} from '#lib/conta.ts';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
 	import {
+		escolherDiaDoPlanoNaHoje,
+		type DiaDoPlanoFixado
+	} from '#lib/dia-do-plano-na-hoje.ts';
+	import {
 		instalacaoDisponivel,
 		instalarComoApp,
 		lembretesPedemInstalar,
@@ -79,6 +83,9 @@
 
 	const hoje = new Date();
 	const chave = chaveDoDia(hoje);
+	// Data completa do aparelho: é ela que prende o dia do plano
+	// personalizado na Hoje até o dia seguinte, como o anual.
+	const dataDeHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
 	let chavePlanoAnual = $state(planoAnualDoAno(hoje.getFullYear()));
 	const plano = $derived(planoDoDia(hoje, chavePlanoAnual));
 	const periodoDaHora: Periodo = hoje.getHours() < 18 ? 'manha' : 'noite';
@@ -220,6 +227,10 @@
 	// Planos em andamento e Seus livros, relidos quando o estado pessoal
 	// muda (marcar aqui, sincronizar, voltar de outra tela).
 	let copiaPlanos = $state<CopiaPlanos | null>(null);
+	// Dia de cada plano preso à data em que a Hoje o mostrou, só neste
+	// aparelho: concluir não avança o cartão, o próximo dia só entra
+	// amanhã. Não vai para a cópia sincronizada nem para o compartilhado.
+	let diasFixados = $state<Record<string, DiaDoPlanoFixado>>({});
 	let indiceDeDevocionais = $state<IndiceDeDevocionais | null>(null);
 	type LivroEmLeitura = {
 		slug: string;
@@ -246,6 +257,43 @@
 		// quebra o ciclo, como no Ajustes.
 		const copia = copiaPlanosLocal();
 		copiaPlanos = copia;
+		// Prende o dia de hoje de cada plano em andamento: o fixado de
+		// hoje fica, mesmo marcado ou concluindo o plano; sem fixado de
+		// hoje, o primeiro não lido vira o dia e só muda amanhã.
+		let fixados: Record<string, DiaDoPlanoFixado> = {};
+		try {
+			const gravados = JSON.parse(
+				localStorage.getItem('tabernaculo:dia-do-plano-na-hoje') ?? '{}'
+			) as Record<string, DiaDoPlanoFixado>;
+			if (gravados && typeof gravados === 'object') fixados = gravados;
+		} catch {}
+		let fixadosMudaram = false;
+		for (const item of [planoDeJesus, ...copia.planos]) {
+			const dias = diasMontadosDoPlano(item, indiceDeDevocionais);
+			if (!dias.length) continue;
+			const marcados = new Set(copia.planos_lidos[item.id] ?? []);
+			const quantos = dias.filter((dia) => marcados.has(dia.numero)).length;
+			const atual = fixados[item.id];
+			const escolha = escolherDiaDoPlanoNaHoje(dias, marcados, atual, dataDeHoje);
+			if (atual?.data === dataDeHoje && escolha?.dia.numero === atual.numero) continue;
+			// Plano não começado ou já concluído antes de hoje não ganha
+			// cartão novo; o fixado velho sai.
+			if (quantos === 0 || quantos >= dias.length || !escolha) {
+				if (atual) {
+					delete fixados[item.id];
+					fixadosMudaram = true;
+				}
+				continue;
+			}
+			fixados[item.id] = escolha.fixado;
+			fixadosMudaram = true;
+		}
+		if (fixadosMudaram) {
+			try {
+				localStorage.setItem('tabernaculo:dia-do-plano-na-hoje', JSON.stringify(fixados));
+			} catch {}
+		}
+		diasFixados = fixados;
 		if (
 			!indiceDeDevocionais &&
 			[planoDeJesus, ...copia.planos].some((item) => item.incluirDevocionais)
@@ -292,8 +340,10 @@
 		return () => window.removeEventListener('tabernaculo:estado-pessoal', ouvir);
 	});
 
-	// Só planos começados e não concluídos, o fixo primeiro
-	// (planosParaExibir do Flutter).
+	// Só planos começados, o fixo primeiro (planosParaExibir do
+	// Flutter), com o dia preso à data de hoje como o anual: concluir
+	// mostra "Dia lido" no mesmo cartão e o próximo só entra amanhã.
+	// Concluído hoje fica até amanhã; concluído antes, sai.
 	const planosEmAndamento = $derived.by(() => {
 		if (!copiaPlanos) return [];
 		const resultado: {
@@ -301,15 +351,25 @@
 			dias: DiaMontado[];
 			proximo: DiaMontado;
 			lidos: number;
+			lido: boolean;
 		}[] = [];
 		for (const item of [planoDeJesus, ...copiaPlanos.planos]) {
 			const dias = diasMontadosDoPlano(item, indiceDeDevocionais);
 			if (!dias.length) continue;
 			const marcados = new Set(copiaPlanos.planos_lidos[item.id] ?? []);
 			const quantos = dias.filter((dia) => marcados.has(dia.numero)).length;
-			if (quantos === 0 || quantos >= dias.length) continue;
-			const proximo = dias.find((dia) => !marcados.has(dia.numero)) ?? dias[dias.length - 1];
-			resultado.push({ plano: item, dias, proximo, lidos: quantos });
+			const fixado = diasFixados[item.id];
+			const escolha = escolherDiaDoPlanoNaHoje(dias, marcados, fixado, dataDeHoje);
+			if (!escolha) continue;
+			// Sem fixado de hoje, plano não começado não ganha cartão.
+			if (quantos === 0 && fixado?.data !== dataDeHoje) continue;
+			resultado.push({
+				plano: item,
+				dias,
+				proximo: escolha.dia,
+				lidos: quantos,
+				lido: marcados.has(escolha.dia.numero)
+			});
 		}
 		return resultado;
 	});
@@ -700,11 +760,14 @@
 					<button
 						class="botao-quieto"
 						type="button"
-						title="Marcar {entrada.proximo.rotulo} como lido"
+						aria-pressed={entrada.lido}
+						title={entrada.lido
+							? `Desmarcar ${entrada.proximo.rotulo}`
+							: `Marcar ${entrada.proximo.rotulo} como lido`}
 						onclick={() => alternarDiaDoPlano(entrada.plano, entrada.proximo.numero)}
 					>
-						<MarcaDeLido lido={false} />
-						Marcar como lido
+						<MarcaDeLido lido={entrada.lido} />
+						{entrada.lido ? 'Dia lido' : 'Marcar como lido'}
 					</button>
 				</div>
 				<div class="progresso">
