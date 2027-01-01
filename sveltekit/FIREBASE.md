@@ -1,54 +1,42 @@
 # SvelteKit em produção
 
-Transição feita em 30/12/2026, com o ok do Felipe depois da validação:
-o SvelteKit mora em `https://www.felipeambrozini.com.br/tabernaculo/` e
-o Flutter em `https://www.felipeambrozini.com.br/tabernaculo-flutter/`.
-O endereço de teste `/tabernaculo-v2/` acabou: só responde a página de
-despedida de `legado/tabernaculo-v2/`, que leva ao mesmo caminho em
-`/tabernaculo/` e desregistra o worker antigo. Projeto Firebase:
-`devocional-15815`, o mesmo dos dois apps.
+O app mora em `https://www.felipeambrozini.com.br/tabernaculo/`. O site é
+publicado na Cloudflare; o Firebase (projeto `devocional-15815`) cuida de
+login, Firestore, Storage e Functions. Os endereços `/tabernaculo-flutter/` e
+`/` redirecionam para `/tabernaculo/`
+(`hospedagem/cloudflare/_redirects`), e `/tabernaculo-v2/` só responde a página
+de despedida de `legado/tabernaculo-v2/`. O código Flutter saiu em 1/1/2027 e
+continua no histórico do git (o código completo está no commit `9dfdab4a`).
 
 ## Como publica
 
-Um deploy só, pelo `.github/workflows/deploy-web.yml` da `main`: monta o
-Flutter com `--base-href /tabernaculo-flutter/`, monta o SvelteKit desta
-pasta com `BASE_PATH=/tabernaculo`, copia os dois para o mesmo `public/`
-e publica functions, hosting e regras juntos. Um deploy do Hosting
-substitui o site inteiro, então nunca publicar um app sem o outro.
+Pelo `.github/workflows/deploy-web.yml`, no push para `main`:
 
-Os secrets são os mesmos do environment `github-pages`, incluindo
-`FIREBASE_SERVICE_ACCOUNT`, as chaves web do Firebase, `AUDIO_BASE_URL`,
-`FCM_VAPID_KEY` e `RECAPTCHA_V3_SITE_KEY` (como
-`VITE_RECAPTCHA_V3_SITE_KEY`, para o App Check). A chave da Gemini não
-vai no build: é segredo da Cloud Function do proxy das Conversas
+- `site-cloudflare` monta esta pasta com `BASE_PATH=/tabernaculo`, junta o
+  build, `hospedagem/` e `legado/` e publica com `wrangler deploy`. Não espera
+  os testes.
+- `firebase` publica functions e as regras do Firestore e do Storage, depois
+  que `regras-e-functions` passa.
+
+Os secrets moram no environment `github-pages`: `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID`, `FIREBASE_SERVICE_ACCOUNT`, as chaves web do Firebase,
+`AUDIO_BASE_URL`, `FCM_VAPID_KEY`, `RECAPTCHA_V3_SITE_KEY`, `WHATSAPP_NUMERO` e
+`EMAIL_DE_CONTATO`, que o build recebe como `VITE_*`. A chave da Gemini não vai
+no build: é segredo da Cloud Function do proxy das Conversas
 (`firebase functions:secrets:set GEMINI_API_KEY`).
 
-## PWA e lembretes na troca
+## PWA e lembretes
 
-O manifesto do SvelteKit tem o mesmo `id`, `scope` e `start_url`
-relativos do Flutter, então o PWA instalado em `/tabernaculo/` atualiza
-para o SvelteKit sem reinstalar. O worker antigo do Flutter
-(`firebase-messaging-sw.js` nesse escopo) atualiza para o de despedida
-de `legado/tabernaculo/`, que apaga o cache offline do Flutter, se
-desregistra e recarrega já no SvelteKit, que registra o
-`service-worker.js` dele no mesmo escopo.
+O manifesto mantém o `id`, o `scope` e o `start_url` relativos de antes da
+transição, então o PWA instalado em `/tabernaculo/` atualiza sem reinstalar. O
+worker antigo (`firebase-messaging-sw.js` nesse escopo) atualiza para o de
+despedida de `legado/tabernaculo/`, que apaga o cache antigo, se desregistra e
+recarrega o app, que registra o `service-worker.js` dele no mesmo escopo.
 
-Os cadastros de lembrete continuam separados: o SvelteKit usa um app
-Firebase secundário só para a mensageria (nome interno
-`tabernaculo-v2`, mantido para não trocar o FID) e o Flutter o app
-padrão. Sem isso os dois, na mesma origem, dividiam o mesmo FID e um
-desfazia o cadastro do outro.
+Os cadastros de lembrete usam um app Firebase secundário só para a mensageria
+(nome interno `tabernaculo-v2`, mantido para não trocar o FID).
 
 ## Voltar atrás
 
-O Hosting tem histórico de versões no console do Firebase: três pontos
-na versão anterior, **Reverter**, volta o site inteiro ao estado de
-antes da transição, Flutter em `/tabernaculo/` incluído. Regras e
-functions voltam com `git revert` do commit da transição e um novo push.
-
-## O que não precisa fazer
-
-- Não criar projeto Firebase novo nem segundo site de Hosting.
-- Não mexer em DNS nem cadastrar secret novo no GitHub.
-- Não publicar regras ou functions à mão por causa da troca de endereço:
-  o workflow publica tudo junto.
+Reverter o commit (`git revert`) e fazer um novo push: o workflow publica de
+novo o site, as functions e as regras.

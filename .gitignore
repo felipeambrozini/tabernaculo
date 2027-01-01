@@ -18,39 +18,18 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# O launch.json aponta para o .env.json local (--dart-define-from-file), que
-# tem as chaves de API, e o settings.json tem o caminho do FVM da máquina:
-# config local, não faz parte do app.
+# Config local do editor, não faz parte do app.
 .vscode/
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-/build/
 /coverage/
 
-# Saída do deploy web (build/web copiado para public/devocional)
+# Saída do deploy web
 /public/
 .firebase/
 
-# Local-only build defines (chaves de API do Firebase/Gemini). Nunca versionado.
+# Chaves de API (Firebase/Gemini), só na máquina. Nunca versionado.
 .env
 .env.json
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
-
-# FVM Version Cache
-.fvm/
 
 # graphify knowledge-graph output (generated, machine-specific interpreter path)
 graphify-out/
@@ -76,6 +55,7 @@ graphify-out/
 .impeccable/
 docs/
 
+# Chave de assinatura do antigo app Android: só nesta máquina.
 *.jks
 
 # Cloud Functions (lembretes): dependências e build do TypeScript

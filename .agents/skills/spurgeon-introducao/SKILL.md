@@ -109,10 +109,9 @@ Exatamente estas 4 seções, nesta ordem, sem desvio de título:
      número do New Park Street Pulpit ou do Metropolitan Tabernacle Pulpit; sem
      o título original em inglês.
 
-Cada seção precisa ter mais de 60 palavras (contrato mecânico verificado por
-`test/introducao_test.dart`, que também confere a ordem exata dos títulos e a
-primeira pessoa na quarta seção). Esse teste é do Flutter congelado e ainda
-recusa o travessão, que a regra de 31/12/2026 liberou.
+Cada seção precisa ter mais de 60 palavras. Os títulos seguem a ordem exata
+acima e a quarta seção vai em primeira pessoa. Confira com
+`python tools/introducoes/checar_intro.py <slug>`.
 
 ## Qual modelo escreve
 
@@ -129,8 +128,8 @@ projeto, não uma medida da diferença de qualidade entre os modelos.
 ## Formato de saída
 
 Este projeto guarda cada introdução como um arquivo
-`assets/biblia/introducoes/<slug>.json` com este formato, lido por `Introducao.doJson`
-em `lib/dados/modelos.dart`:
+`assets/biblia/introducoes/<slug>.json` com este formato, lido por
+`sveltekit/src/lib/IntroducaoDeLivro.svelte`:
 
 ```json
 {
@@ -205,9 +204,8 @@ Os campos de destino, um só por introdução:
   corrente.
   *O Intérprete* só vira destino quando entrar na aba Devocional (hoje está em
   tradução, e a conversão é do Opus): nessa hora ele ganha o próprio valor em
-  `quoteReading`, e o `checar_intro.py`, `Introducao`/`_destino` em
-  `lib/widgets/abertura_de_livro.dart` e `TipoDeDevocional` passam a
-  reconhecê-lo. Até lá, a frase de um livro sem sermão vem de *Manhã e Noite*
+  `quoteReading`, e o `checar_intro.py` e o `IntroducaoDeLivro.svelte` passam
+  a reconhecê-lo. Até lá, a frase de um livro sem sermão vem de *Manhã e Noite*
   ou das *Promessas*.
 
 Só marque `quoteAttributed: true` com a frase conferida; `quoteSource` é a obra

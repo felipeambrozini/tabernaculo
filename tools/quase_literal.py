@@ -127,8 +127,9 @@ def candidatos_do_livro(biblia, slug, minimo):
 
 
 def slugs_do_canon():
-    canon = (RAIZ / "lib" / "dados" / "canon.dart").read_text(encoding="utf-8")
-    return re.findall(r"Livro\(\s*'([a-z0-9]+)'", canon)
+    dados = (RAIZ / "sveltekit/scripts/preparar-dados.mjs").read_text(encoding="utf-8")
+    ordem = re.search(r"ORDEM_CANON = \[(.*?)\]", dados, re.S)[1]
+    return re.findall(r"'([a-z0-9]+)'", ordem)
 
 
 def main():

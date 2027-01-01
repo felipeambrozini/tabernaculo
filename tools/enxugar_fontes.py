@@ -17,7 +17,7 @@ Uso, da raiz do repositório, uma vez por troca de arquivo de fonte:
     python -X utf8 tools/enxugar_fontes.py
 
 Rodar de novo sobre a fonte já enxugada não muda nada. Depois, conferir
-com `flutter test test/fontes_test.dart`, que mede o eixo `wght`.
+no app os pesos 600 e 700 da Cinzel e os da Montserrat (eixo `wght`).
 """
 
 import subprocess

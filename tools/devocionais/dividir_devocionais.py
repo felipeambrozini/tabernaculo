@@ -36,8 +36,7 @@
 # por leitura, a referência (e o título, onde o livro dá título ao dia).
 # É o que o índice livro+capítulo dos planos e o título da promessa no
 # botão do plano leem sem abrir dia nenhum; a busca varre os arquivos de
-# dia livro por livro, só quando a pessoa busca (ver
-# Conteudo.buscarDevocionais em lib/dados/conteudo.dart).
+# dia livro por livro, só quando a pessoa busca.
 #
 # Conferência antes de tirar o arquivo antigo, livro por livro: os dias
 # são gravados numa pasta temporária ao lado, relidos do disco e
@@ -57,12 +56,6 @@
 # mão. Interrompida antes de o índice entrar, a rodada seguinte regrava
 # os dias da fonte por cima dos que já entraram (iguais, conferidos) e
 # completa a divisão.
-#
-# O pubspec.yaml já tem uma entrada de asset por pasta de devocional
-# (assets/devocionais/manha_noite/ e as irmãs), e ela cobre o índice e
-# os dias, que moram na mesma pasta do JSON único: nenhuma entrada nova
-# é preciso antes da divisão. Se alguma faltar, o script a acrescenta
-# depois de dividir, sem repetir as que já há.
 #
 # A ordem da rodada é do menor para o maior (decisão do usuário em
 # 28/12/2026): Promessas, Manhã e Noite e *O Intérprete*, pelo tamanho
@@ -84,7 +77,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 DEVOCIONAIS = RAIZ / 'assets' / 'devocionais'
-PUBSPEC = RAIZ / 'pubspec.yaml'
 # Os três livros anuais fechados: com os três na rodada, as contagens
 # têm de bater com estes totais (732 + 366 + 732 leituras).
 LIVROS_ESPERADOS = 3
@@ -320,34 +312,6 @@ def dividir_livro(devocionais, livro, manter_antigo):
     return dias, leituras, 'dividido e conferido, antigo saiu'
 
 
-def garantir_pubspec(pubspec, livros):
-    """Uma entrada de asset por pasta de devocional, sem repetir as que
-    já há. Devolve quantas entraram."""
-    linhas = pubspec.read_text(encoding='utf-8').splitlines(keepends=True)
-    presentes = {linha.strip() for linha in linhas}
-    faltantes = [livro for livro in livros
-                 if f'- assets/devocionais/{livro}/' not in presentes]
-    if not faltantes:
-        return 0
-    ancora = next(
-        (i for i, linha in enumerate(linhas)
-         if linha.strip() == '- assets/imagens/'),
-        None,
-    )
-    if ancora is None:
-        raise Divergencia(
-            'pubspec.yaml sem a entrada de assets/imagens/, '
-            'não sei onde pôr as pastas dos devocionais')
-    novas = [
-        '    # Um JSON por dia, com o índice leve ao lado: uma entrada\n',
-        '    # por pasta de devocional, porque a do pai não inclui as\n',
-        '    # subpastas (tools/devocionais/dividir_devocionais.py).\n',
-    ] + [f'    - assets/devocionais/{livro}/\n' for livro in faltantes]
-    linhas[ancora:ancora] = novas
-    pubspec.write_text(''.join(linhas), encoding='utf-8', newline='\n')
-    return len(faltantes)
-
-
 def tamanho_do_livro(devocionais, livro):
     """O tamanho que ordena a rodada, do menor para o maior: o do JSON
     único, ou o do dividido somado numa rodada repetida."""
@@ -369,8 +333,6 @@ def main():
                              '(padrão: assets/devocionais)')
     parser.add_argument('--manter-antigo', action='store_true',
                         help='confere a divisão mas não tira o JSON único')
-    parser.add_argument('--sem-pubspec', action='store_true',
-                        help='não mexe nas entradas de asset do pubspec.yaml')
     args = parser.parse_args()
 
     devocionais = args.raiz
@@ -401,15 +363,6 @@ def main():
         return 1
     print(f'OK: {len(livros)} livros, {total_dias} dias, '
           f'{total_leituras} leituras em {devocionais}.')
-
-    if not args.sem_pubspec and devocionais.resolve() == DEVOCIONAIS.resolve():
-        try:
-            entraram = garantir_pubspec(PUBSPEC, livros)
-        except (Divergencia, OSError) as erro:
-            print(f'ERRO no pubspec.yaml: {erro}')
-            return 1
-        print(f'pubspec.yaml: {entraram} entradas de asset novas.'
-              if entraram else 'pubspec.yaml: entradas já estavam lá.')
     return 0
 
 

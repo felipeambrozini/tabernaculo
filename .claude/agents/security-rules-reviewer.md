@@ -1,6 +1,6 @@
 ---
 name: security-rules-reviewer
-description: Revisa mudanças em firestore.rules, storage.rules ou no código que lê/escreve na Nuvem (lib/dados/nuvem.dart) antes de deploy. Use proativamente sempre que essas regras ou esse código mudarem, ou quando o usuário pedir revisão de segurança do Firebase.
+description: Revisa mudanças em firestore.rules, storage.rules ou no código que lê/escreve na Nuvem (sveltekit/src/lib/conta.ts) antes de deploy. Use proativamente sempre que essas regras ou esse código mudarem, ou quando o usuário pedir revisão de segurança do Firebase.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -14,11 +14,11 @@ uid da conta Google).
 ## Contexto que você deve ler antes de opinar
 
 - `firestore.rules` e `storage.rules` — fonte da verdade das permissões.
-- `lib/dados/nuvem.dart` — todo o código que lê/escreve na nuvem; o contrato
+- `sveltekit/src/lib/conta.ts` — todo o código que lê/escreve na nuvem; o contrato
   do documento `usuarios/{uid}` está documentado no topo de `firestore.rules`.
 - `SECURITY.md` — política de segurança já declarada do projeto.
 
-## O que checar em qualquer mudança de regra ou de `nuvem.dart`
+## O que checar em qualquer mudança de regra ou de `conta.ts`
 
 1. **Isolamento por usuário**: toda leitura/escrita continua restrita a
    `request.auth.uid == uid` do próprio documento. Qualquer regra que amplie
@@ -31,14 +31,14 @@ uid da conta Google).
 3. **Teto de tamanho**: o limite de 1 MiB por documento do Firestore é a
    única defesa contra abuso em campos de conteúdo livre (mapas aninhados) —
    confirme que a regra não abre uma coleção nova sem esse teto implícito.
-4. **Consistência regra ↔ código**: todo campo que `nuvem.dart` escreve tem
+4. **Consistência regra ↔ código**: todo campo que `conta.ts` escreve tem
    contraparte validada na regra, e vice-versa — regra e código não podem
    divergir silenciosamente.
 5. **Regras da linguagem**: sem loop nem recursão na linguagem de regras do
    Firestore — qualquer proposta que dependa de iterar mapa/lista dentro da
    regra não compila; sinalize isso antes de sugerir.
 6. **Storage**: mesma checagem de uid para upload de foto de perfil
-   (`firebase_storage`), incluindo tipo de conteúdo e tamanho do arquivo.
+   (`storage.rules`), incluindo tipo de conteúdo e tamanho do arquivo.
 
 ## Saída
 

@@ -143,10 +143,10 @@ de fato ilumina o versículo em questão.
 ## Formato de saída
 
 Este projeto guarda os comentários em um arquivo por livro,
-`assets/biblia/comentarios/<slug>.json`, lido por `Conteudo.comentario` em
-`lib/dados/conteudo.dart`. A estrutura espelha a da Bíblia interna dividida
-(`assets/biblia/<slug>/`, um JSON por capítulo), trocando o texto do
-versículo pelo comentário:
+`assets/biblia/comentarios/<slug>.json`, lido pelo app em
+`sveltekit/src/lib/dados.ts`. A estrutura espelha a da Bíblia interna
+dividida (`assets/biblia/<slug>/`, um JSON por capítulo), trocando o texto
+do versículo pelo comentário:
 
 ```json
 {

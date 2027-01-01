@@ -3,7 +3,7 @@
 
 // Minutos depois do horário cadastrado em que o push ainda é enviado. O app,
 // do outro lado, suprime push mais de 5 min atrasado (o alarme local já
-// avisou) — ver `pushAindaVale` em lib/dados/lembretes.dart.
+// avisou).
 export const TOLERANCIA_MINUTOS = 60;
 
 const MINUTOS_POR_DIA = 1440;

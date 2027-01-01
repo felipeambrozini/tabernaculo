@@ -231,7 +231,7 @@ await caso('criadora não renomeia A Semana com origem bíblia', (async () => {
 
 // Dias escritos à mão (`diasProprios`): plano que não é uma receita de
 // livros e dias, como o da série de sermões (ver PlanoDoUsuario.diasProprios
-// em lib/dados/planos.dart). `dias` tem de concordar com a lista: é o total
+// em sveltekit/src/lib/planos.ts). `dias` tem de concordar com a lista: é o total
 // que o progresso dos participantes usa para filtrar os dias lidos.
 const diaEscrito = (n) => ({
   numero: n,

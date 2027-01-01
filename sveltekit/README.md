@@ -1,16 +1,12 @@
 # Tabernáculo em SvelteKit (produção)
 
-Este é o Tabernáculo em produção desde a transição de 30/12/2026, em
-`https://www.felipeambrozini.com.br/tabernaculo/`. O Flutter mora em
-`/tabernaculo-flutter/` congelado, como reserva para voltar atrás, e o
-endereço de teste `/tabernaculo-v2/` acabou.
+Este é o Tabernáculo em produção, em
+`https://www.felipeambrozini.com.br/tabernaculo/`. A versão do app mora no
+campo `version` do [package.json](package.json). Como publica, PWA, lembretes e
+volta atrás: [FIREBASE.md](FIREBASE.md).
 
-Toda funcionalidade, correção e ajuste entra **só aqui**, sem replicar
-no Flutter e sem trabalho de paridade entre os dois. A regra completa
-para qualquer IA que mexer no projeto está nos arquivos de instruções
-da raiz: [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) e
-[GEMINI.md](../GEMINI.md). Como publica, PWA, lembretes e volta atrás:
-[FIREBASE.md](FIREBASE.md).
+O código Flutter saiu em 1/1/2027 e continua no histórico do git (o código
+completo está no commit `9dfdab4a`).
 
 ## Como rodar
 
@@ -48,8 +44,3 @@ duplicação no repositório.
 | Service worker e cache do PWA | `src/service-worker/index.ts` |
 | Testes | `tests/` |
 | Publicação | adapter estático gerando `build/`, ver [FIREBASE.md](FIREBASE.md) |
-
-O código do Flutter (`../lib/`, `../test/`, `../web/`) é só referência
-histórica e reserva: não altere, salvo pedido expresso do Felipe,
-correção mínima para o build dele continuar passando no deploy, ou
-emergência de segurança.

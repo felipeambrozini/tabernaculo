@@ -1,14 +1,14 @@
 rules_version = '2';
 
 // Regras do Firestore para a conta na nuvem do app devocional. Ver
-// lib/dados/nuvem.dart para o código que lê e grava aqui.
+// sveltekit/src/lib/conta.ts para o código que lê e grava aqui.
 //
 // Publicadas a cada push na main pelo CI (.github/workflows/deploy-web.yml,
 // `firebase deploy --only ...,firestore:rules,...`) — ou seja, qualquer
 // mudança aqui vai para produção no próximo push. Este arquivo é a fonte da
 // verdade; não editar o console e este arquivo em separado.
 //
-// Contrato do documento usuarios/{uid} (ver nuvem.dart):
+// Contrato do documento usuarios/{uid} (ver conta.ts):
 //   copia       mapa — a cópia de segurança que exportar() produz, com o
 //               esquema {versao: int, marcacoes: list, dias_lidos: list} e,
 //               opcionais, ultima_leitura: {livro: string, capitulo: int,
@@ -62,7 +62,7 @@ service cloud.firestore {
               ['google.com', 'apple.com'];
     }
 
-    // Configuração remota do painel admin (ver lib/dados/config_admin.dart).
+    // Configuração remota do painel admin (ver sveltekit/src/lib/conta.ts).
     //
     // Contrato do documento config/recursos:
     //   conversasAtivas          bool — kill switch global do chat
@@ -145,7 +145,7 @@ service cloud.firestore {
     }
 
     // Convites do chat sem limite: um documento por conta, com o e-mail em minúsculas
-    // como id (ver lib/dados/config_admin.dart). Fora de config/recursos de
+    // como id (ver sveltekit/src/lib/conta.ts). Fora de config/recursos de
     // propósito: aquele documento é público, e a lista dentro dele entregava
     // o e-mail de todos os convidados a qualquer pessoa. Aqui cada conta lê
     // só o próprio convite (existir é conversar sem limite), e só o dono lista e
@@ -186,13 +186,13 @@ service cloud.firestore {
         return provedorConfiavel() && request.auth.uid == uid;
       }
 
-      // Esquema da cópia: as chaves de exportar() em estado.dart são fixas e
+      // Esquema da cópia: as chaves de exportarCopia() em estado.ts são fixas e
       // conhecidas, então dá para validar forma e tipos de cada uma. A última
       // leitura da Bíblia e a escolha do plano anual são opcionais: cópias
       // antigas não as têm, e sem leitura nem escolha o campo não é escrito.
       // O conteúdo de plano_anual (ano → plano e carimbo) não dá para iterar
       // na linguagem de regras: fica o tipo e o teto de anos, e quem lê
-      // descarta entrada quebrada (ver importar() em estado.dart).
+      // descarta entrada quebrada (ver importarCopia() em estado.ts).
       function copiaValida() {
         let c = request.resource.data.copia;
         let uOk = !('ultima_leitura' in c) ||
@@ -254,7 +254,7 @@ service cloud.firestore {
       // interna do "Fazer de novo", que vence a união dos dias na fusão) e
       // `planos_apagados` (lápides de exclusão, para o plano não voltar de
       // outro aparelho): id → milissegundos, opcionais porque cópias de
-      // versões antigas não os têm. Ver `fundirPlanos` em lib/dados/estado.dart.
+      // versões antigas não os têm. Ver `fundirPlanos` em sveltekit/src/lib/estado.ts.
       function planosValidos() {
         let p = request.resource.data.planos;
         return p is map &&
@@ -273,7 +273,7 @@ service cloud.firestore {
                     p.planos_apagados.size() < 5000));
       }
 
-      // Leitura dos livros da biblioteca (ver lib/dados/leitura_de_livros.dart):
+      // Leitura dos livros da biblioteca (ver sveltekit/src/lib/livros.ts):
       // posição, capítulos lidos e leituras concluídas por livro, e os
       // destaques com nota. Mapa e lista com teto, como os planos.
       function livrosValidos() {
@@ -285,7 +285,7 @@ service cloud.firestore {
             l.destaques is list && l.destaques.size() < 5000;
       }
 
-      // Uso das Conversas (ver lib/dados/uso_das_conversas.dart). A mensagem
+      // Uso das Conversas (ver sveltekit/src/lib/conta.ts). A mensagem
       // grátis gasta não volta: a lista nova contém a antiga, e o campo não
       // sai do documento. Limita o próprio app, não quem fala direto com a
       // API da Gemini por fora dele.
@@ -368,7 +368,7 @@ service cloud.firestore {
       allow read: if dono();
     }
 
-    // Denúncias de resposta da IA (ver lib/dados/denuncias.dart e o botão
+    // Denúncias de resposta da IA (ver sveltekit/src/lib/conta.ts e o botão
     // "Denunciar resposta" do chat).
     //
     // Contrato do documento denuncias/{id}:
@@ -420,7 +420,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Planos de leitura compartilhados (ver lib/dados/planos_nuvem.dart).
+    // Planos de leitura compartilhados (ver sveltekit/src/lib/conta.ts).
     //
     // Contrato do documento planos/{planoId}:
     //   titulo             string — o criador pode renomear depois
@@ -448,7 +448,7 @@ service cloud.firestore {
     // criador apaga o plano para todos, exceto os planos fixos do dono.
     match /planos/{planoId} {
       // Os planos fixos do dono (ver `ehPlanoFixoDoDono` em
-      // lib/dados/planos.dart): "A Semana que Mudou o Mundo", pelo título, e
+      // sveltekit/src/lib/planos.ts): "A Semana que Mudou o Mundo", pelo título, e
       // o "Carisma", pelo título com os dias escritos à mão — um plano comum
       // que alguém chamou de Carisma continua editável e excluível.
       function planoFixoDoDono(dados) {
@@ -598,7 +598,7 @@ service cloud.firestore {
                   !planoFixoDoDono(resource.data)));
     }
 
-    // Lembrete diário do devocional (ver lib/dados/lembretes.dart e
+    // Lembrete diário do devocional (ver sveltekit/src/lib/conta.ts e
     // functions/src/index.ts). Sem login — o lembrete não pede conta, e por
     // isso não há uid para checar dono. O id do documento é o FID da
     // instalação; documentos gravados antes da migração ainda usam o token

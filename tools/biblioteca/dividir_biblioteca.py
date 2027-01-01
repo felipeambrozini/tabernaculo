@@ -60,12 +60,6 @@
 # comparados: batendo, o único sai; divergindo, o script para sem apagar
 # nem sobrescrever, para a conferência ser à mão.
 #
-# O pubspec.yaml ganha uma entrada de asset por pasta criada (a da obra e,
-# na revista, a de cada ano), porque a entrada da pasta pai não inclui as
-# subpastas. Entrada que já existe não se repete, e nenhuma entrada entra
-# antes de a pasta existir: antes da divisão o app continua lendo o JSON
-# único, sem quebrar.
-#
 # Uso, da raiz do repositório:
 #   python -X utf8 tools/biblioteca/dividir_biblioteca.py
 #   python -X utf8 tools/biblioteca/dividir_biblioteca.py --obra somente_pela_graca
@@ -90,7 +84,7 @@ PRIMEIRO_ANO_REVISTA = 1865
 ULTIMO_ANO_REVISTA = 1892
 
 # Contagem de capítulos das obras conhecidas, a mesma do catálogo em
-# lib/dados/biblioteca.dart: fonte com outra contagem para a rodada para
+# sveltekit/dados-fonte/catalogo.json: fonte com outra contagem para a rodada para
 # conferência à mão, em vez de dividir por cima de uma obra trocada. A
 # revista fica fora da tabela de propósito: o catálogo diz 1.046 textos
 # e o _en no PC tem 1.073, então travar na contagem impediria a divisão;
@@ -122,7 +116,7 @@ CAPITULOS_ESPERADOS = {
     'somente_pela_graca': 20,
     'alfabeto_de_ouro': 23,
     'segundo_a_promessa': 20,
-    'os_saleiros': 1,
+    'os_saleiros': 26,
     'ao_redor_do_portao_estreito': 12,
     'sermoes_em_velas': 2,
     'memorias_de_stambourne': 13,
@@ -537,34 +531,6 @@ def obras_da_biblioteca(biblioteca):
     return sorted(unicas.values())
 
 
-def garantir_pubspec(pubspec, pastas):
-    """Uma entrada de asset por pasta criada, sem repetir as que já há.
-    Devolve quantas entraram."""
-    linhas = pubspec.read_text(encoding='utf-8').splitlines(keepends=True)
-    presentes = {linha.strip() for linha in linhas}
-    faltantes = [p for p in pastas if f'- {p}' not in presentes]
-    if not faltantes:
-        return 0
-    ancora = next(
-        (i for i, linha in enumerate(linhas)
-         if linha.strip() == '- assets/biblioteca/revista/'),
-        None,
-    )
-    if ancora is None:
-        raise Divergencia(
-            'pubspec.yaml sem a entrada de assets/biblioteca/revista/, '
-            'não sei onde pôr as pastas das obras')
-    novas = [
-        '    # Obra da Biblioteca dividida: índice leve mais um JSON por\n',
-        '    # capítulo na pasta dela (na revista, uma pasta por ano), sem\n',
-        '    # zero à esquerda. Uma entrada por pasta, porque a do pai não\n',
-        '    # inclui as subpastas (tools/biblioteca/dividir_biblioteca.py).\n',
-    ] + [f'    - {p}\n' for p in faltantes]
-    linhas[ancora + 1:ancora + 1] = novas
-    pubspec.write_text(''.join(linhas), encoding='utf-8', newline='\n')
-    return len(faltantes)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--obra', action='append', dest='obras', metavar='SLUG',
@@ -574,13 +540,11 @@ def main():
                         help='pasta da Biblioteca (padrão: assets/biblioteca)')
     parser.add_argument('--manter-antigo', action='store_true',
                         help='confere a divisão mas não tira o JSON único')
-    parser.add_argument('--sem-pubspec', action='store_true',
-                        help='não mexe nas entradas de asset do pubspec.yaml')
     args = parser.parse_args()
 
     biblioteca = args.raiz
     # A raiz do repositório a partir da pasta da Biblioteca, para o
-    # pubspec e o tools/ acompanharem uma amostra fora do clone.
+    # tools/ acompanhar uma amostra fora do clone.
     repo = biblioteca.resolve().parents[1] \
         if biblioteca.name == 'biblioteca' else RAIZ
     pasta_tools = repo / 'tools' / 'biblioteca'
@@ -598,17 +562,15 @@ def main():
         print(f'ERRO: nenhuma obra encontrada em {biblioteca}.')
         return 1
 
-    pastas_de_asset = []
     for tamanho, secao, slug, ingles in obras:
         try:
-            capitulos, paragrafos, feito, pastas = dividir_obra(
+            capitulos, paragrafos, feito, _ = dividir_obra(
                 biblioteca, secao, slug, ingles, args.manter_antigo,
                 pasta_tools)
         except (Divergencia, OSError, ValueError) as erro:
             print(f'ERRO em {secao}/{slug}{"_en" if ingles else ""}: {erro}. '
                   'Nada foi apagado desta obra.')
             return 1
-        pastas_de_asset += pastas
         print(f'{secao}/{slug}{"_en" if ingles else ""} '
               f'({tamanho / 1e6:.2f} MB): {capitulos} capítulos, '
               f'{paragrafos} parágrafos, {feito}.')
@@ -616,15 +578,6 @@ def main():
     print(f'OK: {len(obras)} obras divididas e conferidas em {biblioteca}, '
           'do menor para o maior.')
 
-    pubspec = repo / 'pubspec.yaml'
-    if not args.sem_pubspec and pubspec.exists():
-        try:
-            entraram = garantir_pubspec(pubspec, pastas_de_asset)
-        except (Divergencia, OSError) as erro:
-            print(f'ERRO no pubspec.yaml: {erro}')
-            return 1
-        print(f'pubspec.yaml: {entraram} entradas de asset novas.'
-              if entraram else 'pubspec.yaml: entradas já estavam lá.')
     return 0
 
 

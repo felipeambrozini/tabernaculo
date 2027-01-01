@@ -206,10 +206,7 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   (`<slug>.json` ou `<slug>_en.json`) enquanto a obra não dividiu, então
   a divisão entra obra por obra sem quebrar as outras; sumário, busca
   por título ou número e filtros trabalham sobre o índice leve, sem
-  baixar a obra toda, e a busca no texto lê um capítulo por vez. O
-  script acrescenta ao `pubspec.yaml` a entrada de asset de cada pasta
-  criada (a da obra e, na revista, a de cada ano) só depois de ela
-  existir: antes da divisão o `pubspec.yaml` não muda e o app não quebra.
+  baixar a obra toda, e a busca no texto lê um capítulo por vez.
 - Nome sem zero à esquerda (decisão do usuário em 28/12/2026): arquivo
   dividido se chama `1`, não `0001`, na Biblioteca, na Bíblia
   (`assets/biblia/<slug>/1.json`) e nos devocionais
@@ -277,9 +274,8 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   abaixo). A tradução por
   capítulo e o conversor foram apagados em 25/12/2026: corrija o texto
   direto no arquivo do dia em `assets/devocionais/interprete/` (se mudar
-  uma referência, atualize
-  também `im` e `in` em `functions/src/assets/conteudo-lembretes.json`; o
-  `test/interprete_test.dart` acusa a diferença). O áudio é um MP3 por
+  uma referência, atualize também `im` e `in` em
+  `functions/src/assets/conteudo-lembretes.json`). O áudio é um MP3 por
   leitura, com versículos e comentários, gerado por
   `audio_gen/gerar_interprete.py`.
 - *O Intérprete* sai assim que os áudios dele estiverem publicados, sem
@@ -362,8 +358,7 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
     (decisão do usuário em 28/12/2026; revisar só se um dia ele decidir
     subir nas lojas). Só os áudios ficam na nuvem, por serem 12 GB;
   - nos assets, cada obra é uma pasta `assets/biblioteca/<seção>/<slug>/`,
-    declarada no `pubspec.yaml` pelo script de divisão, com o índice e os
-    textos;
+    com o índice e os textos;
   - nome do arquivo: a posição do capítulo na obra, sem zero à esquerda
     (`1.json`, `2.json`...), e o `arquivo` do índice aponta para ele. Na
     revista, a pasta é a do ano e o número segue a ordem dos textos
@@ -526,16 +521,14 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
   2. grave cada capítulo revisado direto em
      `assets/biblioteca/<seção>/<slug>/<capítulo>.json`, sem zero à esquerda,
      com a entrada dele no `indice.json`. Livro novo leva também a entrada em
-     `obrasDaBiblioteca` e a da pasta no `pubspec.yaml`: livro em
-     `assets/biblioteca/` fora do catálogo quebra o teste da Biblioteca;
+     `sveltekit/dados-fonte/catalogo.json`: fora dele o livro não aparece;
   3. apague os arquivos de trabalho da obra só depois do commit: o que está
      fora do git não tem outra cópia.
 - No fim da leva, um commit só: assets dos livros, capas, entradas em
-  `obrasDaBiblioteca`, teste, docs e o que ficar em `tools/`, com o bump de
-  versão (livro novo é funcionalidade nova: minor +1, patch 0, `+N` +1). A
+  `catalogo.json`, docs e o que ficar em `tools/`, com o bump de
+  versão (livro novo é funcionalidade nova: minor +1, patch 0). A
   mensagem segue o formato de notas de versão ("Versão X.Y.Z: ...", corpo para
-  quem lê ou testa), porque o `distribute-android.yml` usa o último commit como
-  release notes. Commit e push só com o OK do usuário.
+  quem lê ou testa). Commit e push só com o OK do usuário.
 - Depois que o livro estiver em `assets/biblioteca/<seção>/<slug>/`,
   copie a pasta dele para
   `../audio_gen/assets/biblioteca/<seção>/<slug>/` (fora deste

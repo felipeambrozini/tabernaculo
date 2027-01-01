@@ -8,15 +8,17 @@ arquitetura de proteção de dados e gestão de segredos.
 
 ## 1. Versões Suportadas
 
-Apenas a versão mais recente em execução no ambiente de produção (Web via
-Firebase Hosting, em `https://www.felipeambrozini.com.br/tabernaculo/`) e os
-builds oficiais do aplicativo Android recebem atualizações diretas de segurança.
+Apenas a versão mais recente em produção, o app web em
+`https://www.felipeambrozini.com.br/tabernaculo/` (publicado na Cloudflare, com
+Functions e regras no Firebase), recebe atualizações de segurança.
 
 | Plataforma | Suporte a Correções de Segurança |
 | :--- | :--- |
-| Web (Firebase Hosting) | :white_check_mark: Suportado (Versão Atual) |
-| Android (APK / App) | :white_check_mark: Suportado (Versão Atual) |
-| Builds legados ou não oficiais | :x: Não suportado |
+| Web e PWA | :white_check_mark: Suportado (Versão Atual) |
+| Aplicativos nativos antigos e builds não oficiais | :x: Não suportado |
+
+O código Flutter saiu do repositório em 1/1/2027 e continua no histórico do git
+(o código completo está no commit `9dfdab4a`).
 
 ---
 
@@ -25,56 +27,49 @@ builds oficiais do aplicativo Android recebem atualizações diretas de seguran�
 O aplicativo foi projetado com o princípio de exposição mínima de dados e
 processamento prioritariamente local. Os pontos em que algo sai do aparelho
 estão descritos abaixo: a sincronia da conta (2.3), o cadastro do lembrete
-diário (2.2 e 3.4), o chat com IA, que fala com a API Gemini (2.5), as
-denúncias de resposta (2.6) e os relatórios de erro próprios, sem PII (2.4).
+diário (2.2 e 3.4), o chat com IA, que fala com a API Gemini (2.5), e as
+denúncias de resposta (2.6). O app não envia relatório de erro hoje (2.4).
 
 ### 2.1 Ausência de Cookies, Publicidade e SDKs de Terceiros
 
 O aplicativo **não grava cookie próprio**, não tem anúncio, não vende nem
 compartilha dados com terceiros para fins de publicidade e **não usa SDK de
-terceiros para monitoramento nem Analytics**. O monitoramento é próprio e
-mínimo (2.4): na web de release, erros técnicos vão para uma Cloud Function do
-próprio projeto, sem texto digitado, sem conversa, sem e-mail e sem uid.
-"Relatar um problema" (Sobre) abre o WhatsApp com a mensagem já
-preenchida, com a versão no app nativo e sem versão no PWA. Na web,
-as preferências e o progresso ficam no `localStorage` (via
-`shared_preferences`) e a sessão do Firebase Auth no `IndexedDB` —
-armazenamento estritamente necessário ao funcionamento, sob o domínio do
-próprio app. O único terceiro que pode gravar cookie é o reCAPTCHA v3 do App
-Check (ver 3.3), para separar o app de scripts, sem finalidade de rastreamento
-nem de anúncio; a política de privacidade o declara. Por isso não há banner de
-cookies. O que há é o consentimento da LGPD para os dados sensíveis
-da conta (favoritos, anotações, progresso, planos e conversas revelam convicção
-religiosa): `TabernaculoConsentimentoDaNuvem` aparece antes do primeiro login no
-aparelho e, para quem já tinha a sessão aberta, ao abrir o app
-(`Estado.consentimentoDaNuvem`). Sem esse consentimento neste aparelho nenhuma
-sincronia da conta começa, a dos planos (próprios e compartilhados) inclusive:
-nada sobe nem desce. Consentir chama `Nuvem.aoConsentir`, que liga as sincronias
-e traz os planos da conta.
+terceiros para monitoramento nem Analytics**. "Relatar um problema" (Sobre)
+abre o WhatsApp com a mensagem já preenchida, sem versão do app. As
+preferências e o progresso ficam no `localStorage`, os textos e áudios para uso
+sem rede no Cache Storage e a sessão do Firebase Auth no `IndexedDB`:
+armazenamento necessário ao funcionamento, sob o domínio do próprio app. O
+único terceiro que pode gravar cookie é o reCAPTCHA v3 do App Check (ver 3.3),
+para separar o app de scripts, sem finalidade de rastreamento nem de anúncio; a
+política de privacidade o declara. Por isso não há banner de cookies.
+
+O que há é o consentimento da LGPD para os dados sensíveis da conta (favoritos,
+anotações, progresso, planos e conversas revelam convicção religiosa). O diálogo
+aparece antes do primeiro login no aparelho (`FolhaDeEntrar.svelte`) e, para
+quem já tinha a sessão aberta sem o registro local, ao abrir o app
+(`PortoesDaConta.svelte`); recusar ali sai da conta. Nesse segundo caso, se o
+documento da conta já traz o aceite, o aparelho o herda sem perguntar. Sem a
+marca local, a sincronia automática do documento da conta não começa
+(`sincronizar`, em `sveltekit/src/lib/conta.ts`). As gravações de plano
+compartilhado não conferem essa marca: dependem de a sessão existir só depois do
+diálogo.
 
 ### 2.2 Armazenamento Local
 
-Progresso de leitura, anotações e versículos favoritos são salvos localmente por
-meio do `shared_preferences` em todas as plataformas (Android, iOS e web). Quem
-não entra com conta usa o app inteiro assim, e nada da leitura (progresso,
-notas, favoritos) sai do aparelho. A única gravação remota sem conta é opcional:
-ao ligar o lembrete diário, o app grava em `lembretes/{fid}` o identificador da
-instalação do Firebase (FID), os quatro horários escolhidos e o fuso horário,
-para a Cloud Function saber quando mandar o push (ver 2.3 e 3.4); desligar o
-lembrete apaga o documento.
+Progresso de leitura, anotações e versículos favoritos ficam no `localStorage`
+do navegador. Sem conta dá para ler o app inteiro, e a leitura não sai do
+aparelho. A gravação remota sem conta é opcional: ao ligar o lembrete diário, o
+app grava em `lembretes/{fid}` o identificador da instalação do Firebase (FID),
+os seis horários escolhidos, o plano anual e o fuso horário, para a Cloud
+Function saber quando mandar o push (ver 2.3 e 3.4); desligar o lembrete apaga
+o documento.
 
 ### 2.3 Sincronização na Nuvem e Autenticação
 
-- **Plataformas:** A sincronização com a nuvem (Firebase) está disponível em
-  Android, iOS e web — `Nuvem.iniciar` (`lib/dados/nuvem.dart`) não distingue
-  plataforma. O login aceita Google e Apple (`ProvedorDeEntrada`). O Google
-  nativo (Android/iOS) usa `GoogleSignIn.instance.authenticate()` mais
-  `signInWithCredential`; a Apple usa `signInWithProvider`, com a folha do
-  sistema no iOS e uma aba do navegador no Android. A web usa
-  `signInWithPopup` para os dois provedores, inclusive em navegador mobile,
-  para o retorno da autenticação não ser entregue a um PWA ou app instalado em
-  vez da aba original. Reautenticação na web usa `reauthenticateWithPopup`,
-  escolhendo o provedor da sessão.
+- **Login:** Google e Apple (a opção Apple fica atrás do interruptor
+  `loginAppleAtivo`, desligado por padrão), sempre com `signInWithPopup`,
+  inclusive no navegador do celular. A reautenticação usa
+  `reauthenticateWithPopup` com o provedor da sessão.
 - **Segurança no Firestore:** Os dados da conta (cópia de favoritos, notas,
   progresso e última leitura da Bíblia, conversas, horários do lembrete, planos,
   leitura da Biblioteca e uso das Conversas) ficam num único documento por
@@ -119,8 +114,9 @@ lembrete apaga o documento.
     conta tem uma mensagem grátis por persona.
   - `lembretes/{fid}` (cadastro do lembrete diário): **sem login**, porque o
     lembrete não pede conta. O id é o FID da instalação (documentos legados usam
-    o token FCM). O app grava só `fid` (ou `token`), `minutosManha`,
-    `minutosPromessas`, `minutosLeitura`, `minutosNoite` e `fuso`; os campos de
+    o token FCM). O app grava só `fid`, `minutosManha`, `minutosPromessas`,
+    `minutosLeitura`, `minutosNoite`, `minutosInterpreteManha`,
+    `minutosInterpreteNoite`, `planoAnual` e `fuso`; os campos de
     controle de envio (`ultimoEnvio*`, `proximoEnvio`) são gravados pela Cloud
     Function via Admin SDK; o cliente só pode mantê-los intactos ao mesclar
     o cadastro, ou apagá-los, nunca criar nem trocar o valor. Qualquer
@@ -135,35 +131,31 @@ lembrete apaga o documento.
     resposta, o detalhe e a versão, com tetos de tamanho (20.000 e 30.000
     caracteres para pergunta e resposta). Ler, alterar e apagar é negado ao
     cliente: quem revisa é o dono, pelo Admin SDK/console.
-  - `erros/{hash}` (relatório de erro da web): leitura e escrita negadas ao
-    cliente. A Function `registrarErro` grava com o Admin SDK, agregando por
-    hash; o app não fala com o Firestore para isso.
+  - `erros/{hash}` (relatório de erro, ver 2.4): leitura e escrita negadas ao
+    cliente. Só a Function `registrarErro` grava, com o Admin SDK, agregando
+    por hash.
 - **Regras do Storage (`storage.rules`):** `/audio/**` (os MP3 pré-gerados da
   leitura em voz alta) tem leitura pública e escrita negada ao app; o resto do
   bucket fica no padrão, que nega tudo.
-- **Sincronização e exclusão:** A remoção de dados locais não apaga registros na
-  nuvem, atuando a sincronização por fusão (*merge*). Apagar a conta (Sobre →
-  Conta e privacidade) remove também a participação em planos compartilhados,
-  além do documento e da própria conta.
+- **Sincronização e exclusão:** A remoção de dados locais não apaga registros
+  na nuvem, porque a sincronização funde os dois lados (*merge*). "Apagar conta
+  e dados", no Perfil, apaga o documento `usuarios/{uid}`, a própria conta e a
+  cópia do navegador, e tenta tirar a conta dos planos compartilhados; se essa
+  saída falhar, o restante é apagado mesmo assim e a entrada no plano fica.
 
-### 2.4 Monitoramento de Erros Próprio, sem PII
+### 2.4 Relatórios de Erro
 
-O app não tem SDK de terceiros de reporte nem de medição. O que existe é um
-canal próprio, só para falha técnica e só na web de release:
+O app não tem SDK de terceiros de reporte nem de medição e, hoje, **não envia
+relatório de erro**: nada em `sveltekit/src` chama o canal abaixo, que continua
+no ar no servidor.
 
-- **Origem:** o beacon do `web/index.html` captura `error` e
-  `unhandledrejection` antes do primeiro frame; depois dele,
-  `Registro.erro` chama `Monitoramento.registrar` (`lib/dados/monitoramento.dart`).
-  Não roda em debug nem no Android/iOS (o APK é só de testadores).
-- **Conteúdo:** origem, mensagem, pilha, arquivo e linha, contexto, caminho da
-  página, versão do app e plataforma. Nunca vão texto digitado, histórico de
-  conversa, e-mail, uid, cookie ou query string; o servidor
-  (`functions/src/erro.ts`) recorta e rejeita o que estiver fora do contrato.
-- **Destino e limites:** POST em `/tabernaculo/api/erro`, rewrite do Hosting para
-  a Function `registrarErro` (`invoker: public`, `maxInstances: 10`), que grava
-  em `erros/{hash}` com `FieldValue.increment(1)`. O cliente envia no máximo 5
-  por sessão, um por mensagem distinta; o servidor aplica limite por cliente e
-  por instância e recusa corpo acima de 32 KB. Falhar no envio não afeta o app.
+- **Destino e limites:** POST em `/tabernaculo/api/erro`, que o Worker
+  (`hospedagem/cloudflare/worker.js`) repassa à Function `registrarErro`
+  (`invoker: public`, `maxInstances: 10`). Ela grava em `erros/{hash}` com
+  `FieldValue.increment(1)`, recusa corpo acima de 32 KB, recorta e rejeita o
+  que estiver fora do contrato (`functions/src/erro.ts`), descarta a query
+  string da URL e aplica um limite de taxa por instância, com o hash do IP só
+  em memória.
 - **Leitura:** só o dono, pelo console/Admin SDK; o cliente não tem acesso à
   coleção.
 - **Retenção:** cada gravação põe `expiraEm` 90 dias depois da ocorrência
@@ -174,34 +166,30 @@ canal próprio, só para falha técnica e só na web de release:
   política de TTL mora no console (ligada em 27/11/2026), não no repositório.
   As denúncias não têm TTL: o dono apaga cada uma depois de revisar.
 
-O registro local (`lib/dados/registro.dart`) continua no console e, fora da
-web, em arquivo no aparelho.
-
 ### 2.5 Conversas com IA (Gemini)
 
 Quando o chat está ligado (`conversasAtivas` em `config/recursos`) e a conta
-está logada e com o convite conferido (ver
-`lib/dados/recursos.dart`), cada mensagem vai do aparelho ao proxy das
-Conversas em Cloud Function (`functions/src/proxy_conversas.ts`, chamado de
-`lib/dados/ia.dart`), com o token da conta e o do App Check. A chave da
-Gemini mora só no servidor, como segredo do Secret Manager, e nenhuma chave
-dela vai no pacote do app. O proxy confere conta, App Check, interruptor,
-quem conversa sem limite e a mensagem grátis da persona, fixa modelo e teto
-de tokens, e só então chama a API Gemini do Google. Junto com a mensagem
-nova seguem as falas mais recentes daquela conversa e a instrução de
-sistema da persona; o proxy não guarda pergunta nem resposta. O
-processamento da resposta é do Google, nos termos da Gemini API (plano pago
-por uso). Fora o Firebase da
-própria conta (2.3), esse é o único serviço que recebe texto escrito pelo
-leitor; quem não usa o chat não envia nada a ele.
+está logada, cada mensagem vai do navegador ao proxy das Conversas em Cloud
+Function (`functions/src/proxy_conversas.ts`), com o token da conta e o do App
+Check (`cabecalhosDoProxy` em `sveltekit/src/lib/conta.ts`). A chave da Gemini
+mora no servidor, como segredo do Secret Manager, e não vai no build do app. O
+proxy confere conta, App Check, interruptor, quem conversa sem limite e a
+mensagem grátis da persona, fixa modelo e teto de tokens, e só então chama a
+API Gemini do Google. Junto com a mensagem nova seguem as falas mais recentes
+daquela conversa e a instrução de sistema da persona; o proxy não guarda
+pergunta nem resposta. O processamento da resposta é do Google, nos termos da
+Gemini API (plano pago por uso). Fora o Firebase da própria conta (2.3), esse é
+o único serviço que recebe texto escrito pelo leitor; quem não usa o chat não
+envia nada a ele.
 
 Toda conta tem uma mensagem grátis para cada persona; o dono e os convidados
 em `convidados/{email}` conversam sem limite. O registro das mensagens grátis
 usadas (`usoDasConversas` em `usuarios/{uid}`, ver 2.3) sobe para a conta como
 o histórico e é relido do servidor antes de cada pergunta, para um segundo
 aparelho não render outra mensagem grátis. Quem esgota a mensagem grátis vê o
-link "Falar no WhatsApp" para o número do Felipe (`WHATSAPP_NUMERO`); o número
-vem de `--dart-define`, nunca do repositório, e sem ele o link não aparece. O
+link "Falar no WhatsApp" para o número do Felipe (`VITE_WHATSAPP_NUMERO`); o
+número vem do ambiente do build, nunca do repositório, e sem ele o link não
+aparece. O
 limite é aplicado no servidor, pelo proxy: a mensagem grátis é reservada
 antes da chamada e confirmada só quando a resposta chega com texto e sem
 bloqueio, então falha e queda no meio não a gastam, e duas chamadas
@@ -210,22 +198,22 @@ simultâneas não passam as duas. A reserva vive em
 SDK. O teto de cota e o alerta de faturamento no console (ver LAUNCH.md)
 seguem como limite de fundo contra abuso de conta convidada.
 
-O chat é restrito a maiores de 18 anos: `TelaChat` não monta histórico nem
-campo de mensagem sem `Estado.maiorDeIdade == true`, declarado uma vez por
-aparelho/navegador no portão de idade. É autodeclaração documentada no aviso,
-não prova de idade.
+O chat é restrito a maiores de 18 anos: a tela de Conversas não mostra
+histórico nem campo de mensagem sem a declaração de idade
+(`tabernaculo:maior-de-idade`), feita uma vez por aparelho/navegador. É
+autodeclaração documentada no aviso, não prova de idade.
 
 ### 2.6 Denúncias de Resposta da IA
 
 Cada resposta das personas tem "Denunciar resposta". Ao enviar, o app grava
-`denuncias/{id}` com a pergunta que antecedeu (se ainda estiver no histórico),
-a resposta, o motivo escolhido (`inadequada`, `doutrina`, `fora_do_tema`,
-`outro`), o detalhe opcional, a persona, os ids de conversa e mensagem, a
-versão e a plataforma. O `uid` do documento é o da conta que denunciou e as
-regras exigem que seja igual ao `request.auth.uid`; o e-mail e o nome não
-entram no texto. A denúncia serve só para o mantenedor revisar conteúdo e
-funcionamento do chat: não é pública, não é lida por outros usuários e não
-altera a conversa.
+`denuncias/{id}` com a pergunta que antecedeu (se ainda estiver no histórico), a
+resposta, o motivo escolhido (`inadequada`, `doutrina`, `fora_do_tema`,
+`outro`), o detalhe opcional, a persona, os ids de conversa e mensagem, a versão
+(hoje o texto fixo `sveltekit`) e a plataforma (`web`). O `uid` do documento é o
+da conta que denunciou e as regras exigem que seja igual ao `request.auth.uid`;
+o e-mail e o nome não entram no texto. A denúncia serve só para o mantenedor
+revisar conteúdo e funcionamento do chat: não é pública, não é lida por outros
+usuários e não altera a conversa.
 
 ---
 
@@ -233,80 +221,51 @@ altera a conversa.
 
 ### 3.1 Injeção de Variáveis em Tempo de Compilação
 
-No código Dart, as chaves e parâmetros dos serviços integrados (Firebase)
-não ficam escritos no código-fonte: chegam em tempo de compilação por
-`--dart-define` (GitHub Secrets no CI) e são lidos por `String.fromEnvironment`
-em `lib/firebase_options.dart`, `lib/dados/nuvem.dart`
-e nos poucos outros pontos que os usam diretamente. Nenhum trafega como *asset*
-do aplicativo — o arquivo local `.env.json` serve apenas ao
-`--dart-define-from-file` durante o desenvolvimento e nunca é empacotado no
-build. Fora do Dart há dois caminhos diferentes, ambos com chaves públicas por
-desenho (ver 3.2):
+As chaves e parâmetros dos serviços não ficam escritos no código: chegam no
+build como variáveis `VITE_*` (GitHub Secrets no CI, ver
+`.github/workflows/deploy-web.yml`) e são lidas por `import.meta.env`. Todas vão
+para o JavaScript publicado, então são públicas por desenho (ver 3.2). Sem as
+chaves do Firebase, o app funciona sem conta.
 
-- `android/app/google-services.json` é **versionado** no repositório, com a
-  chave de API do Firebase do Android, como o plugin nativo do Firebase exige.
-- `ios/Runner/GoogleService-Info.plist` **não** é versionado nem usado: o iOS
-  inicializa o Firebase pelas opções do Dart (`lib/firebase_options.dart`), com
-  `FIREBASE_API_KEY_IOS` vindo por `--dart-define`. O arquivo que existia no
-  repositório tinha uma chave antiga, já revogada, e foi removido para não
-  reabrir o alerta de secret scanning.
-- `web/firebase-messaging-sw.js` (o service worker do push e do cache
-  offline na web) não lê `--dart-define`: o CI (`deploy-web.yml`) troca os
-  placeholders `__FIREBASE_...__` pelos secrets com `sed` antes do build.
-
-Variáveis lidas pelo Dart:
-
-- `FIREBASE_API_KEY_WEB`, `FIREBASE_API_KEY_ANDROID`, `FIREBASE_API_KEY_IOS`
-- `FIREBASE_APP_ID_WEB`, `FIREBASE_APP_ID_ANDROID`, `FIREBASE_APP_ID_IOS`
-- `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_DOMAIN`,
-  `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MEASUREMENT_ID`
-- `FIREBASE_IOS_CLIENT_ID`, `FIREBASE_IOS_BUNDLE_ID`
-- `GOOGLE_SERVER_CLIENT_ID` (client ID Web do projeto, para o login Google
-  nativo no Android e no iOS, em `lib/dados/nuvem.dart`; não é segredo)
-- `FCM_VAPID_KEY` (chave pública do Web Push, para o lembrete diário na web)
-- `AUDIO_BASE_URL` (origem dos MP3 pré-gerados da leitura em voz alta)
-- `RECAPTCHA_V3_SITE_KEY` (App Check na web, ver 3.3)
-- `EMAIL_DE_CONTATO` (canal da política de privacidade e dos termos para
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`,
+  `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`,
+  `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
+- `VITE_FIREBASE_VAPID_KEY` (chave pública do Web Push, para o lembrete)
+- `VITE_AUDIO_BASE_URL` (origem dos MP3 pré-gerados da leitura em voz alta)
+- `VITE_RECAPTCHA_V3_SITE_KEY` (App Check, ver 3.3)
+- `VITE_EMAIL_DE_CONTATO` (canal da política de privacidade e dos termos para
   pedidos sobre os dados)
-- `WHATSAPP_NUMERO` (destino de "Relatar um problema" em Sobre e do link
+- `VITE_WHATSAPP_NUMERO` (destino de "Relatar um problema" em Sobre e do link
   "Falar no WhatsApp" em Conversas, depois de a mensagem grátis acabar; vazio
   esconde os dois itens)
+- `VITE_BASE_PATH` (prefixo do site, `/tabernaculo`)
 
-Não há mais chave da Gemini no cliente: ela mora como segredo da Cloud
-Function do proxy das Conversas (`GEMINI_API_KEY` no Secret Manager, ver
-2.5), e as antigas `GEMINI_API_KEY_WEB`/`ANDROID`/`IOS` devem ser apagadas
-no Google Cloud Console e nos Secrets do GitHub depois do deploy do proxy.
-Também não há mais chave de Text-to-Speech: o áudio virou MP3 pré-gerado (ver
-`lib/dados/voz.dart`), e as antigas `TTS_API_KEY_*` devem ser revogadas no
-Google Cloud Console, já que nenhum `String.fromEnvironment` no código as lê
-mais. Também não há mais `EMAILS_COM_CONVERSAS`: os convidados do chat sem
-limite moram no Firestore, um documento por conta em `convidados/{email}`, e o
-painel
-admin (`/admin`, só web e só o dono) os edita sem reimplantar — nenhum e-mail
-fica versionado no repositório. Cada conta lê apenas o próprio convite, e só o
-dono lista a coleção: a lista não fica em `config/recursos` porque esse
-documento tem leitura pública. Se o secret antigo ainda existir no GitHub, pode
-ser apagado; antes de a configuração carregar e de a conta estar logada com o
-convite conferido, o chat fica fechado.
+A chave da Gemini não vai no cliente: ela mora como segredo da Cloud Function
+do proxy das Conversas (`GEMINI_API_KEY` no Secret Manager, ver 2.5). As
+antigas chaves de Gemini e de Text-to-Speech por plataforma, que o build não
+lê, devem ser apagadas no Google Cloud Console e nos Secrets do GitHub, depois
+de conferir que nenhuma delas é o valor atual do segredo `GEMINI_API_KEY`. Os
+convidados do chat sem limite moram no Firestore, um documento por conta em
+`convidados/{email}`, e o painel admin (`/admin`, só o dono) os edita sem
+reimplantar: nenhum convidado fica versionado no repositório. Cada conta lê
+apenas o próprio convite, e só o dono lista a coleção: a lista não fica em
+`config/recursos` porque esse documento tem leitura pública.
 
 ### 3.2 Proteção de Chaves Públicas
 
-Conforme a arquitetura padrão para aplicações no lado do cliente (Web e Mobile),
-as chaves do Firebase e do Google Cloud presentes nos artefatos de compilação
-são consideradas públicas por desenho. A segurança dos serviços é assegurada
-por:
+Conforme a arquitetura padrão para aplicações no lado do cliente, as chaves do
+Firebase e do Google Cloud presentes no build são públicas por desenho. A
+segurança dos serviços é assegurada por:
 
-1. **Restrição de Origem no Google Cloud Console:** As chaves de API da Web são
-   restritas por referenciador HTTP ao site de produção
-   (`https://www.felipeambrozini.com.br/*`) e a `localhost`, para o
-   desenvolvimento; as de Firebase de Android e iOS, ao pacote mais SHA-1 da
-   assinatura e ao Bundle ID do app, respectivamente. Essa configuração mora
-   no Google Cloud Console e não é verificável pelo repositório.
-2. **Chave da Gemini só no servidor:** a chave paga do chat é segredo da
-   Cloud Function do proxy (2.5), restrita à Generative Language API, e o
-   proxy exige conta logada, App Check válido e a cota da conta antes de
-   usá-la. Cota diária e alerta de faturamento no projeto seguem como
-   limite de fundo.
+1. **Restrição de Origem no Google Cloud Console:** a chave de API da Web é
+   restrita por referenciador HTTP ao site de produção e a `localhost`, para o
+   desenvolvimento. Essa configuração mora no Google Cloud Console e não é
+   verificável pelo repositório.
+2. **Chave da Gemini só no servidor:** a chave paga do chat é segredo da Cloud
+   Function do proxy (2.5), e o proxy exige conta logada, App Check válido e a
+   cota da conta antes de usá-la. As restrições da própria chave moram no
+   console. Cota diária e alerta de faturamento no projeto seguem como limite
+   de fundo.
 3. **Regras do Banco de Dados:** O acesso aos dados no Firestore independe da
    chave de API, sendo controlado integralmente pelas regras de segurança do
    Firebase (`firestore.rules` e `storage.rules`, ver 2.3).
@@ -315,92 +274,61 @@ por:
 
 Além da chave, o cliente obtém do Firebase App Check um token que atesta que o
 pedido vem do próprio aplicativo, e não de um cliente forjado com a mesma chave
-pública copiada do bundle. O SDK anexa esse token aos pedidos ao Firestore e ao
-Auth (ver `lib/dados/nuvem.dart`: `Nuvem.iniciar` chama
-`_assegurarTokenAppCheck`, que ativa os provedores e espera o primeiro token):
+pública copiada do bundle. A atestação é por reCAPTCHA v3, com renovação
+automática do token (`carregar`, em `sveltekit/src/lib/conta.ts`), e sem
+`VITE_RECAPTCHA_V3_SITE_KEY` no build o App Check nem é ativado. O token vai nos
+pedidos ao Firebase e, num cabeçalho próprio, no pedido ao proxy das Conversas,
+que o exige e o verifica no servidor.
 
-- **Web:** reCAPTCHA v3, com o *site key* também injetado por `--dart-define`
-  (`RECAPTCHA_V3_SITE_KEY`); sem ele, o App Check nem é ativado na web.
-- **Android:** Play Integrity, por atestação do próprio Google Play — sem chave
-  de app.
-- **iOS:** App Attest, com retorno a DeviceCheck em versões anteriores ao iOS 14
-  — sem chave de app.
+**Fora o proxy das Conversas, o repositório garante só a atestação do lado do
+cliente.** Se um pedido ao Firestore sem token válido é recusado depende da
+imposição (*enforcement*) do App Check, ligada por serviço no console do
+Firebase, configuração que não fica no repositório e não é verificável por ele.
+As regras não checam `request.app` em coleção nenhuma: em `usuarios`, `planos`,
+`config` e `convidados` a proteção é o login Google ou Apple e o dono do
+documento; em `lembretes` o próprio `firestore.rules` registra o App Check como
+opcional de propósito. Por isso o App Check deve ser lido como camada
+adicional, não como barreira garantida: a barreira que o repositório garante
+são as regras (2.3).
 
-**O que o repositório garante é só a atestação do lado do cliente.** Se um
-pedido sem token válido é recusado depende da imposição (*enforcement*) do App
-Check, ligada por serviço no console do Firebase — configuração que não fica no
-repositório e não é verificável por ele. As regras não checam `request.app` em
-coleção nenhuma: em `usuarios`, `planos`, `config` e `convidados` a proteção é o
-login Google ou Apple e o dono do documento; em `lembretes` o próprio
-`firestore.rules`
-registra o App Check como opcional de propósito, porque aparelhos sem Play
-Integrity certificado não conseguiam registrar o lembrete. Por isso o App Check
-deve ser lido como camada adicional, não como barreira garantida: a barreira que
-o repositório garante são as regras (2.3).
+Sem a chave no build, a sincronia e o login seguem sem token, e só o chat deixa
+de funcionar. Se a imposição estiver ligada no console para um serviço, os
+pedidos sem token são recusados até a configuração ser concluída.
 
-A falha em ativar o App Check (site key ausente, domínio ainda não registrado no
-console, atestação recusada no aparelho) não impede o app de abrir: o erro vai
-só para o registro local e a sincronização e o login seguem sem token. Se a
-imposição estiver ligada no console para o serviço, esses pedidos são recusados
-até a configuração ser concluída. Na retomada do app (`main.dart`) o token só é
-consultado, com `Nuvem.revalidarAppCheck(forcar: false)` (o SDK renova sob
-demanda se expirou, sem pagar uma atestação nova a cada volta à aba). A
-atestação nova é forçada só num caso: quando a busca dos planos da conta
-(`PlanosNaNuvem._puxarOsMeus`) recebe PERMISSION_DENIED, cenário típico de token
-expirado com o app suspenso; `Nuvem.revalidarAcessoAoFirestore` renova o token
-do App Check e o da conta antes de tentar uma única vez de novo. Se a
-sessão saiu ou trocou no meio da leitura, a repetição é dispensada e nada é
-registrado: o PERMISSION_DENIED ali vem de `request.auth` sem a conta que pediu
-a leitura, não de token vencido. As demais sincronias não forçam atestação
-nova.
+### 3.4 Lembrete Diário por Push
 
-### 3.4 Lembrete Diário — Push com Reserva Local no Android
-
-O lembrete diário é híbrido: uma Cloud Function agendada
-(`functions/src/index.ts`, `enviarLembretes`) lê a coleção `lembretes` do
-Firestore a cada minuto e envia push via FCM em Android e web; o documento é
-identificado pelo FID da instalação (o token FCM só permanece nos documentos
-gravados antes da migração) e é gravado sem login (regras em 2.3). No Android,
-`flutter_local_notifications` ainda arma uma reserva local em T+5 min, para o
-caso de o push não chegar. O manifesto Android declara três permissões:
-`POST_NOTIFICATIONS`, a única pedida em runtime (Android 13+);
-`RECEIVE_BOOT_COMPLETED`, para rearmar a reserva local depois de reiniciar o
-aparelho; e `INTERNET` (chat, sincronia, áudio e push), concedida na instalação.
-Não há pedido da permissão especial de alarme exato: o agendamento local é
-sempre inexato de propósito (ver `lib/dados/lembretes.dart` e
-`android/app/src/main/AndroidManifest.xml`).
+Uma Cloud Function agendada (`functions/src/index.ts`, `enviarLembretes`) lê a
+coleção `lembretes` do Firestore a cada minuto e envia push via FCM; o
+documento é identificado pelo FID da instalação (o token FCM só permanece nos
+documentos gravados antes da migração) e é gravado sem login (regras em 2.3).
+O navegador pede a permissão de notificação quando a pessoa liga o lembrete, e
+o service worker (`sveltekit/src/service-worker/index.ts`) exibe o aviso. Não há
+reserva local.
 
 ---
 
 ## 4. Segurança do Pipeline de Integração e Implantação (CI/CD)
 
-- **Cabeçalhos de Segurança no Hosting:** O `firebase.json` define
+- **Cabeçalhos de Segurança:** `hospedagem/cloudflare/_headers` define
   `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
-  negando geolocalização, câmera, microfone, pagamento e USB, e
+  negando geolocalização, câmera, microfone, pagamento e USB,
   `Content-Security-Policy: frame-ancestors 'none'` (proteção contra
-  *clickjacking*). O HTTPS e o `Strict-Transport-Security` são reforçados sobre
-  o padrão do Firebase Hosting.
-- **Fixação de Commit SHA no GitHub Actions:** Todas as ações do GitHub Actions
-  utilizadas no fluxo de *deploy* automatizado
+  *clickjacking*) e `Strict-Transport-Security`.
+- **Fixação de Commit SHA no GitHub Actions:** as ações usadas no deploy
   (`.github/workflows/deploy-web.yml`) estão fixadas pelo SHA completo do
-  *commit*, prevenindo riscos associados a *tags* mutáveis.
-- **Versão do SDK:** O projeto acompanha o canal `stable` do Flutter (`.fvmrc` e
-  os workflows com `channel: stable` no `subosito/flutter-action`), não uma
-  patch travada.
-- **Segredos do Repositório:** As chaves de compilação de produção são
-  gerenciadas através dos *GitHub Secrets* e disponibilizadas exclusivamente
-  durante o processo de compilação automatizada.
-- **Job agendado do lembrete diário:** não é um workflow do GitHub Actions — é a
-  Cloud Function `enviarLembretes` (`functions/src/index.ts`), publicada por
-  `deploy-web.yml` junto com o site e as regras
-  (`firebase deploy --only hosting,firestore:rules,storage,functions`; `storage`
-  publica o `storage.rules`). O deploy só começa depois que o job
-  `regras-e-functions` passa: testes das regras no emulador (`test_regras`) e
-  build e testes das Functions, além de `flutter analyze` e `flutter test` no
-  próprio job de deploy. A Function sai com a mesma credencial
-  `FIREBASE_SERVICE_ACCOUNT` do resto do deploy — nenhum segredo novo para esse
-  fluxo.
+  *commit*. As ferramentas `wrangler` (só a versão maior) e `firebase-tools`
+  não estão travadas numa versão exata.
+- **O que o CI confere antes de publicar:** o job `firebase` (functions, regras
+  do Firestore e do Storage) só começa depois que `regras-e-functions` passa:
+  testes das regras no emulador (`test_regras`) e build e testes das Functions.
+  O job `site-cloudflare`, que publica o site, não espera esses testes, e o
+  workflow não roda `npm run check` nem `npm test` do SvelteKit.
+- **Segredos do Repositório:** as chaves de produção são gerenciadas pelos
+  *GitHub Secrets* (environment `github-pages`), incluindo o token da
+  Cloudflare e a conta de serviço `FIREBASE_SERVICE_ACCOUNT`.
+- **Job agendado do lembrete diário:** não é um workflow do GitHub Actions, é a
+  Cloud Function `enviarLembretes`, publicada pelo job `firebase`.
 
 ---
 

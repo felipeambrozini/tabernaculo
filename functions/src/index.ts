@@ -8,14 +8,14 @@
 // um minuto de atraso na única notificação que a web recebe.
 // Lê só os documentos vencidos da coleção `lembretes` no Firestore
 // (`proximoEnvio` <= agora; {fid, minutosManha, minutosNoite, fuso}, gravada
-// pelo app, ver lib/dados/lembretes.dart) e envia via FCM uma mensagem
+// pelo app, ver sveltekit/src/lib/conta.ts) e envia via FCM uma mensagem
 // **data-only** para quem venceu o horário. Documentos antigos ainda trazem
 // {token} em vez de {fid}; os dois formatos são aceitos na transição:
 //
-//   - data-only acorda o handler Dart com o app morto no Android, que exibe
+//   - data-only acorda o app Android já instalado (o Flutter, fora do
+//     repositório desde 1/1/2027) mesmo morto, que exibe
 //     via notificação local (o lembrete local recorrente de reserva do
-//     Android continua rodando por conta própria, sem cancelamento cruzado —
-//     ver `LembretesReais._armarReservas` em lib/dados/lembretes.dart);
+//     Android continua rodando por conta própria, sem cancelamento cruzado);
 //   - na web, o service worker (firebase-messaging-sw.js) lê os mesmos dados
 //     e exibe por conta própria;
 //   - `minutos` vai junto para o app saber suprimir um push muito tardio (ver
@@ -232,7 +232,7 @@ function avaliar(
 }
 
 async function lerInterruptores(): Promise<Interruptores> {
-  // Interruptores do painel (ver lib/dados/config_admin.dart): sem o
+  // Interruptores do painel (ver sveltekit/src/lib/conta.ts): sem o
   // documento vale ligado, igual no app — um documento velho nunca desliga
   // um recurso novo por acidente. Uma leitura só por execução.
   let rec: Record<string, unknown> | null = null;
@@ -383,7 +383,7 @@ export const prepararLembrete = onDocumentWritten(
 //
 // `POST /tabernaculo/api/erro` (rewrite do Hosting, ver firebase.json) recebe
 // os erros que acontecem antes do primeiro quadro (beacon do index.html) e os
-// que o Dart já trata (lib/dados/monitoramento.dart). Sem login e sem cookie:
+// que o app já trata. Sem login e sem cookie:
 // a defesa é o formato fechado de normalizarErro, o limite por cliente e o
 // teto de instâncias. Nada é lido de volta pelo cliente; a coleção `erros`
 // existe para o dono investigar no console.

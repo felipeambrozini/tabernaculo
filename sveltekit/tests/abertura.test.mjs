@@ -74,7 +74,7 @@ test('dia local, não UTC: virada do dia no fuso de quem usa', () => {
 
 test('abertura nunca trava: saída de emergência no fim da animação', () => {
 	const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
-	assert.match(html, /getElementById\('carregando'\)\?\.remove\(\);[\s\S]*?\}, 1500\);/);
+	assert.match(html, /tabernaculoMontado\) document\.getElementById\('carregando'\)\?\.remove\(\);\s*\}, 6000\);/);
 	// O relógio começa no primeiro quadro pintado, não na navegação:
 	// contar da navegação cortava a abertura antes dos 1,5s do gif.
 	assert.match(html, /requestAnimationFrame\(function \(\) \{\s*window\.tabernaculoAberturaInicio = performance\.now\(\);/);
@@ -105,14 +105,13 @@ test('precache fura o cache HTTP e a geração anterior fica de reserva', () => 
 	assert.match(sw, /caches\.match\(evento\.request\)/);
 });
 
-test('rotas dos dois apps sem cache HTTP, assets imutáveis depois vencem', () => {
+test('rotas do app sem cache HTTP, assets imutáveis depois vencem', () => {
 	const firebase = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8'));
 	const regras = firebase.hosting.headers;
 	const indice = (fonte) => regras.findIndex((regra) => regra.source === fonte);
-	assert.ok(indice('/tabernaculo-flutter/**') > -1);
 	assert.ok(indice('/tabernaculo/**') > -1);
 	// A última regra que casa vence: assets com hash continuam imutáveis.
-	assert.ok(indice('**/assets/**') > indice('/tabernaculo-flutter/**'));
+	assert.ok(indice('**/assets/**') > indice('/tabernaculo/**'));
 });
 
 test('layout nunca montar recarrega uma vez, sem laço', () => {

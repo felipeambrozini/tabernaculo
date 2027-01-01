@@ -17,7 +17,6 @@ o lugar errado.
 Uso:  python tools/falas_divinas/aplicar_correcoes.py [slug ...]
 
 Tambem roda no fim do gerar.py, para uma regeneracao nao desfazer a revisao.
-test/falas_divinas_test.dart confere que os assets batem com as correcoes.
 """
 
 import json

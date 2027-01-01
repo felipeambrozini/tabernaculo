@@ -8,8 +8,8 @@ RAIZ = Path(__file__).resolve().parent.parent.parent
 sys.stdout.reconfigure(encoding='utf-8')
 slug = sys.argv[1]
 intro = json.load(open(RAIZ / 'assets' / 'biblia' / 'introducoes' / f'{slug}.json', encoding='utf-8'))
-canon = re.findall(r"Livro\(\s*'([a-z0-9]+)',\s*'([^']+)'", (RAIZ / 'lib' / 'dados' / 'canon.dart').read_text(encoding='utf-8'))
-slug_por_nome = {nome: s for s, nome in canon}
+slug_por_nome = {json.loads(p.read_text(encoding='utf-8'))['nome']: p.parent.name
+                 for p in (RAIZ / 'assets' / 'biblia').glob('*/indice.json')}
 slug_por_nome.update({'Salmo': 'salmos', 'Cantares de Salomão': 'cantares', 'Cânticos': 'cantares'})
 biblias = {}
 

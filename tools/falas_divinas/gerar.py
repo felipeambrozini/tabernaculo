@@ -70,8 +70,9 @@ def slugs_por_codigo(palavras):
         codigo = linha[3].split(' ')[0]
         if not codigos or codigos[-1] != codigo:
             codigos.append(codigo)
-    canon = re.findall(r"Livro\(\s*'([a-z0-9]+)'",
-                       (RAIZ / 'lib/dados/canon.dart').read_text(encoding='utf-8'))
+    dados = (RAIZ / 'sveltekit/scripts/preparar-dados.mjs').read_text(encoding='utf-8')
+    canon = re.findall(r"'([a-z0-9]+)'",
+                       re.search(r'ORDEM_CANON = \[(.*?)\]', dados, re.S)[1])
     assert len(codigos) == len(canon) == 66, (len(codigos), len(canon))
     return dict(zip(codigos, canon))
 

@@ -341,9 +341,8 @@ const personas = [
 ];
 await writeFile(path.join(dados, 'personas.json'), JSON.stringify(personas));
 
-// Versão do app, do pubspec, para o rodapé do Perfil.
-const pubspec = await readFile(path.join(repo, 'pubspec.yaml'), 'utf8');
-const versao = pubspec.match(/^version:\s*(\S+)/m)?.[1] ?? '';
+// Versão do app, do package.json, para o rodapé do Perfil.
+const { version: versao } = JSON.parse(await readFile(path.join(app, 'package.json'), 'utf8'));
 await writeFile(path.join(gerado, 'versao.json'), JSON.stringify({ versao }));
 
 await writeFile(path.join(gerado, 'canon.json'), JSON.stringify(canon));

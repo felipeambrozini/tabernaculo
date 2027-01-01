@@ -7,10 +7,6 @@ on:
     - main
     paths-ignore:
     - '**.md'
-    - android/**
-    - ios/**
-    - .github/workflows/distribute-android.yml
-    - .github/workflows/distribute-ios.yml
   workflow_dispatch: null
 permissions:
   contents: read

@@ -10,7 +10,7 @@ export interface PersonaDoProxy {
   maxCaracteresDaPergunta: number;
 }
 
-// Os mesmos tetos de `lib/dados/personas.dart`: Spurgeon responde um
+// Os tetos das personas: Spurgeon responde um
 // conselho, o Felipe entrega sermão e pacote de cortes.
 export const PERSONAS_DO_PROXY: Record<string, PersonaDoProxy> = {
   spurgeon: {maxTokensDeResposta: 2048, maxCaracteresDaPergunta: 2000},

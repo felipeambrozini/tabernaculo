@@ -19,7 +19,7 @@
 # (o sobrescrito dos salmos mora nele), nome do arquivo e quantos
 # versículos o capítulo tem. É o que o sumário lê sem abrir capítulo
 # nenhum; a busca varre os arquivos de capítulo livro por livro, só quando
-# a pessoa busca (ver Conteudo.buscar em lib/dados/conteudo.dart).
+# a pessoa busca.
 # Introduções, comentários e falas divinas ficam onde estão, um JSON por
 # livro em assets/biblia/introducoes/, comentarios/ e falas_divinas/: esta
 # divisão é só do texto da Bíblia.
@@ -38,10 +38,6 @@
 # comparados: batendo, o antigo sai; divergindo, o script para sem apagar
 # nem sobrescrever, para a conferência ser à mão.
 #
-# O pubspec.yaml ganha uma entrada de asset por pasta de livro
-# (assets/biblia/<slug>/), porque a entrada da pasta pai não inclui as
-# subpastas. Entrada que já existe não se repete.
-#
 # Uso, da raiz do repositório:
 #   python tools/biblia/dividir_biblia.py
 #   python tools/biblia/dividir_biblia.py --livro genesis --livro salmos
@@ -57,9 +53,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 BIBLIA = RAIZ / 'assets' / 'biblia'
-PUBSPEC = RAIZ / 'pubspec.yaml'
 # O cânon fechado: com os 66 livros na rodada, as contagens têm de bater
-# com estes totais (os mesmos que test/conteudo_test.dart cobra).
+# com estes totais.
 LIVROS_ESPERADOS = 66
 CAPITULOS_ESPERADOS = 1189
 VERSICULOS_ESPERADOS = 31102
@@ -222,33 +217,6 @@ def dividir_livro(biblia, slug, manter_antigo):
     return capitulos, versiculos, 'dividido e conferido, antigo saiu'
 
 
-def garantir_pubspec(pubspec, slugs):
-    """Uma entrada de asset por pasta de livro, sem repetir as que já há.
-    Devolve quantas entraram."""
-    linhas = pubspec.read_text(encoding='utf-8').splitlines(keepends=True)
-    presentes = {linha.strip() for linha in linhas}
-    faltantes = [s for s in slugs if f'- assets/biblia/{s}/' not in presentes]
-    if not faltantes:
-        return 0
-    ancora = next(
-        (i for i, linha in enumerate(linhas)
-         if linha.strip() == '- assets/biblia/falas_divinas/'),
-        None,
-    )
-    if ancora is None:
-        raise Divergencia(
-            'pubspec.yaml sem a entrada de assets/biblia/falas_divinas/, '
-            'não sei onde pôr as pastas dos livros')
-    novas = [
-        '    # Um JSON por capítulo, com o índice leve ao lado: uma entrada\n',
-        '    # por pasta de livro, porque a do pai não inclui as subpastas\n',
-        '    # (tools/biblia/dividir_biblia.py).\n',
-    ] + [f'    - assets/biblia/{s}/\n' for s in faltantes]
-    linhas[ancora + 1:ancora + 1] = novas
-    pubspec.write_text(''.join(linhas), encoding='utf-8', newline='\n')
-    return len(faltantes)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--livro', action='append', dest='livros', metavar='SLUG',
@@ -257,8 +225,6 @@ def main():
                         help='pasta da Bíblia (padrão: assets/biblia)')
     parser.add_argument('--manter-antigo', action='store_true',
                         help='confere a divisão mas não tira o JSON único')
-    parser.add_argument('--sem-pubspec', action='store_true',
-                        help='não mexe nas entradas de asset do pubspec.yaml')
     args = parser.parse_args()
 
     biblia = args.raiz
@@ -298,15 +264,6 @@ def main():
         return 1
     print(f'OK: {len(slugs)} livros, {total_capitulos} capítulos, '
           f'{total_versiculos} versículos em {biblia}.')
-
-    if not args.sem_pubspec and biblia.resolve() == BIBLIA.resolve():
-        try:
-            entraram = garantir_pubspec(PUBSPEC, slugs)
-        except (Divergencia, OSError) as erro:
-            print(f'ERRO no pubspec.yaml: {erro}')
-            return 1
-        print(f'pubspec.yaml: {entraram} entradas de asset novas.'
-              if entraram else 'pubspec.yaml: entradas já estavam lá.')
     return 0
 
 
