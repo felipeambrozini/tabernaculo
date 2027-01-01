@@ -17,6 +17,7 @@
 		alternarDiaDoPlanoNaCopia,
 		planoDeJesus,
 		planoEstaConcluido,
+		planoHistoria,
 		sincronizarConclusao
 	} from '#lib/planos.ts';
 	import { gravarDiaDoPlanoSeCompartilhado, observarUsuario } from '#lib/conta.ts';
@@ -126,6 +127,14 @@
 	// Contexto do dia (DiaDaLeitura): aberto pelo cronograma ou por um
 	// plano, chegar ao fim de todos os capítulos marca o dia.
 	let contaResolvida = $state(false);
+	// Contexto do dia (cronograma ou plano) da URL atual: precisa
+	// atravessar a troca de capítulo, senão quem clica em Marcos 1 e
+	// lê até Marcos 3 pelo botão Próximo perde o contexto no 2 e o
+	// dia nunca fecha o auto-marcar.
+	let contextoDoDia = $state('');
+	function hrefDoCapitulo(livro: string, capitulo: number): string {
+		return `${base}/biblia/${livro}/${capitulo}${contextoDoDia ? `?${contextoDoDia}` : ''}`;
+	}
 	let avisoDoDia = $state<{ texto: string; rotulo: string; aoAgir: () => void } | null>(null);
 	let relogioDoAvisoDoDia: ReturnType<typeof setTimeout> | undefined;
 	function mostrarAvisoDoDia(texto: string, rotulo: string, aoAgir: () => void) {
@@ -152,7 +161,11 @@
 	function marcarDiaDoPlano(planoId: string, numero: number) {
 		const copia = copiaPlanosLocal();
 		const plano =
-			planoId === planoDeJesus.id ? planoDeJesus : copia.planos.find((p) => p.id === planoId);
+			planoId === planoDeJesus.id
+				? planoDeJesus
+				: planoId === planoHistoria.id
+					? planoHistoria
+					: copia.planos.find((p) => p.id === planoId);
 		if (!plano || (copia.planos_lidos[planoId] ?? []).includes(numero)) return;
 		alternarDiaDoPlanoNaCopia(copia, plano, numero);
 		sincronizarConclusao(copia, plano);
@@ -202,6 +215,12 @@
 				if (vivo) comentariosCarregando = false;
 			});
 		const parametros = new URLSearchParams(location.search);
+		const contexto = new URLSearchParams();
+		for (const chave of ['diaDoCronograma', 'plano', 'diaDoPlano', 'capitulos']) {
+			const valor = parametros.get(chave);
+			if (valor) contexto.set(chave, valor);
+		}
+		contextoDoDia = contexto.get('capitulos') ? contexto.toString() : '';
 		// Só grava o destaque, nunca o lê aqui: ler o estado que o próprio
 		// efeito grava o dispara de novo, sem fim, e o leitor caía.
 		const faixa = faixaDoEndereco(parametros);
@@ -464,7 +483,7 @@
 
 	function irPara(livro: LivroCanon, capitulo: number) {
 		folha?.close();
-		goto(`${base}/biblia/${livro.slug}/${capitulo}`);
+		goto(hrefDoCapitulo(livro.slug, capitulo));
 	}
 
 	function escolherLivro(livro: LivroCanon) {
@@ -517,10 +536,10 @@
 		localStorage.setItem('tabernaculo:deslize-de-capitulo-usado', '1');
 		deslizeUsado = true;
 		const volta = { livro: data.livro.slug, capitulo: data.capitulo, nome: data.livro.nome };
-		void goto(`${base}/biblia/${destino.livro}/${destino.capitulo}`);
+		void goto(hrefDoCapitulo(destino.livro, destino.capitulo));
 		mostrarAviso(`${destino.nome} ${destino.capitulo}`, {
 			rotuloDeAcao: 'Desfazer',
-			aoAgir: () => void goto(`${base}/biblia/${volta.livro}/${volta.capitulo}`),
+			aoAgir: () => void goto(hrefDoCapitulo(volta.livro, volta.capitulo)),
 			duracao: duracaoDeAvisoAutomatico
 		});
 	}
@@ -541,9 +560,9 @@
 		}
 		if (alvo && ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName)) return;
 		if (evento.key === 'ArrowRight' && data.proximo)
-			void goto(`${base}/biblia/${data.proximo.livro}/${data.proximo.capitulo}`);
+			void goto(hrefDoCapitulo(data.proximo.livro, data.proximo.capitulo));
 		if (evento.key === 'ArrowLeft' && data.anterior)
-			void goto(`${base}/biblia/${data.anterior.livro}/${data.anterior.capitulo}`);
+			void goto(hrefDoCapitulo(data.anterior.livro, data.anterior.capitulo));
 	}
 </script>
 <svelte:window onkeydown={aoTeclar} />
@@ -740,7 +759,9 @@
 		<Player
 			caminho="biblia/{data.livro.slug}/{data.capitulo}.mp3"
 			titulo="{data.livro.nome} {data.capitulo}"
-			proximo={data.proximo ? `/biblia/${data.proximo.livro}/${data.proximo.capitulo}` : undefined}
+			proximo={data.proximo
+				? `/biblia/${data.proximo.livro}/${data.proximo.capitulo}${contextoDoDia ? `?${contextoDoDia}` : ''}`
+				: undefined}
 			tocarAoAbrir={tocarAoAbrir}
 		/>
 	</div>
@@ -908,7 +929,7 @@
 
 	{#if data.proximo}
 		<p class="proximo">
-			<a class="botao" href="{base}/biblia/{data.proximo.livro}/{data.proximo.capitulo}">
+			<a class="botao" href={hrefDoCapitulo(data.proximo.livro, data.proximo.capitulo)}>
 				<span>Próximo: {data.proximo.nome} {data.proximo.capitulo}</span>
 				<Icone nome="arrowRight" tamanho={16} />
 			</a>
@@ -920,7 +941,7 @@
 		{#if data.anterior}
 			<a
 				class="chevron-capitulo"
-				href="{base}/biblia/{data.anterior.livro}/{data.anterior.capitulo}"
+				href={hrefDoCapitulo(data.anterior.livro, data.anterior.capitulo)}
 				aria-label="Capítulo anterior: {data.anterior.nome} {data.anterior.capitulo}"
 				title="Capítulo anterior"
 			>
@@ -934,7 +955,7 @@
 		{#if data.proximo}
 			<a
 				class="chevron-capitulo"
-				href="{base}/biblia/{data.proximo.livro}/{data.proximo.capitulo}"
+				href={hrefDoCapitulo(data.proximo.livro, data.proximo.capitulo)}
 				aria-label="Próximo capítulo: {data.proximo.nome} {data.proximo.capitulo}"
 				title="Próximo capítulo"
 			>

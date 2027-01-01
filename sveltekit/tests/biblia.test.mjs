@@ -110,3 +110,20 @@ test('título da barra centra na barra inteira, como o centerTitle do Flutter', 
 	assert.match(encolher, /export function centrarTituloNaBarra/);
 	assert.match(encolher, /const centrado = \(largura - larguraTitulo\) \/ 2;/);
 });
+
+test('contexto do dia atravessa a troca de capítulo para o auto-marcar fechar', async () => {
+	// Clicar em Marcos 1 e ler até Marcos 3 pelo Próximo perdia o
+	// contexto no capítulo 2 e o dia nunca marcava sozinho.
+	assert.match(capitulo, /let contextoDoDia = \$state\(''\);/);
+	assert.match(capitulo, /for \(const chave of \['diaDoCronograma', 'plano', 'diaDoPlano', 'capitulos'\]\)/);
+	assert.match(capitulo, /function hrefDoCapitulo\(livro: string, capitulo: number\)/);
+	assert.match(capitulo, /href=\{hrefDoCapitulo\(data\.proximo\.livro, data\.proximo\.capitulo\)\}/);
+	assert.match(capitulo, /href=\{hrefDoCapitulo\(data\.anterior\.livro, data\.anterior\.capitulo\)\}/);
+	assert.match(capitulo, /goto\(hrefDoCapitulo\(destino\.livro, destino\.capitulo\)\)/);
+	// Plano fixo da História também marca, não só o de Jesus e os da cópia.
+	assert.match(capitulo, /planoId === planoHistoria\.id/);
+	// Áudio contínuo avança sem quebrar a consulta do contexto.
+	const voz = await ler('../src/lib/voz.ts');
+	assert.match(voz, /capituloComConsulta\?\.split\('\?'\)\[0\]/);
+	assert.match(voz, /proximo\.includes\('\?'\) \? '&' : '\?'/);
+});

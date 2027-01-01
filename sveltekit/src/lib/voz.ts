@@ -204,7 +204,10 @@ async function aoTerminar() {
 		!chave.startsWith('biblia/introducoes/') &&
 		caminhoAtual === `/biblia/${chave.slice('biblia/'.length, -'.mp3'.length)}`;
 	if (proximo && continua && naFrente && naTelaDoCapitulo) {
-		const [, livro, capitulo] = proximo.split('/');
+		// O próximo pode levar o contexto do dia na consulta
+		// (?plano=...&capitulos=...): o capítulo é o trecho antes dela.
+		const [, livro, capituloComConsulta] = proximo.split('/');
+		const capitulo = capituloComConsulta?.split('?')[0];
 		const proximaChave = `biblia/${livro}/${capitulo}.mp3`;
 		if ((await disponibilidadeDoAudio(proximaChave)) === 'existe') {
 			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -213,7 +216,7 @@ async function aoTerminar() {
 			}
 			try {
 				const { goto } = await import('$app/navigation');
-				await goto(`${baseApp}${proximo}?tocar=1`);
+				await goto(`${baseApp}${proximo}${proximo.includes('?') ? '&' : '?'}tocar=1`);
 				return;
 			} catch {
 				publicar({
