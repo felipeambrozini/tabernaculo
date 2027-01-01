@@ -42,7 +42,7 @@
 	let logado = $state(false);
 	let ehDono = $state(false);
 	// A guarda da seção espera conta e recursos: restaurada em
-	// Revistas, ela cairia em Livros antes de o dono ser conhecido.
+	// Revista, ela cairia em Livros antes de o dono ser conhecido.
 	let usuarioConhecido = $state(false);
 	let recursosConhecidos = $state(false);
 	let extrasLigados = $state(false);
@@ -147,7 +147,7 @@
 	}
 	let folhaTemas = $state<HTMLDialogElement | null>(null);
 	// Lista vertical ou blocos: uma escolha só, guardada no aparelho,
-	// valendo em Livros, Revistas e Sermões.
+	// valendo em Livros, Revista e Sermões.
 	let emBlocos = $state(false);
 	$effect(() => {
 		emBlocos = localStorage.getItem('tabernaculo:biblioteca-em-blocos') === '1';
@@ -319,7 +319,7 @@
 	<nav class="abas-secao" aria-label="Seções da Biblioteca">
 		<button type="button" class={{ ativa: secao === 'livros' }} aria-pressed={secao === 'livros'} onclick={() => escolherSecao('livros')}>Livros</button>
 		{#if dividida && extras}
-			<button type="button" class={{ ativa: secao === 'revistas' }} aria-pressed={secao === 'revistas'} onclick={() => escolherSecao('revistas')}>Revistas</button>
+			<button type="button" class={{ ativa: secao === 'revistas' }} aria-pressed={secao === 'revistas'} onclick={() => escolherSecao('revistas')}>Revista</button>
 		{/if}
 		{#if dividida}
 			<button type="button" class={{ ativa: secao === 'sermoes' }} aria-pressed={secao === 'sermoes'} onclick={() => escolherSecao('sermoes')}>Sermões</button>

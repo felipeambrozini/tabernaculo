@@ -27,7 +27,7 @@ export type Obra = {
 	tema: string | null;
 	// Recursos extras em inglês (revista e púlpitos): a pasta em
 	// dados/biblioteca/ nem sempre é a seção (a revista mora em revista/
-	// e aparece em Revistas).
+	// e aparece em Revista).
 	pasta?: string;
 	ingles?: boolean;
 };

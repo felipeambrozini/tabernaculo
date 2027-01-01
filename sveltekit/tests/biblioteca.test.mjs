@@ -71,7 +71,7 @@ test('voltar de uma obra cai na seção em que estava, não em Livros', () => {
 	assert.match(biblioteca, /sessionStorage\.setItem\('tabernaculo:biblioteca-secao', nova\)/);
 	assert.match(biblioteca, /sessionStorage\.getItem\('tabernaculo:biblioteca-secao'\)/);
 	assert.match(biblioteca, /onclick=\{\(\) => escolherSecao\('sermoes'\)\}/);
-	// A guarda espera conta e recursos, senão Revistas restaurada
+	// A guarda espera conta e recursos, senão Revista restaurada
 	// cai em Livros antes de o dono ser conhecido.
 	assert.match(biblioteca, /if \(!usuarioConhecido \|\| !recursosConhecidos\) return;/);
 });
@@ -79,7 +79,7 @@ test('voltar de uma obra cai na seção em que estava, não em Livros', () => {
 test('respiro da busca ao primeiro cartão igual ao entre os cartões', () => {
 	// A margem de cima da lista colapsa com a de baixo da busca:
 	// vale a maior, então ela precisa ser o separador inteiro, 12
-	// nas obras (Livros, Revistas e Sermões, a mesma lista) e 10
+	// nas obras (Livros, Revista e Sermões, a mesma lista) e 10
 	// nos planos, como o vão entre os cartões de cada lista.
 	assert.match(biblioteca, /\.lista-obras \{\s*display: grid;\s*gap: 12px;\s*margin-top: 12px;/);
 	assert.match(biblioteca, /\.lista-planos \{\s*display: grid;\s*gap: 10px;\s*margin-top: 10px;/);

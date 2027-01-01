@@ -107,11 +107,11 @@ test('arrastar para recarregar com a candeia, em todo o app', async () => {
 	assert.match(css, /overscroll-behavior-y: none/);
 });
 
-test('recursos extras: Revistas e púlpitos na estante, fora da pública', async () => {
+test('recursos extras: Revista e púlpitos na estante, fora da pública', async () => {
 	const biblioteca = await ler('../src/routes/biblioteca/+page.svelte');
 	assert.match(biblioteca, /catalogoExtras/);
 	assert.match(biblioteca, /recursosExtrasAtivo/);
-	assert.match(biblioteca, />Revistas</);
+	assert.match(biblioteca, />Revista</);
 	const preparar = await ler('../scripts/preparar-dados.mjs');
 	assert.match(preparar, /a_espada_e_a_colher_de_pedreiro/);
 	assert.match(preparar, /o_pulpito_de_new_park_street/);
