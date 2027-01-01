@@ -634,8 +634,9 @@ Esta seção é para quem orquestra a tradução; o tradutor de lote pode pulá-
     lado do trecho em português; um modelo escolhe o lugar e escreve as trocas;
     `travessao.py aplicar <obra> <trocas.json>` só grava a troca que não muda
     nenhuma palavra. Nos livros já publicados, só com o OK do Felipe.
-  - Os livros da Biblioteca e os devocionais já publicados não são refeitos só
-    pela pontuação. Tradução nova de qualquer obra dele segue a regra.
+  - Nos livros da Biblioteca e nos três devocionais já publicados, os
+    travessões do original voltaram em 01/01/2027, só na pontuação. Tradução
+    nova de qualquer obra dele segue a regra.
 - Proibidos: meia-risca (–), aspas curvas (“ ” ‘ ’) e dois hífens (--). Use
   aspas retas (").
 - Hífen simples (-) é permitido em palavras compostas.
