@@ -770,6 +770,22 @@ export async function gravarDiaDoPlanoCompartilhado(
 	});
 }
 
+/**
+ * Espelha a marca do dia no documento compartilhado, quando o plano é
+ * compartilhado. Toda tela que marca dia precisa passar por aqui: só a
+ * cópia local não basta, porque ao abrir o plano o documento sobrescreve
+ * os dias lidos locais com os da própria entrada, e a marca feita na
+ * Bíblia, no Hoje ou na Biblioteca sumia do sumário (Felipe, 01/01/2027).
+ */
+export async function gravarDiaDoPlanoSeCompartilhado(
+	plano: Pick<PlanoDoUsuario, 'id' | 'compartilhado'>,
+	dia: number,
+	marcado: boolean
+): Promise<void> {
+	if (!plano.compartilhado) return;
+	await gravarDiaDoPlanoCompartilhado(plano.id, dia, marcado);
+}
+
 /** O criador apaga o plano para todos; já apagado conta como sucesso. */
 export async function excluirPlanoCompartilhado(planoId: string): Promise<void> {
 	const { db } = await carregar();

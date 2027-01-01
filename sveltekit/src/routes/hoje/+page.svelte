@@ -37,6 +37,7 @@
 	} from '#lib/planos.ts';
 	import {
 		ativarLembretes,
+		gravarDiaDoPlanoSeCompartilhado,
 		observarUsuario,
 		pedirPermissaoDeLembretes,
 		type Usuario
@@ -436,6 +437,7 @@
 		const copia = copiaPlanosLocal();
 		const marcado = alternarDiaDoPlanoNaCopia(copia, item, numero);
 		salvarPlanos(copia);
+		gravarDiaDoPlanoSeCompartilhado(item, numero, marcado).catch(() => {});
 		copiaPlanos = copia;
 		mostrarAviso(
 			marcado
@@ -447,8 +449,9 @@
 				rotuloDeAcao: 'Desfazer',
 				aoAgir: () => {
 					const atual = copiaPlanosLocal();
-					alternarDiaDoPlanoNaCopia(atual, item, numero);
+					const desfeito = alternarDiaDoPlanoNaCopia(atual, item, numero);
 					salvarPlanos(atual);
+					gravarDiaDoPlanoSeCompartilhado(item, numero, desfeito).catch(() => {});
 					copiaPlanos = atual;
 				},
 				duracao: duracaoDeAvisoAutomatico

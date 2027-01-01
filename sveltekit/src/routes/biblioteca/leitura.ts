@@ -2,6 +2,7 @@
 // (posição com recência, capítulos lidos, voltas e a fusão com a
 // conta); aqui ficam só os dias de plano da Biblioteca que a leitura
 // conclui, que dependem dos planos.
+import { gravarDiaDoPlanoSeCompartilhado } from '#lib/conta.ts';
 import { copiaPlanosLocal, salvarPlanos } from '#lib/estado.ts';
 import { diasDoPlano } from '#lib/planos.ts';
 import { foiLido } from '#lib/livros.ts';
@@ -51,7 +52,13 @@ export function marcarDiasDaBibliotecaConcluidos(
 			};
 		}
 	}
-	if (marcados.length) salvarPlanos(copia);
+	if (marcados.length) {
+		salvarPlanos(copia);
+		for (const marcado of marcados) {
+			const plano = copia.planos.find((p) => p.id === marcado.planoId);
+			if (plano) gravarDiaDoPlanoSeCompartilhado(plano, marcado.dia, true).catch(() => {});
+		}
+	}
 	return marcados;
 }
 
@@ -61,4 +68,6 @@ export function desmarcarDiaDoPlano(planoId: string, dia: number): void {
 	const lidos = (copia.planos_lidos[planoId] ?? []).filter((d) => d !== dia);
 	copia.planos_lidos = { ...copia.planos_lidos, [planoId]: lidos };
 	salvarPlanos(copia);
+	const plano = copia.planos.find((p) => p.id === planoId);
+	if (plano) gravarDiaDoPlanoSeCompartilhado(plano, dia, false).catch(() => {});
 }
