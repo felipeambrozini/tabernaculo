@@ -311,8 +311,10 @@ pipeline de `tools/biblioteca`. Valem para todas as tarefas, sem exceção.
   1. *Os Saleiros*: o Sonnet traduz de novo e inteiro, e o Opus revisa
      (concluído em 31/12/2026);
   2. revisão de *Esboços de Sermões* (concluída em 31/12/2026);
-  3. revisão de *O Tesouro de Davi*;
-  4. a revista, a partir de 1869: o Sonnet traduz e o Opus revisa.
+  3. revisão de *O Tesouro de Davi* (concluída em 31/12/2026);
+  4. revisão dos sermões do *New Park Street* já traduzidos, antes de traduzir
+     os que faltam: os erros que se repetem entram no roteiro da tradução;
+  5. a revista, a partir de 1869: o Sonnet traduz e o Opus revisa.
 - Revisão dos livros do app: o Opus compara cada capítulo com o inglês do
   livro (domínio público; os originais já não estão no repositório) e corrige
   direto no arquivo do capítulo, em
