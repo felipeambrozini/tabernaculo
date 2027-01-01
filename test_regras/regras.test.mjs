@@ -431,8 +431,8 @@ await caso('recusa convite com campo a mais',
   assertFails(setDoc(convite(dono, 'x@example.com'), {...conviteValido(), nota: 'a'})));
 await caso('recusa convite com e-mail em maiúsculas',
   assertFails(setDoc(convite(dono, 'X@example.com'), conviteValido())));
-await caso('convidado lê o próprio convite',
-  assertSucceeds(getDoc(convite(outroEmail, 'outro@example.com'))));
+await caso('convidado NÃO lê o próprio convite, só o dono e o servidor',
+  assertFails(getDoc(convite(outroEmail, 'outro@example.com'))));
 const comEmail = (uid, email, provedor = 'google.com') =>
   env.authenticatedContext(uid, {email, email_verified: true, firebase: {sign_in_provider: provedor}});
 
@@ -444,18 +444,18 @@ await caso('outro convidado não lê o convite alheio',
 await caso('mesmo e-mail por senha, fora dos provedores do app, não lê o convite',
   assertFails(getDoc(convite(comEmail('senha', 'outro@example.com', 'password'),
     'outro@example.com'))));
-await caso('convidado Apple lê o próprio convite',
-  assertSucceeds(getDoc(convite(
+await caso('convidado Apple NÃO lê o próprio convite',
+  assertFails(getDoc(convite(
     comEmail('ana', 'ana@example.com', 'apple.com'), 'ana@example.com'))));
-await caso('e-mail de relay da Apple lê o convite do relay',
-  assertSucceeds(getDoc(convite(
+await caso('e-mail de relay da Apple NÃO lê o convite do relay',
+  assertFails(getDoc(convite(
     comEmail('ana-relay', 'ana@privaterelay.appleid.com', 'apple.com'),
     'ana@privaterelay.appleid.com'))));
-await caso('e-mail em maiúsculas no token lê o convite em minúsculas',
-  assertSucceeds(getDoc(convite(comEmail('caixa', 'Outro@Example.com'),
+await caso('e-mail em maiúsculas no token NÃO lê o convite',
+  assertFails(getDoc(convite(comEmail('caixa', 'Outro@Example.com'),
     'outro@example.com'))));
-await caso('conta sem convite lê o próprio caminho, que não existe',
-  assertSucceeds(getDoc(convite(comEmail('vizinho', 'vizinho@example.com'),
+await caso('conta sem convite NÃO lê o próprio caminho',
+  assertFails(getDoc(convite(comEmail('vizinho', 'vizinho@example.com'),
     'vizinho@example.com'))));
 await caso('anônimo não lê convite',
   assertFails(getDoc(convite(anonimo, 'outro@example.com'))));
@@ -471,6 +471,33 @@ await caso('convidado não apaga o próprio convite',
   assertFails(deleteDoc(convite(outroEmail, 'outro@example.com'))));
 await caso('dono remove o convite',
   assertSucceeds(deleteDoc(convite(dono, 'outro@example.com'))));
+
+// --- Firestore: privado/acessoIlimitado --------------------------------- //
+
+const acesso = (ctx) => doc(ctx.firestore(), 'privado', 'acessoIlimitado');
+
+await caso('dono grava a lista privada de acesso ilimitado',
+  assertSucceeds(setDoc(acesso(dono),
+    {emailsComConversas: ['outro@example.com'], atualizadoEm: serverTimestamp()})));
+
+await caso('dono lê a lista privada',
+  assertSucceeds(getDoc(acesso(dono))));
+
+await caso('quem pagou NÃO lê a lista privada',
+  assertFails(getDoc(acesso(outroEmail))));
+
+await caso('anônimo NÃO lê a lista privada',
+  assertFails(getDoc(acesso(anonimo))));
+
+await caso('usuário comum NÃO grava a lista privada',
+  assertFails(setDoc(acesso(alice),
+    {emailsComConversas: ['alice@example.com'], atualizadoEm: serverTimestamp()})));
+
+await caso('lista de e-mails NÃO volta ao config público',
+  assertFails(setDoc(recursos(dono),
+    {emailsComConversas: ['outro@example.com'], atualizadoEm: serverTimestamp()},
+    {merge: true})));
+
 
 // --- Firestore: usuarios/{uid}, campos do contrato ---------------------- //
 const mesclar = (ctx, uid, campos) => setDoc(doc(ctx.firestore(), 'usuarios', uid),
