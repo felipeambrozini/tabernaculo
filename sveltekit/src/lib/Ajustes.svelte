@@ -19,6 +19,7 @@
 		type Preferencias
 	} from '#lib/preferencias.ts';
 	import {
+		chaveDaDuracaoDaAbertura,
 		chaveDoModoDaAbertura,
 		modoDaAbertura,
 		modosDaAbertura,
@@ -31,6 +32,7 @@
 	let folha: HTMLDialogElement | undefined = $state();
 	let tema = $state<ModoDoTema>('sistema');
 	let abertura = $state<ModoDaAbertura>('primeira-do-dia');
+	let aberturaLonga = $state(true);
 	let prefs = $state<Preferencias>({
 		escalaDeLeitura: 1.0,
 		letraVermelha: true,
@@ -93,6 +95,7 @@
 		tema = modo === 'claro' || modo === 'escuro' ? modo : 'sistema';
 		try {
 			abertura = modoDaAbertura(localStorage.getItem(chaveDoModoDaAbertura));
+			aberturaLonga = localStorage.getItem(chaveDaDuracaoDaAbertura) !== 'curta';
 		} catch {
 			abertura = 'primeira-do-dia';
 		}
@@ -128,6 +131,13 @@
 		abertura = modo;
 		try {
 			localStorage.setItem(chaveDoModoDaAbertura, modo);
+		} catch {}
+	}
+
+	function escolherDuracaoDaAbertura(longa: boolean) {
+		aberturaLonga = longa;
+		try {
+			localStorage.setItem(chaveDaDuracaoDaAbertura, longa ? 'longa' : 'curta');
 		} catch {}
 	}
 
@@ -198,6 +208,10 @@
 				{opcao.rotulo}
 			</button>
 		{/each}
+	</div>
+	<div class="modos">
+		<button class="chip" type="button" aria-pressed={aberturaLonga} onclick={() => escolherDuracaoDaAbertura(true)}>10 segundos</button>
+		<button class="chip" type="button" aria-pressed={!aberturaLonga} onclick={() => escolherDuracaoDaAbertura(false)}>1,5 segundo</button>
 	</div>
 
 	<label class="interruptor">

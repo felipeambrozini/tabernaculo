@@ -253,9 +253,13 @@
 				var dia = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
 				var longa = false;
 				try {
+					var modo = localStorage.getItem('tabernaculo-abertura');
+					var primeira = localStorage.getItem('tabernaculo:abertura-dia:v2') !== dia;
+					// Primeira do dia sempre 10s; a escolha de duração
+					// vale para as aberturas seguintes no modo sempre.
 					longa =
-						localStorage.getItem('tabernaculo-abertura') !== 'nunca' &&
-						localStorage.getItem('tabernaculo:abertura-dia:v2') !== dia;
+						modo !== 'nunca' &&
+						(primeira || localStorage.getItem('tabernaculo-abertura-duracao') !== 'curta');
 				} catch (erro) {}
 				window.tabernaculoAberturaLonga = longa;
 				video.src = window.matchMedia('(prefers-reduced-motion: reduce)').matches
