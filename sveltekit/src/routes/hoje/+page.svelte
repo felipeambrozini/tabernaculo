@@ -228,8 +228,9 @@
 	// muda (marcar aqui, sincronizar, voltar de outra tela).
 	let copiaPlanos = $state<CopiaPlanos | null>(null);
 	// Dia de cada plano preso à data em que a Hoje o mostrou, só neste
-	// aparelho: concluir não avança o cartão, o próximo dia só entra
-	// amanhã. Não vai para a cópia sincronizada nem para o compartilhado.
+	// aparelho: o dia concluído fica mostrando "Dia lido" e o cartão só
+	// muda à meia-noite, se o anterior foi completado. Não vai para a
+	// cópia sincronizada nem para o compartilhado.
 	let diasFixados = $state<Record<string, DiaDoPlanoFixado>>({});
 	let indiceDeDevocionais = $state<IndiceDeDevocionais | null>(null);
 	type LivroEmLeitura = {
@@ -257,9 +258,10 @@
 		// quebra o ciclo, como no Ajustes.
 		const copia = copiaPlanosLocal();
 		copiaPlanos = copia;
-		// Prende o dia de hoje de cada plano em andamento: o fixado de
-		// hoje fica, mesmo marcado ou concluindo o plano; sem fixado de
-		// hoje, o primeiro não lido vira o dia e só muda amanhã.
+		// Prende o dia de hoje de cada plano em andamento: o dia
+		// concluído fica no cartão até virar o dia, nunca o próximo
+		// pendente no mesmo dia; a virada só traz o próximo se o
+		// anterior foi completado.
 		let fixados: Record<string, DiaDoPlanoFixado> = {};
 		try {
 			const gravados = JSON.parse(
@@ -276,9 +278,10 @@
 			const atual = fixados[item.id];
 			const escolha = escolherDiaDoPlanoNaHoje(dias, marcados, atual, dataDeHoje);
 			if (atual?.data === dataDeHoje && escolha?.dia.numero === atual.numero) continue;
-			// Plano não começado ou já concluído antes de hoje não ganha
-			// cartão novo; o fixado velho sai.
-			if (quantos === 0 || quantos >= dias.length || !escolha) {
+			// Plano não começado não ganha cartão; plano concluído
+			// prende o último dia hoje e sai na virada, quando a
+			// escolha volta nula e o fixado velho é apagado.
+			if (quantos === 0 || !escolha) {
 				if (atual) {
 					delete fixados[item.id];
 					fixadosMudaram = true;
@@ -341,9 +344,10 @@
 	});
 
 	// Só planos começados, o fixo primeiro (planosParaExibir do
-	// Flutter), com o dia preso à data de hoje como o anual: concluir
-	// mostra "Dia lido" no mesmo cartão e o próximo só entra amanhã.
-	// Concluído hoje fica até amanhã; concluído antes, sai.
+	// Flutter), com o dia preso à data de hoje como o anual: o dia
+	// concluído mostra "Dia lido" no mesmo cartão e o próximo só
+	// entra à meia-noite, se o anterior foi completado. Plano todo
+	// lido só fica com o fixado de hoje; sem ele, já virou o dia.
 	const planosEmAndamento = $derived.by(() => {
 		if (!copiaPlanos) return [];
 		const resultado: {
@@ -361,8 +365,11 @@
 			const fixado = diasFixados[item.id];
 			const escolha = escolherDiaDoPlanoNaHoje(dias, marcados, fixado, dataDeHoje);
 			if (!escolha) continue;
-			// Sem fixado de hoje, plano não começado não ganha cartão.
+			// Sem fixado de hoje, plano não começado não ganha cartão e
+			// plano todo lido não volta: o último dia só fica no dia
+			// em que foi preso, até a meia-noite.
 			if (quantos === 0 && fixado?.data !== dataDeHoje) continue;
+			if (quantos >= dias.length && fixado?.data !== dataDeHoje) continue;
 			resultado.push({
 				plano: item,
 				dias,

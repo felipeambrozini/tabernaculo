@@ -6,36 +6,67 @@ const { escolherDiaDoPlanoNaHoje } = await import('../src/lib/dia-do-plano-na-ho
 
 const dias = [1, 2, 3].map((numero) => ({ numero, itens: [], rotulo: `Dia ${numero}` }));
 
-test('plano personalizado na Hoje: concluir não avança, só no dia seguinte', () => {
-	// Provérbios em 31 dias: dia 1 lido, a Hoje mostra o dia 2 e prende.
+test('dia concluído fica na Hoje e só muda à meia-noite', () => {
+	// Provérbios em 31 dias: concluiu o dia 1 hoje fora da Hoje, sem
+	// fixado. O cartão nasce no dia 1 concluído, não no 2 para marcar.
 	const escolha = escolherDiaDoPlanoNaHoje(dias, new Set([1]), undefined, '2027-01-01');
-	assert.equal(escolha.dia.numero, 2);
-	assert.deepEqual(escolha.fixado, { data: '2027-01-01', numero: 2 });
+	assert.equal(escolha.dia.numero, 1);
+	assert.deepEqual(escolha.fixado, { data: '2027-01-01', numero: 1 });
+
+	// Fixado já preso no próximo pendente no mesmo dia, como ficou no
+	// aparelho do Felipe, volta para o dia concluído.
+	const presoNoProximo = escolherDiaDoPlanoNaHoje(
+		dias,
+		new Set([1]),
+		{ data: '2027-01-01', numero: 2 },
+		'2027-01-01'
+	);
+	assert.equal(presoNoProximo.dia.numero, 1);
+	assert.deepEqual(presoNoProximo.fixado, { data: '2027-01-01', numero: 1 });
+
+	// À meia-noite, completado o anterior, entra o dia 2.
+	const amanha = escolherDiaDoPlanoNaHoje(dias, new Set([1]), escolha.fixado, '2027-01-02');
+	assert.equal(amanha.dia.numero, 2);
+	assert.deepEqual(amanha.fixado, { data: '2027-01-02', numero: 2, veioDaVirada: true });
+
+	// O dia que veio da virada não volta para o concluído no mesmo
+	// dia, mesmo ainda pendente com o anterior marcado.
+	const mesmoDia = escolherDiaDoPlanoNaHoje(dias, new Set([1]), amanha.fixado, '2027-01-02');
+	assert.equal(mesmoDia.dia.numero, 2);
 
 	// Marcou o dia 2: continua o dia 2, agora lido, sem pular para o 3.
-	const depois = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2]), escolha.fixado, '2027-01-01');
+	const depois = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2]), amanha.fixado, '2027-01-02');
 	assert.equal(depois.dia.numero, 2);
 
 	// Desmarcou: continua o mesmo dia.
-	const desmarcado = escolherDiaDoPlanoNaHoje(dias, new Set([1]), escolha.fixado, '2027-01-01');
+	const desmarcado = escolherDiaDoPlanoNaHoje(dias, new Set([1]), amanha.fixado, '2027-01-02');
 	assert.equal(desmarcado.dia.numero, 2);
 
 	// Dia seguinte: entra o próximo não lido.
-	const amanha = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2]), escolha.fixado, '2027-01-02');
-	assert.equal(amanha.dia.numero, 3);
-	assert.deepEqual(amanha.fixado, { data: '2027-01-02', numero: 3 });
-
-	// Não leu: amanhã continua o mesmo dia.
-	const atrasado = escolherDiaDoPlanoNaHoje(dias, new Set([1]), escolha.fixado, '2027-01-02');
-	assert.equal(atrasado.dia.numero, 2);
+	const virada = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2]), amanha.fixado, '2027-01-03');
+	assert.equal(virada.dia.numero, 3);
 });
 
-test('plano concluído hoje fica no cartão; concluído antes sai', () => {
-	const fixado = { data: '2027-01-01', numero: 3 };
-	const hoje = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2, 3]), fixado, '2027-01-01');
+test('não completou o anterior: o dia fica, quantos dias passarem', () => {
+	const fixado = { data: '2027-01-02', numero: 2, veioDaVirada: true };
+	const atrasado = escolherDiaDoPlanoNaHoje(dias, new Set([1]), fixado, '2027-01-03');
+	assert.equal(atrasado.dia.numero, 2);
+	assert.deepEqual(atrasado.fixado, { data: '2027-01-03', numero: 2, veioDaVirada: true });
+
+	const maisAtrasado = escolherDiaDoPlanoNaHoje(dias, new Set([1]), atrasado.fixado, '2027-01-05');
+	assert.equal(maisAtrasado.dia.numero, 2);
+});
+
+test('plano concluído fica no último dia hoje e sai na virada', () => {
+	// Concluiu o último dia hoje sem fixado: fica o dia concluído.
+	const escolha = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2, 3]), undefined, '2027-01-01');
+	assert.equal(escolha.dia.numero, 3);
+	assert.deepEqual(escolha.fixado, { data: '2027-01-01', numero: 3 });
+
+	const hoje = escolherDiaDoPlanoNaHoje(dias, new Set([1, 2, 3]), escolha.fixado, '2027-01-01');
 	assert.equal(hoje.dia.numero, 3);
 	assert.equal(
-		escolherDiaDoPlanoNaHoje(dias, new Set([1, 2, 3]), fixado, '2027-01-02'),
+		escolherDiaDoPlanoNaHoje(dias, new Set([1, 2, 3]), escolha.fixado, '2027-01-02'),
 		null
 	);
 });
@@ -45,4 +76,6 @@ test('cartão do plano na Hoje mostra Dia lido como o anual', async () => {
 	assert.match(hoje, /tabernaculo:dia-do-plano-na-hoje/);
 	assert.match(hoje, /<MarcaDeLido lido=\{entrada\.lido\} \/>/);
 	assert.match(hoje, /\{entrada\.lido \? 'Dia lido' : 'Marcar como lido'\}/);
+	// Plano todo lido sem fixado de hoje não volta ao cartão.
+	assert.match(hoje, /quantos >= dias\.length && fixado\?\.data !== dataDeHoje/);
 });
