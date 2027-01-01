@@ -19,6 +19,7 @@
 	import { altura, troca } from '#lib/movimento.ts';
 	import Player from '#lib/Player.svelte';
 	import Esqueleto from '#lib/Esqueleto.svelte';
+	import { acompanharAudio } from '#lib/acompanhar-audio.ts';
 
 	type Introducao = {
 		quote?: string;
@@ -79,6 +80,19 @@
 			}
 		} catch {}
 	});
+	// Acompanhamento de rolagem do áudio da introdução (Felipe,
+	// 01/01/2027), mesmo padrão de Devocionais e Biblioteca: ao
+	// iniciar desce para a primeira linha e vai descendo na proporção
+	// do tempo. Rolar na mão pausa, movimento reduzido sem suavidade.
+	const secoes = () =>
+		document.querySelector(`[data-introducao="${livro.slug}"]`);
+	$effect(() =>
+		acompanharAudio({
+			chaves: () => [`biblia/introducoes/${livro.slug}.mp3`],
+			texto: secoes,
+			inicio: () => secoes()?.querySelector('p') ?? secoes()
+		})
+	);
 	let introducao = $state<Introducao | null>(null);
 	let falhou = $state(false);
 	let tentativa = $state(0);
@@ -187,7 +201,7 @@
 			<div class="introducao-corpo" transition:altura={{ milissegundos: sempreAberta ? 0 : 200 }}>
 				<hr class="filete-metal" />
 				<Player caminho="biblia/introducoes/{livro.slug}.mp3" titulo="Introdução de {livro.nome}" />
-				<div class="introducao-secoes">
+				<div class="introducao-secoes" data-introducao={livro.slug}>
 					{#each introducao.sections as secao}
 						<section class="introducao-secao">
 							<h3>{secao.heading}</h3>

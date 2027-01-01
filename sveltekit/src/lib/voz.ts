@@ -421,6 +421,8 @@ export function pararVozAoSairDoCapitulo(de: string, para: string) {
  * Bíblia: trocar de aba, voltar ou abrir outra data não pode deixar
  * o áudio tocando por baixo. Só encerra a sessão daquela tela;
  * ficar nela, só mudando a consulta do endereço, não para nada.
+ * A introdução mora dentro de outras telas (capítulo, devocional) e
+ * na rota própria: sair de qualquer uma encerra o áudio dela.
  */
 export function pararVozAoSairDaLeitura(de: string, para: string) {
 	if (para === de || !estado.chave) return;
@@ -428,7 +430,8 @@ export function pararVozAoSairDaLeitura(de: string, para: string) {
 	const biblioteca = /^\/biblioteca\/[^/]+\/\d+$/.test(de);
 	if (
 		(devocional && estado.chave.startsWith('devocionais/')) ||
-		(biblioteca && estado.chave.startsWith('biblioteca/'))
+		(biblioteca && estado.chave.startsWith('biblioteca/')) ||
+		estado.chave.startsWith('biblia/introducoes/')
 	) {
 		encerrarVoz();
 	}

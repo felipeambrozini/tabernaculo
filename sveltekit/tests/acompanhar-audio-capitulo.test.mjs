@@ -61,3 +61,15 @@ test('devocional desce para o cartão e depois para a primeira linha', () => {
 test('biblioteca desce para a primeira linha do livro', () => {
 	assert.match(biblioteca, /article\.capitulo \.texto p/);
 });
+
+test('introdução desce para a primeira linha e acompanha', () => {
+	const introducao = ler('../src/lib/IntroducaoDeLivro.svelte');
+	assert.match(introducao, /acompanharAudio\(\{/);
+	assert.match(introducao, /biblia\/introducoes\/\$\{livro\.slug\}\.mp3/);
+	assert.match(introducao, /secoes\(\)\?\.querySelector\('p'\)/);
+	assert.match(introducao, /data-introducao=\{livro\.slug\}/);
+});
+
+test('sair da tela para o áudio da introdução', () => {
+	assert.match(voz, /estado\.chave\.startsWith\('biblia\/introducoes\/'\)/);
+});
