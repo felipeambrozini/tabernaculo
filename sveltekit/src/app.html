@@ -163,6 +163,11 @@
 				height: 100%;
 				object-fit: contain;
 			}
+			/* Celular em pé: tela cheia, o GIF cobre a tela inteira e o
+			   corte é só nas laterais do pergaminho. */
+			@media (orientation: portrait) {
+				#carregando img { object-fit: cover; }
+			}
 			/* Fundo desfocado do próprio quadro final: em tela larga as
 			   laterais viram a textura do pergaminho/couro, sem faixa
 			   de cor chapada com borda dura. */
