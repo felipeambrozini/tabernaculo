@@ -676,7 +676,11 @@
 		flex-direction: column;
 		align-items: center;
 		text-align: center;
-		padding: 16px;
+		/* Faixa de cima reservada ao compartilhar: o botão de 48
+		   no canto encostava na capa centrada, sobretudo em
+		   cartão estreito. Com 52 de respiro, o ícone termina
+		   12px antes da capa e o toque não invade o livro. */
+		padding: 52px 16px 16px;
 	}
 	.lista-obras.em-blocos :global(.capa) {
 		width: 110px;

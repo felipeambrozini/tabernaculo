@@ -26,6 +26,20 @@ test('botão no topo, ao lado da lupa, alterna lista e blocos em todas', () => {
 	assert.match(biblioteca, /\.lista-obras\.em-blocos \{[^}]*grid-template-columns/);
 });
 
+test('em blocos o compartilhar não encosta na capa', () => {
+	// Faixa de 52 no topo do cartão: o botão de 48 no canto fica
+	// acima da capa centrada, com respiro, sem encolher o toque.
+	assert.match(
+		biblioteca,
+		/\.lista-obras\.em-blocos \.conteudo-obra \{[^}]*padding: 52px 16px 16px;/
+	);
+	assert.match(
+		biblioteca,
+		/\.lista-obras\.em-blocos \.compartilhar \{\s*position: absolute;\s*top: 4px;\s*right: 4px;/
+	);
+	assert.match(biblioteca, /\.compartilhar \{[^}]*width: 48px;\s*height: 48px;/);
+});
+
 test('Hoje sem conta não põe a leitura em absoluto sobre os cartões', () => {
 	assert.doesNotMatch(hoje, /\.leitura-hoje\.sem-conta \.leitura-visivel \{[^}]*position: absolute/);
 	assert.match(hoje, /\.leitura-hoje\.sem-conta \.progresso \{\s*visibility: hidden;/);
