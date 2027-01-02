@@ -44,6 +44,8 @@
 	} from '#lib/conta.ts';
 	import { observarRecursosDoApp, type Recursos } from '#lib/recursos.ts';
 	import {
+		concluidosEmDoPlano,
+		dataLocalDeHoje,
 		escolherDiaDoPlanoNaHoje,
 		type DiaDoPlanoFixado
 	} from '#lib/dia-do-plano-na-hoje.ts';
@@ -84,8 +86,10 @@
 	const hoje = new Date();
 	const chave = chaveDoDia(hoje);
 	// Data completa do aparelho: é ela que prende o dia do plano
-	// personalizado na Hoje até o dia seguinte, como o anual.
-	const dataDeHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+	// personalizado na Hoje até o dia seguinte, como o anual. Estado,
+	// não constante: o app aberto ou restaurado depois da meia-noite
+	// tem de virar o cartão, não continuar preso no dia da montagem.
+	let dataDeHoje = $state(dataLocalDeHoje(hoje));
 	let chavePlanoAnual = $state(planoAnualDoAno(hoje.getFullYear()));
 	const plano = $derived(planoDoDia(hoje, chavePlanoAnual));
 	const periodoDaHora: Periodo = hoje.getHours() < 18 ? 'manha' : 'noite';
@@ -246,6 +250,7 @@
 	let livrosEmLeitura = $state<LivroEmLeitura[]>([]);
 
 	function relerPessoal() {
+		dataDeHoje = dataLocalDeHoje();
 		ajudaDispensada = localStorage.getItem('tabernaculo:ajuda-dispensada') === '1';
 		lembreteDispensado =
 			localStorage.getItem('tabernaculo:convite-de-lembrete-dispensado') === '1';
@@ -276,7 +281,13 @@
 			const marcados = new Set(copia.planos_lidos[item.id] ?? []);
 			const quantos = dias.filter((dia) => marcados.has(dia.numero)).length;
 			const atual = fixados[item.id];
-			const escolha = escolherDiaDoPlanoNaHoje(dias, marcados, atual, dataDeHoje);
+			const escolha = escolherDiaDoPlanoNaHoje(
+				dias,
+				marcados,
+				atual,
+				dataDeHoje,
+				concluidosEmDoPlano(item.id)
+			);
 			if (atual?.data === dataDeHoje && escolha?.dia.numero === atual.numero) continue;
 			// Plano não começado não ganha cartão; plano concluído
 			// prende o último dia hoje e sai na virada, quando a
@@ -339,8 +350,19 @@
 	$effect(() => {
 		relerPessoal();
 		const ouvir = () => relerPessoal();
+		// Voltar ao app depois da meia-noite relê com a data nova: o
+		// cartão do plano vira sem precisar fechar e abrir de novo.
+		const aoVoltar = () => {
+			if (!document.hidden) relerPessoal();
+		};
 		window.addEventListener('tabernaculo:estado-pessoal', ouvir);
-		return () => window.removeEventListener('tabernaculo:estado-pessoal', ouvir);
+		document.addEventListener('visibilitychange', aoVoltar);
+		window.addEventListener('focus', ouvir);
+		return () => {
+			window.removeEventListener('tabernaculo:estado-pessoal', ouvir);
+			document.removeEventListener('visibilitychange', aoVoltar);
+			window.removeEventListener('focus', ouvir);
+		};
 	});
 
 	// Só planos começados, o fixo primeiro (planosParaExibir do
@@ -363,7 +385,13 @@
 			const marcados = new Set(copiaPlanos.planos_lidos[item.id] ?? []);
 			const quantos = dias.filter((dia) => marcados.has(dia.numero)).length;
 			const fixado = diasFixados[item.id];
-			const escolha = escolherDiaDoPlanoNaHoje(dias, marcados, fixado, dataDeHoje);
+			const escolha = escolherDiaDoPlanoNaHoje(
+				dias,
+				marcados,
+				fixado,
+				dataDeHoje,
+				concluidosEmDoPlano(item.id)
+			);
 			if (!escolha) continue;
 			// Sem fixado de hoje, plano não começado não ganha cartão e
 			// plano todo lido não volta: o último dia só fica no dia

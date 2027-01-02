@@ -5,6 +5,7 @@
 import { gravarDiaDoPlanoSeCompartilhado } from '#lib/conta.ts';
 import { copiaPlanosLocal, salvarPlanos } from '#lib/estado.ts';
 import { diasDoPlano } from '#lib/planos.ts';
+import { registrarDiaDoPlanoConcluido } from '#lib/dia-do-plano-na-hoje.ts';
 import { foiLido } from '#lib/livros.ts';
 
 export {
@@ -53,6 +54,9 @@ export function marcarDiasDaBibliotecaConcluidos(
 		}
 	}
 	if (marcados.length) {
+		for (const marcado of marcados) {
+			registrarDiaDoPlanoConcluido(marcado.planoId, marcado.dia, true);
+		}
 		salvarPlanos(copia);
 		for (const marcado of marcados) {
 			const plano = copia.planos.find((p) => p.id === marcado.planoId);
@@ -67,6 +71,7 @@ export function desmarcarDiaDoPlano(planoId: string, dia: number): void {
 	const copia = copiaPlanosLocal();
 	const lidos = (copia.planos_lidos[planoId] ?? []).filter((d) => d !== dia);
 	copia.planos_lidos = { ...copia.planos_lidos, [planoId]: lidos };
+	registrarDiaDoPlanoConcluido(planoId, dia, false);
 	salvarPlanos(copia);
 	const plano = copia.planos.find((p) => p.id === planoId);
 	if (plano) gravarDiaDoPlanoSeCompartilhado(plano, dia, false).catch(() => {});

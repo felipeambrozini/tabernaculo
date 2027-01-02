@@ -7,6 +7,10 @@
 import { base } from '#lib/base.ts';
 import { sinoDeConclusao } from '#lib/sons.ts';
 import {
+	esquecerConcluidosDoPlano,
+	registrarDiaDoPlanoConcluido
+} from '#lib/dia-do-plano-na-hoje.ts';
+import {
 	descricaoDoPlanoHistoria,
 	diasDoPlanoHistoria,
 	idDoPlanoHistoria,
@@ -676,6 +680,9 @@ export function alternarDiaDoPlanoNaCopia(
 		[plano.id]: [...marcados].sort((a, b) => a - b)
 	};
 	sincronizarConclusao(copia, plano);
+	// A data da conclusão neste aparelho é o que faz o cartão da Hoje
+	// ficar no Dia lido hoje e virar à meia-noite.
+	registrarDiaDoPlanoConcluido(plano.id, dia, lido);
 	if (lido) sinoDeConclusao();
 	return lido;
 }
@@ -687,6 +694,7 @@ export function recomecarPlanoNaCopia(copia: CopiaPlanos, planoId: string): void
 	copia.planos_lidos = lidos;
 	copia.planos_concluidos = concluidos;
 	copia.planos_recomecados = { ...copia.planos_recomecados, [planoId]: Date.now() };
+	esquecerConcluidosDoPlano(planoId);
 }
 
 /** Excluir/sair: sai da lista com lápide, sem progresso órfão. Muta a cópia. */
@@ -699,6 +707,7 @@ export function removerPlanoDaCopia(copia: CopiaPlanos, planoId: string): void {
 	copia.planos_concluidos = concluidos;
 	copia.planos_recomecados = recomecados;
 	copia.planos_apagados = { ...copia.planos_apagados, [planoId]: Date.now() };
+	esquecerConcluidosDoPlano(planoId);
 }
 
 export type BlocoDeDias = { titulo: string; inicio: number; fim: number };
