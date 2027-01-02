@@ -779,6 +779,46 @@ await caso('cliente não grava relatório de erro',
 await caso('cliente não lê relatório de erro',
   assertFails(getDoc(doc(alice.firestore(), 'erros', 'e1'))));
 
+// --- Firestore: jogo_saves/{uid} (saves do jogo em /jogo/) -------------- //
+const saveDoJogo = (ctx, uid = 'alice') =>
+  doc(ctx.firestore(), 'jogo_saves', uid);
+const savesValidos = () => ({
+  versao: 1,
+  saves: [{capitulo: 1, modo: 'Jornada', inicio: '02/01/2027'}, null, null],
+  atualizadoEm: serverTimestamp(),
+});
+await caso('dono grava os próprios saves do jogo',
+  assertSucceeds(setDoc(saveDoJogo(alice), savesValidos())));
+await caso('dono lê os próprios saves do jogo',
+  assertSucceeds(getDoc(saveDoJogo(alice))));
+await caso('dono atualiza os próprios saves do jogo',
+  assertSucceeds(updateDoc(saveDoJogo(alice),
+    {saves: [null, null, null], atualizadoEm: serverTimestamp()})));
+await caso('outro usuário não lê save do jogo alheio',
+  assertFails(getDoc(saveDoJogo(bob))));
+await caso('outro usuário não grava save do jogo alheio',
+  assertFails(setDoc(saveDoJogo(bob), savesValidos())));
+await caso('anônimo não lê save do jogo',
+  assertFails(getDoc(saveDoJogo(anonimo))));
+await caso('anônimo não grava save do jogo',
+  assertFails(setDoc(saveDoJogo(anonimo), savesValidos())));
+await caso('login fora dos provedores do app não grava save do jogo',
+  assertFails(setDoc(saveDoJogo(semGoogle, 'carol'), savesValidos())));
+await caso('conta Apple grava os próprios saves do jogo',
+  assertSucceeds(setDoc(saveDoJogo(ana, 'ana'), savesValidos())));
+await caso('saves do jogo não podem ser listados',
+  assertFails(getDocs(collection(alice.firestore(), 'jogo_saves'))));
+await caso('save do jogo com campo extra é recusado',
+  assertFails(setDoc(saveDoJogo(alice), {...savesValidos(), extra: 'x'})));
+await caso('save do jogo com mais de três espaços é recusado',
+  assertFails(setDoc(saveDoJogo(alice),
+    {...savesValidos(), saves: [null, null, null, null]})));
+await caso('save do jogo sem versão é recusado',
+  assertFails(setDoc(saveDoJogo(alice),
+    {saves: [null, null, null], atualizadoEm: serverTimestamp()})));
+await caso('dono apaga os próprios saves do jogo',
+  assertSucceeds(deleteDoc(saveDoJogo(alice))));
+
 await env.cleanup();
 console.log(falhas === 0 ? '\nTodas as regras ok.' : `\n${falhas} falha(s).`);
 process.exit(falhas === 0 ? 0 : 1);

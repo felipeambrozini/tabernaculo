@@ -406,6 +406,47 @@ service cloud.firestore {
       allow read: if dono();
     }
 
+    // Saves do jogo Spurgeon: A Espada e a Colher de Pedreiro, em /jogo/
+    // no mesmo domínio e no mesmo projeto Firebase. Coleção própria,
+    // separada de usuarios/{uid}: o jogo nunca lê nem grava o documento
+    // do Tabernáculo, e o Tabernáculo nunca lê nem grava este.
+    //
+    // Contrato do documento jogo_saves/{uid}:
+    //   versao       int — versão do formato dos saves (hoje 1)
+    //   saves        list — os três espaços do jogo, na ordem, cada um
+    //                null ou o mapa do save (capítulo, modo, ajustes,
+    //                início); o conteúdo não dá para iterar na linguagem
+    //                de regras, fica o teto de três espaços e o de 1 MiB
+    //                do documento, e é sempre do próprio dono
+    //   atualizadoEm timestamp do servidor, gravado em toda escrita
+    //
+    // Só o dono, pelo uid e por provedor confiável (o jogo entra com
+    // Google; Apple entra na mesma lista fechada do resto do arquivo,
+    // para a conta ser a mesma nos dois produtos). get, não read: sem
+    // list ninguém colhe os uids de quem joga.
+    match /jogo_saves/{uid} {
+      function dono() {
+        return provedorConfiavel() && request.auth.uid == uid;
+      }
+
+      function valido() {
+        let dados = request.resource.data;
+        return dados.keys().hasOnly(['versao', 'saves', 'atualizadoEm']) &&
+            dados.keys().hasAll(['versao', 'saves', 'atualizadoEm']) &&
+            dados.versao is int && dados.versao >= 1 && dados.versao < 1000 &&
+            dados.saves is list && dados.saves.size() <= 3 &&
+            dados.atualizadoEm is timestamp;
+      }
+
+      allow get: if dono();
+      allow list: if false;
+      allow create: if dono() && valido();
+      allow update: if dono() && valido() &&
+          request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['versao', 'saves', 'atualizadoEm']);
+      allow delete: if dono();
+    }
+
     // Denúncias de resposta da IA (ver lib/dados/denuncias.dart e o botão
     // "Denunciar resposta" do chat).
     //
