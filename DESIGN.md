@@ -484,9 +484,11 @@ do metal nos estados certos.
 - **Style:** barra embaixo no celular, trilho lateral a partir de 720px; fundo
   surfaceContainer, rótulos Montserrat w600 de 11–12px. No trilho, um círculo
   de destaque atrás do ícone segue o ponteiro ao passar ou tocar e assenta no
-  item ativo ao sair (240 ms); ao passar, a luz dourada acende atrás do item,
-  o ícone faz o gesto dele (sol gira, Bíblia abre, calendário marca, pena
-  escreve, livro sai da estante, balão salta) e o check aparece no canto,
+  item ativo ao sair (240 ms); ao passar, a luz dourada acende atrás do item
+  e cada ícone faz a animação dele, a do seu desenho e do conteúdo da aba
+  (sol gira, Bíblia e Biblioteca abrem o livro, um quadrado do calendário do
+  Plano é marcado, a pena do Devocional escreve com o traço nascendo, bolhas
+  de pensamento sobem nas Conversas), sem check genérico igual para todos,
   apagando suave na saída. Com movimento reduzido nada se move e o círculo
   fica parado no ativo.
 - **States:** indicador = fio do metal a 45%; ícone e rótulo selecionados na cor

@@ -754,9 +754,6 @@
 		>
 			<span class="indicador">
 				<Icone nome={ativa(aba.href) ? aba.iconeAtivo : aba.icone} tamanho={24} />
-				<span class="marca-do-item" aria-hidden="true">
-					<Icone nome="check" tamanho={10} />
-				</span>
 			</span>
 			<span class="rotulo-aba">{aba.rotulo}</span>
 		</a>
@@ -834,8 +831,7 @@
 
 	/* O círculo só existe no trilho lateral; na barra de baixo o
 	   indicador continua a pílula de sempre. */
-	.destaque-lateral,
-	.marca-do-item {
+	.destaque-lateral {
 		display: none;
 	}
 
@@ -919,9 +915,10 @@
 		}
 
 		/* Ao passar, focar ou tocar, a luz dourada acende atrás do
-		   item, o ícone ganha vida com o gesto dele e a marca de
-		   check aparece no canto. Na saída tudo apaga suave, pela
-		   mesma transição. */
+		   item e o ícone ganha vida com a animação dele, a do seu
+		   desenho e do conteúdo da aba, sem marca genérica igual
+		   para todos. Na saída tudo apaga suave, pela mesma
+		   transição. */
 		.abas a {
 			transition: color 200ms ease;
 		}
@@ -974,62 +971,115 @@
 			transform: rotate(28deg) scale(1.12);
 		}
 
-		/* Bíblia: o livro abre a partir da lombada. */
+		/* Bíblia: o livro abre a partir da lombada, capa virando
+		   para a esquerda como quem abre para ler. */
 		.abas a.aba-biblia .indicador > :global(svg) {
 			transform-origin: left center;
 		}
 
 		.abas a.aba-biblia:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
-			transform: perspective(120px) rotateY(-24deg) skewY(-3deg) scale(1.08);
+			transform: perspective(120px) rotateY(-32deg) skewY(-3deg) scale(1.1);
 		}
 
-		/* Plano: o calendário levanta e o check marca. */
+		/* Plano: um quadrado do calendário é marcado, o dia do
+		   plano acendendo em ouro dentro da grade. */
 		.abas a.aba-plano:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
-			transform: translateY(-2px) scale(1.08);
+			transform: scale(1.08);
 		}
 
-		/* Devocional: a pena escreve, deslizando e inclinando. */
-		.abas a.aba-devocional:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
-			transform: translate(3px, -2px) rotate(-14deg);
-		}
-
-		/* Biblioteca: o livro sai da estante. */
-		.abas a.aba-biblioteca:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
-			transform: translateY(-3px) rotate(-4deg) scale(1.06);
-		}
-
-		/* Conversas: o balão salta a partir da ponta. */
-		.abas a.aba-conversas .indicador > :global(svg) {
-			transform-origin: bottom left;
-		}
-
-		.abas a.aba-conversas:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
-			transform: scale(1.14) rotate(4deg);
-		}
-
-		.marca-do-item {
+		.abas a.aba-plano .indicador::after {
 			position: absolute;
-			top: -3px;
-			right: 1px;
-			display: grid;
-			place-items: center;
-			width: 16px;
-			height: 16px;
-			border-radius: 50%;
-			background: var(--metal);
-			color: var(--superficie);
-			box-shadow: 0 1px 5px rgb(from var(--metal) r g b / 0.45);
+			top: 18px;
+			left: 30px;
+			width: 5px;
+			height: 5px;
+			border-radius: 1px;
+			background: var(--metal-claro);
+			box-shadow: 0 0 5px rgb(from var(--metal) r g b / 0.8);
+			content: '';
 			opacity: 0;
-			transform: scale(0.4) rotate(-24deg);
+			transform: scale(0.3);
 			transition:
 				opacity 200ms ease,
 				transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 			pointer-events: none;
 		}
 
-		.abas a:is(:hover, :focus-visible, :active) .marca-do-item {
+		.abas a.aba-plano:is(:hover, :focus-visible, :active) .indicador::after {
 			opacity: 1;
-			transform: scale(1) rotate(0deg);
+			transform: scale(1);
+		}
+
+		/* Devocional: a pena escreve, deslizando e inclinando, e o
+		   traço da escrita nasce embaixo dela. */
+		.abas a.aba-devocional:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: translate(3px, -2px) rotate(-14deg);
+		}
+
+		.abas a.aba-devocional .indicador::after {
+			position: absolute;
+			bottom: 3px;
+			left: 18px;
+			width: 20px;
+			height: 2px;
+			border-radius: 999px;
+			background: var(--metal-claro);
+			content: '';
+			opacity: 0;
+			transform: scaleX(0);
+			transform-origin: left center;
+			transition:
+				opacity 200ms ease,
+				transform 260ms cubic-bezier(0.33, 1, 0.68, 1);
+			pointer-events: none;
+		}
+
+		.abas a.aba-devocional:is(:hover, :focus-visible, :active) .indicador::after {
+			opacity: 1;
+			transform: scaleX(1);
+		}
+
+		/* Biblioteca: o livro também abre, capa virando para a
+		   direita, o outro lado da Bíblia. */
+		.abas a.aba-biblioteca .indicador > :global(svg) {
+			transform-origin: right center;
+		}
+
+		.abas a.aba-biblioteca:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: perspective(120px) rotateY(32deg) skewY(3deg) scale(1.1);
+		}
+
+		/* Conversas: os balões saltam e bolhas de pensamento sobem
+		   do canto, como quem está pensando a resposta. */
+		.abas a.aba-conversas .indicador > :global(svg) {
+			transform-origin: bottom left;
+		}
+
+		.abas a.aba-conversas:is(:hover, :focus-visible, :active) .indicador > :global(svg) {
+			transform: scale(1.12) rotate(4deg);
+		}
+
+		.abas a.aba-conversas .indicador::after {
+			position: absolute;
+			top: 1px;
+			right: 10px;
+			width: 7px;
+			height: 7px;
+			border: 1.5px solid var(--metal-claro);
+			border-radius: 50%;
+			box-shadow: -6px 6px 0 -2px var(--metal-claro);
+			content: '';
+			opacity: 0;
+			transform: translateY(4px) scale(0.5);
+			transition:
+				opacity 220ms ease,
+				transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+			pointer-events: none;
+		}
+
+		.abas a.aba-conversas:is(:hover, :focus-visible, :active) .indicador::after {
+			opacity: 1;
+			transform: translateY(0) scale(1);
 		}
 
 		.indicador {
@@ -1047,15 +1097,19 @@
 		.destaque-lateral,
 		.abas a,
 		.abas a::before,
-		.indicador > :global(svg),
-		.marca-do-item {
+		.indicador > :global(svg) {
 			transition: none;
 		}
 
 		.abas a:is(:hover, :focus-visible, :active) .indicador > :global(svg),
 		.abas a:is(:hover, :focus-visible, :active)::before,
-		.abas a:is(:hover, :focus-visible, :active) .marca-do-item {
+		.abas a .indicador::after {
 			transform: none;
+			transition: none;
+		}
+
+		.abas a .indicador::after {
+			opacity: 0;
 		}
 	}
 	.abas { transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1); } .abas.ocultas { transform: translateY(110%); }
