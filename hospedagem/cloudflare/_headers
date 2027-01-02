@@ -8,8 +8,10 @@
 #   origens abaixo, então script injetado não exfiltra para fora delas.
 # - Firebase: Firestore, Auth (identitytoolkit/securetoken), App Check
 #   (content-firebaseappcheck), instalações e registro do FCM
-#   (firebaseinstallations/fcmregistrations), o iframe do login
-#   (devocional-15815.firebaseapp.com, o authDomain do projeto) e o gapi
+#   (firebaseinstallations/fcmregistrations), o iframe do login no
+#   próprio domínio ('self' em frame-src: o authDomain é
+#   www.felipeambrozini.com.br e o worker repassa /__/auth/* para o
+#   projeto) e o gapi
 #   (apis.google.com) que o Auth carrega.
 # - reCAPTCHA v3 do App Check: script em www.google.com/www.gstatic.com,
 #   iframe em www.google.com, selo em www.gstatic.com.
@@ -30,7 +32,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.google.com https://www.gstatic.com; media-src 'self' data: blob: https://storage.googleapis.com https://firebasestorage.googleapis.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://us-central1-devocional-15815.cloudfunctions.net https://storage.googleapis.com https://firebasestorage.googleapis.com https://apis.google.com https://www.google.com; frame-src https://devocional-15815.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.google.com https://www.gstatic.com; media-src 'self' data: blob: https://storage.googleapis.com https://firebasestorage.googleapis.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://us-central1-devocional-15815.cloudfunctions.net https://storage.googleapis.com https://firebasestorage.googleapis.com https://apis.google.com https://www.google.com; frame-src 'self' https://devocional-15815.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /.well-known/assetlinks.json

@@ -21,6 +21,34 @@ export default {
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
       });
     }
+    // Login Google/Apple: o authDomain é o domínio próprio
+    // (www.felipeambrozini.com.br, para a sessão não virar
+    // armazenamento de terceiros), então o popup e o iframe do Auth
+    // pedem /__/auth/handler e /__/auth/iframe neste domínio. Quem
+    // servia esse caminho era o Firebase Hosting; na Cloudflare ele
+    // não existe e o login caía em 404. O worker repassa para o
+    // endereço reservado do projeto, sem seguir redirecionamento: o
+    // handler responde 302 para o provedor e quem tem que seguir é
+    // o navegador, na janela do popup.
+    if (url.pathname.startsWith('/__/auth/')) {
+      const cabecalhos = new Headers(request.headers);
+      cabecalhos.delete('host');
+      const destino =
+        'https://devocional-15815.firebaseapp.com' + url.pathname + url.search;
+      const resposta = await fetch(destino, {
+        method: request.method,
+        headers: cabecalhos,
+        body:
+          request.method === 'GET' || request.method === 'HEAD'
+            ? undefined
+            : request.body,
+        redirect: 'manual',
+      });
+      return new Response(resposta.body, {
+        status: resposta.status,
+        headers: resposta.headers,
+      });
+    }
     // Endereços antigos de despedida: qualquer caminho cai na página
     // de despedida, como o rewrite do Firebase. No _redirects isso
     // vira loop com o tratamento automático de index.html.
