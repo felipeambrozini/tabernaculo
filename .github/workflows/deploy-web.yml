@@ -7,14 +7,24 @@ on:
     - main
     paths-ignore:
     - '**.md'
-  workflow_dispatch: null
+  workflow_dispatch:
+    inputs:
+      origem:
+        description: 'manual ou jogo (push no repo do jogo dispara só o site)'
+        type: string
+        default: manual
 permissions:
   contents: read
 concurrency:
   group: deploy-web
-  cancel-in-progress: true
+  # Disparo do jogo espera o deploy em andamento em vez de cancelar
+  # um deploy do Tabernáculo no meio (functions/regras). Push novo
+  # cancela o disparo do jogo sem perda: o bundle do site sempre
+  # busca a main atual do repo do jogo.
+  cancel-in-progress: ${{ inputs.origem != 'jogo' }}
 jobs:
   regras-e-functions:
+    if: inputs.origem != 'jogo'
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -115,6 +125,7 @@ jobs:
         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     environment: github-pages
   firebase:
+    if: inputs.origem != 'jogo'
     needs: regras-e-functions
     runs-on: ubuntu-26.04
     environment: github-pages
