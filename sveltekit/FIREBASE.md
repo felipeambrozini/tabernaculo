@@ -64,3 +64,18 @@ Cloudflare, o worker em `hospedagem/cloudflare/worker.js` repassa
 redirecionamento para o provedor. Sem esse repasse o login com Google
 cai em 404. A CSP em `hospedagem/cloudflare/_headers` mantém `'self'`
 no `frame-src` pelo mesmo motivo.
+
+## Jogo em /jogo/ no mesmo projeto
+
+O jogo Spurgeon: A Espada e a Colher de Pedreiro, em `/jogo/` no mesmo
+domínio, usa este mesmo projeto Firebase (`devocional-15815`) para login
+com Google e saves na conta: mesma conta do Tabernáculo, coleção própria
+`jogo_saves/{uid}` nas regras, só o dono lê e grava, sem listagem. O jogo
+nunca toca em `usuarios/{uid}` e o Tabernáculo nunca toca em
+`jogo_saves/{uid}`. A config pública do jogo é gerada no deploy, dos
+mesmos secrets do app, sobrescrevendo o `conta-config.js` do repo do jogo
+(que vai com a apiKey vazia; sem ela o jogo roda com saves só no
+aparelho). O domínio autorizado é o mesmo do Tabernáculo,
+`www.felipeambrozini.com.br`, e o repasse de `/__/auth/*` acima serve os
+dois. A CSP do jogo, só na rota `/jogo/` no worker, libera o SDK do
+gstatic e os googleapis do Auth e do Firestore.

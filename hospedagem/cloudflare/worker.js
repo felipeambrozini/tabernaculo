@@ -77,7 +77,11 @@ export default {
     // Jogo em /jogo/: o índice da pasta não é servido sozinho
     // (html_handling none) e o protótipo carrega o Three.js do unpkg,
     // que a CSP do Tabernáculo em /* não permite. A CSP própria do
-    // jogo vale só aqui; a do Tabernáculo continua intacta.
+    // jogo vale só aqui; a do Tabernáculo continua intacta. O login com
+    // Google e os saves na conta (conta.js) carregam o SDK do Firebase
+    // do gstatic, falam com os googleapis (Auth e Firestore) e usam o
+    // iframe do Auth na própria origem (authDomain é o domínio próprio,
+    // servido pelo repasse de /__/auth/* acima).
     if (url.pathname.startsWith('/jogo/')) {
       const destino = new URL(request.url);
       if (url.pathname === '/jogo/') destino.pathname = '/jogo/index.html';
@@ -85,7 +89,7 @@ export default {
       const cabecalhos = new Headers(resposta.headers);
       cabecalhos.set(
         'content-security-policy',
-        "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://unpkg.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://www.gstatic.com https://www.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com https://www.gstatic.com; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://unpkg.com https://*.googleapis.com https://www.google.com https://apis.google.com; frame-src 'self' https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
       );
       return new Response(resposta.body, {
         status: resposta.status,
