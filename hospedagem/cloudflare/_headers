@@ -49,6 +49,12 @@
 /links/*.html
   Cache-Control: no-cache
 
+/jogo/*.html
+  Cache-Control: no-cache
+
+/jogo/assets/*
+  Cache-Control: public, max-age=86400
+
 /*.png
   Cache-Control: public, max-age=86400
 

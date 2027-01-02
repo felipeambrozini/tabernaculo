@@ -7,3 +7,7 @@
 # não é servido sozinho.
 /links /links/index.html 200
 /links/ /links/index.html 200
+
+# Jogo: sem a barra final vai para /jogo/, onde o worker serve o
+# índice da pasta com a CSP própria do jogo.
+/jogo /jogo/ 301

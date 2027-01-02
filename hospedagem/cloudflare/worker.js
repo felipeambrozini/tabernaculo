@@ -46,6 +46,24 @@ export default {
         return env.ASSETS.fetch(new Request(app, request));
       }
     }
+    // Jogo em /jogo/: o índice da pasta não é servido sozinho
+    // (html_handling none) e o protótipo carrega o Three.js do unpkg,
+    // que a CSP do Tabernáculo em /* não permite. A CSP própria do
+    // jogo vale só aqui; a do Tabernáculo continua intacta.
+    if (url.pathname.startsWith('/jogo/')) {
+      const destino = new URL(request.url);
+      if (url.pathname === '/jogo/') destino.pathname = '/jogo/index.html';
+      const resposta = await env.ASSETS.fetch(new Request(destino, request));
+      const cabecalhos = new Headers(resposta.headers);
+      cabecalhos.set(
+        'content-security-policy',
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://unpkg.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+      );
+      return new Response(resposta.body, {
+        status: resposta.status,
+        headers: cabecalhos,
+      });
+    }
     return env.ASSETS.fetch(request);
   },
 };
