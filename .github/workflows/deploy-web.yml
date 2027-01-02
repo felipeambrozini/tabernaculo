@@ -38,6 +38,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         ref: main
+    # Jogo em /jogo/: repo público próprio, só os estáticos entram.
+    # continue-on-error nos dois passos do jogo: problema no repo do
+    # jogo nunca segura o deploy do Tabernáculo.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      continue-on-error: true
+      with:
+        repository: felipeambrozini/spurgeon-a-espada-e-a-colher-de-pedreiro
+        ref: main
+        path: jogo-repo
+        persist-credentials: false
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version: '24'
@@ -85,6 +95,19 @@ jobs:
         cp hospedagem/cloudflare/_redirects cloudflare/public/_redirects\ncp hospedagem/cloudflare/_headers\
         \ cloudflare/public/_headers\ncp hospedagem/cloudflare/wrangler.toml cloudflare/wrangler.toml\n\
         cp hospedagem/cloudflare/worker.js cloudflare/worker.js\n"
+    - name: Jogo em /jogo/
+      continue-on-error: true
+      run: |
+        mkdir -p cloudflare/public/jogo/assets cloudflare/public/jogo/fontes
+        cp jogo-repo/index.html jogo-repo/prototipo.html jogo-repo/estilo.css \
+          jogo-repo/prototipo.css jogo-repo/jogo.js jogo-repo/prototipo.js \
+          cloudflare/public/jogo/
+        cp -r jogo-repo/fontes/. cloudflare/public/jogo/fontes/
+        # spurgeon-crianca-animado.glb fica fora por enquanto: com 38 MB
+        # passa do limite de 25 MiB por arquivo da Cloudflare e derrubaria
+        # o deploy inteiro. Comprimido abaixo do limite, tirar o exclude.
+        rsync -a --exclude 'spurgeon-crianca-animado.glb' \
+          jogo-repo/assets/ cloudflare/public/jogo/assets/
     - run: npx --yes wrangler@4 deploy
       working-directory: cloudflare
       env:
