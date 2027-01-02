@@ -3,8 +3,10 @@
 	import { base } from '#lib/base.ts';
 	import {
 		agendarSincronizacao,
+		boasVindasPendentes,
 		consentimentoDaNuvem,
 		consentimentoJaNaConta,
+		marcarBoasVindasVistas,
 		observarUsuario,
 		pedirPermissaoDeLembretes,
 		registrarConsentimentoDaNuvem,
@@ -57,18 +59,20 @@
 		void proximoPortao();
 	}
 
-	// Depois do consentimento: boas-vindas do primeiro login (apresenta
-	// A Vida de Jesus) e só então a escolha do plano anual, como o
-	// _conferirBoasVindas do main.dart. Marca como visto antes de
-	// mostrar: fechar de qualquer jeito não traz de volta.
+	// Depois do consentimento: boas-vindas só da conta recém-criada, no
+	// primeiro login (apresenta A Vida de Jesus), e só então a escolha
+	// do plano anual. Conta antiga nunca as vê de novo, nem em aparelho
+	// novo: quem arma a pendência é a criação da conta, em conta.ts, e
+	// não a ausência da marca local neste aparelho. Marca como visto
+	// antes de mostrar: fechar de qualquer jeito não traz de volta.
 	async function proximoPortao() {
 		// Escolha feita em outro aparelho (PWA) desce na sincronia:
 		// confere a conta de novo antes de pedir a escolha aqui.
 		if (usuario && temEscolhaDoPlanoAnual(ano) === false) {
 			await sincronizar(usuario.uid, true).catch(() => {});
 		}
-		if (localStorage.getItem('tabernaculo:boas-vindas-vistas') !== '1') {
-			localStorage.setItem('tabernaculo:boas-vindas-vistas', '1');
+		if (usuario && boasVindasPendentes(usuario.uid)) {
+			marcarBoasVindasVistas(usuario.uid);
 			const caminho = location.pathname;
 			noPlanoDoLink =
 				caminho.includes('/plano/') && !caminho.endsWith('/plano/jesus');

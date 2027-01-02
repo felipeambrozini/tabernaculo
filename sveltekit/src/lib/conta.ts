@@ -50,6 +50,40 @@ export function registrarConsentimentoDaNuvem(): void {
 	localStorage.setItem(chaveConsentimento, '1');
 }
 
+// Boas-vindas só na criação da conta, no primeiro login (Felipe,
+// 02/01/2027): conta antiga em aparelho novo ou com a marca local
+// apagada não as vê de novo. Quem arma a pendência é a criação —
+// isNewUser do popup ou, na sessão restaurada, criação e último login
+// no mesmo instante — nunca a simples ausência da marca de vistas,
+// que era o gatilho antigo e trazia as boas-vindas de volta para a
+// conta antiga do Felipe. A marca de vistas é por conta: uma conta
+// nova neste aparelho vê as suas mesmo se outra já viu.
+const chaveBoasVindasPendentes = (uid: string) =>
+	`tabernaculo:boas-vindas-pendentes:${uid}`;
+const chaveBoasVindasVistas = (uid: string) => `tabernaculo:boas-vindas-vistas:${uid}`;
+
+function marcarBoasVindasPendentes(uid: string): void {
+	if (typeof localStorage === 'undefined') return;
+	if (localStorage.getItem(chaveBoasVindasVistas(uid)) === '1') return;
+	localStorage.setItem(chaveBoasVindasPendentes(uid), '1');
+}
+
+export function boasVindasPendentes(uid: string): boolean {
+	return (
+		typeof localStorage !== 'undefined' &&
+		localStorage.getItem(chaveBoasVindasPendentes(uid)) === '1' &&
+		localStorage.getItem(chaveBoasVindasVistas(uid)) !== '1'
+	);
+}
+
+export function marcarBoasVindasVistas(uid: string): void {
+	localStorage.removeItem(chaveBoasVindasPendentes(uid));
+	localStorage.setItem(chaveBoasVindasVistas(uid), '1');
+	// A marca sem conta é a antiga, compartilhada com a migração do
+	// Flutter: fica gravada junto, mas não é mais o gatilho.
+	localStorage.setItem('tabernaculo:boas-vindas-vistas', '1');
+}
+
 // Conta antiga em aparelho limpo: o consentimento já registrado no
 // documento da conta vale, sem pedir de novo a quem já consentiu
 // (31/12/2026: login resetado trouxe boas-vindas e portões de volta).
@@ -115,6 +149,23 @@ export async function observarUsuario(
 	const { auth } = await carregar();
 	const { onAuthStateChanged } = await import('firebase/auth');
 	return onAuthStateChanged(auth, (usuario) => {
+		if (usuario) {
+			// Primeiro login da conta recém-criada: criação e último
+			// login caem no mesmo instante. Conta antiga entrando em
+			// aparelho novo tem o último login agora e a criação longe,
+			// então não arma as boas-vindas. Recarregar na mesma sessão
+			// mantém o último login da criação, mas a marca de vistas
+			// por conta impede repetir.
+			const criada = Date.parse(usuario.metadata.creationTime ?? '');
+			const ultimoLogin = Date.parse(usuario.metadata.lastSignInTime ?? '');
+			if (
+				Number.isFinite(criada) &&
+				Number.isFinite(ultimoLogin) &&
+				Math.abs(ultimoLogin - criada) <= 60_000
+			) {
+				marcarBoasVindasPendentes(usuario.uid);
+			}
+		}
 		const atual = usuario
 			? {
 					uid: usuario.uid,
@@ -138,11 +189,17 @@ export type ProvedorDeEntrada = 'google' | 'apple';
 // configurado no Firebase, então sem o interruptor nada promete Apple.
 export async function entrar(provedor: ProvedorDeEntrada = 'google'): Promise<void> {
 	const { auth } = await carregar();
-	const { GoogleAuthProvider, OAuthProvider, signInWithPopup } = await import('firebase/auth');
-	await signInWithPopup(
+	const { getAdditionalUserInfo, GoogleAuthProvider, OAuthProvider, signInWithPopup } =
+		await import('firebase/auth');
+	const resultado = await signInWithPopup(
 		auth,
 		provedor === 'apple' ? new OAuthProvider('apple.com') : new GoogleAuthProvider()
 	);
+	// Conta criada neste login: arma as boas-vindas. Login de conta que
+	// já existia, em qualquer aparelho, não arma.
+	if (getAdditionalUserInfo(resultado)?.isNewUser) {
+		marcarBoasVindasPendentes(resultado.user.uid);
+	}
 }
 
 function limparDadosPessoaisDoAparelho(): void {

@@ -168,7 +168,10 @@ self.addEventListener('push', (evento: PushEvent) => {
 			icon: 'icons/Icon-192.png',
 			// Ícone pequeno da barra de status: sem ele o Android usa
 			// o sino genérico do Chrome. Silhueta monocromática do
-			// templo, que o sistema tinge.
+			// Tabernáculo, só alfa, que o sistema tinge conforme o
+			// tema — nunca a logo sólida. A fonte é o vetor
+			// icones/Icon-badge.svg; o badge vai em PNG renderizado
+			// dele porque o Chrome no Android decodifica bitmap.
 			badge: 'icons/Icon-badge-96.png',
 			// Tag por slot: reentrega do mesmo lembrete substitui, os
 			// slots do dia continuam independentes.
